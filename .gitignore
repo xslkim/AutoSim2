@@ -1,0 +1,5 @@
+# Keep generated UE projects, large binary exports, renders and logs in local workspace
+/outputs/
+/ue/
+__pycache__/
+*.pyc
