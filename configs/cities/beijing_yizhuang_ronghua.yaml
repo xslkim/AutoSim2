@@ -1,0 +1,111 @@
+city_id: beijing
+tile_id: yizhuang_ronghua_01
+level_name: Beijing_Yizhuang_01
+origin_wgs84:
+  lat: 39.79245
+  lon: 116.50573
+size_m: [800, 800]
+seed: 42
+style: yizhuang_day
+
+lighting:
+  # Clear bright Beijing afternoon side-light from SSW (216 deg) sculpting deep crisp shadows under viaduct & station ribbon windows
+  sun_azimuth_deg: 216.0
+  sun_elevation_deg: 35.0
+  sun_intensity: 10.6
+  sun_color_rgb: [1.0, 0.96, 0.91]
+  sky_intensity: 1.55
+  sky_tint_rgb: [0.85, 0.93, 1.0]
+  fog_density: 0.0020
+  fog_height_falloff: 0.25
+  fog_color_rgb: [0.76, 0.85, 0.95]
+  exposure_bias: 0.42
+  gray_exposure_bias: 0.35
+  saturation: 1.06
+
+roads:
+  - id: rongjing_east_avenue
+    path_en_m: [[-248, -143], [-148, -81], [-44, -17], [100, 72], [262, 172]]
+    profile: divided_avenue
+    width_m: 28.0
+    source: osm/way/187903275
+  - id: ronghua_middle_rd
+    path_en_m: [[-291, 136], [-153, -85], [-15, -305]]
+    profile: divided_avenue
+    width_m: 30.0
+    source: osm/way/187903169
+  - id: hongda_middle_rd
+    path_en_m: [[-38, 291], [100, 72], [249, -165]]
+    profile: urban_arterial
+    width_m: 20.0
+    source: osm/way/187903258
+
+viaduct:
+  id: yizhuang_line_viaduct
+  axis_bearing_deg: 147.8
+  anchor_en_m: [148.2, -46.4]
+  span_start_m: -290.0
+  span_end_m: 210.0
+  deck_bottom_z_m: 6.4
+  deck_top_z_m: 8.4
+  deck_width_m: 10.2
+  pier_spacing_m: 32.0
+  source: osm/way/120772579
+
+landmarks:
+  - id: rongjing_station
+    asset: elevated_station_red
+    center_en_m: [148.2, -46.4]
+    axis_bearing_deg: 147.8
+    length_m: 122.0
+    width_m: 22.0
+    deck_z_m: 6.4
+    shell_height_m: 10.4
+    source: osm/way/165274259
+
+cameras:
+  - id: A
+    kind: landmark
+    position_en_m: [-43.0, -26.0, 0.0]
+    height_above_surface_m: 1.6
+    bearing_deg: 70.0
+    pitch_deg: 2.5
+    hfov_deg: 82.0
+    focus_id: rongjing_station
+    description: Main view along Rongjing East St EB lanes looking ENE (70 deg) toward Yizhuang Line viaduct crossing and brick-red Rongjingdongjie Station (front-right).
+  - id: B
+    kind: road
+    position_en_m: [-144.0, -88.0, 0.0]
+    height_above_surface_m: 1.6
+    bearing_deg: 58.5
+    pitch_deg: 1.5
+    hfov_deg: 80.0
+    focus_id: rongjing_east_avenue
+    description: Road approach entering Rongjing East St from Ronghua Middle Rd intersection (~58.5 deg), showing divided median, white bike guardrails, overhead blue road sign gantry, street trees, and viaduct/station in depth.
+  - id: C
+    kind: pedestrian
+    position_en_m: [72.0, 18.0, 0.0]
+    height_above_surface_m: 1.6
+    bearing_deg: 122.0
+    pitch_deg: 7.5
+    hfov_deg: 76.0
+    focus_id: rongjing_station
+    description: Pedestrian close-up near Rongjingdongjie Station forecourt showing brick-red cladding seams, recessed dark ribbon windows, external covered Exit A1 staircase, concrete piers, viaduct entry portal, and signage (荣京东街站 / 荣京东街).
+
+overrides:
+  - target: rongjing_station
+    facade: brick_red_panel
+
+references:
+  - name: OSM Rongjing East St outbound carriageway
+    url: https://www.openstreetmap.org/way/187903275
+  - name: OSM Rongjing East St westbound carriageway
+    url: https://www.openstreetmap.org/way/374381441
+  - name: OSM Rongjingdongjie Station outline
+    url: https://www.openstreetmap.org/way/165274259
+  - name: OSM Yizhuang Line elevated viaduct
+    url: https://www.openstreetmap.org/way/120772579
+  - name: Yizhuang Line station architecture report
+    url: https://www.chinanews.com/cul/2011/01-12/2783704.shtml
+  - name: Wikimedia Commons Rongjingdongjie Station photos
+    url: https://commons.wikimedia.org/wiki/Category:Rongjingdongjie_Station

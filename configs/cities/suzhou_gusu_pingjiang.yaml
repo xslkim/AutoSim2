@@ -1,0 +1,218 @@
+city_id: suzhou
+tile_id: gusu_pingjiang_01
+level_name: Suzhou_Gusu_01
+origin_wgs84:
+  lat: 31.31250
+  lon: 120.63080
+size_m: [600, 600]
+seed: 108
+style: gusu_jiangnan_day
+
+# Soft luminous Suzhou Jiangnan daylight: sun from SSE (158 deg) grazing BOTH west-bank pillow-water houses
+# and east-side Pingjiang Rd shopfront reveals, balanced exposure preserving bright plaster & dark-eave detail.
+lighting:
+  sun_azimuth_deg: 158.0
+  sun_elevation_deg: 38.0
+  sun_intensity: 8.6
+  sun_color_rgb: [1.0, 0.96, 0.90]
+  sky_intensity: 1.65
+  sky_tint_rgb: [0.88, 0.94, 1.0]
+  fog_density: 0.0020
+  fog_height_falloff: 0.28
+  fog_color_rgb: [0.78, 0.85, 0.92]
+  exposure_bias: 0.32
+  gray_exposure_bias: 0.28
+  saturation: 1.04
+
+# Elevation datum (all kept cleanly above UE horizon skirt at Z=-0.40m):
+#   canal_bed_z_m = -0.32m, water_z_m = +0.10m, wet_band_top_z_m = +0.52m,
+#   street_z_m = +1.35m (Pingjiang Rd), ganjiang_z_m = +1.45m (Ganjiang East Rd)
+datum:
+  canal_bed_z_m: -0.32
+  water_z_m: 0.10
+  wet_band_top_z_m: 0.52
+  street_z_m: 1.35
+  ganjiang_z_m: 1.45
+
+# OSM-grounded polylines in local ENU meters around origin (31.31250, 120.63080)
+waterways:
+  pingjiang_river:
+    source: osm/way/525823910
+    centerline_en_m:
+      - [-16.2, -154.0]
+      - [-19.4, -138.0]
+      - [-23.8, -112.0]
+      - [-27.6, -86.0]
+      - [-31.0, -64.0]
+      - [-33.3, -44.5]
+      - [-36.2, -24.0]
+      - [-40.4, 2.0]
+      - [-44.8, 28.0]
+      - [-47.8, 46.0]
+      - [-53.6, 80.0]
+      - [-60.2, 118.0]
+    width_m: 6.8
+  ganjiang_river:
+    source: osm/way/525823908
+    centerline_en_m:
+      - [-215.0, -228.5]
+      - [-128.0, -203.5]
+      - [-78.0, -187.5]
+      - [-42.0, -173.5]
+      - [-16.0, -162.5]
+      - [16.0, -149.0]
+      - [52.0, -136.5]
+      - [94.0, -124.5]
+      - [140.0, -112.5]
+    width_m: 9.6
+
+roads:
+  pingjiang_road:
+    source: osm/way/829919731+896411866
+    path_en_m:
+      - [-6.7, -142.3]
+      - [-11.9, -128.6]
+      - [-17.3, -103.5]
+      - [-20.4, -82.0]
+      - [-23.1, -63.5]
+      - [-26.1, -42.7]
+      - [-29.6, -20.0]
+      - [-32.9, 0.5]
+      - [-37.4, 25.0]
+      - [-41.6, 47.7]
+      - [-47.5, 80.0]
+      - [-54.2, 116.0]
+    width_m: 3.6
+  jianxin_alley:
+    source: osm/way/838526098+987270709
+    path_en_m:
+      - [-26.1, -42.7]
+      - [-38.2, -45.6]
+      - [-76.0, -54.5]
+      - [-115.0, -63.5]
+    width_m: 3.0
+  niujia_alley:
+    source: osm/way/801547014+798639457
+    path_en_m:
+      - [-41.6, 47.7]
+      - [-52.4, 44.8]
+      - [-95.0, 35.0]
+    width_m: 3.6
+  ganjiang_east_westbound:
+    source: osm/way/51229439+801546984+685088112
+    path_en_m:
+      - [140.0, -96.5]
+      - [96.0, -108.5]
+      - [52.8, -120.1]
+      - [18.0, -133.0]
+      - [-6.7, -142.3]
+      - [-24.7, -149.3]
+      - [-63.9, -164.7]
+      - [-115.0, -179.5]
+      - [-165.0, -193.5]
+      - [-220.0, -209.0]
+    width_m: 12.2
+  ganjiang_east_eastbound:
+    source: osm/way/116730242
+    path_en_m:
+      - [-220.0, -238.0]
+      - [-135.0, -214.0]
+      - [-76.0, -198.0]
+      - [-36.0, -185.0]
+      - [-11.6, -174.3]
+      - [4.4, -166.9]
+      - [31.1, -156.0]
+      - [59.2, -145.9]
+      - [96.0, -135.0]
+      - [145.0, -122.0]
+    width_m: 11.4
+
+landmarks:
+  sipo_bridge:
+    name: 思婆桥
+    source: osm/way/838526098
+    east_en_m: [-27.6, -43.1]
+    west_en_m: [-39.0, -45.8]
+    deck_width_m: 3.0
+    clear_span_m: 4.8
+    deck_top_z_m: 2.82
+    parapet_height_m: 0.42
+    steps_per_side: 10
+  niujia_bridge:
+    name: 寿安桥
+    source: osm/way/801547014
+    east_en_m: [-42.6, 47.4]
+    west_en_m: [-53.2, 44.6]
+    deck_width_m: 3.4
+    clear_span_m: 5.0
+    deck_top_z_m: 2.75
+    parapet_height_m: 0.45
+    steps_per_side: 9
+  yuan_bridge:
+    name: 苑桥
+    source: osm/way/801546984
+    east_en_m: [-9.8, -143.5]
+    west_en_m: [-24.9, -149.4]
+    width_m: 16.5
+    deck_top_z_m: 1.55
+  zhenda_bridge:
+    name: 真大桥
+    source: osm/way/801546986
+    north_en_m: [-4.7, -148.0]
+    south_en_m: [2.8, -165.5]
+    width_m: 5.6
+    deck_top_z_m: 1.95
+  pingjiang_entrance:
+    name: 平江历史街区南入口
+    # Positioned cleanly north of Ganjiang East Rd westbound curb (N > -133) on the pedestrian entrance plaza!
+    arch_center_en_m: [-9.2, -131.8]
+    arch_bearing_deg: 340.0
+    pavilion_center_en_m: [3.2, -124.8]
+    pavilion_bearing_deg: 340.0
+
+cameras:
+  - id: A
+    kind: landmark
+    # Along Pingjiang Rd riverside flagstone promenade (~24m north of reference start 31.31157,120.63061)
+    # framing Pingjiang River & pillow-water houses on left, Pingjiang Rd shopfronts on right, and Sipo Bridge dead-ahead.
+    position_en_m: [-23.0, -77.5, 1.35]
+    height_above_surface_m: 1.60
+    bearing_deg: 345.0
+    pitch_deg: 0.5
+    hfov_deg: 68.0
+    focus_id: sipo_bridge
+    description: Pingjiang Road pedestrian lane looking NNW toward Sipo Bridge (flat stone-slab bridge with side steps) spanning Pingjiang River on left into Jianxin Alley, framed by pillow-water houses on left and continuous Jiangnan shopfronts on right.
+
+  - id: B
+    kind: road
+    # On Ganjiang East Rd westbound approaching Pingjiang Rd south entrance & Yuan Bridge
+    position_en_m: [46.0, -122.8, 1.45]
+    height_above_surface_m: 1.60
+    bearing_deg: 251.5
+    pitch_deg: 0.5
+    hfov_deg: 78.0
+    focus_id: yuan_bridge
+    description: Vehicle-perspective view westbound along Ganjiang East Road showing Ganjiang River median on left, Yuan Bridge crossing Pingjiang River ahead, and Pingjiang Road south entrance archway & stele pavilion on right.
+
+  - id: C
+    kind: detail
+    # Close-up at east-bank quay just south of Sipo Bridge looking WNW across narrow canal
+    position_en_m: [-25.0, -57.5, 1.35]
+    height_above_surface_m: 1.55
+    bearing_deg: 306.0
+    pitch_deg: -2.5
+    hfov_deg: 74.0
+    focus_id: sipo_bridge
+    description: Close-up from stone quay looking WNW across Pingjiang River at waterside stepped gable wall, dark wooden lattice windows, weathered stone water-steps entering canal, Sipo Bridge stone abutment/slabs on right, and canal reflections.
+
+references:
+  - name: OSM Pingjiang Road
+    url: https://www.openstreetmap.org/way/829919731
+  - name: OSM Jianxin Alley / Sipo Bridge crossing
+    url: https://www.openstreetmap.org/way/838526098
+  - name: OSM Yuan Bridge on Ganjiang East Road
+    url: https://www.openstreetmap.org/way/801546984
+  - name: Suzhou Local Chronicles — Old Bridges on Pingjiang River (83 Yuan Bridge, 84 Sipo Bridge)
+    url: https://dfzb.suzhou.gov.cn/dfzb/szdq/201811/93f014f81a794a7292a8b29a427149d0.shtml
+  - name: Suzhou Water Authority — Pingjiang Road Water-Street Heritage
+    url: https://water.suzhou.gov.cn/slj/gsq/202512/f62cb034b64749a780f78ca7a50f824a.shtml

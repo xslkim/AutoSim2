@@ -1,0 +1,58 @@
+# Both local GS and remote BL use this shared comparison preset, before proprietary enhancements.
+schema: citygen.sipo_comparison.v1
+source: configs/cities/suzhou_gusu_pingjiang.yaml
+seed: 108
+sample:
+  east_range_m: [-58, -8]
+  north_range_m: [-85, -25]
+  background_extension_m: 60
+  anchors: [sipo_bridge, pingjiang_river, pingjiang_road, jianxin_alley]
+  reference_ids: [55870178, 144986638, 31690103, 31690114, 60631504, 60613554, 60631496]
+# The original ENU anchors are visual approximations. Keep their XY values.
+landmark_override:
+  sipo_bridge:
+    east_en_m: [-27.6, -43.1]
+    west_en_m: [-39.0, -45.8]
+    deck_width_m: 2.5
+    clear_span_m: 4.2
+    deck_top_z_m: 2.82
+    parapet_height_m: 0.42
+    steps_east: 10
+    steps_west: 9
+    source: https://dfzb.suzhou.gov.cn/dfzb/szdq/201811/93f014f81a794a7292a8b29a427149d0.shtml
+views:
+  A: {inherit: A}
+  C: {inherit: C}
+  shift:
+    inherit: A
+    position_en_m: [-21.0, -77.5, 1.35]
+    description: "Translate A exactly two metres east, keep its orientation and eye height."
+lighting:
+  daylight: clear
+  sun_azimuth_deg: 181
+  sun_elevation_deg: 50
+  sun_intensity_lux: 8.2
+  sun_color_rgb: [1, 0.94, 0.86]
+  sky_intensity: 2.4125
+  sky: sky_atmosphere
+  extra_fill_lights: false
+  exposure_method: basic
+  min_ev100: 1
+  max_ev100: 1
+  exposure_bias: 0.29
+  saturation: 0.94
+  bloom: 0.12
+  fog: false
+render:
+  engine_target: "UE 5.9"
+  raw_px: [3840, 2160]
+  output_px: [1920, 1080]
+  supersample_filter: Lanczos
+  frame_checks: [64, 96, 128]
+  image_format: PNG
+  basis_probe:
+    origin_enu_m: [0, 0, 0]
+    east_marker_enu_m: [2, 0, 0]
+    north_marker_enu_m: [0, 3, 0]
+    up_marker_enu_m: [0, 0, 1]
+    target_ue_cm: [[0, 0, 0], [200, 0, 0], [0, -300, 0], [0, 0, 100]]

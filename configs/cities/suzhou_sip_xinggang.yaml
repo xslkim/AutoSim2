@@ -1,0 +1,125 @@
+city_id: suzhou
+tile_id: sip_xinggang_01
+level_name: Suzhou_SIP_01
+origin_wgs84:
+  lat: 31.31800
+  lon: 120.67500
+size_m: [600, 600]
+seed: 42
+style: sip_day
+
+lighting:
+  # Late-morning ESE sun: rakes across Gate of the Orient East & South facades,
+  # sculpts deep arch-portal reveal shadows, and cross-lights Suzhou Center canopy ribs.
+  sun_azimuth_deg: 118.0
+  sun_elevation_deg: 36.0
+  sun_intensity: 10.2
+  sun_color_rgb: [1.0, 0.97, 0.92]
+  sky_intensity: 1.65
+  sky_tint_rgb: [0.82, 0.91, 1.0]
+  fog_density: 0.0018
+  fog_height_falloff: 0.24
+  fog_color_rgb: [0.74, 0.84, 0.96]
+  exposure_bias: 0.35
+  gray_exposure_bias: 0.30
+  saturation: 1.08
+
+roads:
+  - id: xinggang_street_surface
+    # Real OSM surface Xinggang Street centerline (underground tunnels way/473985226 & 522117178 omitted)
+    path_en_m:
+      - [74.0, -420.0]
+      - [82.0, -322.0]
+      - [88.0, -288.0]
+      - [96.0, -215.0]
+      - [100.0, -185.0]
+      - [106.0, -90.0]
+      - [108.0, -10.0]
+      - [104.0, 55.0]
+      - [90.0, 140.0]
+      - [66.0, 235.0]
+      - [36.0, 310.0]
+      - [-8.0, 395.0]
+    profile: divided_boulevard
+    width_m: 30.0
+    median_width_m: 4.2
+    source: osm/way/539348179+539348180+935142612
+  - id: suhui_road
+    path_en_m:
+      - [-340.0, -218.0]
+      - [-120.0, -258.0]
+      - [82.0, -322.0]
+      - [255.0, -350.0]
+    profile: urban_arterial
+    width_m: 22.0
+    source: osm/way/466930064
+  - id: xingzhou_street
+    path_en_m:
+      - [-90.0, -135.0]
+      - [100.0, -190.0]
+      - [270.0, -242.0]
+    profile: urban_arterial
+    width_m: 16.0
+    source: osm/way/112279672+539348187
+
+landmarks:
+  - id: gate_of_the_orient
+    asset: gate_of_the_orient_twin_arch
+    center_en_m: [-25.0, 101.0]
+    axis_bearing_deg: 348.5
+    total_height_m: 301.8
+    portal_height_m: 228.0
+    portal_span_m: 67.0
+    base_span_m: 176.0
+    base_depth_ew_m: 54.0
+    source: osm/way/933819302+933819303+933819304+933819305
+  - id: suzhou_center_wings
+    asset: suzhou_center_mall_and_wings_canopy
+    center_en_m: [-145.0, 65.0]
+    podium_height_m: 19.5
+    canopy_min_z_m: 13.5
+    canopy_max_z_m: 31.0
+    source: osm/way/480395603+540697972
+
+cameras:
+  - id: A
+    kind: landmark
+    position_en_m: [262.5, 161.9, 0.55]
+    height_above_surface_m: 1.6
+    bearing_deg: 258.0
+    pitch_deg: 23.0
+    hfov_deg: 90.0
+    focus_id: gate_of_the_orient
+    description: Hero view from Jinji Lake east boardwalk (31.31946, 120.67776) looking WSW (258 deg) framing complete Gate of the Orient twin legs, open central arch portal, crown cap, foreground plaza, Xinggang St, and flanking Suzhou Center podiums.
+  - id: B
+    kind: road
+    position_en_m: [113.0, -102.0, 0.05]
+    height_above_surface_m: 1.6
+    bearing_deg: 357.0
+    pitch_deg: 11.0
+    hfov_deg: 84.0
+    focus_id: gate_of_the_orient
+    description: Driver road perspective northbound on Xinggang Street looking north (357 deg) past Suzhou Center south towers, framing wide 6-lane boulevard, landscaped median, overhead sign gantry, and Gate of the Orient rising prominently front-left.
+  - id: C
+    kind: detail
+    position_en_m: [-92.0, -56.0, 0.12]
+    height_above_surface_m: 1.6
+    bearing_deg: 352.0
+    pitch_deg: 16.0
+    hfov_deg: 86.0
+    focus_id: suzhou_center_wings
+    description: Sunlit Suzhou Center entrance plaza perspective framing the exterior 3/4 profile of the swooping ribbed glass Wings of the Future canopy, tree-columns, and glazed commercial podiums on the left/center contrasting with Gate of the Orient rising vertically on the right/behind.
+
+references:
+  - name: OSM Gate of the Orient outer contour
+    url: https://www.openstreetmap.org/way/933819302
+  - name: OSM Gate of the Orient upper bridge connector
+    url: https://www.openstreetmap.org/way/933819303
+  - name: OSM Suzhou Center Mall
+    url: https://www.openstreetmap.org/way/480395603
+  - name: OSM Suzhou Center Wings of the Future canopy roof
+    url: https://www.openstreetmap.org/way/540697972
+  - name: Jinji Lake Landmark Introduction
+    url: https://jinjilake.sipac.gov.cn/zuixinzixun_article-342-4241.html
+  - name: Gate of the Orient Wikimedia Commons
+    url: https://commons.wikimedia.org/wiki/Category:Gate_of_the_Orient
