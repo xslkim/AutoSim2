@@ -1,0 +1,269 @@
+"""
+Clean-Room OSM Urban Fabric (`MID` Tier) & Outer Beijing Horizon Skyline (`SITE` Tier)
+for AutoSim2 Beijing Guomao CBD.
+
+Synthesizes all ~1,400 non-overlapping OSM buildings around Guomao CBD with realistic
+Beijing office curtain walls, commercial podiums, residential towers with south balconies,
+rooftop mechanical penthouses/cooling equipment, and a 360-degree outer horizon massing ring.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+import re
+from types import SimpleNamespace
+from typing import Any, Dict, List, Tuple
+
+import numpy as np
+import shapely
+from shapely.geometry import Polygon
+from shapely.geometry.polygon import orient
+
+from ir_model import DistrictIR, TransformScope
+from siteplan_osm import GuomaoSitePlan, HD_BOX
+
+
+def create_urban_palette(ir: DistrictIR) -> SimpleNamespace:
+    plaster_cols = ["#c5bcb0", "#b8afa2", "#cfc7ba", "#b49c88", "#c2b6a3", "#a89f94"]
+    stone_cols = ["#b9b6ae", "#9e9c96", "#c8c2b6", "#888a8c", "#aca69b"]
+    glass_cols = ["#3f5668", "#4c677a", "#354654", "#546e7a", "#3d4e57"]
+    return SimpleNamespace(
+        plaster=[ir.mat(f"街坊·住宅涂料_{i}", c, kind="plaster", rough=0.72, tile_m=3.0) for i, c in enumerate(plaster_cols)],
+        brick=[ir.mat(f"街坊·砖墙_{i}", c, kind="brick", rough=0.76, tile_m=2.8) for i, c in enumerate(["#9e6b56", "#8c5948", "#8f7a68"])],
+        stone=[ir.mat(f"街坊·公建石材_{i}", c, kind="stone", rough=0.55, tile_m=2.6) for i, c in enumerate(stone_cols)],
+        glass=[ir.mat(f"街坊·建筑窗玻_{i}", c, kind="curtain_glass", rough=0.10, metal=0.34) for i, c in enumerate(glass_cols)],
+        frame_light=ir.mat("街坊·浅灰铝框", "#cfd2d0", kind="metal", rough=0.36, metal=0.52),
+        frame_dark=ir.mat("街坊·深灰窗框", "#3c4044", kind="metal", rough=0.40, metal=0.56),
+        roof_conc=ir.mat("街坊·平屋面防水层", "#737572", kind="roof", rough=0.82, tile_m=5.0),
+        trim_dark=ir.mat("街坊·女儿墙压顶", "#56585a", kind="concrete", rough=0.68, tile_m=2.5),
+        mech_metal=ir.mat("街坊·屋顶机电金属", "#94989a", kind="metal", rough=0.46, metal=0.55),
+        shop_glow=ir.mat("街坊·底商暖光橱窗", "#ffdfa8", kind="crown_glow", rough=0.18, emit=2.8),
+        distant=[
+            ir.mat(f"远景·北京城市体块_{i}", c, kind="distant_city", rough=0.68, metal=0.08, pitch=3.2, floor_h=3.6)
+            for i, c in enumerate(["#8d9196", "#9a958d", "#7f868d", "#a6a197", "#747b82", "#938a80"])
+        ],
+    )
+
+
+def _register_building_prop_prototypes(ir: DistrictIR, m: SimpleNamespace) -> None:
+    ir.category = "04_Prototypes"
+    ac = ir.batch("建筑外机原型_ACUnit", proto_id="bldg_ac_unit")
+    ac.box((0, -0.20, 0), (0.86, 0.36, 0.58), m.frame_light)
+    ac.cylinder((-0.10, -0.38, 0), (-0.10, -0.40, 0), 0.21, m.frame_dark, segments=12)
+
+    rv = ir.batch("屋面冷却风机原型_RoofCooler", proto_id="bldg_roof_cooler")
+    rv.box((0, 0, 0.55), (1.85, 1.85, 1.10), m.mech_metal)
+    rv.cylinder((0, 0, 1.10), (0, 0, 1.32), 0.68, m.frame_dark, segments=14)
+
+
+def _parse_osm_height(w: Dict[str, Any], poly: Polygon, rng: random.Random) -> Tuple[float, int, bool]:
+    tags = w.get("tags", {})
+    btype = tags.get("building", "yes")
+    name = tags.get("name", "")
+    cx, cy = poly.centroid.x, poly.centroid.y
+    in_cbd_core = -620.0 < cx < 650.0 and -650.0 < cy < 680.0
+
+    is_office = (
+        btype in ("office", "commercial", "hotel", "retail", "public", "civic")
+        or any(k in name for k in ("大厦", "中心", "国际", "金融", "广场", "饭店", "酒店", "银行", "商务", "SOHO", "总部", "商城"))
+        or (in_cbd_core and poly.area > 650.0 and btype not in ("apartments", "residential"))
+    )
+    floor_h = 4.05 if is_office else 3.05
+
+    def _num(key: str) -> float:
+        m_num = re.search(r"[0-9]+(?:\.[0-9]+)?", str(tags.get(key, "")))
+        return float(m_num.group(0)) if m_num else 0.0
+
+    h_val = _num("height")
+    lv_val = _num("building:levels")
+    if 3.0 <= h_val <= 360.0:
+        n_lv = max(1, int(round(lv_val if lv_val >= 1 else h_val / floor_h)))
+        return h_val, n_lv, is_office
+    if lv_val >= 1.0:
+        n_lv = int(round(lv_val))
+        return max(3.5, n_lv * floor_h), n_lv, is_office
+
+    # Realistic Beijing CBD & Chaoyang neighborhood height distribution when untagged
+    area = poly.area
+    if area < 65.0 or btype in ("shed", "garage", "roof", "service", "kiosk"):
+        n_lv = 1
+    elif area < 220.0:
+        n_lv = rng.choice([2, 3, 4])
+    elif is_office:
+        if in_cbd_core and area > 950.0:
+            n_lv = rng.choice([16, 22, 26, 30, 34])
+        elif area > 850.0:
+            n_lv = rng.choice([10, 14, 18, 22])
+        else:
+            n_lv = rng.choice([6, 8, 11])
+    else:
+        # Chaoyang residential compounds (6-floor walkups & 18-26 floor high-rise apartments)
+        n_lv = rng.choice([14, 18, 22, 24]) if area > 720.0 else rng.choice([6, 6, 6, 7, 11])
+    return n_lv * floor_h, n_lv, is_office
+
+
+def _build_detailed_building(
+    ir: DistrictIR,
+    scope: TransformScope,
+    w: Dict[str, Any],
+    raw_poly: Polygon,
+    m: SimpleNamespace,
+    detail_tier: int,
+) -> None:
+    wid = int(w.get("id", 1))
+    rng = random.Random(wid)
+    poly = raw_poly.simplify(0.15 if detail_tier >= 2 else 0.35, preserve_topology=True)
+    if not isinstance(poly, Polygon) or poly.area < 12.0:
+        return
+
+    h, n_lv, is_office = _parse_osm_height(w, poly, rng)
+    wall_mat = rng.choice(m.stone) if is_office else rng.choice(m.plaster if wid % 5 != 0 else m.brick)
+    glass_mat = rng.choice(m.glass)
+    frame_mat = m.frame_dark if is_office else m.frame_light
+
+    # Main solid building mass + flat waterproof roof + parapet rim
+    scope.extrude_shapely(poly, -0.05, h, wall_mat=wall_mat, top_mat=m.roof_conc, seed_val=rng.random())
+    parapet_ring = poly.difference(poly.buffer(-0.45))
+    if not parapet_ring.is_empty:
+        scope.extrude_shapely(parapet_ring, h, h + 0.85, wall_mat=m.trim_dark, top_mat=m.trim_dark)
+
+    # Rooftop mechanical penthouse & cooling units
+    mrr = list(poly.minimum_rotated_rectangle.exterior.coords)
+    e0, e1, e2 = mrr[0], mrr[1], mrr[2]
+    d01 = math.hypot(e1[0] - e0[0], e1[1] - e0[1])
+    d12 = math.hypot(e2[0] - e1[0], e2[1] - e1[1])
+    if d01 < d12:
+        d01, d12 = d12, d01
+        e0, e1 = mrr[1], mrr[2]
+    b_yaw = math.atan2(e1[1] - e0[1], e1[0] - e0[0])
+    rep = poly.representative_point()
+    if poly.area > 240.0 and min(d01, d12) > 9.0:
+        pw = min(9.5, d01 * 0.30)
+        pd = min(6.2, d12 * 0.34)
+        ph = 3.4 if is_office else 2.7
+        roof_loc = scope.child((rep.x, rep.y, h), b_yaw)
+        roof_loc.box((0, 0, ph * 0.5), (pw, pd, ph), wall_mat)
+        roof_loc.box((0, 0, ph + 0.12), (pw + 0.35, pd + 0.35, 0.24), m.trim_dark)
+        if detail_tier >= 2 and is_office:
+            for ox in (-pw * 0.75, pw * 0.75):
+                wx, wy, wz = roof_loc.to_world((ox, 0.0, 0.02))
+                if shapely.contains_xy(poly.buffer(-1.8), wx, wy):
+                    ir.add_instance("bldg_roof_cooler", (wx, wy, wz), b_yaw, rng.uniform(0.9, 1.35))
+
+    if detail_tier == 0:
+        return
+
+    # Architectural facade fenestration along exterior walls
+    oriented = orient(poly, sign=1.0)
+    coords = list(oriented.exterior.coords)
+    tier_h = h / max(1, n_lv)
+    bay_pitch = 2.85 if is_office else 3.35
+
+    for (x0, y0), (x1, y1) in zip(coords, coords[1:]):
+        seg_len = math.hypot(x1 - x0, y1 - y0)
+        if seg_len < 3.2:
+            continue
+        ang = math.atan2(y1 - y0, x1 - x0)
+        # For CCW polygon, outward normal points toward -Y in local edge frame (x along edge, -y outward)
+        edge = scope.child((x0, y0, 0.0), ang)
+        n_bays = max(1, int(round((seg_len - 0.8) / bay_pitch)))
+        step = (seg_len - 0.8) / n_bays
+
+        if is_office and h >= 28.0:
+            # Curtain-wall glass band per floor with vertical mullions so panel_seed varies every window!
+            win_h = tier_h * 0.74
+            for fl in range(n_lv):
+                z_bot = fl * tier_h + 0.45
+                z_top = z_bot + (tier_h * 0.82 if fl == 0 else win_h)
+                fmat_use = m.shop_glow if (fl == 0 and detail_tier >= 2 and rng.random() < 0.25) else glass_mat
+                for k in range(n_bays):
+                    xa = 0.45 + k * step + 0.08
+                    xb = 0.45 + (k + 1) * step - 0.08
+                    if xb > xa:
+                        edge.quad((xa, -0.06, z_bot), (xb, -0.06, z_bot), (xb, -0.06, z_top), (xa, -0.06, z_top), fmat_use, seed_val=rng.random())
+            if detail_tier >= 2:
+                for k in range(n_bays + 1):
+                    xm = 0.45 + k * step
+                    edge.box((xm, -0.10, h * 0.5), (0.14, 0.16, h), frame_mat)
+        else:
+            # Residential / Low-rise punched windows + south balconies & AC units
+            is_south = math.sin(ang + math.pi * 0.5) < -0.55 or math.cos(ang) > 0.65
+            ww = min(step * 0.62, 2.1)
+            wh = min(tier_h * 0.56, 1.75)
+            for fl in range(n_lv):
+                zc = (fl + 0.55) * tier_h
+                for k in range(n_bays):
+                    xc = 0.40 + (k + 0.5) * step
+                    if fl == 0 and detail_tier >= 2 and seg_len > 14.0 and k % 3 == 1 and rng.random() < 0.35:
+                        # Ground-floor shopfront or residential lobby glass door
+                        edge.quad((xc - step * 0.42, -0.07, 0.15), (xc + step * 0.42, -0.07, 0.15), (xc + step * 0.42, -0.07, 2.55), (xc - step * 0.42, -0.07, 2.55), glass_mat, seed_val=rng.random())
+                        continue
+                    edge.quad((xc - ww * 0.5, -0.05, zc - wh * 0.5), (xc + ww * 0.5, -0.05, zc - wh * 0.5), (xc + ww * 0.5, -0.05, zc + wh * 0.5), (xc - ww * 0.5, -0.05, zc + wh * 0.5), glass_mat, seed_val=rng.random())
+                    if detail_tier >= 2:
+                        if is_south and fl >= 1 and n_lv >= 5 and k % 3 == 1:
+                            edge.box((xc, -0.42, zc - wh * 0.5 + 0.42), (step * 0.88, 0.78, 0.96), wall_mat)
+                            edge.box((xc, -0.44, zc + 0.42), (step * 0.86, 0.74, 1.25), glass_mat, seed_val=rng.random())
+                        elif fl >= 1 and rng.random() < 0.16:
+                            wx, wy, wz = edge.to_world((xc + ww * 0.5 + 0.42, -0.04, zc - 0.35))
+                            ir.add_instance("bldg_ac_unit", (wx, wy, wz), ang, 0.92)
+
+
+def build_osm_urban_and_skyline(ir: DistrictIR, sp: GuomaoSitePlan) -> None:
+    m = create_urban_palette(ir)
+    _register_building_prop_prototypes(ir, m)
+
+    ir.category = "06_MID_Urban_Blocks"
+    # Partition into spatial quadrant batches for fast culling & modular UE5 FBX export
+    quad_batches: Dict[str, TransformScope] = {
+        "NW": ir.batch("街坊建筑群_西北象限_UrbanNW"),
+        "NE": ir.batch("街坊建筑群_东北象限_UrbanNE"),
+        "SW": ir.batch("街坊建筑群_西南象限_UrbanSW"),
+        "SE": ir.batch("街坊建筑群_东南象限_UrbanSE"),
+        "OUTER": ir.batch("街坊建筑群_外围中景_UrbanOuter"),
+    }
+
+    built_count = 0
+    for w, poly in sp.osm_buildings:
+        cx, cy = poly.centroid.x, poly.centroid.y
+        dist_core = max(abs(cx), abs(cy))
+        if HD_BOX.contains(poly.centroid):
+            detail = 2
+            qkey = ("N" if cy >= 0 else "S") + ("E" if cx >= 0 else "W")
+        elif dist_core < 1080.0:
+            detail = 1
+            qkey = ("N" if cy >= 0 else "S") + ("E" if cx >= 0 else "W")
+        else:
+            detail = 0
+            qkey = "OUTER"
+        _build_detailed_building(ir, quad_batches[qkey], w, poly, m, detail_tier=detail)
+        built_count += 1
+
+    # Outer Beijing Horizon Skyline Ring (1,520 m .. 3,050 m) so 4K aerial views have an unbroken metropolitan horizon!
+    ir.category = "07_SITE_Distant_Skyline"
+    sky = ir.batch("北京远景城市天际线_HorizonSkyline")
+    rng = random.Random(202699)
+    sky_count = 0
+    for gx in np.arange(-2950.0, 2960.0, 115.0):
+        for gy in np.arange(-2750.0, 2760.0, 115.0):
+            if -1460.0 < gx < 1460.0 and -1360.0 < gy < 1400.0:
+                continue
+            # Leave corridor gaps for East 3rd Ring Road & Chang'an/Jianguo Ave extensions
+            if abs(gx - (-75.0)) < 45.0 or abs(gy - (-380.0)) < 45.0:
+                continue
+            n_sub = rng.choice([1, 2])
+            for _ in range(n_sub):
+                bx = gx + rng.uniform(-34.0, 34.0)
+                by = gy + rng.uniform(-34.0, 34.0)
+                r_dist = math.hypot(bx, by)
+                bw = rng.uniform(26.0, 58.0)
+                bd = rng.uniform(22.0, 48.0)
+                # Higher density clusters along West (Chaoyangmen/Dongdan), North (Sanlitun/Liangmaqiao) & East (Dawanglu)
+                tall_chance = 0.28 if (by > -500 and bx < 1800) else 0.14
+                bh = rng.uniform(75.0, 168.0) if rng.random() < tall_chance else rng.uniform(24.0, 66.0)
+                dmat = rng.choice(m.distant)
+                sky.box((bx, by, bh * 0.5), (bw, bd, bh), dmat, local_yaw=0.0, seed_val=rng.random())
+                sky_count += 1
+
+    ir.stats["osm_buildings_built"] = built_count
+    ir.stats["horizon_blocks_built"] = sky_count

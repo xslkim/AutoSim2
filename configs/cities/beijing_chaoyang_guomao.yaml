@@ -1,0 +1,122 @@
+city_id: beijing
+tile_id: chaoyang_guomao_cbd_01
+level_name: Guomao_CBD
+origin_wgs84:
+  lat: 39.9105
+  lon: 116.4565
+tiers_m:
+  hd_box: [-650.0, -760.0, 650.0, 740.0]
+  mid_box: [-1450.0, -1350.0, 1450.0, 1380.0]
+  site_box: [-3100.0, -2900.0, 3100.0, 2900.0]
+seed: 2026
+
+lighting_presets:
+  golden_afternoon:
+    sun_azimuth_deg: 242.0
+    sun_elevation_deg: 19.5
+    sun_intensity_ue_lux: 11.5
+    sun_color_rgb: [1.0, 0.91, 0.79]
+    sky_intensity: 1.35
+    haze_density: 0.00032
+    exposure_ev_offset: -0.25
+  dusk_twilight:
+    sun_azimuth_deg: 258.0
+    sun_elevation_deg: 3.2
+    sun_intensity_ue_lux: 3.4
+    sun_color_rgb: [1.0, 0.66, 0.42]
+    sky_intensity: 0.85
+    haze_density: 0.00046
+    exposure_ev_offset: 0.65
+
+landmarks:
+  - id: citic_tower_china_zun
+    name_zh: 中信大厦（中国尊）
+    center_en_m: [319.0, 111.1]
+    height_m: 528.0
+    base_width_m: 78.0
+    waist_width_m: 54.0
+    waist_z_m: 382.0
+    top_width_m: 69.0
+    osm_ref: way/599547918
+  - id: cctv_headquarters
+    name_zh: 中央广播电视总台总部大楼
+    center_en_m: [125.2, 367.8]
+    height_m: 234.0
+    overhang_z_m: 161.5
+    podium_height_m: 46.5
+    osm_ref: relation/7820447
+  - id: tvcc_tower
+    name_zh: 央视电视文化中心
+    center_en_m: [85.5, 586.0]
+    height_m: 159.0
+    osm_ref: way/116944495
+  - id: cwtc_tower_3a
+    name_zh: 国贸三期A座
+    center_en_m: [-353.0, 52.8]
+    height_m: 330.0
+    osm_ref: way/116944490
+  - id: cwtc_tower_3b
+    name_zh: 国贸三期B座
+    center_en_m: [-164.5, 113.3]
+    height_m: 296.0
+    osm_ref: way/916885302
+  - id: beijing_yintai_centre
+    name_zh: 北京银泰中心
+    center_en_m: [-295.4, -479.2]
+    main_height_m: 250.0
+    wing_height_m: 186.0
+    osm_ref: way/916885301
+  - id: samsung_tower
+    name_zh: 三星大厦
+    center_en_m: [167.4, 38.0]
+    height_m: 260.0
+    osm_ref: way/764434414
+  - id: sunshine_financial_center
+    name_zh: 阳光金融中心（众秀大厦）
+    center_en_m: [165.1, 120.9]
+    height_m: 228.0
+    osm_ref: way/764434416
+  - id: cp_center_twins
+    name_zh: 正大中心双塔
+    north_en_m: [460.2, 120.7]
+    south_en_m: [459.2, 38.0]
+    height_m: 238.0
+    osm_ref: way/599547915
+
+cameras:
+  - id: CAM_01_Overview
+    name: 国贸CBD全景鸟瞰（央视·中国尊·国贸三期·银泰·国贸桥）
+    eye_en_m: [-645.0, -790.0, 310.0]
+    target_en_m: [125.0, 85.0, 145.0]
+    focal_mm: 23.0
+    frame: 1
+  - id: CAM_02_3rdRing_CCTV_Zun
+    name: 东三环跨线桥西望（对标实景03：高架桥·央视大裤衩·三星·中国尊全貌）
+    eye_en_m: [-198.0, 178.0, 15.5]
+    target_en_m: [195.0, 182.0, 205.0]
+    focal_mm: 16.0
+    frame: 1
+  - id: CAM_03_GuomaoBridge_Intersection
+    name: 国贸桥三层互通立交与指路龙门架（匝道车流·京式护栏·国贸三期与央视）
+    eye_en_m: [128.0, -432.0, 15.5]
+    target_en_m: [-165.0, -140.0, 78.0]
+    focal_mm: 21.0
+    frame: 1
+  - id: CAM_04_CBDPark_Canyon
+    name: CBD中央绿地镜面水景仰视中国尊与央视悬挑（中轴广场·倒影水池）
+    eye_en_m: [304.0, -282.0, 2.5]
+    target_en_m: [255.0, 150.0, 212.0]
+    focal_mm: 14.5
+    frame: 1
+  - id: CAM_05_ChangAn_Yintai
+    name: 建国门外大街西望银泰中心中国红灯笼顶与建外SOHO白塔群
+    eye_en_m: [72.0, -366.0, 9.8]
+    target_en_m: [-315.0, -512.0, 118.0]
+    focal_mm: 27.0
+    frame: 1
+  - id: CAM_06_Dusk_GoldenSkyline
+    name: 华灯初上·国贸黄昏亮灯天际线（中国尊礼花顶·央视透光·银泰红灯笼·立交车流）
+    eye_en_m: [-575.0, -670.0, 225.0]
+    target_en_m: [135.0, 95.0, 155.0]
+    focal_mm: 24.0
+    frame: 120
