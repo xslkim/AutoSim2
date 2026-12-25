@@ -663,31 +663,52 @@ def setup_daylight_and_atmosphere(scene: bpy.types.Scene, light_coll: bpy.types.
     light_coll.objects.link(h_obj)
 
 
-def write_360_viewer_html(out_html: Path, pano_filename: str) -> None:
+def write_360_viewer_html(out_html: Path, pano_path: Path) -> None:
+    import base64
+    b64_data = base64.b64encode(pano_path.read_bytes()).decode("ascii")
+    data_uri = f"data:image/jpeg;base64,{b64_data}"
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>北京国贸 CBD · 360° 程序化全景漫游 (AutoSim2 Route A)</title>
 <style>
-  html, body {{ margin: 0; height: 100%; overflow: hidden; background: #0b0e14; font-family: system-ui, sans-serif; }}
-  #hud {{ position: fixed; top: 16px; left: 16px; z-index: 10; color: #f3f5f8; background: rgba(12,16,24,0.72);
-          padding: 12px 18px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); backdrop-filter: blur(8px); }}
-  #hud h1 {{ margin: 0 0 4px; font-size: 16px; }}
-  #hud p {{ margin: 0; font-size: 12px; opacity: 0.8; }}
-  canvas {{ display: block; width: 100%; height: 100%; cursor: grab; }}
+  html, body {{ margin: 0; height: 100%; overflow: hidden; background: #0b0e14; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; user-select: none; }}
+  #hud {{ position: fixed; top: 16px; left: 16px; z-index: 10; color: #f3f5f8; background: rgba(12,16,24,0.78);
+          padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.16); backdrop-filter: blur(10px); max-width: 560px; }}
+  #hud h1 {{ margin: 0 0 6px; font-size: 16px; font-weight: 600; }}
+  #hud p {{ margin: 0 0 10px; font-size: 12.5px; opacity: 0.85; }}
+  .btns {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+  .btns button {{ background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+                  border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; transition: background 0.15s; }}
+  .btns button:hover {{ background: rgba(56,139,253,0.45); border-color: rgba(120,180,255,0.7); }}
+  #status {{ position: fixed; bottom: 16px; right: 16px; z-index: 10; color: #cbd5e1; background: rgba(12,16,24,0.72);
+             padding: 6px 12px; border-radius: 8px; font-size: 12px; border: 1px solid rgba(255,255,255,0.12); }}
+  canvas {{ display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }}
   canvas:active {{ cursor: grabbing; }}
 </style>
 </head>
 <body>
 <div id="hud">
-  <h1>北京国贸 CBD · 360° 全景漫游（央视总部 · 中国尊 · 国贸三期 · 银泰中心 · 国贸桥）</h1>
-  <p>拖拽旋转视角 · 滚轮缩放焦距 · 纯 Python + Blender Cycles 程序化生成</p>
+  <h1>北京国贸 CBD · 360° 全景漫游（单文件离线直开版）</h1>
+  <p>左键拖拽环视 · 滚轮缩放视角 · 点击下方按钮快速转向核心地标：</p>
+  <div class="btns">
+    <button onclick="lookAt(-0.42, 0.12)">央视总部（大裤衩）</button>
+    <button onclick="lookAt(-1.26, 0.24)">中信大厦（528m 中国尊）</button>
+    <button onclick="lookAt(1.48, 0.16)">国贸三期双塔 &amp; 国贸商城</button>
+    <button onclick="lookAt(2.58, 0.06)">北京银泰中心 &amp; 国贸桥</button>
+  </div>
 </div>
+<div id="status">正在解码 4096×2048 全景贴图...</div>
 <canvas id="c"></canvas>
 <script>
 const canvas = document.getElementById('c');
-const gl = canvas.getContext('webgl');
+const statusEl = document.getElementById('status');
+const gl = canvas.getContext('webgl', {{ antialias: true }}) || canvas.getContext('experimental-webgl');
+if (!gl) {{
+  statusEl.textContent = '当前浏览器未开启 WebGL 支持';
+}}
 const vs = `attribute vec2 p; varying vec2 uv; void main(){{ uv=p; gl_Position=vec4(p,0.0,1.0); }}`;
 const fs = `precision highp float; varying vec2 uv; uniform sampler2D tex; uniform float yaw, pitch, fov, aspect;
 void main(){{
@@ -699,46 +720,80 @@ void main(){{
   dir = vec3(dir.x * cy - dir.z * sy, dir.y, dir.x * sy + dir.z * cy);
   float lon = atan(dir.x, -dir.z);
   float lat = asin(clamp(dir.y, -1.0, 1.0));
-  vec2 tc = vec2(0.5 + lon / 6.2831853, 0.5 - lat / 3.14159265);
+  vec2 tc = vec2(0.5 + lon / 6.283185307, 0.5 - lat / 3.1415926535);
   gl_FragColor = texture2D(tex, tc);
 }}`;
 function sh(t, s){{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; }}
 const prg = gl.createProgram();
-gl.attachShader(prg, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prg, sh(gl.FRAGMENT_SHADER, fs));
-gl.linkProgram(prg); gl.useProgram(prg);
-const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.attachShader(prg, sh(gl.VERTEX_SHADER, vs));
+gl.attachShader(prg, sh(gl.FRAGMENT_SHADER, fs));
+gl.linkProgram(prg);
+gl.useProgram(prg);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
-const loc = gl.getAttribLocation(prg, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-const tex = gl.createTexture(); const img = new Image();
-let yaw = 0.75, pitch = 0.14, fov = 1.15, drag = false, lx = 0, ly = 0;
+const loc = gl.getAttribLocation(prg, 'p');
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const tex = gl.createTexture();
+const img = new Image();
+let yaw = -0.78, pitch = 0.14, fov = 1.12, drag = false, lx = 0, ly = 0, ready = false;
+
 function draw(){{
-  canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio;
+  if (!ready) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.floor(innerWidth * dpr), h = Math.floor(innerHeight * dpr);
+  if (canvas.width !== w || canvas.height !== h) {{ canvas.width = w; canvas.height = h; }}
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform1f(gl.getUniformLocation(prg,'yaw'), yaw);
   gl.uniform1f(gl.getUniformLocation(prg,'pitch'), pitch);
   gl.uniform1f(gl.getUniformLocation(prg,'fov'), fov);
-  gl.uniform1f(gl.getUniformLocation(prg,'aspect'), canvas.width / canvas.height);
+  gl.uniform1f(gl.getUniformLocation(prg,'aspect'), canvas.width / Math.max(1, canvas.height));
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  const deg = (((-yaw * 180 / Math.PI) % 360) + 360) % 360;
+  statusEl.textContent = `方位角 ${{deg.toFixed(0)}}° · 俯仰 ${{(pitch * 180 / Math.PI).toFixed(0)}}° · 视场 ${{(fov * 180 / Math.PI).toFixed(0)}}°`;
 }}
+
+window.lookAt = function(targetYaw, targetPitch) {{
+  yaw = targetYaw;
+  pitch = targetPitch;
+  draw();
+}};
+
 img.onload = () => {{
   gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  ready = true;
   draw();
 }};
-img.src = 'renders/{pano_filename}';
+img.onerror = () => {{
+  statusEl.textContent = '全景贴图加载失败';
+}};
+img.src = "{data_uri}";
+
 addEventListener('resize', draw);
-canvas.onmousedown = e => {{ drag=true; lx=e.clientX; ly=e.clientY; }};
-addEventListener('mouseup', () => drag=false);
-addEventListener('mousemove', e => {{
-  if(!drag) return;
-  yaw -= (e.clientX - lx) * 0.0035;
-  pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.0035));
-  lx = e.clientX; ly = e.clientY; draw();
+canvas.addEventListener('pointerdown', e => {{ drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); }});
+canvas.addEventListener('pointerup', e => {{ drag = false; }});
+canvas.addEventListener('pointercancel', e => {{ drag = false; }});
+canvas.addEventListener('pointermove', e => {{
+  if (!drag) return;
+  yaw += (e.clientX - lx) * 0.0032;
+  pitch = Math.max(-1.45, Math.min(1.45, pitch + (e.clientY - ly) * 0.0032));
+  lx = e.clientX; ly = e.clientY;
+  draw();
 }});
-canvas.onwheel = e => {{ fov = Math.max(0.45, Math.min(1.85, fov + e.deltaY * 0.001)); draw(); }};
+canvas.addEventListener('wheel', e => {{
+  e.preventDefault();
+  fov = Math.max(0.42, Math.min(1.85, fov + e.deltaY * 0.001));
+  draw();
+}}, {{ passive: false }});
 </script>
 </body>
 </html>
@@ -929,7 +984,7 @@ def main() -> None:
         pano_file = "PANO_360_Guomao.jpg"
         scene.render.filepath = str(RENDERS_DIR / pano_file)
         bpy.ops.render.render(write_still=True)
-        write_360_viewer_html(ROUTE_A_DIR / "viewer_360.html", pano_file)
+        write_360_viewer_html(ROUTE_A_DIR / "viewer_360.html", RENDERS_DIR / pano_file)
         print(f"[Route A] Rendered 360° panorama & viewer_360.html in {time.monotonic() - t_p:.2f}s", flush=True)
 
 
