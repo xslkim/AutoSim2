@@ -263,6 +263,8 @@ def main() -> None:
             shading = "storefront_glass"
         elif kind == "authored_masked":
             shading = "masked_prop"
+        elif kind == "authored_emissive":
+            shading = "emissive_tex"
         elif kind in ("curtain_glass", "clear_glass"):
             shading = "curtain_glass"
         elif kind == "water":

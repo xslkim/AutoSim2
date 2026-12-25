@@ -5,8 +5,8 @@ origin_wgs84:
   lat: 39.9105
   lon: 116.4565
 tiers_m:
-  hd_box: [-650.0, -760.0, 650.0, 740.0]
-  mid_box: [-1450.0, -1350.0, 1450.0, 1380.0]
+  hd_box: [-1120.0, -1020.0, 1150.0, 1280.0]
+  mid_box: [-1650.0, -1450.0, 1680.0, 1480.0]
   site_box: [-3100.0, -2900.0, 3100.0, 2900.0]
 seed: 2026
 
@@ -82,6 +82,26 @@ landmarks:
     south_en_m: [459.2, 38.0]
     height_m: 238.0
     osm_ref: way/599547915
+  - id: the_place_skyscreen
+    name_zh: 世贸天阶（220m梦幻极光LED天幕与欧式商业廊）
+    center_en_m: [-896.0, 517.0]
+    height_m: 26.5
+    osm_ref: way/116944494
+  - id: wanda_plaza_gemdale_cbd
+    name_zh: 北京CBD万达广场与金地中心双塔
+    center_en_m: [766.0, -281.5]
+    height_m: 168.0
+    osm_ref: way/295949274
+  - id: jingguang_center_wfc
+    name_zh: 京广中心（209m弧面蓝塔）与环球金融中心WFC水晶双塔
+    center_en_m: [-178.0, 929.0]
+    height_m: 209.0
+    osm_ref: way/156297781
+  - id: tonghui_river_qingfeng_park
+    name_zh: 通惠河翡翠滨水带与庆丰公园垂柳石栏区
+    center_en_m: [110.0, -868.0]
+    height_m: 0.0
+    osm_ref: way/652409511
 
 cameras:
   - id: CAM_S01_GTA_Drive_3rdRing
@@ -127,13 +147,37 @@ cameras:
     focal_mm: 21.0
     frame: 1
   - id: CAM_S08_Dusk_Neon_Street
-    name: GTA华灯初上·景辉街黄昏霓虹与3D内透底商车流（清玻店铺暖光漫射步道·规整办公亮灯·车流灯河·中国尊亮灯）
+    name: GTA华灯初上·景辉街黄昏霓虹与3D内透底商车流（清玻店铺暖光漫射步道·侧招灯箱·规整办公亮灯·车流灯河·中国尊亮灯）
     eye_en_m: [4.0, -5.5, 1.58]
     target_en_m: [285.0, 38.0, 72.0]
     focal_mm: 25.0
     frame: 120
+  - id: CAM_E01_ThePlace_SkyScreen
+    name: 西北扩展区·世贸天阶220m梦幻极光LED天幕与欧式拱窗商业街（对标街景sv_09：巨型银柱线阵音响·罗马拱窗·观光梯·优衣库与星巴克外摆）
+    eye_en_m: [-986.0, 514.2, 1.72]
+    target_en_m: [-845.0, 518.5, 16.5]
+    focal_mm: 20.0
+    frame: 1
+  - id: CAM_E02_WandaPlaza_JianguoRd
+    name: 东向扩展区·建国路CBD万达广场与金地中心林荫大道（对标街景sv_11与sv_12：蓝天巨幅LED幕墙·大冠幅合抱国槐·铁艺冬青球形黄杨·万达红字门头）
+    eye_en_m: [634.0, -345.2, 1.72]
+    target_en_m: [765.0, -304.0, 22.0]
+    focal_mm: 23.0
+    frame: 1
+  - id: CAM_E03_WFC_Jingguang_Hujialou
+    name: 北向扩展区·环球金融中心WFC斜挑三角水晶门厅与209m京广中心弧面蓝塔（对标街景sv_13与sv_14：白色斜交钢构玻璃棱锥·6座竖向重奢灯箱·电动车排）
+    eye_en_m: [-318.0, 712.2, 1.68]
+    target_en_m: [-242.0, 768.0, 26.0]
+    focal_mm: 22.0
+    frame: 1
+  - id: CAM_E04_TonghuiRiver_Willows
+    name: 南向扩展区·通惠河翡翠河道与庆丰公园垂柳雕花石栏步道（对标街景sv_15：下沉碧水·汉白玉雕花石栏·景观拱桥·春翠垂柳柳帘与球形黄杨）
+    eye_en_m: [72.0, -892.8, 1.82]
+    target_en_m: [195.0, -842.0, 14.5]
+    focal_mm: 23.0
+    frame: 1
   - id: CAM_01_Overview
-    name: 国贸CBD全景鸟瞰（央视·中国尊·国贸三期·银泰·国贸桥）
+    name: 国贸CBD四向扩展全景鸟瞰（央视·中国尊·国贸三期·银泰·万达·京广·通惠河）
     eye_en_m: [-645.0, -790.0, 310.0]
     target_en_m: [125.0, 85.0, 145.0]
     focal_mm: 23.0
@@ -147,18 +191,26 @@ cameras:
 
 panoramas:
   - id: PANO_S1_Jinghui_Street_1m7
-    name: "地面人眼 1.70m · 景辉街商业步道与银杏大道（3D内透咖啡馆/银行 · 中国尊 · 国贸双塔）"
+    name: "地面人眼 1.70m · 景辉街商业步道与银杏大道（真海报内透咖啡馆/银行 · 侧招灯箱 · 中国尊 · 国贸双塔）"
     eye_en_m: [62.0, 4.4, 1.80]
     yaw_deg: 0.0
   - id: PANO_S2_Subway_Guomao_1m7
-    name: "地面人眼 1.70m · 东三环国贸地铁站E1口与大北窑街头（地铁立柱 · 9路双层公交 · 央视大裤衩）"
+    name: "地面人眼 1.70m · 东三环国贸地铁站E1口与大北窑街头（地铁线网图 · 9路双层公交 · 央视大裤衩）"
     eye_en_m: [-100.8, -142.0, 1.85]
     yaw_deg: 35.0
   - id: PANO_S3_CBDPark_Promenade_1m7
-    name: "地面人眼 1.70m · CBD中央绿地林荫水景广场（透光金黄银杏与国槐 · 镜面水池 · 360°摩天楼峡谷）"
+    name: "地面人眼 1.70m · CBD中央绿地林荫水景广场（玄武岩拼花铺装 · 金黄银杏与合抱国槐 · 360°摩天楼峡谷）"
     eye_en_m: [268.5, -195.0, 1.80]
     yaw_deg: 75.0
+  - id: PANO_S4_ThePlace_SkyScreen_1m7
+    name: "地面人眼 1.70m · 世贸天阶220m梦幻极光天幕商业街（抬头仰望极光LED天幕 · 欧式罗马拱窗 · 3D内透旗舰店）"
+    eye_en_m: [-924.0, 517.0, 1.86]
+    yaw_deg: 0.0
+  - id: PANO_S5_TonghuiRiver_Willows_1m7
+    name: "地面人眼 1.70m · 通惠河庆丰公园滨水垂柳步道（汉白玉雕花石栏 · 翡翠河道拱桥 · 垂柳拂水远眺CBD天际线）"
+    eye_en_m: [112.0, -889.0, 1.86]
+    yaw_deg: 45.0
   - id: PANO_A1_Aerial_Overview
-    name: "高空全景 165m · 国贸桥与CBD天际线全局鸟瞰"
+    name: "高空全景 165m · 国贸桥与四向扩展CBD天际线全局鸟瞰"
     eye_en_m: [-35.0, -165.0, 165.0]
     yaw_deg: 45.0

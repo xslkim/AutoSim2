@@ -234,7 +234,7 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
                 ao_mix = nt.nodes.new("ShaderNodeMix")
                 ao_mix.data_type = "RGBA"
                 ao_mix.blend_type = "MULTIPLY"
-                ao_mix.inputs["Factor"].default_value = 0.55
+                ao_mix.inputs["Factor"].default_value = 0.36
                 links.new(color_sock, ao_mix.inputs["A"])
                 links.new(sep_orm.outputs["Red"], ao_mix.inputs["B"])
                 color_sock = ao_mix.outputs["Result"]
@@ -252,8 +252,12 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
             links.new(t_nor.outputs["Color"], nmap.inputs["Color"])
             links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
 
-        # Physical Two-Sided Leaf Translucency (backlit golden-green glow!)
+        # Physical Front-Lit Subsurface Scattering + Back-Lit Two-Sided Leaf Translucency!
         sss_col = rgb_lin(extra.get("sss_rgb", [0.42, 0.58, 0.16]))
+        if "Subsurface Weight" in bsdf.inputs:
+            bsdf.inputs["Subsurface Weight"].default_value = 0.36
+            if "Subsurface Scale" in bsdf.inputs:
+                bsdf.inputs["Subsurface Scale"].default_value = 0.045
         trans_bsdf = nt.nodes.new("ShaderNodeBsdfTranslucent")
         if color_sock is not None:
             sss_tint = nt.nodes.new("ShaderNodeMix")
@@ -267,7 +271,7 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
             trans_bsdf.inputs["Color"].default_value = sss_col
 
         foliage_mix = nt.nodes.new("ShaderNodeMixShader")
-        foliage_mix.inputs["Fac"].default_value = 0.30
+        foliage_mix.inputs["Fac"].default_value = 0.28
         links.new(bsdf.outputs["BSDF"], foliage_mix.inputs[1])
         links.new(trans_bsdf.outputs["BSDF"], foliage_mix.inputs[2])
 
@@ -565,6 +569,35 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
         links.new(ripple.outputs["Fac"], bump_w.inputs["Height"])
         links.new(bump_w.outputs["Normal"], bsdf.inputs["Normal"])
 
+    # --- E. High-Res Authored 0..1 UV Illuminated Commercial Posters, Menus, LED Billboards & 220m Sky-Screen ---
+    elif kind == "authored_emissive":
+        uv_n = nt.nodes.new("ShaderNodeUVMap")
+        uv_n.uv_map = "UVMap"
+        img_bc = _load_abs_image(extra.get("bc_path", ""), non_color=False)
+        bsdf.inputs["Roughness"].default_value = 0.16
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 0.45
+            bsdf.inputs["Coat Roughness"].default_value = 0.04
+        if img_bc is not None:
+            t_bc = nt.nodes.new("ShaderNodeTexImage")
+            t_bc.image = img_bc
+            t_bc.extension = "EXTEND"
+            links.new(uv_n.outputs["UV"], t_bc.inputs["Vector"])
+            links.new(t_bc.outputs["Color"], bsdf.inputs["Base Color"])
+            links.new(t_bc.outputs["Color"], bsdf.inputs["Emission Color"])
+        else:
+            bsdf.inputs["Emission Color"].default_value = base_rgba
+        # Calibrated luminance: vivid & legible in 8.2-energy sun without clipping white, glowing richly at dusk!
+        add_em = nt.nodes.new("ShaderNodeMath")
+        add_em.operation = "ADD"
+        add_em.inputs[1].default_value = 0.62
+        links.new(dusk_grp.outputs["LampPower"], add_em.inputs[0])
+        mul_em = nt.nodes.new("ShaderNodeMath")
+        mul_em.operation = "MULTIPLY"
+        mul_em.inputs[0].default_value = max(0.8, emit * 0.82)
+        links.new(add_em.outputs["Value"], mul_em.inputs[1])
+        links.new(mul_em.outputs["Value"], bsdf.inputs["Emission Strength"])
+
     # --- 2. Emissive Storefront Interiors, Signage, Crowns, Streetlamps & Vehicle Lights ---
     elif kind in ("lantern_glow", "crown_glow", "streetlamp", "signal") or emit > 0.05:
         bsdf.inputs["Emission Color"].default_value = base_rgba
@@ -675,7 +708,7 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
             links.new(scale_vec.outputs["Vector"], t_ro.inputs["Vector"])
             ro_mix = nt.nodes.new("ShaderNodeMix")
             ro_mix.data_type = "FLOAT"
-            ro_mix.inputs["Factor"].default_value = 0.42
+            ro_mix.inputs["Factor"].default_value = 0.62
             ro_mix.inputs["A"].default_value = rough
             links.new(t_ro.outputs["Color"], ro_mix.inputs["B"])
             rough_out = ro_mix.outputs["Result"]
@@ -716,7 +749,7 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
             nmap = nt.nodes.new("ShaderNodeNormalMap")
             nmap.space = "TANGENT"
             nmap.uv_map = "UVMap"
-            nmap.inputs["Strength"].default_value = 0.76
+            nmap.inputs["Strength"].default_value = 1.02
             links.new(t_nor.outputs["Color"], nmap.inputs["Color"])
 
             grit = nt.nodes.new("ShaderNodeTexNoise")
@@ -963,7 +996,7 @@ def write_multi_360_viewer_html(out_html: Path, pano_records: List[Dict[str, Any
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>北京国贸 CBD · 1.70m 地面人眼 &amp; 高空 360° 全景漫游 (AutoSim2 GTA v2.1)</title>
+<title>北京国贸 CBD · 四向扩展 1.70m 人眼街头 &amp; 高空 360° 全景漫游 (AutoSim2 GTA v3.0)</title>
 <style>
   html, body {{ margin: 0; height: 100%; overflow: hidden; background: #0b0e14; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; user-select: none; }}
   #hud {{ position: fixed; top: 16px; left: 16px; z-index: 10; color: #f3f5f8; background: rgba(12,16,24,0.82);
@@ -983,8 +1016,8 @@ def write_multi_360_viewer_html(out_html: Path, pano_records: List[Dict[str, Any
 </head>
 <body>
 <div id="hud">
-  <h1>北京国贸 CBD · 1.70m 人眼街头 &amp; 高空 360° 全景漫游（v2.1 GTA 级写实版）</h1>
-  <p>左键拖拽 360° 环视（看树冠透光叶、3D亮灯底商、9路双层公交与摩天楼）· 滚轮缩放 · 点击切换站位：</p>
+  <h1>北京国贸 CBD · 四向扩展 1.70m 人眼街头 &amp; 高空 360° 全景漫游（v3.0 街景精修扩展版）</h1>
+  <p>左键拖拽 360° 环视（新增世贸天阶 220m 极光天幕与通惠河庆丰公园垂柳站位）· 滚轮缩放 · 点击切换 6 大站位：</p>
   <div class="btns" id="sceneBtns"></div>
 </div>
 <div id="status">正在加载 4096×2048 街头全景贴图...</div>
@@ -1057,7 +1090,7 @@ function switchScene(idx) {{
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
     yaw = SCENES[idx].yaw || 0.0;
-    pitch = idx < 3 ? 0.10 : -0.18;
+    pitch = SCENES[idx].id.startsWith('PANO_A') ? -0.18 : (SCENES[idx].id.includes('ThePlace') ? 0.24 : 0.08);
     ready = true;
     draw();
   }};

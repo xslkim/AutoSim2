@@ -32,6 +32,8 @@ from bridges_and_streets import (
     build_municipal_and_streetlife,
     create_street_palette,
 )
+from expanded_districts import build_expanded_landmarks, build_expanded_streetscapes_and_river
+from graphic_textures import ensure_commercial_graphic_textures
 from ir_model import DistrictIR, OUT_ROOT, REPO_ROOT
 from landmarks_hd import build_all_hd_landmarks
 from siteplan_osm import GuomaoSitePlan
@@ -51,29 +53,35 @@ def compile_guomao_cbd() -> dict:
     for p in cfg.get("panoramas", []):
         cam_eyes_xy.append((float(p["eye_en_m"][0]), float(p["eye_en_m"][1])))
 
+    gfx = ensure_commercial_graphic_textures()
     summary = {}
 
-    # 1. HD Landmarks
+    # 1. HD Core + 4-Zone Expanded Landmarks
     ir_hd = DistrictIR("landmarks")
     build_all_hd_landmarks(ir_hd)
+    build_expanded_landmarks(ir_hd, gfx)
     summary["landmarks"] = ir_hd.write_section(compiled_root / "landmarks")
-    print(f"[1/3] Landmarks compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
+    print(f"[1/3] Landmarks (Core + 4 Expanded Zones) compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
 
     # 2. 2D Boolean Geospatial SitePlan
     sp = GuomaoSitePlan(exclusion_polys=ir_hd.exclusion_polys, skip_way_ids=ir_hd.skip_way_ids)
     print(f"      SitePlan ready: {len(sp.osm_buildings)} deduplicated OSM buildings", flush=True)
 
-    # 3. Ground, Overpass, Botanical Trees, CC0 Vehicle Fleet, First-15m 3D Storefronts & Subway Stations
+    # 3. Ground, Overpass, Botanical Trees, CC0 Vehicle Fleet, First-15m 3D Storefronts, Subway Stations & 4 Expanded Streetscapes/River
     t1 = time.monotonic()
     ir_st = DistrictIR("streets_and_bridges")
     m_st = create_street_palette(ir_st)
     tree_groups = register_botanical_trees_and_pits(ir_st)
     veh_groups = register_cc0_vehicle_fleet(ir_st)
-    cc0_props, storefront_clip_union = build_first_15m_streetscape(ir_st, sp, veh_groups, cam_eyes_xy)
+    cc0_props, storefront_clip_union, m_shop = build_first_15m_streetscape(ir_st, sp, veh_groups, cam_eyes_xy, gfx=gfx)
 
     build_ground_and_avenues(ir_st, sp, m_st)
     build_cbd_central_park(ir_st, sp, m_st)
     bridge_cars = build_guomao_overpass(ir_st, m_st, cc0_props)
+    extra_bridge_cars = build_expanded_streetscapes_and_river(
+        ir_st, sp, m_st, m_shop, tree_groups, veh_groups, cc0_props, cam_eyes_xy
+    )
+    bridge_cars.extend(extra_bridge_cars)
     build_municipal_and_streetlife(ir_st, sp, m_st, bridge_cars, tree_groups, veh_groups, cc0_props, cam_eyes_xy)
 
     summary["streets_and_bridges"] = ir_st.write_section(compiled_root / "streets_and_bridges")

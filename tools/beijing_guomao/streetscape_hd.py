@@ -19,6 +19,7 @@ import shapely
 from shapely.geometry import Polygon, box
 
 from gltf_loader import register_polyhaven_model_proto
+from graphic_textures import ensure_commercial_graphic_textures
 from ir_model import DistrictIR, TransformScope
 from siteplan_osm import (
     AX_EAST_3RD_RING,
@@ -26,11 +27,28 @@ from siteplan_osm import (
     AX_JIANGUO_AVE,
     AX_JINGHUI_ST,
     AX_JINHE_EAST,
+    AX_JINTONG_WEST,
+    AX_ZHAOFENG_ST,
     GuomaoSitePlan,
 )
 
 
-def create_streetscape_palette(ir: DistrictIR) -> SimpleNamespace:
+def _gfx_emissive_mat(ir: DistrictIR, name: str, png_path: str, emit: float = 2.5) -> int:
+    return ir.mat(
+        name,
+        "#ffffff",
+        kind="authored_emissive",
+        rough=0.18,
+        metal=0.0,
+        emit=emit,
+        tile_m=1.0,
+        authored_uv=True,
+        bc_path=png_path,
+    )
+
+
+def create_streetscape_palette(ir: DistrictIR, gfx: Dict[str, str] | None = None) -> SimpleNamespace:
+    gfx_map = gfx or ensure_commercial_graphic_textures()
     return SimpleNamespace(
         # True refractive clear storefront glass (revealing real 3D lit interiors behind it!)
         glass_shop=ir.mat("首层·高透折射橱窗清玻", "#a6c0c8", kind="storefront_glass", rough=0.03, metal=0.05),
@@ -56,6 +74,15 @@ def create_streetscape_palette(ir: DistrictIR) -> SimpleNamespace:
         int_spot_warm=ir.mat("室内·高显色射灯发光面", "#ffe4b5", kind="streetlamp", rough=0.15, emit=14.0),
         int_poster_warm=ir.mat("室内·品牌广告发光灯箱", "#ffdfad", kind="streetlamp", rough=0.20, emit=4.8),
         int_poster_blue=ir.mat("室内·科技金融发光背景", "#8ec8ff", kind="streetlamp", rough=0.20, emit=4.4),
+        # High-Res Authored 0..1 UV Illuminated Commercial Graphic Lightboxes (v3.0 — zero blank poster boxes!)
+        gfx_cafe_menu=_gfx_emissive_mat(ir, "海报·现磨咖啡价目灯箱", gfx_map["gfx_cafe_menu"], emit=2.45),
+        gfx_luxury_watch=_gfx_emissive_mat(ir, "海报·重奢腕表橱窗灯箱", gfx_map["gfx_luxury_watch"], emit=2.60),
+        gfx_luxury_fashion=_gfx_emissive_mat(ir, "海报·高定时装艺术灯箱", gfx_map["gfx_luxury_fashion"], emit=2.50),
+        gfx_bank_wealth=_gfx_emissive_mat(ir, "海报·银行外汇财富大屏", gfx_map["gfx_bank_wealth"], emit=2.50),
+        gfx_convenience_fridge=_gfx_emissive_mat(ir, "海报·便利店鲜食冷柜墙", gfx_map["gfx_convenience_fridge"], emit=2.65),
+        gfx_subway_map=_gfx_emissive_mat(ir, "地铁·轨道交通线网灯箱", gfx_map["gfx_subway_map"], emit=2.35),
+        gfx_wanda_sky=_gfx_emissive_mat(ir, "海报·万达广场蓝天巨幕", gfx_map["gfx_wanda_billboard_sky"], emit=2.85),
+        brand_uniqlo_red=ir.mat("店招·优衣库正红", "#d0121b", kind="paint", rough=0.30),
         # Brand Fascia & Beijing Subway Colors
         brand_starbucks=ir.mat("店招·星巴克墨绿", "#006241", kind="paint", rough=0.34),
         brand_luckin=ir.mat("店招·瑞幸深海蓝", "#0a2a78", kind="paint", rough=0.34),
@@ -198,6 +225,20 @@ def _build_3d_lit_shop_unit(
     for lx in np.linspace(-hw + 0.9, hw - 0.9, max(2, int(width_m // 2.4))):
         scope.cylinder((lx, -0.68, z_glass_top + 0.005), (lx, -0.68, z_glass_top + 0.02), 0.11, m.int_spot_warm, segments=10)
 
+    # Perpendicular Double-Sided Illuminated Projecting Blade Sign (`侧招灯箱`, rich street-canyon depth at 1.7m eye level!)
+    blade_z = min(3.45, z_glass_top - 0.65)
+    bx_mount = hw - 0.24
+    scope.beam((bx_mount, 0.02, blade_z + 0.32), (bx_mount, -0.96, blade_z + 0.32), 0.05, 0.05, m.steel_ibeam)
+    scope.beam((bx_mount, 0.02, blade_z - 0.32), (bx_mount, -0.96, blade_z - 0.32), 0.05, 0.05, m.steel_ibeam)
+    scope.box((bx_mount, -0.56, blade_z), (0.11, 0.76, 0.92), m.steel_ibeam)
+    scope.box((bx_mount, -0.56, blade_z), (0.13, 0.70, 0.84), fascia_mat)
+    short_tag = brand_zh.split()[0][:4]
+    for sgn_b, byaw in ((-1.0, -math.pi * 0.5), (1.0, math.pi * 0.5)):
+        b_fc = scope.child((bx_mount + sgn_b * 0.072, -0.56, blade_z), byaw)
+        b_fc.text_3d(short_tag, (0.0, -0.01, 0.08), 0.17, text_mat, max_width=0.60, depth=0.016)
+        if brand_sub:
+            b_fc.text_3d(brand_sub.split()[0][:8], (0.0, -0.01, -0.18), 0.085, m.sign_glow_white, max_width=0.60, bold=False, depth=0.012)
+
     # 2. TRUE 3.2m-DEEP 3D LIT INTERIOR ROOM (`y in [0.05, D]`, `z in [0.02, z_glass_top - 0.05]`)
     iw = width_m - pier_w * 2.0
     floor_m = m.int_floor_wood if style == "cafe" else m.int_floor_cream
@@ -215,12 +256,22 @@ def _build_3d_lit_shop_unit(
         cx_c = -iw * 0.5 + (ci + 0.5) * (iw / n_coves)
         scope.box((cx_c, D * 0.46, z_glass_top - 0.10), (iw / n_coves - 0.36, D * 0.68, 0.06), m.int_ceiling_cove)
 
-    # 3D Interior Furniture: Cashier/Reception Counter, Multi-Tier Stocked Shelving, Backlit Brand Lightboxes!
-    poster_m = m.int_poster_blue if style == "bank" else m.int_poster_warm
-    # Glowing back-wall menu / brand poster boxes
-    for px in (-iw * 0.26, iw * 0.26):
-        scope.box((px, D - 0.14, z_glass_top * 0.56), (iw * 0.34, 0.06, min(2.1, z_glass_top * 0.52)), m.steel_ibeam)
-        scope.box((px, D - 0.18, z_glass_top * 0.56), (iw * 0.31, 0.04, min(1.96, z_glass_top * 0.48)), poster_m)
+    # 3D Interior Furniture: Cashier/Reception Counter, Multi-Tier Stocked Shelving, High-Res Textured Commercial Lightboxes!
+    if style == "cafe":
+        poster_pair = (m.gfx_cafe_menu, m.gfx_cafe_menu)
+    elif style == "bank":
+        poster_pair = (m.gfx_bank_wealth, m.gfx_bank_wealth)
+    elif style == "convenience":
+        poster_pair = (m.gfx_convenience_fridge, m.gfx_convenience_fridge)
+    else:
+        poster_pair = (m.gfx_luxury_watch, m.gfx_luxury_fashion)
+
+    # High-res 0..1 UV glowing back-wall menu / fridge / luxury editorial lightboxes (zero blank boxes!)
+    pw_box = iw * (0.42 if style == "convenience" else 0.35)
+    ph_box = min(2.25 if style == "convenience" else 2.05, z_glass_top * 0.54)
+    for pidx, px in enumerate((-iw * 0.25, iw * 0.25)):
+        scope.box((px, D - 0.14, z_glass_top * 0.54), (pw_box + 0.10, 0.07, ph_box + 0.10), m.steel_ibeam)
+        scope.poster_quad((px, D - 0.185, z_glass_top * 0.54), pw_box, ph_box, poster_pair[pidx])
     # Service / Espresso / Teller Counter at y = D * 0.58
     cnt_mat = m.int_wood_shelf if style == "cafe" else (m.stone_travertine if style == "bank" else m.stone_dark_flamed)
     scope.box((-iw * 0.14, D * 0.58, 0.52), (iw * 0.52, 0.68, 1.04), cnt_mat)
@@ -256,6 +307,10 @@ def _build_3d_lit_shop_unit(
         px_pane = sgn * (door_w * 0.5 + pane_w * 0.5)
         scope.box((px_pane, 0.02, z_glass_top * 0.5), (pane_w - 0.04, 0.024, z_glass_top - 0.08), m.glass_shop)
         scope.box((sgn * door_w * 0.5, 0.02, z_glass_top * 0.5), (0.07, 0.09, z_glass_top), m.chrome)
+        # Fine architectural horizontal transom bar + intermediate vertical mullion on wide shop windows!
+        scope.box((px_pane, 0.02, door_h), (pane_w, 0.065, 0.055), m.chrome)
+        if pane_w > 2.4:
+            scope.box((px_pane, 0.02, z_glass_top * 0.5), (0.045, 0.065, z_glass_top - 0.06), m.chrome)
     if z_glass_top > door_h + 0.12:
         scope.box((0.0, 0.02, door_h + 0.5 * (z_glass_top - door_h)), (door_w, 0.024, z_glass_top - door_h - 0.04), m.glass_shop)
         scope.box((0.0, 0.02, door_h), (door_w, 0.08, 0.07), m.chrome)
@@ -292,6 +347,8 @@ def _build_guomao_subway_entrance(
     bike_protos: Sequence[str],
     emoped_protos: Sequence[str],
     rng: random.Random,
+    station_zh: str = "国贸站",
+    station_en_lines: str = "Guomao Sta.   Line 1 · Line 10",
 ) -> None:
     """Constructs an authentic Beijing Subway Line 1/10 `国贸站` diamond-diagrid glass entrance pavilion
     + 3.9m rounded-top dark-blue `[D] 北京地铁` glowing totem + tidal shared-bike cluster (matching `sv_05_guomao_subway_e1_cwtc_plaza.png`!).
@@ -335,12 +392,16 @@ def _build_guomao_subway_entrance(
         sub.box((sx, 0.0, sz), (0.66, W - 0.55, 0.16), m.stone_granite_grey)
     sub.beam((-L * 0.5 + 0.8, 0.0, 0.92), (L * 0.5 - 0.8, 0.0, -0.55), 0.08, 0.75, m.chrome)
     sub.box((0.0, 0.0, 2.45), (L * 0.72, 0.55, 0.06), m.int_ceiling_cove)
+    # Illuminated Beijing Subway Line 1/6/10 Schematic Map Lightbox inside glass pavilion!
+    smap = sub.child((-L * 0.5 + 1.85, W * 0.5 - 0.16, 1.52), math.pi)
+    smap.box((0.0, 0.02, 0.0), (1.72, 0.05, 1.32), m.subway_silver)
+    smap.poster_quad((0.0, -0.015, 0.0), 1.62, 1.22, m.gfx_subway_map)
 
     # Front Navy-Blue Beijing Subway Header Fascia facing -X (`child(..., -pi/2)` makes local -Y face -X!)
     hdr = sub.child((-L * 0.5 - 0.06, 0.0, H_front - 0.34), -math.pi * 0.5)
     hdr.box((0.0, 0.0, 0.0), (W + 0.12, 0.16, 0.68), m.subway_navy)
-    hdr.text_3d(f"北京地铁   国贸站  {exit_code}口", (0.0, -0.10, 0.10), 0.24, m.sign_glow_white, max_width=W - 0.4, depth=0.03)
-    hdr.text_3d("Guomao Sta.   Line 1 · Line 10", (0.0, -0.09, -0.16), 0.11, m.sign_glow_white, max_width=W - 0.5, bold=False, depth=0.02)
+    hdr.text_3d(f"北京地铁   {station_zh}  {exit_code}口", (0.0, -0.10, 0.10), 0.24, m.sign_glow_white, max_width=W - 0.4, depth=0.03)
+    hdr.text_3d(station_en_lines, (0.0, -0.09, -0.16), 0.11, m.sign_glow_white, max_width=W - 0.5, bold=False, depth=0.02)
 
     # Iconic 3.9m Rounded-Top Dark-Blue & Silver Beijing Subway Totem Pillar (`[D] 地铁国贸站`, right in sv_05!)
     tot = sub.child((-L * 0.5 - 1.35, -W * 0.5 - 0.65, 0.0), -math.pi * 0.5)
@@ -354,7 +415,7 @@ def _build_guomao_subway_entrance(
         fc = tot.child((0.0, face_s * 0.15, 0.0), fyaw if face_s < 0 else math.pi)
         fc.text_3d("D", (0.0, -0.04, 3.62), 0.34, m.sign_glow_white, depth=0.025)
         fc.text_3d("北京地铁", (0.0, -0.01, 2.75), 0.13, m.sign_glow_white, max_width=0.50, depth=0.02)
-        fc.text_3d("国贸站", (0.0, -0.01, 2.15), 0.17, m.sign_glow_white, max_width=0.50, depth=0.02)
+        fc.text_3d(station_zh, (0.0, -0.01, 2.15), 0.17, m.sign_glow_white, max_width=0.50, depth=0.02)
         fc.text_3d(exit_code, (0.0, -0.01, 1.55), 0.28, m.sign_glow_gold, depth=0.025)
 
     # Tidal cluster of 12 spoked shared bikes + 3 delivery e-mopeds parked along sidewalk outside subway exit!
@@ -373,9 +434,11 @@ def build_first_15m_streetscape(
     sp: GuomaoSitePlan,
     veh_groups: Dict[str, List[str]],
     camera_eyes_xy: Sequence[Tuple[float, float]],
-) -> Tuple[Dict[str, str], Polygon]:
+    gfx: Dict[str, str] | None = None,
+) -> Tuple[Dict[str, str], Polygon, SimpleNamespace]:
     """Builds all ground-floor 0-15m storefronts, 3D interiors, canopies, subway entrances, SOHO arcade & street life."""
-    m = create_streetscape_palette(ir)
+    gfx_map = gfx or ensure_commercial_graphic_textures()
+    m = create_streetscape_palette(ir, gfx_map)
     cc0 = register_streetscape_cc0_props(ir, m)
 
     ir.category = "07_First15m_Streetscape"
@@ -496,9 +559,17 @@ def build_first_15m_streetscape(
             yt.box((dx_p + 1.55, -0.95, 1.48), (0.14, 1.85, 2.95), m.yintai_red)
         yt.box((dx_p, -0.12, 1.45), (2.8, 0.04, 2.85), m.glass_shop)
         yt.box((dx_p, 1.1, 2.75), (2.9, 2.1, 0.08), m.int_ceiling_cove)
-    for vx_p in (-13.5, -8.8, 9.2, 13.8):
+    for v_idx, vx_p in enumerate((-13.5, -8.8, 9.2, 13.8)):
         yt.box((vx_p, -0.15, 2.15), (3.4, 0.14, 4.1), m.stone_dark_flamed)
-        yt.box((vx_p, -0.22, 2.15), (3.1, 0.06, 3.8), m.int_poster_warm)
+        v_mat = m.gfx_luxury_watch if v_idx % 2 == 0 else m.gfx_luxury_fashion
+        yt.poster_quad((vx_p, -0.225, 2.15), 3.1, 3.8, v_mat)
+        yt.box((vx_p, -0.24, 2.15), (3.16, 0.018, 3.86), m.glass_shop)
+    # Additional luxury flagship showcase windows extending along Yintai's north granite podium (`y = -450.0 m`)!
+    for w_idx, wx_pod in enumerate((-335.0, -321.0, -307.0, -226.0, -212.0)):
+        pod_v = st.child((wx_pod, -449.92, 0.145), math.pi)
+        pod_v.box((0.0, 0.06, 2.25), (4.6, 0.18, 4.3), m.stone_dark_flamed)
+        pod_v.poster_quad((0.0, -0.04, 2.25), 4.2, 3.9, m.gfx_luxury_fashion if w_idx % 2 == 0 else m.gfx_luxury_watch)
+        pod_v.box((0.0, -0.06, 2.25), (4.26, 0.02, 3.96), m.glass_shop)
     for ax_sign in (-5.5, 0.0, 5.5):
         wx, wy, wz = yt.to_world((ax_sign, -3.2, 0.0))
         ir.add_instance("bj_noparking_aframe", (wx, wy, wz), math.pi + 0.15, 1.0)
@@ -570,14 +641,14 @@ def build_first_15m_streetscape(
 
     # 4. Safe-Distance (>= 17m from all camera lenses) Articulated CBD Walking Pedestrians along Sidewalks!
     ped_protos = ["ped_cbd_navy", "ped_cbd_camel", "ped_cbd_grey", "ped_cbd_white"]
-    for ax in (AX_JINGHUI_ST, AX_JIANGUO_AVE, AX_EAST_3RD_RING, AX_GUANGHUA_RD, AX_JINHE_EAST):
+    for ax in (AX_JINGHUI_ST, AX_JIANGUO_AVE, AX_EAST_3RD_RING, AX_GUANGHUA_RD, AX_JINHE_EAST, AX_JINTONG_WEST, AX_ZHAOFENG_ST):
         for s_ped in np.arange(35.0, ax.length - 35.0, 19.0):
             for sgn in (-1.0, 1.0):
                 if rng.random() > 0.55:
                     continue
                 wk, _ = ax.kerbs_at(s_ped)
                 px, py, _ = ax.point_at(s_ped, sgn * (wk + rng.uniform(2.4, 4.2)))
-                if not (-650 < px < 650 and -650 < py < 650):
+                if not (-1050 < px < 1050 and -950 < py < 1050):
                     continue
                 if not shapely.contains_xy(sp.sidewalk_surface, px, py):
                     continue
@@ -594,4 +665,4 @@ def build_first_15m_streetscape(
         soho.to_world((-30.0, 3.6, 0.0))[:2],
     ]))
     clip_union = shapely.union_all(clip_polys) if clip_polys else Polygon()
-    return cc0, clip_union
+    return cc0, clip_union, m

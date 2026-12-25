@@ -47,6 +47,10 @@ if (-not $SkipRouteB -and (Test-Path $UECmdExe)) {
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_S05_Under_Guomao_Bridge",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_S06_Yintai_BusStop_Street",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_S07_CBDPark_GinkgoWalk",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_E01_ThePlace_SkyScreen",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_E02_WandaPlaza_JianguoRd",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_E03_WFC_Jingguang_Hujialou",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_E04_TonghuiRiver_Willows",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_01_Overview"
     ) -join ","
     & $UECmdExe $UProject "/Game/CityGen/Guomao/Maps/Guomao_CBD" -game "-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor" "-ExecutorPythonClass=/Engine/PythonTypes.GMRuntimeRenderExecutor" "-Sequences=$DaySeqs" "-OutDir=$RawDir" "-ResX=3840" "-ResY=2160" "-WarmupFrames=28" "-CustomStartFrame=30" "-CustomEndFrame=31" "-SunPreset=day" -windowed -resx=1280 -resy=720 -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir 'ue_guomao_render_day.log')"

@@ -16,6 +16,7 @@ import numpy as np
 import shapely
 from shapely.geometry import LineString, Point, Polygon, box
 
+from graphic_textures import ensure_commercial_graphic_textures
 from ir_model import DistrictIR, TransformScope
 from siteplan_osm import (
     AX_EAST_3RD_RING,
@@ -25,6 +26,9 @@ from siteplan_osm import (
     AX_JINGHUI_ST,
     AX_JINHE_EAST,
     AX_JINTONG_EAST,
+    AX_JINTONG_WEST,
+    AX_TONGHUI_NORTH,
+    AX_ZHAOFENG_ST,
     AX_ZHENZHI_RD,
     GuomaoSitePlan,
     MID_BOX,
@@ -133,10 +137,12 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
     ir.category = "01_Ground_And_Streets"
     rng = random.Random(202605)
 
-    # 1. Datum slabs
+    # 1. Datum slabs (with Tonghui River recessed canal cut out so z = -1.15m river water has zero Z-fighting!)
     datum = ir.batch("城市基底面_Datum")
-    datum.quad((-6500, -6500, -0.045), (6500, -6500, -0.045), (6500, 6500, -0.045), (-6500, 6500, -0.045), m.ground_base)
-    datum.quad((-3150, -2950, -0.024), (3150, -2950, -0.024), (3150, 2950, -0.024), (-3150, 2950, -0.024), m.ground_base)
+    outer_datum = box(-6500.0, -6500.0, 6500.0, 6500.0).difference(sp.tonghui_canal_cut)
+    inner_datum = box(-3150.0, -2950.0, 3150.0, 2950.0).difference(sp.tonghui_canal_cut)
+    datum.paint_shapely(outer_datum, -0.045, m.ground_base)
+    datum.paint_shapely(inner_datum, -0.024, m.ground_base)
 
     # 2. Surveyed primary avenues with road_profile vertex attribute
     claimed = Polygon()
@@ -211,8 +217,18 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
                     bike_lat = sgn * (ea + 0.52 * (wa - ea))
                     _axis_line(mk, ax, sa + 2.5, sb - 2.5, bike_lat, bike_lat, min(2.8, (wa - ea) * 0.78), 0.004, m.bike_red)
 
+                # Continuous 3D Beveled Modular Granite Curb Blocks (0.88m pitch with dark mortar joints) along street-view corridors!
+                if -1020.0 < ax.point_at(0.5 * (sa + sb))[0] < 1020.0 and ax in (
+                    AX_JINGHUI_ST, AX_JIANGUO_AVE, AX_EAST_3RD_RING, AX_GUANGHUA_RD, AX_JINHE_EAST, AX_JINTONG_WEST, AX_ZHAOFENG_ST
+                ):
+                    for t_cb in np.arange(sa + 2.5, sb - 2.5, 0.92):
+                        wk_c, _ = ax.kerbs_at(t_cb)
+                        pc = ax.point_at(t_cb, sgn * (wk_c + 0.11))
+                        if -960.0 < pc[0] < 960.0 and -920.0 < pc[1] < 1020.0:
+                            wear.child(pc, ax.angle_at(t_cb)).box((0.0, 0.0, 0.078), (0.86, 0.22, 0.152), m.curb)
+
                 # Continuous 3D Raised Ribbed Yellow Tactile Blind-Path Strip along Sidewalk (`st_03_dabeiyao.jpg`!)
-                if -780.0 < ax.point_at(0.5 * (sa + sb))[0] < 780.0:
+                if -1020.0 < ax.point_at(0.5 * (sa + sb))[0] < 1020.0:
                     for t_tac in np.arange(sa + 4.0, sb - 4.5, 6.0):
                         t_tac2 = min(t_tac + 5.92, sb - 3.5)
                         wk0, _ = ax.kerbs_at(t_tac)
@@ -305,6 +321,19 @@ def build_cbd_central_park(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamespac
 
     prom = box(145.0, -326.0, 355.0, -26.0).difference(sp.drive_surface.buffer(2.0)).difference(sp.footprints_union.buffer(2.0))
     pk.paint_shapely(prom, 0.165, m.plaza_light, skirt_z=-0.01, skirt_mat=m.curb)
+
+    # Multi-tone dark-basalt architectural paving grid bands & cast-iron linear slot drains across CBD Park Promenade (fixes plain floor in PANO_S3!)
+    grid_strips = []
+    for gx_p in np.arange(152.0, 352.0, 12.0):
+        grid_strips.append(box(float(gx_p) - 0.22, -325.0, float(gx_p) + 0.22, -27.0))
+    for gy_p in np.arange(-318.0, -30.0, 12.0):
+        grid_strips.append(box(146.0, float(gy_p) - 0.22, 354.0, float(gy_p) + 0.22))
+    pool_cut = shapely.union_all([box(271.5, -275.5, 336.5, -71.5), box(167.5, -265.5, 218.5, -81.5)])
+    grid_geom = shapely.union_all(grid_strips).intersection(prom).difference(pool_cut)
+    pk.paint_shapely(grid_geom, 0.168, m.plaza_dark)
+    for dx_gr in (246.0, 270.2, 337.8):
+        drain_line = box(dx_gr - 0.16, -280.0, dx_gr + 0.16, -68.0).intersection(prom).difference(pool_cut)
+        pk.paint_shapely(drain_line, 0.169, m.cast_iron)
 
     for x0, x1, y0, y1 in ((272.0, 336.0, -275.0, -72.0), (168.0, 218.0, -265.0, -82.0)):
         pool_outer = box(x0, y0, x1, y1)
@@ -694,15 +723,40 @@ def _register_municipal_prototypes(ir: DistrictIR, m: SimpleNamespace) -> None:
         ep.box((-0.18, yc_cam + 0.36, 6.10), (0.12, 0.24, 0.28), m.guard_white)
         ep.box((-0.25, yc_cam + 0.36, 6.10), (0.02, 0.20, 0.24), m.lamp_led)
 
-    # 4. Beijing Bus Harbor (`st_03_dabeiyao.jpg` 1:1: Stainless Shelter + Green Route Schedule Board + Brushed Stainless Queue Railings!)
+    # 4. Beijing Bus Harbor (`st_03_dabeiyao.jpg` 1:1: Stainless Shelter + Real Commercial Ad Lightbox + Green Route Schedule Board + Queue Railings!)
+    gfx_bus = ensure_commercial_graphic_textures()
+    m_bus_ad_watch = ir.mat(
+        "公交·候车亭重奢腕表广告灯箱",
+        "#ffffff",
+        kind="authored_emissive",
+        rough=0.16,
+        metal=0.0,
+        emit=2.35,
+        tile_m=1.0,
+        authored_uv=True,
+        bc_path=gfx_bus["gfx_luxury_watch"],
+    )
+    m_bus_ad_fash = ir.mat(
+        "公交·候车亭时装艺术广告灯箱",
+        "#ffffff",
+        kind="authored_emissive",
+        rough=0.16,
+        metal=0.0,
+        emit=2.35,
+        tile_m=1.0,
+        authored_uv=True,
+        bc_path=gfx_bus["gfx_luxury_fashion"],
+    )
     bs = ir.batch("北京大北窑不锈钢公交港湾亭_BusShelter", proto_id="bj_bus_shelter")
     bs.box((0, 0, 2.76), (8.2, 1.85, 0.16), m.stainless)
     bs.box((0, 0, 2.86), (8.3, 1.92, 0.05), m.bus_red)
     for x_col in (-3.6, 0.0, 3.6):
         bs.cylinder((x_col, 0.65, 0), (x_col, 0.65, 2.70), 0.072, m.stainless, segments=12)
         bs.cylinder((x_col, -0.65, 2.68), (x_col, 0.65, 2.68), 0.055, m.stainless, segments=10)
-    # Illuminated ad lightbox + green-and-white Beijing Bus route schedule board (`st_03_dabeiyao.jpg`!) + clear glass back
-    bs.box((-1.8, 0.65, 1.38), (3.1, 0.14, 2.12), m.sign_white)
+    # Illuminated textured ad lightbox (both front & rear faces!) + green-and-white Beijing Bus route schedule board + clear glass back
+    bs.box((-1.8, 0.65, 1.38), (3.16, 0.16, 2.16), m.steel_dark)
+    bs.poster_quad((-1.8, 0.565, 1.38), 2.96, 1.96, m_bus_ad_watch)
+    bs.child((-1.8, 0.735, 1.38), math.pi).poster_quad((0.0, 0.0, 0.0), 2.96, 1.96, m_bus_ad_fash)
     bs.box((1.8, 0.65, 1.38), (3.1, 0.05, 2.12), m.glass_clear)
     bs.box((3.85, 0.35, 1.48), (0.10, 0.72, 2.18), m.sign_green)
     bs.box((3.85, 0.35, 2.32), (0.11, 0.70, 0.38), m.bus_red)
@@ -937,6 +991,7 @@ def build_municipal_and_streetlife(
                         on_ramp_footprint = (
                             (abs(cy - (-384.0)) < 13.0 and (-515.0 < cx < -315.0 or 180.0 < cx < 375.0))
                             or (abs(cx - (-68.0)) < 13.0 and (-925.0 < cy < -620.0 or -155.0 < cy < 110.0 or 300.0 < cy < 455.0))
+                            or (abs(cx - (-73.5)) < 13.0 and (660.0 < cy < 810.0 or 1160.0 < cy < 1320.0))
                         )
                         if not on_ramp_footprint and -1150 < cx < 1150 and -1150 < cy < 1150 and _safe_from_cams(cx, cy, 8.5):
                             cyaw = ax.angle_at(t_car) + (math.pi if sgn > 0 else 0.0)
@@ -970,6 +1025,13 @@ def build_municipal_and_streetlife(
         # CAM_S06 Dabeiyao Bus Stop (`st_03` & `01_yintai`!): `1路` Crimson Bus + Luxury Sedan!
         ("bus_bj_crimson", (-222.0, -404.5, 0.0), math.pi),
         ("car_cc0_silver_sedan", (-205.0, -398.0, 0.0), math.pi),
+        # CAM_E02 Jianguo Rd Wanda Plaza Corridor (`sv_11` & `sv_12`): Beijing Taxi + Black Luxury Sedan + 1路 Bus!
+        ("car_cc0_beijing_taxi", (666.0, -356.5, 0.0), math.pi),
+        ("car_cc0_black_sedan", (688.0, -360.5, 0.0), math.pi),
+        ("bus_bj_crimson", (728.0, -356.5, 0.0), math.pi),
+        # CAM_E03 WFC & Jingguang Zhaofeng St (`final_step_502.png`): Luxury Sedan + White SUV!
+        ("car_cc0_navy_luxury", (-284.0, 708.2, 0.0), math.pi),
+        ("car_cc0_white_suv", (-258.0, 701.5, 0.0), 0.0),
     ]
     for h_proto, h_pos, h_yaw in hero_vehicles:
         if _safe_from_cams(h_pos[0], h_pos[1], 7.0):

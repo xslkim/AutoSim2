@@ -21,9 +21,17 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 
 from ir_model import OUT_ROOT
 
-HD_BOX = box(-680.0, -800.0, 680.0, 780.0)
-MID_BOX = box(-1480.0, -1380.0, 1480.0, 1420.0)
+HD_BOX = box(-1120.0, -1020.0, 1150.0, 1280.0)
+MID_BOX = box(-1650.0, -1450.0, 1680.0, 1480.0)
 SITE_BOX = box(-3100.0, -2900.0, 3100.0, 2900.0)
+
+TONGHUI_RIVER_KNOTS: List[Tuple[float, float]] = [
+    (-950.0, -945.0),
+    (0.0, -878.0),
+    (274.2, -853.1),
+    (603.3, -817.9),
+    (1050.0, -772.0),
+]
 
 
 class RoadAxis:
@@ -240,7 +248,7 @@ AX_JINGHUA_ST = RoadAxis(
     "JINGHUA JIE",
     ("西", "东"),
     [
-        (-980.0, 516.0, 11.5, 8.0),
+        (-752.0, 517.0, 11.5, 8.0),
         (-412.0, 518.0, 12.0, 8.4),
         (-71.0, 520.0, 12.5, 8.6),
         (240.0, 520.0, 12.0, 8.4),
@@ -248,6 +256,49 @@ AX_JINGHUA_ST = RoadAxis(
     ],
     lanes_per_side=2,
     has_center_guardrail=False,
+)
+
+AX_JINTONG_WEST = RoadAxis(
+    "jintong_west_rd",
+    "金桐西路",
+    "JINTONG XILU",
+    ("南", "北"),
+    [
+        (-765.0, 172.0, 13.0, 9.0),
+        (-768.0, 520.0, 13.5, 9.2),
+        (-774.0, 1080.0, 13.0, 9.0),
+    ],
+    lanes_per_side=2,
+    has_center_guardrail=False,
+)
+
+AX_ZHAOFENG_ST = RoadAxis(
+    "zhaofeng_st",
+    "兆丰街",
+    "ZHAOFENG JIE",
+    ("西", "东"),
+    [
+        (-414.0, 704.0, 10.5, 7.5),
+        (-72.0, 706.0, 11.0, 7.8),
+    ],
+    lanes_per_side=2,
+    has_center_guardrail=False,
+)
+
+AX_TONGHUI_NORTH = RoadAxis(
+    "tonghui_north_rd",
+    "通惠河北路",
+    "TONGHUIHE BEILU",
+    ("西", "东"),
+    [
+        (-950.0, -899.0, 16.5, 12.5),
+        (0.0, -832.0, 16.5, 12.5),
+        (274.2, -807.1, 16.5, 12.5),
+        (603.3, -771.9, 16.5, 12.5),
+        (1050.0, -726.0, 16.5, 12.5),
+    ],
+    lanes_per_side=3,
+    has_center_guardrail=True,
 )
 
 PRIMARY_AXES: List[RoadAxis] = [
@@ -259,6 +310,9 @@ PRIMARY_AXES: List[RoadAxis] = [
     AX_JINTONG_EAST,
     AX_ZHENZHI_RD,
     AX_JINGHUA_ST,
+    AX_JINTONG_WEST,
+    AX_ZHAOFENG_ST,
+    AX_TONGHUI_NORTH,
 ]
 
 
@@ -375,27 +429,52 @@ class GuomaoSitePlan:
         self.footprints_union = shapely.union_all(all_footprints, grid_size=0.02) if all_footprints else Polygon()
         shapely.prepare(self.footprints_union)
 
+        # Surveyed Tonghui River 34m canal & Qingfeng Park riverside greenway (South Zone sv_15 & sv_16)
+        river_ls = LineString(TONGHUI_RIVER_KNOTS)
+        self.tonghui_canal_poly = river_ls.buffer(17.0, cap_style="flat", join_style="mitre")
+        self.tonghui_canal_cut = self.tonghui_canal_poly.difference(AX_EAST_3RD_RING.polygon(pad_m=5.5))
+        qingfeng_green_band = river_ls.buffer(47.0, cap_style="flat", join_style="mitre").difference(
+            river_ls.buffer(17.2, cap_style="flat", join_style="mitre")
+        )
+
         self.primary_road_union = shapely.union_all([ax.polygon() for ax in PRIMARY_AXES], grid_size=0.01)
         minor_union = shapely.union_all(minor_road_buffers, grid_size=0.02) if minor_road_buffers else Polygon()
         if not minor_union.is_empty:
-            minor_union = minor_union.difference(self.footprints_union.buffer(0.6))
+            minor_union = minor_union.difference(self.footprints_union.buffer(0.6)).difference(self.tonghui_canal_poly.buffer(3.0))
 
-        self.drive_surface = shapely.union_all([self.primary_road_union, minor_union], grid_size=0.01).intersection(MID_BOX)
+        self.drive_surface = (
+            shapely.union_all([self.primary_road_union, minor_union], grid_size=0.01)
+            .difference(self.tonghui_canal_cut)
+            .intersection(MID_BOX)
+        )
         shapely.prepare(self.drive_surface)
 
-        # Continuous curbed sidewalks wrapping all primary avenues & core CBD blocks
+        # Continuous curbed sidewalks wrapping all primary avenues, core CBD blocks & expanded plazas
         sidewalk_corridors = shapely.union_all(
-            [ax.polygon(pad_m=7.5) for ax in PRIMARY_AXES] + [HD_BOX.intersection(box(-550, -680, 580, 620))],
+            [ax.polygon(pad_m=8.2) for ax in PRIMARY_AXES]
+            + [
+                HD_BOX.intersection(box(-550, -680, 580, 620)),
+                box(-1030.0, 440.0, -755.0, 585.0),   # The Place Sky-Screen Plaza
+                box(625.0, -358.0, 1110.0, -230.0),   # Wanda Plaza & Gemdale Forecourt
+                box(-365.0, 700.0, -90.0, 995.0),     # WFC & Jingguang Center Plaza
+            ],
             grid_size=0.02,
         )
         # CBD Central Green Park (between Jinhe Rd / Samsung-Zun and Jianguo Ave: x in [75, 420], y in [-338, -28])
         self.cbd_park_box = box(82.0, -334.0, 415.0, -30.0).difference(self.drive_surface.buffer(3.5)).difference(self.footprints_union.buffer(2.5))
 
-        raw_green = shapely.union_all(green_polys + [self.cbd_park_box], grid_size=0.02) if (green_polys or not self.cbd_park_box.is_empty) else Polygon()
-        self.green_surface = raw_green.difference(self.drive_surface.buffer(0.5)).difference(self.footprints_union.buffer(0.5)).intersection(MID_BOX)
+        raw_green = shapely.union_all(green_polys + [self.cbd_park_box, qingfeng_green_band], grid_size=0.02)
+        self.green_surface = (
+            raw_green
+            .difference(self.drive_surface.buffer(0.5))
+            .difference(self.footprints_union.buffer(0.5))
+            .difference(self.tonghui_canal_poly.buffer(0.2))
+            .intersection(MID_BOX)
+        )
 
+        # Note: Tonghui River itself is built at recessed z = -1.15m in expanded_districts.py, so exclude it from flat z=-0.01 water_surface!
         raw_water = shapely.union_all(water_polys, grid_size=0.02) if water_polys else Polygon()
-        self.water_surface = raw_water.difference(self.drive_surface).intersection(MID_BOX)
+        self.water_surface = raw_water.difference(self.drive_surface).difference(self.tonghui_canal_poly.buffer(8.0)).intersection(MID_BOX)
 
         self.sidewalk_surface = (
             sidewalk_corridors
@@ -403,6 +482,7 @@ class GuomaoSitePlan:
             .difference(self.footprints_union)
             .difference(self.green_surface)
             .difference(self.water_surface)
+            .difference(self.tonghui_canal_poly.buffer(0.2))
             .intersection(MID_BOX)
         )
         shapely.prepare(self.sidewalk_surface)

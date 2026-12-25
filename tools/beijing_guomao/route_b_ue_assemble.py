@@ -303,6 +303,43 @@ def build_materials(
     mel.recompile_material(m_em)
     unreal.EditorAssetLibrary.save_loaded_asset(m_em)
 
+    # 9. M_GM_EmissiveTex (0..1 Authored-UV Illuminated Commercial Posters, Café Menus, Wanda LED Billboard & 220m Sky-Screen!)
+    m_et = _recreate_mat(mat_pkg, "M_GM_EmissiveTex")
+    uv_et = mel.create_material_expression(m_et, unreal.MaterialExpressionTextureCoordinate, -860, 0)
+    uvs_et = mel.create_material_expression(m_et, unreal.MaterialExpressionScalarParameter, -860, 120)
+    uvs_et.set_editor_property("parameter_name", "UVScale")
+    uvs_et.set_editor_property("default_value", 1.0)
+    uvm_et = mel.create_material_expression(m_et, unreal.MaterialExpressionMultiply, -660, 40)
+    mel.connect_material_expressions(uv_et, "", uvm_et, "A")
+    mel.connect_material_expressions(uvs_et, "", uvm_et, "B")
+
+    t_et = mel.create_material_expression(m_et, unreal.MaterialExpressionTextureSampleParameter2D, -460, -180)
+    t_et.set_editor_property("parameter_name", "BaseColorTex")
+    t_et.set_editor_property("texture", flat_bc)
+    mel.connect_material_expressions(uvm_et, "", t_et, "UVs")
+
+    c_et = mel.create_material_expression(m_et, unreal.MaterialExpressionVectorParameter, -460, 40)
+    c_et.set_editor_property("parameter_name", "TintColor")
+    c_et.set_editor_property("default_value", unreal.LinearColor(1.0, 1.0, 1.0, 1.0))
+    bc_et = mel.create_material_expression(m_et, unreal.MaterialExpressionMultiply, -240, -100)
+    mel.connect_material_expressions(t_et, "RGB", bc_et, "A")
+    mel.connect_material_expressions(c_et, "RGB", bc_et, "B")
+
+    g_et = mel.create_material_expression(m_et, unreal.MaterialExpressionScalarParameter, -460, 220)
+    g_et.set_editor_property("parameter_name", "EmissiveGain")
+    g_et.set_editor_property("default_value", 260.0)
+    em_et = mel.create_material_expression(m_et, unreal.MaterialExpressionMultiply, -120, 100)
+    mel.connect_material_expressions(bc_et, "", em_et, "A")
+    mel.connect_material_expressions(g_et, "", em_et, "B")
+
+    ro_et = mel.create_material_expression(m_et, unreal.MaterialExpressionConstant, -240, 320)
+    ro_et.set_editor_property("r", 0.16)
+    mel.connect_material_property(bc_et, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(em_et, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    mel.connect_material_property(ro_et, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.recompile_material(m_et)
+    unreal.EditorAssetLibrary.save_loaded_asset(m_et)
+
     # Build all MI_GM_* Material Instances
     instances: Dict[str, unreal.MaterialInterface] = {}
     asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
@@ -317,6 +354,7 @@ def build_materials(
         "curtain_glass": m_gl,
         "reflective_water": m_wt,
         "emissive": m_em,
+        "emissive_tex": m_et,
     }
 
     for mi_name, mspec in mat_manifest["materials"].items():
@@ -356,6 +394,12 @@ def build_materials(
             # In 72,000-lux physical EV100 (~13.2 EV), indoor shop ceiling lights & LED signs need physical nit luminance (~350..2,500 cd/m2)!
             em_raw = float(mspec["emissive_strength"])
             mel.set_material_instance_scalar_parameter_value(mi, "EmissiveGain", min(3200.0, max(85.0, em_raw * 145.0)))
+        elif sh == "emissive_tex":
+            tinfo = mspec["textures"]
+            mel.set_material_instance_texture_parameter_value(mi, "BaseColorTex", textures[Path(tinfo["base_color"]).stem])
+            mel.set_material_instance_scalar_parameter_value(mi, "UVScale", float(mspec["uv_scale"]))
+            em_raw = float(mspec["emissive_strength"])
+            mel.set_material_instance_scalar_parameter_value(mi, "EmissiveGain", min(650.0, max(90.0, em_raw * 115.0)))
 
         mel.update_material_instance(mi)
         unreal.EditorAssetLibrary.save_loaded_asset(mi)

@@ -1,0 +1,221 @@
+"""
+High-Resolution Commercial Graphic, Storefront Menu, Luxury Poster, Bus-Stop Lightbox,
+Subway Schematic, Wanda LED Billboard, and The Place 2K LED Sky-Screen Texture Generator (`graphic_textures.py`).
+
+Eliminates every blank white/blue poster rectangle at 1.65m eye level by synthesizing crisp,
+typographically rich Chinese/English illuminated commercial graphics using Pillow & Noto Sans SC.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from pathlib import Path
+from typing import Dict, Tuple
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from ir_model import FONT_CANDIDATES, OUT_ROOT
+
+CUSTOM_TEX_DIR = OUT_ROOT / "art" / "custom_pbr"
+
+
+def _get_pil_font(size_px: int) -> ImageFont.FreeTypeFont:
+    fp = next((p for p in FONT_CANDIDATES if p.exists()), None)
+    if fp is not None:
+        return ImageFont.truetype(str(fp), size=size_px)
+    return ImageFont.load_default()
+
+
+def _vertical_gradient(w: int, h: int, top_rgb: Tuple[int, int, int], bot_rgb: Tuple[int, int, int]) -> np.ndarray:
+    t = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None, None]
+    c0 = np.array(top_rgb, dtype=np.float32)[None, None, :]
+    c1 = np.array(bot_rgb, dtype=np.float32)[None, None, :]
+    return np.broadcast_to(np.clip(c0 * (1.0 - t) + c1 * t, 0, 255).astype(np.uint8), (h, w, 3)).copy()
+
+
+def ensure_commercial_graphic_textures() -> Dict[str, str]:
+    """Generates and caches 9 high-resolution commercial graphic PNGs, returning {key: abs_path_str}."""
+    CUSTOM_TEX_DIR.mkdir(parents=True, exist_ok=True)
+    out: Dict[str, str] = {}
+
+    # 1. 世贸天阶 2048x1024 LED Sky-Screen Cosmic Aurora & Deep-Ocean Whale Artwork (`gfx_skyscreen_aurora`)
+    p_sky = CUSTOM_TEX_DIR / "T_GM_gfx_skyscreen_aurora_BC.png"
+    if not p_sky.exists():
+        W, H = 2048, 1024
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        u, v = xx / W, yy / H
+        # Vibrant cosmic teal- sapphire-violet aurora waves + golden starlight & bioluminescent ribbons!
+        w1 = np.sin(u * 14.0 + np.cos(v * 6.0) * 2.2) * 0.5 + 0.5
+        w2 = np.sin(u * 23.0 - v * 8.5 + 1.4) * 0.5 + 0.5
+        band = np.exp(-(((v - 0.50 - 0.18 * np.sin(u * 9.4)) / 0.24) ** 2))
+        r = 18.0 + 175.0 * (w2 ** 2.2) * band + 55.0 * np.exp(-(((u - 0.5) / 0.25) ** 2))
+        g = 42.0 + 195.0 * w1 * band + 68.0 * (1.0 - np.abs(v - 0.5) * 1.6)
+        b = 118.0 + 132.0 * np.clip(band + 0.35 * w1, 0.0, 1.0)
+        # LED modular cabinet grid lines (subtle dark 1px seams every 32px like real sv_09 sky screen!)
+        grid = ((xx.astype(np.int32) % 32 == 0) | (yy.astype(np.int32) % 32 == 0)).astype(np.float32)
+        rgb = np.stack([r, g, b], axis=-1) * (1.0 - 0.22 * grid[:, :, None])
+        im = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        rng = random.Random(901)
+        for _ in range(260):
+            sx, sy = rng.randint(20, W - 20), rng.randint(20, H - 20)
+            sr = rng.randint(2, 6)
+            dr.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill=(255, 244, 196))
+        f_big = _get_pil_font(86)
+        f_sub = _get_pil_font(42)
+        dr.text((520, 420), "THE PLACE · 世贸天阶", fill=(255, 248, 225), font=f_big)
+        dr.text((645, 535), "全北京向上看  ·  DREAM SKY SCREEN", fill=(165, 238, 255), font=f_sub)
+        im.save(p_sky)
+    out["gfx_skyscreen_aurora"] = str(p_sky)
+
+    # 2. Artisan Café Espresso & Pastry Menu Board (`gfx_cafe_menu`, 1024x1024)
+    p_cafe = CUSTOM_TEX_DIR / "T_GM_gfx_cafe_menu_BC.png"
+    if not p_cafe.exists():
+        im = Image.fromarray(_vertical_gradient(1024, 1024, (28, 38, 34), (18, 24, 22)), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        dr.rectangle((36, 36, 988, 988), outline=(198, 162, 102), width=6)
+        dr.text((88, 72), "RESERVE COFFEE · 臻选现磨咖啡", fill=(242, 212, 152), font=_get_pil_font(46))
+        dr.line([(88, 142), (936, 142)], fill=(140, 118, 78), width=3)
+        items = [
+            ("美式现磨咖啡  Americano", "¥ 28"),
+            ("丝绒燕麦拿铁  Oat Velvet Latte", "¥ 36"),
+            ("焦糖玛奇朵    Caramel Macchiato", "¥ 38"),
+            ("桂花酒酿冷萃  Osmanthus Cold Brew", "¥ 42"),
+            ("手冲瑰夏单品  Panama Geisha Pour", "¥ 68"),
+            ("法式黄油可颂  Butter Croissant", "¥ 22"),
+            ("提拉米苏切块  Classic Tiramisu", "¥ 39"),
+        ]
+        f_row = _get_pil_font(34)
+        for idx, (nm, pr) in enumerate(items):
+            yy = 185 + idx * 74
+            dr.text((92, yy), nm, fill=(244, 240, 232), font=f_row)
+            dr.text((810, yy), pr, fill=(242, 198, 116), font=f_row)
+        # Illustrated golden latte cup & croissant circles at bottom
+        dr.rounded_rectangle((88, 725, 480, 940), radius=22, fill=(52, 38, 28), outline=(196, 154, 94), width=3)
+        dr.ellipse((135, 760, 275, 900), fill=(214, 174, 126), outline=(250, 244, 235), width=10)
+        dr.ellipse((165, 790, 245, 870), fill=(138, 86, 46))
+        dr.text((295, 795), "今日臻选豆\n云南保山日晒", fill=(245, 226, 188), font=_get_pil_font(28))
+        dr.rounded_rectangle((525, 725, 936, 940), radius=22, fill=(24, 68, 48), outline=(142, 198, 162), width=3)
+        dr.text((565, 785), "SEASONAL SPECIAL\n金秋桂花厚乳拿铁", fill=(238, 250, 242), font=_get_pil_font(32))
+        im.save(p_cafe)
+    out["gfx_cafe_menu"] = str(p_cafe)
+
+    # 3. Luxury Swiss Watch & Haute Couture Editorial Lightbox Posters (`gfx_luxury_watch` & `gfx_luxury_fashion`)
+    p_watch = CUSTOM_TEX_DIR / "T_GM_gfx_luxury_watch_BC.png"
+    if not p_watch.exists():
+        im = Image.fromarray(_vertical_gradient(1024, 1024, (16, 22, 34), (38, 48, 66)), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        dr.rectangle((28, 28, 996, 996), outline=(212, 180, 116), width=4)
+        dr.text((240, 78), "ATELIER GENÈVE", fill=(236, 208, 148), font=_get_pil_font(56))
+        dr.text((310, 152), "AUTOMATIC CHRONOGRAPH", fill=(186, 198, 214), font=_get_pil_font(28))
+        # Detailed metallic watch dial illustration
+        cx, cy, r = 512, 525, 235
+        dr.rectangle((cx - 72, cy - 330, cx + 72, cy + 330), fill=(154, 162, 174))
+        dr.ellipse((cx - r - 24, cy - r - 24, cx + r + 24, cy + r + 24), fill=(216, 184, 122))
+        dr.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(14, 24, 44), outline=(245, 224, 176), width=8)
+        for hr in range(12):
+            ang = math.radians(hr * 30.0)
+            x0, y0 = cx + math.cos(ang) * (r - 36), cy + math.sin(ang) * (r - 36)
+            x1, y1 = cx + math.cos(ang) * (r - 12), cy + math.sin(ang) * (r - 12)
+            dr.line([(x0, y0), (x1, y1)], fill=(238, 212, 155), width=6)
+        dr.line([(cx, cy), (cx - 95, cy - 115)], fill=(248, 232, 192), width=9)
+        dr.line([(cx, cy), (cx + 145, cy - 75)], fill=(248, 232, 192), width=6)
+        dr.text((255, 885), "北京国贸商城 · 银泰 in01 旗舰店", fill=(226, 216, 196), font=_get_pil_font(34))
+        im.save(p_watch)
+    out["gfx_luxury_watch"] = str(p_watch)
+
+    p_fash = CUSTOM_TEX_DIR / "T_GM_gfx_luxury_fashion_BC.png"
+    if not p_fash.exists():
+        im = Image.fromarray(_vertical_gradient(1024, 1024, (238, 226, 214), (196, 172, 152)), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        # Editorial geometric art-deco fashion silhouette & warm terracotta/crimson accents
+        dr.polygon([(140, 960), (380, 250), (644, 250), (884, 960)], fill=(158, 38, 42))
+        dr.ellipse((430, 110, 594, 274), fill=(54, 38, 34))
+        dr.polygon([(380, 250), (512, 460), (644, 250)], fill=(245, 236, 226))
+        dr.rectangle((48, 48, 976, 976), outline=(48, 38, 34), width=5)
+        dr.text((195, 76), "MAISON  in01  BEIJING", fill=(36, 28, 26), font=_get_pil_font(54))
+        dr.text((240, 865), "AUTUMN / WINTER COLLECTION", fill=(252, 244, 236), font=_get_pil_font(36))
+        im.save(p_fash)
+    out["gfx_luxury_fashion"] = str(p_fash)
+
+    # 4. Corporate & Retail Bank Wealth LED Wall (`gfx_bank_wealth`)
+    p_bank = CUSTOM_TEX_DIR / "T_GM_gfx_bank_wealth_BC.png"
+    if not p_bank.exists():
+        im = Image.fromarray(_vertical_gradient(1024, 1024, (14, 52, 112), (8, 28, 68)), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        dr.rectangle((42, 42, 982, 982), outline=(112, 182, 255), width=4)
+        dr.text((88, 86), "全球财富管理 · PRIVATE BANKING", fill=(255, 255, 255), font=_get_pil_font(48))
+        dr.text((88, 162), "跨境金融 · 家族信托 · 绿色人民币债券 · 实时外汇牌价", fill=(158, 212, 255), font=_get_pil_font(28))
+        # Ascending golden financial curve + rate table
+        pts_chart = [(100, 560), (240, 510), (380, 535), (520, 420), (680, 365), (880, 255)]
+        dr.line(pts_chart, fill=(255, 212, 96), width=10)
+        for px, py in pts_chart:
+            dr.ellipse((px - 11, py - 11, px + 11, py + 11), fill=(255, 242, 175))
+        rates = [("USD / CNY", "7.1842", "7.1986"), ("EUR / CNY", "7.8120", "7.8345"), ("HKD / CNY", "0.9215", "0.9248")]
+        for ri, (cur, buy, sell) in enumerate(rates):
+            ry = 650 + ri * 86
+            dr.rounded_rectangle((88, ry, 936, ry + 68), radius=12, fill=(18, 68, 138))
+            dr.text((120, ry + 14), cur, fill=(255, 255, 255), font=_get_pil_font(34))
+            dr.text((480, ry + 14), f"买入 {buy}", fill=(124, 242, 178), font=_get_pil_font(32))
+            dr.text((725, ry + 14), f"卖出 {sell}", fill=(255, 214, 122), font=_get_pil_font(32))
+        im.save(p_bank)
+    out["gfx_bank_wealth"] = str(p_bank)
+
+    # 5. 24H Convenience Store Illuminated Beverage & Bento Fridge Wall (`gfx_convenience_fridge`)
+    p_conv = CUSTOM_TEX_DIR / "T_GM_gfx_convenience_fridge_BC.png"
+    if not p_conv.exists():
+        im = Image.fromarray(_vertical_gradient(1024, 1024, (242, 248, 252), (215, 228, 238)), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        dr.rectangle((0, 0, 1024, 135), fill=(244, 108, 30))
+        dr.text((76, 36), "便利蜂 24H · 鲜食热饮 · 冰镇冷萃", fill=(255, 255, 255), font=_get_pil_font(48))
+        rng = random.Random(2407)
+        bottle_cols = [(220, 38, 38), (32, 152, 72), (245, 168, 24), (28, 118, 216), (138, 68, 178), (242, 92, 124)]
+        for shelf_i in range(5):
+            sy = 240 + shelf_i * 155
+            dr.rectangle((36, sy + 96, 988, sy + 114), fill=(96, 106, 118))
+            for bx in range(62, 940, 56):
+                col = rng.choice(bottle_cols)
+                bh = rng.randint(68, 92)
+                dr.rounded_rectangle((bx, sy + 95 - bh, bx + 40, sy + 95), radius=8, fill=col)
+                dr.rectangle((bx + 4, sy + 95 - bh + 22, bx + 36, sy + 95 - bh + 44), fill=(250, 250, 248))
+        for door_x in (341, 682):
+            dr.line([(door_x, 135), (door_x, 1024)], fill=(138, 148, 158), width=10)
+        im.save(p_conv)
+    out["gfx_convenience_fridge"] = str(p_conv)
+
+    # 6. Wanda Plaza Corner Blue-Sky Botanical LED Display (`gfx_wanda_billboard_sky`, 1:1 from `sv_11`!)
+    p_wanda = CUSTOM_TEX_DIR / "T_GM_gfx_wanda_billboard_sky_BC.png"
+    if not p_wanda.exists():
+        im = Image.fromarray(_vertical_gradient(1024, 1024, (24, 118, 226), (156, 220, 255)), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        # Fluffy white clouds + lush green meadow + sunflower/sprout & CBD shopping festival text (`sv_11`!)
+        for cx, cy, cr in ((220, 240, 95), (310, 220, 115), (410, 250, 85), (760, 190, 105), (850, 210, 85)):
+            dr.ellipse((cx - cr, cy - cr * 0.65, cx + cr, cy + cr * 0.65), fill=(250, 253, 255))
+        dr.polygon([(0, 740), (360, 680), (720, 725), (1024, 675), (1024, 1024), (0, 1024)], fill=(76, 174, 58))
+        dr.line([(540, 760), (540, 520)], fill=(54, 138, 42), width=16)
+        dr.ellipse((475, 445, 605, 575), fill=(252, 192, 28), outline=(255, 242, 148), width=12)
+        dr.text((92, 345), "北京 CBD 万达广场", fill=(255, 255, 255), font=_get_pil_font(76))
+        dr.text((112, 855), "EAT WELL · LIVE WELL · 城市生活新中心", fill=(255, 252, 228), font=_get_pil_font(38))
+        im.save(p_wanda)
+    out["gfx_wanda_billboard_sky"] = str(p_wanda)
+
+    # 7. Beijing Subway Line 1 / Line 6 / Line 10 Illuminated Schematic Map (`gfx_subway_map`)
+    p_sub = CUSTOM_TEX_DIR / "T_GM_gfx_subway_map_BC.png"
+    if not p_sub.exists():
+        im = Image.new("RGB", (1024, 1024), (246, 248, 250))
+        dr = ImageDraw.Draw(im)
+        dr.rectangle((0, 0, 1024, 140), fill=(16, 57, 115))
+        dr.text((64, 40), "北京轨道交通线网图 · 国贸 / 呼家楼换乘站", fill=(255, 255, 255), font=_get_pil_font(42))
+        # Line 1 Crimson E-W, Line 10 Sky-Blue Loop N-S, Line 6 Ochre-Gold E-W
+        dr.line([(60, 620), (964, 620)], fill=(194, 42, 48), width=22)     # 1号线
+        dr.line([(520, 180), (520, 940)], fill=(0, 146, 188), width=22)    # 10号线
+        dr.line([(60, 340), (964, 340)], fill=(184, 134, 24), width=20)    # 6号线
+        for sx, sy, lbl in ((520, 620, "国贸站 Guomao"), (520, 340, "呼家楼 Hujialou"), (260, 620, "永安里"), (800, 620, "大望路"), (520, 480, "金台夕照"), (520, 800, "双井")):
+            dr.ellipse((sx - 22, sy - 22, sx + 22, sy + 22), fill=(255, 255, 255), outline=(24, 32, 44), width=7)
+            dr.text((sx + 30, sy - 46), lbl, fill=(22, 32, 48), font=_get_pil_font(30))
+        im.save(p_sub)
+    out["gfx_subway_map"] = str(p_sub)
+
+    return out

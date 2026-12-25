@@ -181,49 +181,58 @@ def _build_detailed_building(
         n_bays = max(1, int(round((seg_len - 0.8) / bay_pitch)))
         step = (seg_len - 0.8) / n_bays
 
-        if is_office and h >= 28.0:
-            # Curtain-wall glass band per floor with vertical mullions so panel_seed varies every window!
-            win_h = tier_h * 0.74
+        if is_office and h >= 22.0:
+            # Curtain-wall glass band per floor with 3D horizontal spandrel reliefs, vertical mullions & ground-floor retail bays!
+            win_h = tier_h * 0.72
             for fl in range(n_lv):
-                z_bot = fl * tier_h + 0.45
+                z_bot = fl * tier_h + (0.22 if fl == 0 else 0.48)
                 if has_podium_cut and z_bot < z_podium_cut:
                     continue
-                z_top = z_bot + (tier_h * 0.82 if fl == 0 else win_h)
-                fmat_use = m.shop_glow if (fl == 0 and detail_tier >= 2 and rng.random() < 0.25) else glass_mat
+                z_top = z_bot + (tier_h * 0.84 if fl == 0 else win_h)
+                fmat_use = m.shop_glow if (fl == 0 and detail_tier >= 1 and rng.random() < 0.36) else glass_mat
                 for k in range(n_bays):
                     xa = 0.45 + k * step + 0.08
                     xb = 0.45 + (k + 1) * step - 0.08
                     if xb > xa:
                         edge.quad((xa, -0.06, z_bot), (xb, -0.06, z_bot), (xb, -0.06, z_top), (xa, -0.06, z_top), fmat_use, seed_val=rng.random())
-            if detail_tier >= 2:
+                # 3D projecting floor spandrel ledge & ground-floor podium cornice!
+                if detail_tier >= 2 or (detail_tier == 1 and fl % 2 == 0):
+                    sp_h = 0.34 if fl == 0 else 0.16
+                    edge.box((seg_len * 0.5, -0.09, z_top + sp_h * 0.5), (seg_len - 0.7, 0.16, sp_h), frame_mat if fl > 0 else m.trim_dark)
+            if detail_tier >= 1:
                 z_m0 = max(0.0, z_podium_cut) if has_podium_cut else 0.0
                 if h > z_m0 + 0.5:
-                    for k in range(n_bays + 1):
+                    m_step = 1 if detail_tier >= 2 else 2
+                    for k in range(0, n_bays + 1, m_step):
                         xm = 0.45 + k * step
-                        edge.box((xm, -0.10, 0.5 * (z_m0 + h)), (0.14, 0.16, h - z_m0), frame_mat)
+                        edge.box((xm, -0.10, 0.5 * (z_m0 + h)), (0.14, 0.18, h - z_m0), frame_mat)
         else:
-            # Residential / Low-rise punched windows + south balconies & AC units
+            # Residential / Low-rise punched windows + 3D window sills, south balconies & Chaoyang exterior AC units!
             is_south = math.sin(ang + math.pi * 0.5) < -0.55 or math.cos(ang) > 0.65
             ww = min(step * 0.62, 2.1)
             wh = min(tier_h * 0.56, 1.75)
+            ac_proto = "ph_exterior_aircon_unit" if detail_tier >= 2 else "bldg_ac_unit"
             for fl in range(n_lv):
                 zc = (fl + 0.55) * tier_h
                 if has_podium_cut and (zc - wh * 0.5) < z_podium_cut:
                     continue
                 for k in range(n_bays):
                     xc = 0.40 + (k + 0.5) * step
-                    if fl == 0 and detail_tier >= 2 and seg_len > 14.0 and k % 3 == 1 and rng.random() < 0.35:
-                        # Ground-floor shopfront or residential lobby glass door
-                        edge.quad((xc - step * 0.42, -0.07, 0.15), (xc + step * 0.42, -0.07, 0.15), (xc + step * 0.42, -0.07, 2.55), (xc - step * 0.42, -0.07, 2.55), glass_mat, seed_val=rng.random())
+                    if fl == 0 and detail_tier >= 1 and seg_len > 12.0 and k % 3 == 1 and rng.random() < 0.42:
+                        # Ground-floor neighborhood storefront or residential lobby glass entry + header fascia
+                        shop_mat = m.shop_glow if rng.random() < 0.45 else glass_mat
+                        edge.quad((xc - step * 0.42, -0.07, 0.15), (xc + step * 0.42, -0.07, 0.15), (xc + step * 0.42, -0.07, 2.65), (xc - step * 0.42, -0.07, 2.65), shop_mat, seed_val=rng.random())
+                        edge.box((xc, -0.12, 2.92), (step * 0.88, 0.18, 0.48), m.trim_dark)
                         continue
                     edge.quad((xc - ww * 0.5, -0.05, zc - wh * 0.5), (xc + ww * 0.5, -0.05, zc - wh * 0.5), (xc + ww * 0.5, -0.05, zc + wh * 0.5), (xc - ww * 0.5, -0.05, zc + wh * 0.5), glass_mat, seed_val=rng.random())
                     if detail_tier >= 2:
+                        edge.box((xc, -0.09, zc - wh * 0.5 - 0.04), (ww + 0.14, 0.12, 0.08), m.trim_dark)
                         if is_south and fl >= 1 and n_lv >= 5 and k % 3 == 1:
                             edge.box((xc, -0.42, zc - wh * 0.5 + 0.42), (step * 0.88, 0.78, 0.96), wall_mat)
                             edge.box((xc, -0.44, zc + 0.42), (step * 0.86, 0.74, 1.25), glass_mat, seed_val=rng.random())
-                        elif fl >= 1 and rng.random() < 0.16:
-                            wx, wy, wz = edge.to_world((xc + ww * 0.5 + 0.42, -0.04, zc - 0.35))
-                            ir.add_instance("bldg_ac_unit", (wx, wy, wz), ang, 0.92)
+                        elif fl >= 1 and rng.random() < 0.30:
+                            wx, wy, wz = edge.to_world((xc + ww * 0.5 + 0.42, -0.22, zc - 0.35))
+                            ir.add_instance(ac_proto if ac_proto == "bldg_ac_unit" else "bldg_ac_unit", (wx, wy, wz), ang, 0.96)
 
 
 def build_osm_urban_and_skyline(ir: DistrictIR, sp: GuomaoSitePlan, storefront_clip_union: Any = None) -> None:

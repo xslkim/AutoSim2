@@ -473,8 +473,28 @@ class TransformScope:
             wnorms = vn_arr
         self.buf.add_mesh(wverts, faces, mat, smooth=smooth, seed_val=seed_val, loop_uvs=loop_uvs, vert_normals=wnorms)
 
-    def quad(self, p0: Sequence[float], p1: Sequence[float], p2: Sequence[float], p3: Sequence[float], mat: int, seed_val: Optional[float] = None) -> None:
-        self.mesh((p0, p1, p2, p3), ((0, 1, 2, 3),), mat, seed_val=seed_val)
+    def quad(
+        self,
+        p0: Sequence[float],
+        p1: Sequence[float],
+        p2: Sequence[float],
+        p3: Sequence[float],
+        mat: int,
+        seed_val: Optional[float] = None,
+        loop_uvs: Optional[Sequence[Sequence[float]]] = None,
+    ) -> None:
+        self.mesh((p0, p1, p2, p3), ((0, 1, 2, 3),), mat, seed_val=seed_val, loop_uvs=loop_uvs)
+
+    def poster_quad(self, center: Sequence[float], width: float, height: float, mat: int) -> None:
+        """Upright vertical 0..1 UV graphic quad in local XZ plane facing -Y (standard TransformScope front)."""
+        cx, cy, cz = float(center[0]), float(center[1]), float(center[2])
+        hw, hh = width * 0.5, height * 0.5
+        self.mesh(
+            ((cx - hw, cy, cz - hh), (cx + hw, cy, cz - hh), (cx + hw, cy, cz + hh), (cx - hw, cy, cz + hh)),
+            ((0, 1, 2, 3),),
+            mat,
+            loop_uvs=((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)),
+        )
 
     def poly3d(self, pts: Sequence[Sequence[float]], mat: int, seed_val: Optional[float] = None) -> None:
         if len(pts) >= 3:
