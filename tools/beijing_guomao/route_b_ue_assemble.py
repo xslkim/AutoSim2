@@ -1,12 +1,10 @@
 """
-Route B (Step 2) — Independent Unreal Engine 5.8 Asset Importer, Lumen Master Material Builder,
-HISM City Level Assembler (`/Game/CityGen/Guomao/Maps/Guomao_CBD`), and LevelSequence Creator.
-
-Run headless via:
-  E:\\unreal\\UE_5.8\\Engine\\Binaries\\Win64\\UnrealEditor-Cmd.exe ^
-    "e:\\AutoSim2\\ue\\GuomaoCBD\\GuomaoCBD.uproject" ^
-    "-ExecutePythonScript=e:\\AutoSim2\\tools\\beijing_guomao\\route_b_ue_assemble.py" ^
-    -unattended -nop4 -nosplash
+Route B (Step 2 · v2.1 GTA Street-Level Realism) — Independent UE 5.8 Asset Importer,
+7-Shader Hardware-Ray-Traced Lumen Material Builder (`M_GM_Opaque`, `M_GM_Foliage` Two-Sided Foliage SSS,
+`M_GM_CarPaint` Dual Clear-Coat, `M_GM_StorefrontGlass` Forward-Shaded Refractive Clear Glass,
+`M_GM_MaskedProp`, `M_GM_CurtainGlass`, `M_GM_Water`, `M_GM_Emissive`),
+Physical 72,000-Lux Daylight + VolumetricCloud + EV100 Histogram Exposure Level Assembler,
+and 10-Camera LevelSequence Creator (`/Game/CityGen/Guomao/Maps/Guomao_CBD`).
 """
 
 from __future__ import annotations
@@ -36,12 +34,12 @@ def batch_import_textures(mat_manifest: Dict[str, Any], tex_pkg: str) -> Dict[st
     for mspec in mat_manifest["materials"].values():
         for kind, rel in mspec["textures"].items():
             src = EXPORT_DIR / rel
+            if not src.is_file():
+                continue
             aname = src.stem
             if aname in specs:
                 continue
             specs[aname] = (src, kind)
-            if unreal.EditorAssetLibrary.does_asset_exist(f"{tex_pkg}/{aname}"):
-                continue
             t = unreal.AssetImportTask()
             t.filename = str(src)
             t.destination_path = tex_pkg
@@ -66,8 +64,9 @@ def batch_import_textures(mat_manifest: Dict[str, Any], tex_pkg: str) -> Dict[st
         elif kind == "normal":
             tex.set_editor_property("srgb", False)
             tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+            tex.set_editor_property("flip_green_channel", False)  # OpenGL +Y normals from Poly Haven & Pillow _height_to_normal_png -> flip_green_channel=True in DirectX UE!
             tex.set_editor_property("flip_green_channel", True)
-        elif kind == "orm":
+        elif kind in ("orm", "opacity"):
             tex.set_editor_property("srgb", False)
             tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
         unreal.EditorAssetLibrary.save_loaded_asset(tex)
@@ -87,6 +86,68 @@ def _recreate_mat(mat_pkg: str, name: str) -> unreal.Material:
     return mat
 
 
+def _add_standard_pbr_chain(
+    mel: Any,
+    mat: unreal.Material,
+    flat_bc: unreal.Texture2D,
+    flat_n: unreal.Texture2D,
+    flat_orm: unreal.Texture2D,
+    default_uv_scale: float = 1.0,
+):
+    uv = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -920, 0)
+    uv_s = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -920, 120)
+    uv_s.set_editor_property("parameter_name", "UVScale")
+    uv_s.set_editor_property("default_value", default_uv_scale)
+    uv_mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -720, 40)
+    mel.connect_material_expressions(uv, "", uv_mul, "A")
+    mel.connect_material_expressions(uv_s, "", uv_mul, "B")
+
+    n_bc = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSampleParameter2D, -480, -240)
+    n_bc.set_editor_property("parameter_name", "BaseColorTex")
+    n_bc.set_editor_property("texture", flat_bc)
+    mel.connect_material_expressions(uv_mul, "", n_bc, "UVs")
+
+    tint = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -480, -40)
+    tint.set_editor_property("parameter_name", "TintColor")
+    tint.set_editor_property("default_value", unreal.LinearColor(1.0, 1.0, 1.0, 1.0))
+    bc_mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -220, -160)
+    mel.connect_material_expressions(n_bc, "RGB", bc_mul, "A")
+    mel.connect_material_expressions(tint, "RGB", bc_mul, "B")
+
+    n_nm = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSampleParameter2D, -480, 180)
+    n_nm.set_editor_property("parameter_name", "NormalTex")
+    n_nm.set_editor_property("texture", flat_n)
+    n_nm.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
+    mel.connect_material_expressions(uv_mul, "", n_nm, "UVs")
+
+    n_orm = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSampleParameter2D, -480, 420)
+    n_orm.set_editor_property("parameter_name", "ORMTex")
+    n_orm.set_editor_property("texture", flat_orm)
+    n_orm.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    mel.connect_material_expressions(uv_mul, "", n_orm, "UVs")
+
+    r_sc = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -480, 640)
+    r_sc.set_editor_property("parameter_name", "RoughnessVal")
+    r_sc.set_editor_property("default_value", 1.0)
+    r_mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -220, 520)
+    mel.connect_material_expressions(n_orm, "G", r_mul, "A")
+    mel.connect_material_expressions(r_sc, "", r_mul, "B")
+
+    m_sc = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -480, 760)
+    m_sc.set_editor_property("parameter_name", "MetallicVal")
+    m_sc.set_editor_property("default_value", 0.0)
+    m_mul = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, -220, 680)
+    mel.connect_material_expressions(n_orm, "B", m_mul, "A")
+    mel.connect_material_expressions(m_sc, "", m_mul, "B")
+
+    mel.connect_material_property(bc_mul, "", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(n_nm, "RGB", unreal.MaterialProperty.MP_NORMAL)
+    mel.connect_material_property(n_orm, "R", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+    mel.connect_material_property(r_mul, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(m_mul, "", unreal.MaterialProperty.MP_METALLIC)
+    return uv_mul, bc_mul, n_orm
+
+
 def build_materials(
     mat_pkg: str,
     mat_manifest: Dict[str, Any],
@@ -96,71 +157,112 @@ def build_materials(
     flat_bc = textures["T_GM_Flat_BC"]
     flat_n = textures["T_GM_Flat_N"]
     flat_orm = textures["T_GM_Flat_ORM"]
+    flat_op = textures["T_GM_Flat_OP"]
 
-    # 1. M_GM_Opaque (1-meter Box UV * UVScale + Scan Grain * TintColor + Normal + ORM * Scalar Rough/Metal)
+    # 1. M_GM_Opaque (Standard PBR for Roads, Pavers, Stone, Barks, Concrete & CC0 Opaque Props)
     m_op = _recreate_mat(mat_pkg, "M_GM_Opaque")
-    uv = mel.create_material_expression(m_op, unreal.MaterialExpressionTextureCoordinate, -820, 0)
-    uv_s = mel.create_material_expression(m_op, unreal.MaterialExpressionScalarParameter, -820, 120)
-    uv_s.set_editor_property("parameter_name", "UVScale")
-    uv_s.set_editor_property("default_value", 0.35)
-    uv_mul = mel.create_material_expression(m_op, unreal.MaterialExpressionMultiply, -620, 40)
-    mel.connect_material_expressions(uv, "", uv_mul, "A")
-    mel.connect_material_expressions(uv_s, "", uv_mul, "B")
-
-    n_bc = mel.create_material_expression(m_op, unreal.MaterialExpressionTextureSampleParameter2D, -420, -220)
-    n_bc.set_editor_property("parameter_name", "BaseColorTex")
-    n_bc.set_editor_property("texture", flat_bc)
-    mel.connect_material_expressions(uv_mul, "", n_bc, "UVs")
-
-    tint = mel.create_material_expression(m_op, unreal.MaterialExpressionVectorParameter, -420, -20)
-    tint.set_editor_property("parameter_name", "TintColor")
-    tint.set_editor_property("default_value", unreal.LinearColor(0.6, 0.6, 0.6, 1.0))
-    bc_mul = mel.create_material_expression(m_op, unreal.MaterialExpressionMultiply, -180, -140)
-    mel.connect_material_expressions(n_bc, "RGB", bc_mul, "A")
-    mel.connect_material_expressions(tint, "RGB", bc_mul, "B")
-
-    n_nm = mel.create_material_expression(m_op, unreal.MaterialExpressionTextureSampleParameter2D, -420, 180)
-    n_nm.set_editor_property("parameter_name", "NormalTex")
-    n_nm.set_editor_property("texture", flat_n)
-    n_nm.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
-    mel.connect_material_expressions(uv_mul, "", n_nm, "UVs")
-
-    n_orm = mel.create_material_expression(m_op, unreal.MaterialExpressionTextureSampleParameter2D, -420, 420)
-    n_orm.set_editor_property("parameter_name", "ORMTex")
-    n_orm.set_editor_property("texture", flat_orm)
-    n_orm.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
-    mel.connect_material_expressions(uv_mul, "", n_orm, "UVs")
-
-    r_sc = mel.create_material_expression(m_op, unreal.MaterialExpressionScalarParameter, -420, 650)
-    r_sc.set_editor_property("parameter_name", "RoughnessVal")
-    r_sc.set_editor_property("default_value", 0.65)
-    r_mul = mel.create_material_expression(m_op, unreal.MaterialExpressionMultiply, -180, 520)
-    mel.connect_material_expressions(n_orm, "G", r_mul, "A")
-    mel.connect_material_expressions(r_sc, "", r_mul, "B")
-
-    m_sc = mel.create_material_expression(m_op, unreal.MaterialExpressionScalarParameter, -180, 680)
-    m_sc.set_editor_property("parameter_name", "MetallicVal")
-    m_sc.set_editor_property("default_value", 0.0)
-
-    mel.connect_material_property(bc_mul, "", unreal.MaterialProperty.MP_BASE_COLOR)
-    mel.connect_material_property(n_nm, "RGB", unreal.MaterialProperty.MP_NORMAL)
-    mel.connect_material_property(n_orm, "R", unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
-    mel.connect_material_property(r_mul, "", unreal.MaterialProperty.MP_ROUGHNESS)
-    mel.connect_material_property(m_sc, "", unreal.MaterialProperty.MP_METALLIC)
+    _add_standard_pbr_chain(mel, m_op, flat_bc, flat_n, flat_orm, default_uv_scale=0.35)
     mel.recompile_material(m_op)
     unreal.EditorAssetLibrary.save_loaded_asset(m_op)
 
-    # 2. M_GM_CurtainGlass (Deferred Lumen High-Specular Architectural Curtain-Wall Glass!)
+    # 2. M_GM_Foliage (SpeedTree / GTA Two-Sided Subsurface Translucency + Masked Cutout Leaf Shader!)
+    m_fol = _recreate_mat(mat_pkg, "M_GM_Foliage")
+    m_fol.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    m_fol.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE)
+    m_fol.set_editor_property("two_sided", True)
+    m_fol.set_editor_property("opacity_mask_clip_value", 0.35)
+    uv_f, bc_f, _orm_f = _add_standard_pbr_chain(mel, m_fol, flat_bc, flat_n, flat_orm, default_uv_scale=1.0)
+
+    n_op = mel.create_material_expression(m_fol, unreal.MaterialExpressionTextureSampleParameter2D, -480, 900)
+    n_op.set_editor_property("parameter_name", "OpacityTex")
+    n_op.set_editor_property("texture", flat_op)
+    n_op.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    mel.connect_material_expressions(uv_f, "", n_op, "UVs")
+    mel.connect_material_property(n_op, "R", unreal.MaterialProperty.MP_OPACITY_MASK)
+
+    sss_p = mel.create_material_expression(m_fol, unreal.MaterialExpressionVectorParameter, -480, -420)
+    sss_p.set_editor_property("parameter_name", "SubsurfaceTint")
+    sss_p.set_editor_property("default_value", unreal.LinearColor(0.42, 0.62, 0.14, 1.0))
+    sss_mul = mel.create_material_expression(m_fol, unreal.MaterialExpressionMultiply, -180, -360)
+    mel.connect_material_expressions(bc_f, "", sss_mul, "A")
+    mel.connect_material_expressions(sss_p, "RGB", sss_mul, "B")
+    mel.connect_material_property(sss_mul, "", unreal.MaterialProperty.MP_SUBSURFACE_COLOR)
+    mel.recompile_material(m_fol)
+    unreal.EditorAssetLibrary.save_loaded_asset(m_fol)
+
+    # 3. M_GM_MaskedProp (Two-Sided Masked Props such as AC Fan Grilles)
+    m_mp = _recreate_mat(mat_pkg, "M_GM_MaskedProp")
+    m_mp.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+    m_mp.set_editor_property("two_sided", True)
+    m_mp.set_editor_property("opacity_mask_clip_value", 0.40)
+    uv_mp, _bc_mp, _orm_mp = _add_standard_pbr_chain(mel, m_mp, flat_bc, flat_n, flat_orm, default_uv_scale=1.0)
+    n_op_m = mel.create_material_expression(m_mp, unreal.MaterialExpressionTextureSampleParameter2D, -480, 900)
+    n_op_m.set_editor_property("parameter_name", "OpacityTex")
+    n_op_m.set_editor_property("texture", flat_op)
+    n_op_m.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_MASKS)
+    mel.connect_material_expressions(uv_mp, "", n_op_m, "UVs")
+    mel.connect_material_property(n_op_m, "R", unreal.MaterialProperty.MP_OPACITY_MASK)
+    mel.recompile_material(m_mp)
+    unreal.EditorAssetLibrary.save_loaded_asset(m_mp)
+
+    # 4. M_GM_CarPaint (Dual-Layer Automotive Clear-Coat for 11 CC0 Curved Vehicles, Taxi & Buses — Matte Tyres Preserved!)
+    m_car = _recreate_mat(mat_pkg, "M_GM_CarPaint")
+    m_car.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_CLEAR_COAT)
+    _uv_c, _bc_c, orm_c = _add_standard_pbr_chain(mel, m_car, flat_bc, flat_n, flat_orm, default_uv_scale=1.0)
+    # Drive ClearCoat Weight (`MP_CUSTOM_DATA0`) from `1.0 - ORM.G` so glossy body panels have 0.92 ClearCoat while rubber tyres stay 0.0!
+    one_minus = mel.create_material_expression(m_car, unreal.MaterialExpressionOneMinus, -220, 840)
+    mel.connect_material_expressions(orm_c, "G", one_minus, "Input")
+    cc_ro = mel.create_material_expression(m_car, unreal.MaterialExpressionConstant, -220, 940)
+    cc_ro.set_editor_property("r", 0.028)
+    try:
+        mel.connect_material_property(one_minus, "", unreal.MaterialProperty.MP_CUSTOM_DATA0)
+        mel.connect_material_property(cc_ro, "", unreal.MaterialProperty.MP_CUSTOM_DATA1)
+    except Exception:
+        pass
+    mel.recompile_material(m_car)
+    unreal.EditorAssetLibrary.save_loaded_asset(m_car)
+
+    # 5. M_GM_StorefrontGlass (Forward-Shaded Translucent Clear Glass: Specular Street Reflections + Visible 3.2m 3D Lit Interiors!)
+    m_sfg = _recreate_mat(mat_pkg, "M_GM_StorefrontGlass")
+    m_sfg.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    m_sfg.set_editor_property("two_sided", True)
+    try:
+        m_sfg.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_FORWARD_SHADING)
+    except Exception:
+        m_sfg.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE)
+    sfg_col = mel.create_material_expression(m_sfg, unreal.MaterialExpressionVectorParameter, -420, -140)
+    sfg_col.set_editor_property("parameter_name", "TintColor")
+    sfg_col.set_editor_property("default_value", unreal.LinearColor(0.65, 0.78, 0.84, 1.0))
+    sfg_ro = mel.create_material_expression(m_sfg, unreal.MaterialExpressionConstant, -380, 40)
+    sfg_ro.set_editor_property("r", 0.025)
+    sfg_sp = mel.create_material_expression(m_sfg, unreal.MaterialExpressionConstant, -380, 120)
+    sfg_sp.set_editor_property("r", 0.96)
+    fres = mel.create_material_expression(m_sfg, unreal.MaterialExpressionFresnel, -420, 220)
+    fres.set_editor_property("exponent", 3.8)
+    fres.set_editor_property("base_reflect_fraction", 0.16)
+    op_clamp = mel.create_material_expression(m_sfg, unreal.MaterialExpressionMultiply, -200, 220)
+    op_gain = mel.create_material_expression(m_sfg, unreal.MaterialExpressionConstant, -380, 340)
+    op_gain.set_editor_property("r", 0.68)
+    mel.connect_material_expressions(fres, "", op_clamp, "A")
+    mel.connect_material_expressions(op_gain, "", op_clamp, "B")
+    mel.connect_material_property(sfg_col, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
+    mel.connect_material_property(sfg_ro, "", unreal.MaterialProperty.MP_ROUGHNESS)
+    mel.connect_material_property(sfg_sp, "", unreal.MaterialProperty.MP_SPECULAR)
+    mel.connect_material_property(op_clamp, "", unreal.MaterialProperty.MP_OPACITY)
+    mel.recompile_material(m_sfg)
+    unreal.EditorAssetLibrary.save_loaded_asset(m_sfg)
+
+    # 6. M_GM_CurtainGlass (Hardware-Ray-Traced Lumen Architectural Curtain-Wall Glass!)
     m_gl = _recreate_mat(mat_pkg, "M_GM_CurtainGlass")
     g_col = mel.create_material_expression(m_gl, unreal.MaterialExpressionVectorParameter, -420, -140)
     g_col.set_editor_property("parameter_name", "TintColor")
     g_col.set_editor_property("default_value", unreal.LinearColor(0.14, 0.24, 0.34, 1.0))
     g_met = mel.create_material_expression(m_gl, unreal.MaterialExpressionScalarParameter, -380, 60)
     g_met.set_editor_property("parameter_name", "MetallicVal")
-    g_met.set_editor_property("default_value", 0.56)
+    g_met.set_editor_property("default_value", 0.58)
     g_ro = mel.create_material_expression(m_gl, unreal.MaterialExpressionScalarParameter, -380, 160)
     g_ro.set_editor_property("parameter_name", "RoughnessVal")
-    g_ro.set_editor_property("default_value", 0.055)
+    g_ro.set_editor_property("default_value", 0.045)
     g_sp = mel.create_material_expression(m_gl, unreal.MaterialExpressionConstant, -380, 260)
     g_sp.set_editor_property("r", 0.96)
     mel.connect_material_property(g_col, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
@@ -170,29 +272,29 @@ def build_materials(
     mel.recompile_material(m_gl)
     unreal.EditorAssetLibrary.save_loaded_asset(m_gl)
 
-    # 3. M_GM_Water (Dark Mirror Granite Reflecting Pool for CBD Central Park)
+    # 7. M_GM_Water (Dark Mirror Granite Reflecting Pool)
     m_wt = _recreate_mat(mat_pkg, "M_GM_Water")
     w_col = mel.create_material_expression(m_wt, unreal.MaterialExpressionVectorParameter, -380, -100)
     w_col.set_editor_property("parameter_name", "TintColor")
     w_col.set_editor_property("default_value", unreal.LinearColor(0.02, 0.05, 0.07, 1.0))
     w_ro = mel.create_material_expression(m_wt, unreal.MaterialExpressionConstant, -320, 80)
-    w_ro.set_editor_property("r", 0.025)
+    w_ro.set_editor_property("r", 0.022)
     w_sp = mel.create_material_expression(m_wt, unreal.MaterialExpressionConstant, -320, 170)
-    w_sp.set_editor_property("r", 0.95)
+    w_sp.set_editor_property("r", 0.96)
     mel.connect_material_property(w_col, "RGB", unreal.MaterialProperty.MP_BASE_COLOR)
     mel.connect_material_property(w_ro, "", unreal.MaterialProperty.MP_ROUGHNESS)
     mel.connect_material_property(w_sp, "", unreal.MaterialProperty.MP_SPECULAR)
     mel.recompile_material(m_wt)
     unreal.EditorAssetLibrary.save_loaded_asset(m_wt)
 
-    # 4. M_GM_Emissive (Yintai Chinese Red Lantern, Crown Gold, 3D Signage, Lamps, Headlights/Taillights)
+    # 8. M_GM_Emissive (Calibrated for 72,000-Lux Physical EV100 Daylight & Dusk!)
     m_em = _recreate_mat(mat_pkg, "M_GM_Emissive")
     e_col = mel.create_material_expression(m_em, unreal.MaterialExpressionVectorParameter, -460, -120)
     e_col.set_editor_property("parameter_name", "TintColor")
-    e_col.set_editor_property("default_value", unreal.LinearColor(1.0, 0.3, 0.15, 1.0))
+    e_col.set_editor_property("default_value", unreal.LinearColor(1.0, 0.85, 0.65, 1.0))
     e_gain = mel.create_material_expression(m_em, unreal.MaterialExpressionScalarParameter, -460, 100)
     e_gain.set_editor_property("parameter_name", "EmissiveGain")
-    e_gain.set_editor_property("default_value", 2.5)
+    e_gain.set_editor_property("default_value", 120.0)
     e_mul = mel.create_material_expression(m_em, unreal.MaterialExpressionMultiply, -200, 0)
     mel.connect_material_expressions(e_col, "RGB", e_mul, "A")
     mel.connect_material_expressions(e_gain, "", e_mul, "B")
@@ -206,17 +308,23 @@ def build_materials(
     asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
     mi_factory = unreal.MaterialInstanceConstantFactoryNew()
 
+    parent_map = {
+        "opaque": m_op,
+        "foliage": m_fol,
+        "masked_prop": m_mp,
+        "car_clearcoat": m_car,
+        "storefront_glass": m_sfg,
+        "curtain_glass": m_gl,
+        "reflective_water": m_wt,
+        "emissive": m_em,
+    }
+
     for mi_name, mspec in mat_manifest["materials"].items():
         mi_path = f"{mat_pkg}/{mi_name}"
         if unreal.EditorAssetLibrary.does_asset_exist(mi_path):
             unreal.EditorAssetLibrary.delete_asset(mi_path)
         sh = mspec["shading"]
-        parent = (
-            m_gl if sh == "curtain_glass"
-            else m_wt if sh == "reflective_water"
-            else m_em if sh == "emissive"
-            else m_op
-        )
+        parent = parent_map.get(sh, m_op)
         mi = asset_tools.create_asset(mi_name, mat_pkg, unreal.MaterialInstanceConstant, mi_factory)
         mel.set_material_instance_parent(mi, parent)
 
@@ -224,7 +332,7 @@ def build_materials(
         lin_col = unreal.LinearColor(srgb_to_lin(c_srgb[0]), srgb_to_lin(c_srgb[1]), srgb_to_lin(c_srgb[2]), 1.0)
         mel.set_material_instance_vector_parameter_value(mi, "TintColor", lin_col)
 
-        if sh == "opaque":
+        if sh in ("opaque", "foliage", "masked_prop", "car_clearcoat"):
             tinfo = mspec["textures"]
             mel.set_material_instance_texture_parameter_value(mi, "BaseColorTex", textures[Path(tinfo["base_color"]).stem])
             mel.set_material_instance_texture_parameter_value(mi, "NormalTex", textures[Path(tinfo["normal"]).stem])
@@ -232,11 +340,22 @@ def build_materials(
             mel.set_material_instance_scalar_parameter_value(mi, "UVScale", float(mspec["uv_scale"]))
             mel.set_material_instance_scalar_parameter_value(mi, "RoughnessVal", float(mspec["roughness"]))
             mel.set_material_instance_scalar_parameter_value(mi, "MetallicVal", float(mspec["metallic"]))
+            if sh in ("foliage", "masked_prop"):
+                op_stem = Path(tinfo.get("opacity", "textures/T_GM_Flat_OP.png")).stem
+                mel.set_material_instance_texture_parameter_value(mi, "OpacityTex", textures.get(op_stem, flat_op))
+            if sh == "foliage":
+                sss = mspec.get("sss_rgb", [0.42, 0.58, 0.16])
+                mel.set_material_instance_vector_parameter_value(
+                    mi, "SubsurfaceTint",
+                    unreal.LinearColor(srgb_to_lin(sss[0]) * 1.4, srgb_to_lin(sss[1]) * 1.4, srgb_to_lin(sss[2]) * 1.4, 1.0),
+                )
         elif sh == "curtain_glass":
-            mel.set_material_instance_scalar_parameter_value(mi, "RoughnessVal", max(0.04, float(mspec["roughness"])))
-            mel.set_material_instance_scalar_parameter_value(mi, "MetallicVal", max(0.45, float(mspec["metallic"])))
+            mel.set_material_instance_scalar_parameter_value(mi, "RoughnessVal", max(0.035, float(mspec["roughness"])))
+            mel.set_material_instance_scalar_parameter_value(mi, "MetallicVal", max(0.46, float(mspec["metallic"])))
         elif sh == "emissive":
-            mel.set_material_instance_scalar_parameter_value(mi, "EmissiveGain", min(14.0, max(0.8, float(mspec["emissive_strength"]) * 0.45)))
+            # In 72,000-lux physical EV100 (~13.2 EV), indoor shop ceiling lights & LED signs need physical nit luminance (~350..2,500 cd/m2)!
+            em_raw = float(mspec["emissive_strength"])
+            mel.set_material_instance_scalar_parameter_value(mi, "EmissiveGain", min(3200.0, max(85.0, em_raw * 145.0)))
 
         mel.update_material_instance(mi)
         unreal.EditorAssetLibrary.save_loaded_asset(mi)
@@ -272,8 +391,6 @@ def batch_import_meshes(
     tasks = []
     for mrec in inst_manifest["meshes"]:
         mid = mrec["mesh_id"]
-        if unreal.EditorAssetLibrary.does_asset_exist(f"{mesh_pkg}/{mid}"):
-            continue
         t = unreal.AssetImportTask()
         t.filename = str(EXPORT_DIR / mrec["fbx_relpath"])
         t.destination_path = mesh_pkg
@@ -339,7 +456,6 @@ def main() -> None:
     else:
         level_subsys.new_level(map_pkg)
 
-    # Clear previously generated actors while keeping singleton lighting actors for safe in-place update
     singletons: Dict[str, unreal.Actor] = {}
     for act in actor_subsys.get_all_level_actors():
         tags = [str(t) for t in act.tags]
@@ -350,7 +466,7 @@ def main() -> None:
         if "GM_GENERATED" in tags:
             actor_subsys.destroy_actor(act)
 
-    # 1. Lighting, SkyAtmosphere, SkyLight, Beijing ExponentialHeightFog & Lumen PostProcessVolume
+    # 1. Physical 72,000-Lux Daylight, SkyAtmosphere, VolumetricCloud, RealTime SkyLight, Fog & EV100 PostProcessVolume!
     lt = inst_manifest["lighting"]["day"]
     srot = lt["rotator_deg"]
     sun_rot = unreal.Rotator(pitch=float(srot["pitch"]), yaw=float(srot["yaw"]), roll=float(srot["roll"]))
@@ -368,10 +484,23 @@ def main() -> None:
     slc.set_light_color(unreal.LinearColor(float(sc[0]), float(sc[1]), float(sc[2]), 1.0), False)
     slc.set_editor_property("atmosphere_sun_light", True)
     slc.set_editor_property("cast_shadows", True)
+    for k_prop, v_prop in (("light_source_angle", 0.54), ("enable_light_shaft_occlusion", True), ("enable_light_shaft_bloom", True), ("bloom_scale", 0.12)):
+        try:
+            slc.set_editor_property(k_prop, v_prop)
+        except Exception:
+            pass
 
     sky_atmo = singletons.get("GM_LIGHT:sky_atmo") or actor_subsys.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0))
     sky_atmo.set_actor_label("GM_SkyAtmosphere")
     sky_atmo.tags = ["GM_GENERATED", "GM_LIGHT:sky_atmo"]
+
+    try:
+        vcloud = singletons.get("GM_LIGHT:vol_cloud") or actor_subsys.spawn_actor_from_class(unreal.VolumetricCloud, unreal.Vector(0, 0, 0))
+        if vcloud:
+            vcloud.set_actor_label("GM_VolumetricClouds")
+            vcloud.tags = ["GM_GENERATED", "GM_LIGHT:vol_cloud"]
+    except Exception:
+        pass
 
     sky_light = singletons.get("GM_LIGHT:sky_light") or actor_subsys.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 800))
     sky_light.set_actor_label("GM_SkyLight")
@@ -385,9 +514,9 @@ def main() -> None:
     fog.set_actor_label("GM_BeijingAtmosphericFog")
     fog.tags = ["GM_GENERATED", "GM_LIGHT:fog"]
     fc = fog.component
-    fc.set_editor_property("fog_density", 0.0022)
-    fc.set_editor_property("fog_height_falloff", 0.06)
-    fc.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.55, 0.66, 0.84, 1.0))
+    fc.set_editor_property("fog_density", 0.0014)
+    fc.set_editor_property("fog_height_falloff", 0.05)
+    fc.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.55, 0.68, 0.88, 1.0))
 
     ppv = singletons.get("GM_LIGHT:ppv") or actor_subsys.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0))
     ppv.set_actor_label("GM_PostProcess_Lumen")
@@ -395,15 +524,23 @@ def main() -> None:
     ppv.unbound = True
     pps = ppv.settings
     pps.override_auto_exposure_method = True
-    pps.auto_exposure_method = unreal.AutoExposureMethod.AEM_BASIC
+    pps.auto_exposure_method = unreal.AutoExposureMethod.AEM_HISTOGRAM
+    # With ExtendDefaultLuminanceRange=True, min/max_brightness are in EV100 stops! (Daylight = ~13.2 EV, Dusk = ~7.5 EV)
     pps.override_auto_exposure_min_brightness = True
-    pps.auto_exposure_min_brightness = 0.65
+    pps.auto_exposure_min_brightness = 6.5
     pps.override_auto_exposure_max_brightness = True
-    pps.auto_exposure_max_brightness = 1.65
+    pps.auto_exposure_max_brightness = 15.2
     pps.override_auto_exposure_bias = True
-    pps.auto_exposure_bias = 0.35
+    pps.auto_exposure_bias = 0.25
+    try:
+        pps.override_bloom_intensity = True
+        pps.bloom_intensity = 0.72
+        pps.override_vignette_intensity = True
+        pps.vignette_intensity = 0.22
+    except Exception:
+        pass
 
-    # 2. Spawn Static District Batches (Identity UE Transform since meshes were exported in world ENU -> UE basis!)
+    # 2. Spawn Static District Batches
     static_count = 0
     for srec in inst_manifest["static_instances"]:
         mid = srec["mesh_id"]
@@ -419,7 +556,7 @@ def main() -> None:
         smc.set_static_mesh(meshes[mid])
         static_count += 1
 
-    # 3. Spawn HISM (HierarchicalInstancedStaticMeshComponent) Actors for all 17,902 Municipal, Tree & Traffic Instances!
+    # 3. Spawn HISM Actors for all 20,958 Botanical Trees, CC0 Cars, Buses, Bikes, Pedestrians & Props!
     hism_total_instances = 0
     subobj_sys = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
     subobj_lib = unreal.SubobjectDataBlueprintFunctionLibrary
@@ -432,7 +569,6 @@ def main() -> None:
         host.tags = ["GM_GENERATED", f"GM_ID:{grp['group_id']}"]
         host.static_mesh_component.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
 
-        # Attach & serialize HierarchicalInstancedStaticMeshComponent via UE5 SubobjectDataSubsystem
         handles = subobj_sys.k2_gather_subobject_data_for_instance(host)
         root_handle = handles[0]
         add_params = unreal.AddNewSubobjectParams(
@@ -460,11 +596,9 @@ def main() -> None:
         hism.add_instances(ue_xforms, False, True)
         hism_total_instances += len(ue_xforms)
 
-    # 4. Spawn Benchmark Cameras & 90-Frame LevelSequences (`SEQ_CAM_01` .. `SEQ_CAM_05`)
+    # 4. Spawn All 10 GTA Street-Level & Overview Cameras + LevelSequences
     cam_reports = {}
     for cid, cspec in inst_manifest["cameras"].items():
-        if cspec.get("is_dusk"):
-            continue
         lc = cspec["ue_location_cm"]
         rc = cspec["ue_rotator_deg"]
         cam_loc = unreal.Vector(float(lc[0]), float(lc[1]), float(lc[2]))
@@ -505,6 +639,7 @@ def main() -> None:
         unreal.EditorAssetLibrary.save_loaded_asset(seq)
 
         cam_reports[cid] = {
+            "is_dusk": bool(cspec.get("is_dusk", False)),
             "ue_location_cm": lc,
             "ue_rotator_deg": rc,
             "hfov_deg": cspec["hfov_deg"],
@@ -517,7 +652,7 @@ def main() -> None:
     level_subsys.save_current_level()
 
     report = {
-        "schema": "autosim2.guomao.ue_assembly.v1",
+        "schema": "autosim2.guomao.ue_assembly.v2",
         "ue_version": unreal.SystemLibrary.get_engine_version(),
         "map_package": map_pkg,
         "textures_imported": len(textures),
@@ -530,7 +665,7 @@ def main() -> None:
         "elapsed_seconds": round(time.time() - t0, 2),
     }
     (LOGS_DIR / "ue_guomao_assembly_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    unreal.log(f"[Guomao UE5] Assembled {static_count} static batches + {hism_total_instances} HISM instances in {report['elapsed_seconds']}s")
+    unreal.log(f"[Guomao UE5 v2] Assembled {static_count} static batches + {hism_total_instances} HISM instances in {report['elapsed_seconds']}s")
 
 
 if __name__ == "__main__":

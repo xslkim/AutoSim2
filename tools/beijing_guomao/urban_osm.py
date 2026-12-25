@@ -110,6 +110,7 @@ def _build_detailed_building(
     raw_poly: Polygon,
     m: SimpleNamespace,
     detail_tier: int,
+    storefront_clip_union: Any = None,
 ) -> None:
     wid = int(w.get("id", 1))
     rng = random.Random(wid)
@@ -122,8 +123,18 @@ def _build_detailed_building(
     glass_mat = rng.choice(m.glass)
     frame_mat = m.frame_dark if is_office else m.frame_light
 
-    # Main solid building mass + flat waterproof roof + parapet rim
-    scope.extrude_shapely(poly, -0.05, h, wall_mat=wall_mat, top_mat=m.roof_conc, seed_val=rng.random())
+    has_podium_cut = storefront_clip_union is not None and (not storefront_clip_union.is_empty) and poly.intersects(storefront_clip_union)
+    z_podium_cut = min(h, 11.50) if has_podium_cut else -0.05
+
+    # Main solid building mass (carving clean ground-floor recess where 3.2m 3D storefronts sit!)
+    if has_podium_cut:
+        lower_poly = poly.difference(storefront_clip_union)
+        if not lower_poly.is_empty:
+            scope.extrude_shapely(lower_poly, -0.05, z_podium_cut, wall_mat=wall_mat, top_mat=m.roof_conc if h <= z_podium_cut + 0.1 else None, seed_val=rng.random())
+        if h > z_podium_cut + 0.1:
+            scope.extrude_shapely(poly, z_podium_cut, h, wall_mat=wall_mat, top_mat=m.roof_conc, bottom_mat=wall_mat, seed_val=rng.random())
+    else:
+        scope.extrude_shapely(poly, -0.05, h, wall_mat=wall_mat, top_mat=m.roof_conc, seed_val=rng.random())
     parapet_ring = poly.difference(poly.buffer(-0.45))
     if not parapet_ring.is_empty:
         scope.extrude_shapely(parapet_ring, h, h + 0.85, wall_mat=m.trim_dark, top_mat=m.trim_dark)
@@ -175,6 +186,8 @@ def _build_detailed_building(
             win_h = tier_h * 0.74
             for fl in range(n_lv):
                 z_bot = fl * tier_h + 0.45
+                if has_podium_cut and z_bot < z_podium_cut:
+                    continue
                 z_top = z_bot + (tier_h * 0.82 if fl == 0 else win_h)
                 fmat_use = m.shop_glow if (fl == 0 and detail_tier >= 2 and rng.random() < 0.25) else glass_mat
                 for k in range(n_bays):
@@ -183,9 +196,11 @@ def _build_detailed_building(
                     if xb > xa:
                         edge.quad((xa, -0.06, z_bot), (xb, -0.06, z_bot), (xb, -0.06, z_top), (xa, -0.06, z_top), fmat_use, seed_val=rng.random())
             if detail_tier >= 2:
-                for k in range(n_bays + 1):
-                    xm = 0.45 + k * step
-                    edge.box((xm, -0.10, h * 0.5), (0.14, 0.16, h), frame_mat)
+                z_m0 = max(0.0, z_podium_cut) if has_podium_cut else 0.0
+                if h > z_m0 + 0.5:
+                    for k in range(n_bays + 1):
+                        xm = 0.45 + k * step
+                        edge.box((xm, -0.10, 0.5 * (z_m0 + h)), (0.14, 0.16, h - z_m0), frame_mat)
         else:
             # Residential / Low-rise punched windows + south balconies & AC units
             is_south = math.sin(ang + math.pi * 0.5) < -0.55 or math.cos(ang) > 0.65
@@ -193,6 +208,8 @@ def _build_detailed_building(
             wh = min(tier_h * 0.56, 1.75)
             for fl in range(n_lv):
                 zc = (fl + 0.55) * tier_h
+                if has_podium_cut and (zc - wh * 0.5) < z_podium_cut:
+                    continue
                 for k in range(n_bays):
                     xc = 0.40 + (k + 0.5) * step
                     if fl == 0 and detail_tier >= 2 and seg_len > 14.0 and k % 3 == 1 and rng.random() < 0.35:
@@ -209,7 +226,7 @@ def _build_detailed_building(
                             ir.add_instance("bldg_ac_unit", (wx, wy, wz), ang, 0.92)
 
 
-def build_osm_urban_and_skyline(ir: DistrictIR, sp: GuomaoSitePlan) -> None:
+def build_osm_urban_and_skyline(ir: DistrictIR, sp: GuomaoSitePlan, storefront_clip_union: Any = None) -> None:
     m = create_urban_palette(ir)
     _register_building_prop_prototypes(ir, m)
 
@@ -236,7 +253,7 @@ def build_osm_urban_and_skyline(ir: DistrictIR, sp: GuomaoSitePlan) -> None:
         else:
             detail = 0
             qkey = "OUTER"
-        _build_detailed_building(ir, quad_batches[qkey], w, poly, m, detail_tier=detail)
+        _build_detailed_building(ir, quad_batches[qkey], w, poly, m, detail_tier=detail, storefront_clip_union=storefront_clip_union)
         built_count += 1
 
     # Outer Beijing Horizon Skyline Ring (1,520 m .. 3,050 m) so 4K aerial views have an unbroken metropolitan horizon!

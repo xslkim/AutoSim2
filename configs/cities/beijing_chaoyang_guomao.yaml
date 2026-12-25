@@ -13,19 +13,19 @@ seed: 2026
 lighting_presets:
   golden_afternoon:
     sun_azimuth_deg: 242.0
-    sun_elevation_deg: 19.5
-    sun_intensity_ue_lux: 11.5
-    sun_color_rgb: [1.0, 0.91, 0.79]
-    sky_intensity: 1.35
-    haze_density: 0.00032
-    exposure_ev_offset: -0.25
+    sun_elevation_deg: 21.5
+    sun_intensity_ue_lux: 72000.0
+    sun_color_rgb: [1.0, 0.93, 0.83]
+    sky_intensity: 1.15
+    haze_density: 0.00026
+    exposure_ev_offset: 0.0
   dusk_twilight:
     sun_azimuth_deg: 258.0
-    sun_elevation_deg: 3.2
-    sun_intensity_ue_lux: 3.4
+    sun_elevation_deg: 3.0
+    sun_intensity_ue_lux: 4200.0
     sun_color_rgb: [1.0, 0.66, 0.42]
     sky_intensity: 0.85
-    haze_density: 0.00046
+    haze_density: 0.00042
     exposure_ev_offset: 0.65
 
 landmarks:
@@ -84,35 +84,59 @@ landmarks:
     osm_ref: way/599547915
 
 cameras:
+  - id: CAM_S01_GTA_Drive_3rdRing
+    name: GTA第三人称驾驶视角·东三环主辅路北望（真实曲面轿车·北京出租·9路双层公交·涂白国槐·央视与中国尊同框）
+    eye_en_m: [-50.5, -88.0, 1.42]
+    target_en_m: [18.0, 195.0, 56.0]
+    focal_mm: 24.0
+    frame: 1
+  - id: CAM_S02_Jinghui_Storefront_Walk
+    name: 景辉街人行道逛街视角（真3.2m内透亮灯咖啡馆与银行·露天伞座·铸铁树池银杏透光叶·三维黄盲道·东望中国尊）
+    eye_en_m: [16.0, 4.3, 1.72]
+    target_en_m: [285.0, 56.0, 68.0]
+    focal_mm: 26.0
+    frame: 1
+  - id: CAM_S03_Subway_Guomao_Exit
+    name: 东三环国贸地铁站E1口与金色灯柱广场（对标街景sv_05：圆弧深蓝地铁立柱·菱形玻璃地铁亭·成排辐条单车·央视与中国尊）
+    eye_en_m: [-101.2, -152.0, 1.80]
+    target_en_m: [85.0, 125.0, 62.0]
+    focal_mm: 23.0
+    frame: 1
+  - id: CAM_S04_CCTV_Guanghua_Street
+    name: 光华路人眼视角直视央视总部斜腿（对标街景sv_07：双排京式白色护栏·金蓝北京出租车·白蜡与国槐细碎叶影·大裤衩悬挑）
+    eye_en_m: [-18.0, 179.2, 1.65]
+    target_en_m: [135.0, 295.0, 76.0]
+    focal_mm: 22.0
+    frame: 1
+  - id: CAM_S05_Under_Guomao_Bridge
+    name: 国贸桥三层立交桥下十字路口（对标街景sv_03与实拍st_04：多肋箱梁桥腹·贴墩白色PVC排水管·9路蓝白双层公交·清漆车流）
+    eye_en_m: [-41.5, -424.0, 1.68]
+    target_en_m: [-108.0, -342.0, 11.5]
+    focal_mm: 24.0
+    frame: 1
+  - id: CAM_S06_Yintai_BusStop_Street
+    name: 建国门外大街大北窑公交港湾与银泰in01（对标实拍st_03与01_yintai：4cm红箍涂白国槐碎影·不锈钢排队栏·红折板入口）
+    eye_en_m: [-192.0, -424.0, 1.72]
+    target_en_m: [-262.0, -450.0, 13.5]
+    focal_mm: 26.0
+    frame: 1
+  - id: CAM_S07_CBDPark_GinkgoWalk
+    name: CBD中央公园银杏林荫水景步道人眼平视（对比修复v1假树：五阶分枝逆光透射金黄银杏扇叶·木长椅·镜面水池倒映中国尊）
+    eye_en_m: [267.5, -242.0, 1.72]
+    target_en_m: [302.0, 110.0, 96.0]
+    focal_mm: 21.0
+    frame: 1
+  - id: CAM_S08_Dusk_Neon_Street
+    name: GTA华灯初上·景辉街黄昏霓虹与3D内透底商车流（清玻店铺暖光漫射步道·规整办公亮灯·车流灯河·中国尊亮灯）
+    eye_en_m: [4.0, -5.5, 1.58]
+    target_en_m: [285.0, 38.0, 72.0]
+    focal_mm: 25.0
+    frame: 120
   - id: CAM_01_Overview
     name: 国贸CBD全景鸟瞰（央视·中国尊·国贸三期·银泰·国贸桥）
     eye_en_m: [-645.0, -790.0, 310.0]
     target_en_m: [125.0, 85.0, 145.0]
     focal_mm: 23.0
-    frame: 1
-  - id: CAM_02_3rdRing_CCTV_Zun
-    name: 东三环跨线桥西望（对标实景03：高架桥·央视大裤衩·三星·中国尊全貌）
-    eye_en_m: [-198.0, 178.0, 15.5]
-    target_en_m: [195.0, 182.0, 205.0]
-    focal_mm: 16.0
-    frame: 1
-  - id: CAM_03_GuomaoBridge_Intersection
-    name: 国贸桥三层互通立交与指路龙门架（匝道车流·京式护栏·国贸三期与央视）
-    eye_en_m: [128.0, -432.0, 15.5]
-    target_en_m: [-165.0, -140.0, 78.0]
-    focal_mm: 21.0
-    frame: 1
-  - id: CAM_04_CBDPark_Canyon
-    name: CBD中央绿地镜面水景仰视中国尊与央视悬挑（中轴广场·倒影水池）
-    eye_en_m: [304.0, -282.0, 2.5]
-    target_en_m: [255.0, 150.0, 212.0]
-    focal_mm: 14.5
-    frame: 1
-  - id: CAM_05_ChangAn_Yintai
-    name: 建国门外大街西望银泰中心中国红灯笼顶与建外SOHO白塔群
-    eye_en_m: [72.0, -366.0, 9.8]
-    target_en_m: [-315.0, -512.0, 118.0]
-    focal_mm: 27.0
     frame: 1
   - id: CAM_06_Dusk_GoldenSkyline
     name: 华灯初上·国贸黄昏亮灯天际线（中国尊礼花顶·央视透光·银泰红灯笼·立交车流）
@@ -120,3 +144,21 @@ cameras:
     target_en_m: [135.0, 95.0, 155.0]
     focal_mm: 24.0
     frame: 120
+
+panoramas:
+  - id: PANO_S1_Jinghui_Street_1m7
+    name: "地面人眼 1.70m · 景辉街商业步道与银杏大道（3D内透咖啡馆/银行 · 中国尊 · 国贸双塔）"
+    eye_en_m: [62.0, 4.4, 1.80]
+    yaw_deg: 0.0
+  - id: PANO_S2_Subway_Guomao_1m7
+    name: "地面人眼 1.70m · 东三环国贸地铁站E1口与大北窑街头（地铁立柱 · 9路双层公交 · 央视大裤衩）"
+    eye_en_m: [-100.8, -142.0, 1.85]
+    yaw_deg: 35.0
+  - id: PANO_S3_CBDPark_Promenade_1m7
+    name: "地面人眼 1.70m · CBD中央绿地林荫水景广场（透光金黄银杏与国槐 · 镜面水池 · 360°摩天楼峡谷）"
+    eye_en_m: [268.5, -195.0, 1.80]
+    yaw_deg: 75.0
+  - id: PANO_A1_Aerial_Overview
+    name: "高空全景 165m · 国贸桥与CBD天际线全局鸟瞰"
+    eye_en_m: [-35.0, -165.0, 165.0]
+    yaw_deg: 45.0

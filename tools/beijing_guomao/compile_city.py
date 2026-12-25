@@ -1,14 +1,14 @@
 """
-Stage-1 Pure-Python Compiler for AutoSim2 Beijing Guomao CBD.
+Stage-1 Pure-Python Compiler for AutoSim2 Beijing Guomao CBD (v2.1 GTA Street-Level Realism).
 
-Runs completely independent of Blender/UE in ~10 seconds, compiling:
+Compiles:
   - Section `landmarks`: 8 bespoke HD landmarks + exclusion footprints
-  - Section `streets_and_bridges`: 2D Boolean avenues, curbed sidewalks, CBD Central Park,
-    3-level Guomao Interchange Overpass, Beijing municipal signage & multi-level traffic/trees
+  - Section `streets_and_bridges`: 2D Boolean avenues, weathered road tar-cracks/patches/manholes,
+    3D tactile blind paths, 3-level multi-rib Guomao Overpass with PVC downpipes & enforcement booth,
+    5-order botanical Beijing street trees + cast-iron tree grates, 11 CC0 curved 3D cars + Beijing Taxi
+    + `9路` Double-Decker EV Bus + 22-spoke shared bikes, and First-15m 3.2m-deep 3D illuminated
+    storefronts, drop-off canopies, Guomao Subway Station pavilions & safe-distance pedestrians!
   - Section `urban_and_skyline`: ~1,400 deduplicated OSM buildings + 360-deg horizon massing
-
-Output: `outputs/beijing_guomao/compiled/{landmarks,streets_and_bridges,urban_and_skyline}/`
-        + `outputs/beijing_guomao/compiled/compile_summary.json`
 """
 
 from __future__ import annotations
@@ -18,10 +18,13 @@ import sys
 import time
 from pathlib import Path
 
+import yaml
+
 HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+from botanical_trees import register_botanical_trees_and_pits
 from bridges_and_streets import (
     build_cbd_central_park,
     build_ground_and_avenues,
@@ -29,44 +32,58 @@ from bridges_and_streets import (
     build_municipal_and_streetlife,
     create_street_palette,
 )
-from ir_model import DistrictIR, OUT_ROOT
+from ir_model import DistrictIR, OUT_ROOT, REPO_ROOT
 from landmarks_hd import build_all_hd_landmarks
 from siteplan_osm import GuomaoSitePlan
+from streetscape_hd import build_first_15m_streetscape
 from urban_osm import build_osm_urban_and_skyline
+from vehicles_cc0 import register_cc0_vehicle_fleet
+
+CFG_PATH = REPO_ROOT / "configs" / "cities" / "beijing_chaoyang_guomao.yaml"
 
 
 def compile_guomao_cbd() -> dict:
     t0 = time.monotonic()
     compiled_root = OUT_ROOT / "compiled"
     compiled_root.mkdir(parents=True, exist_ok=True)
+    cfg = yaml.safe_load(CFG_PATH.read_text(encoding="utf-8"))
+    cam_eyes_xy = [(float(c["eye_en_m"][0]), float(c["eye_en_m"][1])) for c in cfg.get("cameras", [])]
+    for p in cfg.get("panoramas", []):
+        cam_eyes_xy.append((float(p["eye_en_m"][0]), float(p["eye_en_m"][1])))
+
     summary = {}
 
-    # 1. HD Landmarks first (collects exclusion footprints & skipped OSM way IDs)
+    # 1. HD Landmarks
     ir_hd = DistrictIR("landmarks")
     build_all_hd_landmarks(ir_hd)
     summary["landmarks"] = ir_hd.write_section(compiled_root / "landmarks")
     print(f"[1/3] Landmarks compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
 
-    # 2. 2D Boolean Geospatial SitePlan (deduplicating OSM buildings against HD landmarks)
+    # 2. 2D Boolean Geospatial SitePlan
     sp = GuomaoSitePlan(exclusion_polys=ir_hd.exclusion_polys, skip_way_ids=ir_hd.skip_way_ids)
     print(f"      SitePlan ready: {len(sp.osm_buildings)} deduplicated OSM buildings", flush=True)
 
-    # 3. Ground, CBD Central Park, 3-Level Guomao Overpass & Beijing Street Life
+    # 3. Ground, Overpass, Botanical Trees, CC0 Vehicle Fleet, First-15m 3D Storefronts & Subway Stations
     t1 = time.monotonic()
     ir_st = DistrictIR("streets_and_bridges")
     m_st = create_street_palette(ir_st)
+    tree_groups = register_botanical_trees_and_pits(ir_st)
+    veh_groups = register_cc0_vehicle_fleet(ir_st)
+    cc0_props, storefront_clip_union = build_first_15m_streetscape(ir_st, sp, veh_groups, cam_eyes_xy)
+
     build_ground_and_avenues(ir_st, sp, m_st)
     build_cbd_central_park(ir_st, sp, m_st)
-    bridge_cars = build_guomao_overpass(ir_st, m_st)
-    build_municipal_and_streetlife(ir_st, sp, m_st, bridge_cars)
+    bridge_cars = build_guomao_overpass(ir_st, m_st, cc0_props)
+    build_municipal_and_streetlife(ir_st, sp, m_st, bridge_cars, tree_groups, veh_groups, cc0_props, cam_eyes_xy)
+
     summary["streets_and_bridges"] = ir_st.write_section(compiled_root / "streets_and_bridges")
     st_short = {k: v for k, v in summary["streets_and_bridges"].items() if not isinstance(v, list)}
-    print(f"[2/3] Streets & Bridges compiled in {time.monotonic() - t1:.2f}s -> {st_short}", flush=True)
+    print(f"[2/3] Streets, Botanical Trees, CC0 Cars & 3D Storefronts compiled in {time.monotonic() - t1:.2f}s -> {st_short}", flush=True)
 
     # 4. OSM Urban Fabric & Horizon Skyline
     t2 = time.monotonic()
     ir_ub = DistrictIR("urban_and_skyline")
-    build_osm_urban_and_skyline(ir_ub, sp)
+    build_osm_urban_and_skyline(ir_ub, sp, storefront_clip_union=storefront_clip_union)
     summary["urban_and_skyline"] = ir_ub.write_section(compiled_root / "urban_and_skyline")
     print(f"[3/3] Urban & Skyline compiled in {time.monotonic() - t2:.2f}s -> {summary['urban_and_skyline']}", flush=True)
 

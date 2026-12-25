@@ -241,6 +241,8 @@ class MeshBuffer:
         self.mat_indices = array("i")
         self.panel_seeds = array("f")
         self.smooth_flags = array("b")
+        self.explicit_uvs: List[Tuple[int, int, np.ndarray]] = []
+        self.explicit_vnormals: List[Tuple[int, int, np.ndarray]] = []
         self.point_attrs: Dict[str, List[float]] = {}
         self.pending_texts: List[Tuple[str, Tuple[float, float, float], float, int, float, Optional[float], bool, float]] = []
         self._rng = random.Random(f"{category}/{name}")
@@ -260,15 +262,23 @@ class MeshBuffer:
         mat_idx: int | Sequence[int],
         smooth: bool | Sequence[bool] = False,
         seed_val: Optional[float | Sequence[float]] = None,
+        loop_uvs: Optional[np.ndarray | Sequence[Sequence[float]]] = None,
+        vert_normals: Optional[np.ndarray | Sequence[Sequence[float]]] = None,
     ) -> None:
         v_offset = self.num_verts
         for vx, vy, vz in vertices:
             self.verts.append(float(vx))
             self.verts.append(float(vy))
             self.verts.append(float(vz))
+        v_after = self.num_verts
+        if vert_normals is not None and v_after > v_offset:
+            vn_arr = np.asarray(vert_normals, dtype=np.float32).reshape(-1, 3)
+            if len(vn_arr) == (v_after - v_offset):
+                self.explicit_vnormals.append((v_offset, v_after, vn_arr))
         n_faces = len(faces)
         if n_faces == 0:
             return
+        l_before = len(self.loops)
         if isinstance(mat_idx, int):
             self.mat_indices.extend([mat_idx] * n_faces)
         else:
@@ -294,6 +304,11 @@ class MeshBuffer:
             self.loop_totals.append(fl)
             for idx in f:
                 self.loops.append(v_offset + int(idx))
+        l_after = len(self.loops)
+        if loop_uvs is not None and l_after > l_before:
+            uv_arr = np.asarray(loop_uvs, dtype=np.float32).reshape(-1, 2)
+            if len(uv_arr) == (l_after - l_before):
+                self.explicit_uvs.append((l_before, l_after, uv_arr))
 
     def flush_texts(self) -> None:
         for text, pos, height, mat_idx, yaw, max_width, bold, depth in self.pending_texts:
@@ -360,11 +375,36 @@ class MeshBuffer:
         uv[my, 1] = lv[my, 2]
         uv[mz, 0] = lv[mz, 0]
         uv[mz, 1] = lv[mz, 1]
+        for l0, l1, uv_arr in self.explicit_uvs:
+            uv[l0:l1] = uv_arr
         return uv
+
+    def compute_vertex_normals_if_needed(self) -> Optional[np.ndarray]:
+        if not self.explicit_vnormals or self.num_verts == 0:
+            return None
+        v = np.frombuffer(self.verts, dtype=np.float32).reshape(-1, 3)
+        loops = np.frombuffer(self.loops, dtype=np.int32)
+        starts = np.frombuffer(self.loop_starts, dtype=np.int32)
+        totals = np.frombuffer(self.loop_totals, dtype=np.int32)
+        vn = np.zeros((self.num_verts, 3), dtype=np.float32)
+        if len(starts) > 0:
+            p0 = v[loops[starts]]
+            p1 = v[loops[starts + 1]]
+            p2 = v[loops[starts + 2]]
+            fn = np.cross(p1 - p0, p2 - p0)
+            rep_fn = np.repeat(fn, totals, axis=0)
+            np.add.at(vn, loops, rep_fn)
+        norms = np.linalg.norm(vn, axis=1, keepdims=True)
+        vn = np.where(norms > 1e-8, vn / np.maximum(norms, 1e-8), np.array([0.0, 0.0, 1.0], dtype=np.float32))
+        for v0, v1, vn_arr in self.explicit_vnormals:
+            vn[v0:v1] = vn_arr
+        norms2 = np.linalg.norm(vn, axis=1, keepdims=True)
+        return np.where(norms2 > 1e-8, vn / np.maximum(norms2, 1e-8), np.array([0.0, 0.0, 1.0], dtype=np.float32)).astype(np.float32)
 
     def save_npz(self, path: Path) -> Dict[str, Any]:
         self.flush_texts()
         uvs = self.compute_box_uvs()
+        vnormals = self.compute_vertex_normals_if_needed()
         arrays: Dict[str, Any] = {
             "verts": np.frombuffer(self.verts, dtype=np.float32),
             "loops": np.frombuffer(self.loops, dtype=np.int32),
@@ -372,9 +412,11 @@ class MeshBuffer:
             "loop_totals": np.frombuffer(self.loop_totals, dtype=np.int32),
             "mat_indices": np.frombuffer(self.mat_indices, dtype=np.int32),
             "panel_seeds": np.frombuffer(self.panel_seeds, dtype=np.float32),
-            "smooth_flags": np.frombuffer(self.smooth_flags, dtype=np.int8),
+            "smooth_flags": np.ascontiguousarray(np.frombuffer(self.smooth_flags, dtype=np.int8)),
             "uvs": uvs.ravel(),
         }
+        if vnormals is not None:
+            arrays["vert_normals"] = vnormals.ravel()
         for k, vals in self.point_attrs.items():
             arrays[f"attr_{k}"] = np.asarray(vals, dtype=np.float32)
         np.savez_compressed(path, **arrays)
@@ -418,9 +460,18 @@ class TransformScope:
         mat: int | Sequence[int],
         smooth: bool | Sequence[bool] = False,
         seed_val: Optional[float | Sequence[float]] = None,
+        loop_uvs: Optional[np.ndarray | Sequence[Sequence[float]]] = None,
+        vert_normals: Optional[np.ndarray | Sequence[Sequence[float]]] = None,
     ) -> None:
         wverts = verts if self._identity else [self.to_world(p) for p in verts]
-        self.buf.add_mesh(wverts, faces, mat, smooth=smooth, seed_val=seed_val)
+        wnorms = vert_normals
+        if vert_normals is not None and abs(self.yaw) > 1e-8:
+            vn_arr = np.asarray(vert_normals, dtype=np.float32).reshape(-1, 3).copy()
+            nx = self._c * vn_arr[:, 0] - self._s * vn_arr[:, 1]
+            ny = self._s * vn_arr[:, 0] + self._c * vn_arr[:, 1]
+            vn_arr[:, 0], vn_arr[:, 1] = nx, ny
+            wnorms = vn_arr
+        self.buf.add_mesh(wverts, faces, mat, smooth=smooth, seed_val=seed_val, loop_uvs=loop_uvs, vert_normals=wnorms)
 
     def quad(self, p0: Sequence[float], p1: Sequence[float], p2: Sequence[float], p3: Sequence[float], mat: int, seed_val: Optional[float] = None) -> None:
         self.mesh((p0, p1, p2, p3), ((0, 1, 2, 3),), mat, seed_val=seed_val)

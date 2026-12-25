@@ -1,10 +1,8 @@
 """
-Route B (Step 1) — Bake/Pack CC0 PBR Textures, Export Modular `SM_GM_*.fbx` Static Meshes
-with ASCII Slot Identifiers, and Write `instances.json` for Unreal Engine 5.8 (`GuomaoCBD`).
-
-Run via Blender Python:
-  E:\\tools\\blender-4.2.9-windows-x64\\blender.exe -b --factory-startup --python-exit-code 1 ^
-    -P e:\\AutoSim2\\tools\\beijing_guomao\\route_b_export_fbx.py
+Route B (Step 1 · v2.1 GTA Street-Level Realism) — Bake/Pack CC0 Scan & Authored-UV PBR Textures
+(including Botanical Leaf Opacity Masks, CC0 Vehicle Clear-Coat Triplets & Poly Haven Prop Maps),
+Export Modular `SM_GM_*.fbx` Static Meshes with Custom Split Normals & ASCII Slot IDs,
+and Write `materials.json` + `instances.json` for Unreal Engine 5.8 (`GuomaoCBD`).
 """
 
 from __future__ import annotations
@@ -12,11 +10,11 @@ from __future__ import annotations
 import json
 import math
 import re
-import sys
+import shutil
 import time
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 import bpy
 import numpy as np
@@ -34,9 +32,13 @@ CFG_PATH = REPO_ROOT / "configs" / "cities" / "beijing_chaoyang_guomao.yaml"
 
 SURFACE_SCAN_MAP = {
     "asphalt": "asphalt_04",
+    "asphalt_damaged": "road_damaged_clean",
+    "worn_asphalt": "worn_asphalt",
     "oldroad": "asphalt_02",
     "sidewalk": "concrete_pavement",
+    "square_pavers": "square_concrete_pavers",
     "stone": "granite_tile",
+    "granite_02": "granite_tile_02",
     "cast": "concrete_pavers_02",
     "concrete": "concrete_layers_02",
     "court": "concrete_floor_worn_001",
@@ -45,7 +47,11 @@ SURFACE_SCAN_MAP = {
     "brick": "red_brick_03",
     "grass": "forrest_ground_01",
     "soil": "forrest_ground_01",
+    "leaf_soil": "forest_leaves_02",
     "bark": "bark_willow_02",
+    "bark_platanus": "bark_platanus",
+    "bark_hackberry": "chinese_hackberry_bark",
+    "bark_zelkova": "japanese_zelkova_bark",
 }
 
 
@@ -55,15 +61,15 @@ def slugify_ascii(text: str, fallback: str) -> str:
 
 
 def prepare_scan_pbr_triplets(ph_meta: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
-    """Builds 1024x1024 UE-ready (_BC, _N, _ORM) PNG texture triplets for each physical scan + flat default."""
+    """Builds 1024x1024 UE-ready (_BC, _N, _ORM, _OP) PNG texture packs for physical scans + flat defaults."""
     TEX_OUT_DIR.mkdir(parents=True, exist_ok=True)
     result: Dict[str, Dict[str, str]] = {}
 
-    # 1. Neutral flat fallback triplet (for metals, glass, paints, signage, car bodies)
     flat_bc = TEX_OUT_DIR / "T_GM_Flat_BC.png"
     flat_n = TEX_OUT_DIR / "T_GM_Flat_N.png"
     flat_orm = TEX_OUT_DIR / "T_GM_Flat_ORM.png"
-    if not flat_bc.exists():
+    flat_op = TEX_OUT_DIR / "T_GM_Flat_OP.png"
+    if not (flat_bc.exists() and flat_n.exists() and flat_orm.exists() and flat_op.exists()):
         Image.fromarray(np.full((64, 64, 3), 255, dtype=np.uint8)).save(flat_bc)
         n_arr = np.zeros((64, 64, 3), dtype=np.uint8)
         n_arr[:, :] = [128, 128, 255]
@@ -71,14 +77,16 @@ def prepare_scan_pbr_triplets(ph_meta: Dict[str, Any]) -> Dict[str, Dict[str, st
         orm_arr = np.zeros((64, 64, 3), dtype=np.uint8)
         orm_arr[:, :] = [255, 255, 255]
         Image.fromarray(orm_arr).save(flat_orm)
+        Image.fromarray(np.full((64, 64), 255, dtype=np.uint8), mode="L").save(flat_op)
+
     result["flat"] = {
         "base_color": "textures/T_GM_Flat_BC.png",
         "normal": "textures/T_GM_Flat_N.png",
         "orm": "textures/T_GM_Flat_ORM.png",
+        "opacity": "textures/T_GM_Flat_OP.png",
     }
 
-    # 2. Poly Haven CC0 physical scans normalized as grayscale detail albedo (tinted per MI in UE) + nor_gl + ORM
-    for kind, scan_id in SURFACE_SCAN_MAP.items():
+    for _kind, scan_id in SURFACE_SCAN_MAP.items():
         if scan_id in result:
             continue
         maps = ph_meta.get(scan_id, {}).get("maps", {})
@@ -93,7 +101,6 @@ def prepare_scan_pbr_triplets(ph_meta: Dict[str, Any]) -> Dict[str, Dict[str, st
 
             if diff_file.is_file():
                 d_img = Image.open(diff_file).convert("RGB").resize(sz, Image.Resampling.BILINEAR)
-                # Normalize luminance around 205 so MI BaseColorTint controls exact architectural hue while retaining rich grain!
                 d_np = np.asarray(d_img, dtype=np.float32)
                 lum = 0.299 * d_np[:, :, 0] + 0.587 * d_np[:, :, 1] + 0.114 * d_np[:, :, 2]
                 mean_l = max(25.0, float(lum.mean()))
@@ -105,9 +112,7 @@ def prepare_scan_pbr_triplets(ph_meta: Dict[str, Any]) -> Dict[str, Dict[str, st
             if nor_file.is_file():
                 Image.open(nor_file).convert("RGB").resize(sz, Image.Resampling.BILINEAR).save(n_out)
             else:
-                n_arr = np.zeros((64, 64, 3), dtype=np.uint8)
-                n_arr[:, :] = [128, 128, 255]
-                Image.fromarray(n_arr).save(n_out)
+                shutil.copy2(flat_n, n_out)
 
             if ro_file.is_file():
                 r_np = np.asarray(Image.open(ro_file).convert("L").resize(sz, Image.Resampling.BILINEAR), dtype=np.uint8)
@@ -121,18 +126,62 @@ def prepare_scan_pbr_triplets(ph_meta: Dict[str, Any]) -> Dict[str, Dict[str, st
             "base_color": f"textures/T_GM_{scan_id}_BC.png",
             "normal": f"textures/T_GM_{scan_id}_N.png",
             "orm": f"textures/T_GM_{scan_id}_ORM.png",
+            "opacity": "textures/T_GM_Flat_OP.png",
         }
     return result
 
 
+def prepare_authored_pbr_pack(idx: int, spec: Dict[str, Any], flat_pack: Dict[str, str]) -> Dict[str, str]:
+    """Prepares full-color _BC, _N, _ORM, and _OP textures for authored-UV CC0 vehicles, botanical sprigs & props."""
+    extra = spec.get("extra", {})
+    tag = f"T_GM_Auth_{idx:03d}_{slugify_ascii(spec['name'], 'asset')[:28]}"
+    out: Dict[str, str] = dict(flat_pack)
+
+    bc_src = Path(extra.get("bc_path", "")) if extra.get("bc_path") else None
+    op_src = Path(extra.get("op_path", "")) if extra.get("op_path") else None
+    nor_src = Path(extra.get("nor_path", "")) if extra.get("nor_path") else None
+    orm_src = Path(extra.get("orm_path", "")) if extra.get("orm_path") else None
+
+    if bc_src and bc_src.is_file():
+        bc_dst = TEX_OUT_DIR / f"{tag}_BC.png"
+        im = Image.open(bc_src)
+        if not bc_dst.exists():
+            im.convert("RGB").save(bc_dst)
+        out["base_color"] = f"textures/{bc_dst.name}"
+        # Extract opacity mask from RGBA baseColor if no explicit op_path was given!
+        if (op_src is None or not op_src.is_file()) and im.mode == "RGBA":
+            op_dst = TEX_OUT_DIR / f"{tag}_OP.png"
+            if not op_dst.exists():
+                im.getchannel("A").save(op_dst)
+            out["opacity"] = f"textures/{op_dst.name}"
+
+    if op_src and op_src.is_file():
+        op_dst = TEX_OUT_DIR / f"{tag}_OP.png"
+        if not op_dst.exists():
+            Image.open(op_src).convert("L").save(op_dst)
+        out["opacity"] = f"textures/{op_dst.name}"
+
+    if nor_src and nor_src.is_file():
+        n_dst = TEX_OUT_DIR / f"{tag}_N.png"
+        if not n_dst.exists():
+            Image.open(nor_src).convert("RGB").save(n_dst)
+        out["normal"] = f"textures/{n_dst.name}"
+
+    if orm_src and orm_src.is_file():
+        orm_dst = TEX_OUT_DIR / f"{tag}_ORM.png"
+        if not orm_dst.exists():
+            Image.open(orm_src).convert("RGB").save(orm_dst)
+        out["orm"] = f"textures/{orm_dst.name}"
+
+    return out
+
+
 def enu_look_to_ue_camera(eye_enu: List[float], tgt_enu: List[float], focal_mm: float) -> Dict[str, Any]:
-    """Converts right-handed ENU (X_east, Y_north, Z_up) eye/target to UE 5.8 (cm, left-handed Y_south=-Y_north)."""
     loc_cm = [eye_enu[0] * 100.0, -eye_enu[1] * 100.0, eye_enu[2] * 100.0]
     dx = tgt_enu[0] - eye_enu[0]
     dy = tgt_enu[1] - eye_enu[1]
     dz = tgt_enu[2] - eye_enu[2]
     L = max(1e-6, math.sqrt(dx * dx + dy * dy + dz * dz))
-    # UE forward direction vector:
     fx, fy, fz = dx / L, -dy / L, dz / L
     horiz = math.hypot(fx, fy)
     yaw_deg = math.degrees(math.atan2(fy, fx))
@@ -147,11 +196,8 @@ def enu_look_to_ue_camera(eye_enu: List[float], tgt_enu: List[float], focal_mm: 
 
 
 def sun_az_el_to_ue_rotator(az_deg_cw_from_north: float, el_deg: float) -> Dict[str, Any]:
-    """Compass azimuth (deg CW from North +Y_ENU) & elevation -> UE DirectionalLight light ray direction & Rotator."""
     az = math.radians(az_deg_cw_from_north)
     el = math.radians(el_deg)
-    # Direction FROM scene TOWARD sun in ENU: (sin(az)*cos(el), cos(az)*cos(el), sin(el))
-    # Light ray shines FROM sun TOWARD scene = -to_sun
     rx_enu = -math.sin(az) * math.cos(el)
     ry_enu = -math.cos(az) * math.cos(el)
     rz_enu = -math.sin(el)
@@ -167,6 +213,8 @@ def sun_az_el_to_ue_rotator(az_deg_cw_from_north: float, el_deg: float) -> Dict[
 def main() -> None:
     t0 = time.monotonic()
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+    if MESH_OUT_DIR.exists():
+        shutil.rmtree(MESH_OUT_DIR)
     MESH_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     cfg = yaml.safe_load(CFG_PATH.read_text(encoding="utf-8"))
@@ -178,7 +226,6 @@ def main() -> None:
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
 
-    # Deduplicate materials globally across all 3 compiled sections with deterministic ASCII `MI_GM_###` IDs
     global_mat_map: Dict[str, str] = {}
     materials_manifest: Dict[str, Any] = {}
     bl_mats: Dict[str, bpy.types.Material] = {}
@@ -189,12 +236,34 @@ def main() -> None:
             return bl_mats[global_mat_map[key]]
         idx = len(global_mat_map)
         kind = spec["kind"]
-        mi_id = f"MI_GM_{idx:03d}_{slugify_ascii(kind, 'mat')}"
+        extra = spec.get("extra", {})
+        mi_id = f"MI_GM_{idx:03d}_{slugify_ascii(kind, 'mat')}"[:52]
         global_mat_map[key] = mi_id
 
-        scan_key = SURFACE_SCAN_MAP.get(kind, "flat")
-        tpack = tex_packs.get(scan_key, tex_packs["flat"])
-        if kind in ("curtain_glass", "clear_glass"):
+        is_authored = bool(extra.get("authored_uv", False))
+        if is_authored:
+            tpack = prepare_authored_pbr_pack(idx, spec, tex_packs["flat"])
+            uv_scale = 1.0
+            bc_srgb = [1.0, 1.0, 1.0]
+            rough_val = 1.0 if extra.get("orm_path") else float(spec["rough"])
+            metal_val = 1.0 if extra.get("orm_path") else float(spec["metal"])
+        else:
+            scan_key = SURFACE_SCAN_MAP.get(kind, "flat")
+            tpack = tex_packs.get(scan_key, tex_packs["flat"])
+            uv_scale = round(1.0 / max(0.3, float(spec.get("tile_m", 3.0))), 5)
+            bc_srgb = spec["color"]
+            rough_val = float(spec["rough"])
+            metal_val = float(spec["metal"])
+
+        if kind in ("authored_foliage", "foliage_3d"):
+            shading = "foliage"
+        elif kind in ("authored_car", "car_paint"):
+            shading = "car_clearcoat"
+        elif kind == "storefront_glass":
+            shading = "storefront_glass"
+        elif kind == "authored_masked":
+            shading = "masked_prop"
+        elif kind in ("curtain_glass", "clear_glass"):
             shading = "curtain_glass"
         elif kind == "water":
             shading = "reflective_water"
@@ -207,11 +276,13 @@ def main() -> None:
             "label_zh": spec["name"],
             "kind": kind,
             "shading": shading,
-            "base_color_srgb": spec["color"],
-            "roughness": float(spec["rough"]),
-            "metallic": float(spec["metal"]),
+            "authored_uv": is_authored,
+            "base_color_srgb": bc_srgb,
+            "sss_rgb": extra.get("sss_rgb", [0.42, 0.58, 0.16]),
+            "roughness": rough_val,
+            "metallic": metal_val,
             "emissive_strength": float(spec["emit"]),
-            "uv_scale": round(1.0 / max(0.4, float(spec.get("tile_m", 3.0))), 5),
+            "uv_scale": uv_scale,
             "textures": tpack,
         }
         bmat = bpy.data.materials.new(name=mi_id)
@@ -239,6 +310,7 @@ def main() -> None:
                 mat_ids = np.ascontiguousarray(data["mat_indices"], dtype=np.int32)
                 smooth = np.ascontiguousarray(data["smooth_flags"], dtype=np.bool_)
                 uvs = np.ascontiguousarray(data["uvs"], dtype=np.float32)
+                vnormals = np.ascontiguousarray(data["vert_normals"], dtype=np.float32) if "vert_normals" in data.files else None
 
             mesh_counter += 1
             slug = slugify_ascii(rec["proto_id"] or rec["name"], f"Batch{mesh_counter:03d}")
@@ -269,6 +341,10 @@ def main() -> None:
             me.update(calc_edges=True)
             me.validate(clean_customdata=False)
 
+            has_custom_nrm = vnormals is not None and len(vnormals) == len(me.vertices) * 3
+            if has_custom_nrm:
+                me.normals_split_custom_set_from_vertices(vnormals.reshape(-1, 3).tolist())
+
             obj = bpy.data.objects.new(mesh_id, me)
             scene.collection.objects.link(obj)
             bpy.ops.object.select_all(action="DESELECT")
@@ -289,7 +365,7 @@ def main() -> None:
                 axis_forward="-Y",
                 axis_up="Z",
                 use_mesh_modifiers=False,
-                mesh_smooth_type="FACE",
+                mesh_smooth_type="OFF" if has_custom_nrm else "FACE",
                 use_triangles=True,
                 use_tspace=True,
                 path_mode="AUTO",
@@ -342,7 +418,6 @@ def main() -> None:
             ],
         })
 
-    # Lighting & Camera manifests for UE 5.8
     lt_day = cfg["lighting_presets"]["golden_afternoon"]
     lt_dusk = cfg["lighting_presets"]["dusk_twilight"]
     cameras_ue = {}
@@ -355,12 +430,12 @@ def main() -> None:
         }
 
     (EXPORT_DIR / "materials.json").write_text(
-        json.dumps({"schema": "autosim2.guomao.materials.v1", "materials": materials_manifest}, ensure_ascii=False, indent=2),
+        json.dumps({"schema": "autosim2.guomao.materials.v2", "materials": materials_manifest}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
     (EXPORT_DIR / "instances.json").write_text(
         json.dumps({
-            "schema": "autosim2.guomao.instances.v1",
+            "schema": "autosim2.guomao.instances.v2",
             "origin_wgs84": cfg["origin_wgs84"],
             "lighting": {
                 "day": {**lt_day, **sun_az_el_to_ue_rotator(lt_day["sun_azimuth_deg"], lt_day["sun_elevation_deg"])},
