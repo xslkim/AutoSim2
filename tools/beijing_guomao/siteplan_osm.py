@@ -21,16 +21,19 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 
 from ir_model import OUT_ROOT
 
-HD_BOX = box(-1120.0, -1020.0, 1150.0, 1280.0)
-MID_BOX = box(-1650.0, -1450.0, 1680.0, 1480.0)
-SITE_BOX = box(-3100.0, -2900.0, 3100.0, 2900.0)
+TILE_SIZE_M = 1000.0
+HD_BOX = box(-2750.0, -2350.0, 2150.0, 2880.0)
+MID_BOX = box(-3020.0, -3020.0, 3020.0, 3020.0)
+SITE_BOX = box(-6200.0, -6200.0, 6200.0, 6200.0)
 
 TONGHUI_RIVER_KNOTS: List[Tuple[float, float]] = [
+    (-2850.0, -1085.0),
     (-950.0, -945.0),
     (0.0, -878.0),
     (274.2, -853.1),
     (603.3, -817.9),
     (1050.0, -772.0),
+    (2950.0, -612.0),
 ]
 
 
@@ -130,20 +133,25 @@ class RoadAxis:
         return sorted(spans)
 
 
-# Surveyed primary road corridors anchored directly to Guomao CBD OSM coordinates
+# Surveyed primary road corridors anchored directly to 36 km² Beijing Tiled OSM coordinates
 AX_EAST_3RD_RING = RoadAxis(
     "east_3rd_ring",
     "东三环中路",
-    "DONG SANHUAN ZHONGLU",
+    "DONG SANHUAN",
     ("南", "北"),
     [
-        (-95.0, -1350.0, 27.5, 19.5),
+        (-106.0, -2950.0, 27.5, 19.5),
+        (-95.0, -2035.0, 28.5, 20.5),
+        (-90.0, -1350.0, 27.5, 19.5),
         (-82.0, -760.0, 28.0, 20.0),
         (-70.0, -385.0, 29.5, 21.0),
         (-68.0, 0.0, 27.5, 19.5),
         (-67.0, 184.0, 27.5, 19.5),
         (-71.0, 520.0, 27.0, 19.0),
-        (-76.0, 1360.0, 26.5, 18.5),
+        (-74.0, 960.0, 27.0, 19.0),
+        (-77.0, 1750.0, 26.5, 18.5),
+        (-80.0, 2425.0, 28.0, 20.0),
+        (-83.0, 2960.0, 26.5, 18.5),
     ],
     lanes_per_side=4,
 )
@@ -154,11 +162,15 @@ AX_JIANGUO_AVE = RoadAxis(
     "JIANGUOMENWAI DAJIE",
     ("西", "东"),
     [
+        (-2950.0, -372.0, 27.5, 19.5),
+        (-2305.0, -374.0, 28.5, 20.5),
         (-1450.0, -378.0, 28.5, 20.5),
         (-600.0, -382.0, 29.0, 21.0),
         (-70.0, -385.0, 31.0, 22.0),
         (300.0, -382.0, 28.5, 20.5),
-        (1450.0, -376.0, 27.5, 19.5),
+        (1280.0, -386.0, 28.5, 20.5),
+        (2100.0, -392.0, 27.0, 19.0),
+        (2960.0, -396.0, 26.5, 18.5),
     ],
     lanes_per_side=4,
 )
@@ -291,14 +303,114 @@ AX_TONGHUI_NORTH = RoadAxis(
     "TONGHUIHE BEILU",
     ("西", "东"),
     [
+        (-2400.0, -1005.0, 16.5, 12.5),
         (-950.0, -899.0, 16.5, 12.5),
         (0.0, -832.0, 16.5, 12.5),
         (274.2, -807.1, 16.5, 12.5),
         (603.3, -771.9, 16.5, 12.5),
         (1050.0, -726.0, 16.5, 12.5),
+        (2600.0, -592.0, 16.5, 12.5),
     ],
     lanes_per_side=3,
     has_center_guardrail=True,
+)
+
+AX_EAST_2ND_RING = RoadAxis(
+    "east_2nd_ring",
+    "东二环主辅路",
+    "DONG ERHUAN",
+    ("南", "北"),
+    [
+        (-2260.0, -1250.0, 26.5, 19.0),
+        (-2305.0, -374.0, 27.5, 19.5),
+        (-2395.0, 980.0, 27.5, 19.5),
+        (-2445.0, 2420.0, 27.0, 19.0),
+        (-2465.0, 2960.0, 26.5, 18.5),
+    ],
+    lanes_per_side=4,
+)
+
+AX_CHAOYANGMENWAI = RoadAxis(
+    "chaoyangmenwai_ave",
+    "朝阳门外大街",
+    "CHAOYANGMENWAI DAJIE",
+    ("西", "东"),
+    [
+        (-2850.0, 1130.0, 18.5, 13.5),
+        (-2405.0, 1128.0, 19.5, 14.0),
+        (-1055.0, 1085.0, 18.5, 13.5),
+        (-74.0, 960.0, 18.0, 13.0),
+    ],
+    lanes_per_side=3,
+)
+
+AX_DONGDAQIAO_RD = RoadAxis(
+    "dongdaqiao_rd",
+    "东大桥路",
+    "DONGDAQIAO LU",
+    ("南", "北"),
+    [
+        (-1058.0, -380.0, 16.0, 11.5),
+        (-1055.0, 845.0, 16.5, 12.0),
+        (-1052.0, 1380.0, 16.0, 11.5),
+    ],
+    lanes_per_side=3,
+)
+
+AX_SANLITUN_RD = RoadAxis(
+    "sanlitun_rd",
+    "三里屯路",
+    "SANLITUN LU",
+    ("南", "北"),
+    [
+        (-634.0, 1680.0, 12.5, 8.8),
+        (-632.0, 2425.0, 13.5, 9.2),
+        (-630.0, 2940.0, 12.5, 8.8),
+    ],
+    lanes_per_side=2,
+)
+
+AX_GONGTI_NORTH = RoadAxis(
+    "gongti_north_rd",
+    "工人体育场北路",
+    "GONGTI BEILU",
+    ("西", "东"),
+    [
+        (-2445.0, 2420.0, 19.0, 13.5),
+        (-1150.0, 2424.0, 19.5, 14.0),
+        (-632.0, 2426.0, 20.0, 14.2),
+        (-80.0, 2425.0, 19.5, 14.0),
+        (650.0, 2422.0, 17.5, 12.5),
+    ],
+    lanes_per_side=3,
+)
+
+AX_XI_DAWANG_RD = RoadAxis(
+    "xi_dawang_rd",
+    "西大望路",
+    "XI DAWANG LU",
+    ("南", "北"),
+    [
+        (1286.0, -2850.0, 17.5, 12.5),
+        (1282.0, -2035.0, 18.0, 13.0),
+        (1280.0, -386.0, 19.5, 14.0),
+        (1276.0, 580.0, 17.5, 12.5),
+    ],
+    lanes_per_side=3,
+)
+
+AX_GUANGQU_RD = RoadAxis(
+    "guangqu_rd",
+    "广渠门外大街",
+    "GUANGQU LU",
+    ("西", "东"),
+    [
+        (-2150.0, -2030.0, 19.0, 13.5),
+        (-95.0, -2035.0, 20.5, 14.5),
+        (1282.0, -2036.0, 19.5, 14.0),
+        (2850.0, -2040.0, 19.0, 13.5),
+    ],
+    lanes_per_side=3,
 )
 
 PRIMARY_AXES: List[RoadAxis] = [
@@ -313,14 +425,22 @@ PRIMARY_AXES: List[RoadAxis] = [
     AX_JINTONG_WEST,
     AX_ZHAOFENG_ST,
     AX_TONGHUI_NORTH,
+    AX_EAST_2ND_RING,
+    AX_CHAOYANGMENWAI,
+    AX_DONGDAQIAO_RD,
+    AX_SANLITUN_RD,
+    AX_GONGTI_NORTH,
+    AX_XI_DAWANG_RD,
+    AX_GUANGQU_RD,
 ]
 
 
 class GuomaoSitePlan:
-    """Compiled 2D geospatial layers for Guomao CBD."""
+    """Compiled 2D geospatial layers across the 36 km² (6km x 6km) Tiled Beijing Metropolitan Grid."""
 
     def __init__(self, exclusion_polys: Sequence[Sequence[Tuple[float, float]]] = (), skip_way_ids: Sequence[int] = ()):
-        osm_path = OUT_ROOT / "geo" / "guomao_osm.json"
+        tiled_path = OUT_ROOT / "geo" / "beijing_tiled_osm.json"
+        osm_path = tiled_path if tiled_path.exists() else (OUT_ROOT / "geo" / "guomao_osm.json")
         raw = json.loads(osm_path.read_text(encoding="utf-8"))
         lon0, lat0 = raw["origin"]["lon"], raw["origin"]["lat"]
         self.kx = 111319.49 * math.cos(math.radians(lat0))
@@ -432,7 +552,12 @@ class GuomaoSitePlan:
         # Surveyed Tonghui River 34m canal & Qingfeng Park riverside greenway (South Zone sv_15 & sv_16)
         river_ls = LineString(TONGHUI_RIVER_KNOTS)
         self.tonghui_canal_poly = river_ls.buffer(17.0, cap_style="flat", join_style="mitre")
-        self.tonghui_canal_cut = self.tonghui_canal_poly.difference(AX_EAST_3RD_RING.polygon(pad_m=5.5))
+        river_crossings = shapely.union_all([
+            AX_EAST_3RD_RING.polygon(pad_m=5.5),
+            AX_EAST_2ND_RING.polygon(pad_m=5.5),
+            AX_XI_DAWANG_RD.polygon(pad_m=5.5),
+        ])
+        self.tonghui_canal_cut = self.tonghui_canal_poly.difference(river_crossings)
         qingfeng_green_band = river_ls.buffer(47.0, cap_style="flat", join_style="mitre").difference(
             river_ls.buffer(17.2, cap_style="flat", join_style="mitre")
         )
@@ -449,14 +574,19 @@ class GuomaoSitePlan:
         )
         shapely.prepare(self.drive_surface)
 
-        # Continuous curbed sidewalks wrapping all primary avenues, core CBD blocks & expanded plazas
+        # Continuous curbed sidewalks wrapping all primary avenues, core CBD blocks & outer expansion hubs
         sidewalk_corridors = shapely.union_all(
             [ax.polygon(pad_m=8.2) for ax in PRIMARY_AXES]
             + [
-                HD_BOX.intersection(box(-550, -680, 580, 620)),
-                box(-1030.0, 440.0, -755.0, 585.0),   # The Place Sky-Screen Plaza
-                box(625.0, -358.0, 1110.0, -230.0),   # Wanda Plaza & Gemdale Forecourt
-                box(-365.0, 700.0, -90.0, 995.0),     # WFC & Jingguang Center Plaza
+                box(-550.0, -680.0, 580.0, 620.0),      # Core Guomao CBD
+                box(-1030.0, 440.0, -755.0, 585.0),     # The Place Sky-Screen Plaza
+                box(625.0, -358.0, 1110.0, -230.0),     # Wanda Plaza & Gemdale Forecourt
+                box(-365.0, 700.0, -90.0, 995.0),       # WFC & Jingguang Center Plaza
+                box(-805.0, 2125.0, -615.0, 2675.0),    # Sanlitun Taikoo Li & Sanlitun SOHO Piazzas
+                box(-2635.0, 825.0, -2410.0, 1125.0),   # Chaoyangmen Galaxy SOHO Canyon Plaza
+                box(-1275.0, 765.0, -1055.0, 930.0),    # Parkview Green Forecourt
+                box(1285.0, -375.0, 1715.0, -85.0),     # Dawanglu Beijing SKP & China Central Place Plaza
+                box(-235.0, -2035.0, 75.0, -1630.0),    # Shuangjing R&F Plaza & Landgent Center Forecourt
             ],
             grid_size=0.02,
         )

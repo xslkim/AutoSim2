@@ -94,5 +94,53 @@
     "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
     "description_zh": "南扩区·通惠河北路快速路与滨河绿带（中央混凝土防撞墩灌木带·红白辅路护栏·大型蓝色指路龙门架·弯臂路灯与远景跨河立交）",
     "bytes": 546651
+  },
+  {
+    "file": "sv_17_sanlitun_taikooli_south_village.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "北翼外扩·三里屯太古里南区入口广场（S11 H&M 白格幕墙·S10 adidas 黑白菱格悬挑旗舰店·Apple 三里屯与橙灰彩色拼盒商业街）",
+    "bytes": 780782
+  },
+  {
+    "file": "sv_18_sanlitun_soho_gongti_north_rd.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "北翼外扩·工人体育场北路与三里屯 SOHO（隈研吾 5 栋流线白带曲线塔楼群·下沉广场商业裙房·通盈中心与黑色《三里屯 SOHO》立牌）",
+    "bytes": 796039
+  },
+  {
+    "file": "sv_19_parkview_green_dongdaqiao_pyramid.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "西翼外扩·东大桥路侨福芳草地（88m 斜切白色斜交钢网玻璃金字塔环保罩·内置四子塔与空中吊桥·东大桥路行道树走廊）",
+    "bytes": 937327
+  },
+  {
+    "file": "sv_20_chaoyangmen_galaxy_soho_domes.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "西翼外扩·东二环朝阳门桥银河 SOHO（扎哈 4 座流线白色铝板参数化蛋形穹顶·三层流线空中连廊峡谷·首层内嵌亮灯便利店与咖啡厅）",
+    "bytes": 837613
+  },
+  {
+    "file": "sv_21_dawanglu_beijing_skp_bronze_facade.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "东翼外扩·西大望路北京 SKP（玫瑰古铜穿孔铝板与竖向金属百叶肋奢华立面·折角重奢玻璃橱窗·红色 SKP 屋顶大字与古铜中分护栏）",
+    "bytes": 769962
+  },
+  {
+    "file": "sv_22_huamao_center_stepped_towers.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "东翼外扩·建国路大望桥华贸中心（1/2/3 号退台斜切皇冠超高层写字楼群·JW 万豪/丽思卡尔顿裙房与跨街连廊）",
+    "bytes": 509551
+  },
+  {
+    "file": "sv_23_jianguomen_citic_chocolate_changan_lamps.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "西翼长安街·建国门外大街国际大厦（深棕八角切角华夫格“巧克力大厦”·长安街九球金色玉兰华灯阵列与宽阔十车道）",
+    "bytes": 734817
+  },
+  {
+    "file": "sv_24_shuangjing_bridge_fuli_plaza.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "南翼外扩·东三环双井桥与北京富力广场（双井跨线立交·富力广场 Viva 弧角商业综合体与富力双子座·东侧乐成中心 SPACE3 北望 528m 中国尊）",
+    "bytes": 783487
   }
 ]

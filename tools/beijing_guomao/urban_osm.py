@@ -235,61 +235,79 @@ def _build_detailed_building(
                             ir.add_instance(ac_proto if ac_proto == "bldg_ac_unit" else "bldg_ac_unit", (wx, wy, wz), ang, 0.96)
 
 
-def build_osm_urban_and_skyline(ir: DistrictIR, sp: GuomaoSitePlan, storefront_clip_union: Any = None) -> None:
+def build_osm_urban_and_skyline(
+    ir: DistrictIR,
+    sp: GuomaoSitePlan,
+    storefront_clip_union: Any = None,
+    camera_eyes_xy: List[Tuple[float, float]] | None = None,
+) -> None:
+    """Partitions ~5,000+ real Beijing OSM buildings into 1km x 1km modular streaming tiles (`Tile_X*_Y*`)."""
     m = create_urban_palette(ir)
     _register_building_prop_prototypes(ir, m)
 
     ir.category = "06_MID_Urban_Blocks"
-    # Partition into spatial quadrant batches for fast culling & modular UE5 FBX export
-    quad_batches: Dict[str, TransformScope] = {
-        "NW": ir.batch("街坊建筑群_西北象限_UrbanNW"),
-        "NE": ir.batch("街坊建筑群_东北象限_UrbanNE"),
-        "SW": ir.batch("街坊建筑群_西南象限_UrbanSW"),
-        "SE": ir.batch("街坊建筑群_东南象限_UrbanSE"),
-        "OUTER": ir.batch("街坊建筑群_外围中景_UrbanOuter"),
-    }
+    tile_batches: Dict[str, TransformScope] = {}
+
+    def _get_tile_batch(cx: float, cy: float) -> TransformScope:
+        tx = int(math.floor(cx / 1000.0))
+        ty = int(math.floor(cy / 1000.0))
+        tkey = f"Tile_X{tx:+02d}_Y{ty:+02d}".replace("+", "p").replace("-", "m")
+        if tkey not in tile_batches:
+            tile_batches[tkey] = ir.batch(f"北京网格切片_{tkey}")
+        return tile_batches[tkey]
+
+    cam_pts = camera_eyes_xy or []
+    road_corridor = sp.primary_road_union.buffer(135.0)
+    shapely.prepare(road_corridor)
+    core_detail_box = shapely.box(-1080.0, -980.0, 1120.0, 1050.0)
 
     built_count = 0
+    tier_counts = {0: 0, 1: 0, 2: 0}
     for w, poly in sp.osm_buildings:
         cx, cy = poly.centroid.x, poly.centroid.y
-        dist_core = max(abs(cx), abs(cy))
-        if HD_BOX.contains(poly.centroid):
+        near_cam = any(math.hypot(cx - ex, cy - ey) < 280.0 for ex, ey in cam_pts)
+        if near_cam or core_detail_box.contains(poly.centroid):
             detail = 2
-            qkey = ("N" if cy >= 0 else "S") + ("E" if cx >= 0 else "W")
-        elif dist_core < 1080.0:
+        elif shapely.contains_xy(road_corridor, cx, cy):
             detail = 1
-            qkey = ("N" if cy >= 0 else "S") + ("E" if cx >= 0 else "W")
         else:
             detail = 0
-            qkey = "OUTER"
-        _build_detailed_building(ir, quad_batches[qkey], w, poly, m, detail_tier=detail, storefront_clip_union=storefront_clip_union)
+        tier_counts[detail] += 1
+        _build_detailed_building(
+            ir,
+            _get_tile_batch(cx, cy),
+            w,
+            poly,
+            m,
+            detail_tier=detail,
+            storefront_clip_union=storefront_clip_union if detail >= 1 else None,
+        )
         built_count += 1
 
-    # Outer Beijing Horizon Skyline Ring (1,520 m .. 3,050 m) so 4K aerial views have an unbroken metropolitan horizon!
+    # Outer Beijing Metropolitan Horizon Skyline Ring (3,080 m .. 6,100 m = 150 km² continuous Beijing horizon!)
     ir.category = "07_SITE_Distant_Skyline"
     sky = ir.batch("北京远景城市天际线_HorizonSkyline")
     rng = random.Random(202699)
     sky_count = 0
-    for gx in np.arange(-2950.0, 2960.0, 115.0):
-        for gy in np.arange(-2750.0, 2760.0, 115.0):
-            if -1460.0 < gx < 1460.0 and -1360.0 < gy < 1400.0:
+    for gx in np.arange(-5950.0, 5960.0, 185.0):
+        for gy in np.arange(-5950.0, 5960.0, 185.0):
+            if -3040.0 < gx < 3040.0 and -3040.0 < gy < 3040.0:
                 continue
-            # Leave corridor gaps for East 3rd Ring Road & Chang'an/Jianguo Ave extensions
-            if abs(gx - (-75.0)) < 45.0 or abs(gy - (-380.0)) < 45.0:
+            if abs(gx - (-80.0)) < 55.0 or abs(gx - (-2380.0)) < 55.0 or abs(gy - (-385.0)) < 55.0 or abs(gy - (-2035.0)) < 55.0:
                 continue
             n_sub = rng.choice([1, 2])
             for _ in range(n_sub):
-                bx = gx + rng.uniform(-34.0, 34.0)
-                by = gy + rng.uniform(-34.0, 34.0)
-                r_dist = math.hypot(bx, by)
-                bw = rng.uniform(26.0, 58.0)
-                bd = rng.uniform(22.0, 48.0)
-                # Higher density clusters along West (Chaoyangmen/Dongdan), North (Sanlitun/Liangmaqiao) & East (Dawanglu)
-                tall_chance = 0.28 if (by > -500 and bx < 1800) else 0.14
-                bh = rng.uniform(75.0, 168.0) if rng.random() < tall_chance else rng.uniform(24.0, 66.0)
+                bx = gx + rng.uniform(-55.0, 55.0)
+                by = gy + rng.uniform(-55.0, 55.0)
+                bw = rng.uniform(34.0, 72.0)
+                bd = rng.uniform(28.0, 62.0)
+                tall_chance = 0.26 if (by > -1200 and -4500 < bx < 3800) else 0.12
+                bh = rng.uniform(78.0, 175.0) if rng.random() < tall_chance else rng.uniform(24.0, 68.0)
                 dmat = rng.choice(m.distant)
                 sky.box((bx, by, bh * 0.5), (bw, bd, bh), dmat, local_yaw=0.0, seed_val=rng.random())
                 sky_count += 1
 
     ir.stats["osm_buildings_built"] = built_count
+    ir.stats["osm_tiles_built"] = len(tile_batches)
+    ir.stats["osm_tier_counts"] = tier_counts
     ir.stats["horizon_blocks_built"] = sky_count

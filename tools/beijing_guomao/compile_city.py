@@ -36,6 +36,7 @@ from expanded_districts import build_expanded_landmarks, build_expanded_streetsc
 from graphic_textures import ensure_commercial_graphic_textures
 from ir_model import DistrictIR, OUT_ROOT, REPO_ROOT
 from landmarks_hd import build_all_hd_landmarks
+from outer_beijing_districts import build_outer_beijing_landmarks, build_outer_beijing_streetscapes
 from siteplan_osm import GuomaoSitePlan
 from streetscape_hd import build_first_15m_streetscape
 from urban_osm import build_osm_urban_and_skyline
@@ -56,18 +57,19 @@ def compile_guomao_cbd() -> dict:
     gfx = ensure_commercial_graphic_textures()
     summary = {}
 
-    # 1. HD Core + 4-Zone Expanded Landmarks
+    # 1. HD Core + 4 Expanded Zones + 4 Outer Beijing Metropolitan Hubs (Sanlitun, Galaxy SOHO/Parkview, SKP/Huamao, Shuangjing)
     ir_hd = DistrictIR("landmarks")
     build_all_hd_landmarks(ir_hd)
     build_expanded_landmarks(ir_hd, gfx)
+    build_outer_beijing_landmarks(ir_hd, gfx)
     summary["landmarks"] = ir_hd.write_section(compiled_root / "landmarks")
-    print(f"[1/3] Landmarks (Core + 4 Expanded Zones) compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
+    print(f"[1/3] Landmarks (36 km² Beijing Hubs) compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
 
-    # 2. 2D Boolean Geospatial SitePlan
+    # 2. 2D Boolean Geospatial SitePlan across 36 1km x 1km Beijing Tiles
     sp = GuomaoSitePlan(exclusion_polys=ir_hd.exclusion_polys, skip_way_ids=ir_hd.skip_way_ids)
-    print(f"      SitePlan ready: {len(sp.osm_buildings)} deduplicated OSM buildings", flush=True)
+    print(f"      SitePlan ready (36 km²): {len(sp.osm_buildings)} deduplicated OSM buildings", flush=True)
 
-    # 3. Ground, Overpass, Botanical Trees, CC0 Vehicle Fleet, First-15m 3D Storefronts, Subway Stations & 4 Expanded Streetscapes/River
+    # 3. Ground, Overpass, Botanical Trees, CC0 Vehicle Fleet, First-15m 3D Storefronts, River & Outer Metropolitan Corridors
     t1 = time.monotonic()
     ir_st = DistrictIR("streets_and_bridges")
     m_st = create_street_palette(ir_st)
@@ -78,20 +80,18 @@ def compile_guomao_cbd() -> dict:
     build_ground_and_avenues(ir_st, sp, m_st)
     build_cbd_central_park(ir_st, sp, m_st)
     bridge_cars = build_guomao_overpass(ir_st, m_st, cc0_props)
-    extra_bridge_cars = build_expanded_streetscapes_and_river(
-        ir_st, sp, m_st, m_shop, tree_groups, veh_groups, cc0_props, cam_eyes_xy
-    )
-    bridge_cars.extend(extra_bridge_cars)
+    bridge_cars.extend(build_expanded_streetscapes_and_river(ir_st, sp, m_st, m_shop, tree_groups, veh_groups, cc0_props, cam_eyes_xy))
+    bridge_cars.extend(build_outer_beijing_streetscapes(ir_st, sp, m_st, m_shop, tree_groups, veh_groups, cc0_props, gfx, cam_eyes_xy))
     build_municipal_and_streetlife(ir_st, sp, m_st, bridge_cars, tree_groups, veh_groups, cc0_props, cam_eyes_xy)
 
     summary["streets_and_bridges"] = ir_st.write_section(compiled_root / "streets_and_bridges")
     st_short = {k: v for k, v in summary["streets_and_bridges"].items() if not isinstance(v, list)}
     print(f"[2/3] Streets, Botanical Trees, CC0 Cars & 3D Storefronts compiled in {time.monotonic() - t1:.2f}s -> {st_short}", flush=True)
 
-    # 4. OSM Urban Fabric & Horizon Skyline
+    # 4. 1km x 1km Modular Tiled OSM Urban Fabric & 150 km² Horizon Skyline
     t2 = time.monotonic()
     ir_ub = DistrictIR("urban_and_skyline")
-    build_osm_urban_and_skyline(ir_ub, sp, storefront_clip_union=storefront_clip_union)
+    build_osm_urban_and_skyline(ir_ub, sp, storefront_clip_union=storefront_clip_union, camera_eyes_xy=cam_eyes_xy)
     summary["urban_and_skyline"] = ir_ub.write_section(compiled_root / "urban_and_skyline")
     print(f"[3/3] Urban & Skyline compiled in {time.monotonic() - t2:.2f}s -> {summary['urban_and_skyline']}", flush=True)
 

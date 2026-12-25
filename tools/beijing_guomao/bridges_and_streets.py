@@ -137,10 +137,10 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
     ir.category = "01_Ground_And_Streets"
     rng = random.Random(202605)
 
-    # 1. Datum slabs (with Tonghui River recessed canal cut out so z = -1.15m river water has zero Z-fighting!)
+    # 1. Datum slabs (expanded to 22km x 22km for 36 km² tiled city + 150 km² horizon, with Tonghui River canal cut out!)
     datum = ir.batch("城市基底面_Datum")
-    outer_datum = box(-6500.0, -6500.0, 6500.0, 6500.0).difference(sp.tonghui_canal_cut)
-    inner_datum = box(-3150.0, -2950.0, 3150.0, 2950.0).difference(sp.tonghui_canal_cut)
+    outer_datum = box(-11000.0, -11000.0, 11000.0, 11000.0).difference(sp.tonghui_canal_cut)
+    inner_datum = box(-3400.0, -3400.0, 3400.0, 3400.0).difference(sp.tonghui_canal_cut)
     datum.paint_shapely(outer_datum, -0.045, m.ground_base)
     datum.paint_shapely(inner_datum, -0.024, m.ground_base)
 
@@ -874,7 +874,7 @@ def build_municipal_and_streetlife(
                 sig_s = sa + 4.5 if sgn < 0 else sb - 4.5
                 w_sig, _ = ax.kerbs_at(sig_s)
                 sx, sy, _ = ax.point_at(sig_s, sgn * (w_sig + 0.9))
-                if sp.can_place_pole(sx, sy, 2.5) and -900 < sx < 900 and -900 < sy < 900 and _safe_from_cams(sx, sy, 4.0):
+                if sp.can_place_pole(sx, sy, 2.5) and -2880 < sx < 2880 and -2880 < sy < 2880 and _safe_from_cams(sx, sy, 4.0):
                     sig_yaw = ax.angle_at(sig_s) + (math.pi if sgn > 0 else 0.0)
                     ir.add_instance("bj_signal_gantry", (sx, sy, 0.145), sig_yaw, 1.0)
                     sp.reserve(sx, sy, 2.5)
@@ -895,7 +895,7 @@ def build_municipal_and_streetlife(
                 sn_s = sa + 8.5 if sgn < 0 else sb - 8.5
                 w_sn, _ = ax.kerbs_at(sn_s)
                 nx_p, ny_p, _ = ax.point_at(sn_s, sgn * (w_sn + 0.75))
-                if sp.can_place_pole(nx_p, ny_p, 2.0) and -850 < nx_p < 850 and -850 < ny_p < 850 and _safe_from_cams(nx_p, ny_p, 4.0):
+                if sp.can_place_pole(nx_p, ny_p, 2.0) and -2850 < nx_p < 2850 and -2850 < ny_p < 2850 and _safe_from_cams(nx_p, ny_p, 4.0):
                     sp.reserve(nx_p, ny_p, 1.8)
                     sn = sign_batch.child((nx_p, ny_p, 0.145), ax.angle_at(sn_s))
                     sn.cylinder((0, 0, 0), (0, 0, 3.25), 0.052, m.steel_galv, segments=10)
@@ -925,13 +925,13 @@ def build_municipal_and_streetlife(
                 species_list = tree_groups["ginkgo"] if is_ginkgo_ave else (tree_groups["sophora"] if ax in (AX_JIANGUO_AVE, AX_EAST_3RD_RING) else tree_groups["ash"] + tree_groups["sophora"])
                 pit_proto = "bj_tree_pit_ginkgo" if is_ginkgo_ave else "bj_tree_pit_sophora"
 
-                for t_tr in np.arange(sa + 9.5, sb - 9.5, 11.5):
+                for t_tr in np.arange(sa + 9.5, sb - 9.5, 12.5):
                     wt, _ = ax.kerbs_at(t_tr)
                     tx, ty, _ = ax.point_at(t_tr, sgn * (wt + 1.85))
                     if sp.can_place_pole(tx, ty, 3.2) and shapely.contains_xy(sp.sidewalk_surface, tx, ty) and _safe_from_cams(tx, ty, 4.2):
                         sp.reserve(tx, ty, 3.0)
                         ir.add_instance(rng.choice(species_list), (tx, ty, 0.145), rng.uniform(0, math.tau), rng.uniform(0.88, 1.15))
-                        if -780.0 < tx < 780.0 and -780.0 < ty < 780.0:
+                        if -2650.0 < tx < 2650.0 and -2650.0 < ty < 2750.0:
                             ir.add_instance(pit_proto, (tx, ty, 0.145), ax.angle_at(t_tr), 1.0)
 
                 # Poly Haven CC0 Sidewalk Municipal Clutter (Utility Boxes, Fire Hydrants, Trash Cans, Benches, Bike Corrals!)
@@ -992,8 +992,12 @@ def build_municipal_and_streetlife(
                             (abs(cy - (-384.0)) < 13.0 and (-515.0 < cx < -315.0 or 180.0 < cx < 375.0))
                             or (abs(cx - (-68.0)) < 13.0 and (-925.0 < cy < -620.0 or -155.0 < cy < 110.0 or 300.0 < cy < 455.0))
                             or (abs(cx - (-73.5)) < 13.0 and (660.0 < cy < 810.0 or 1160.0 < cy < 1320.0))
+                            or (abs(cx - (-95.0)) < 13.5 and (-2390.0 < cy < -2230.0 or -1840.0 < cy < -1680.0))
+                            or (abs(cx - (-80.0)) < 13.5 and (2090.0 < cy < 2245.0 or 2600.0 < cy < 2760.0))
+                            or (abs(cx - (-2395.0)) < 14.0 and (660.0 < cy < 815.0 or 1140.0 < cy < 1300.0))
+                            or (abs(cx - (-2305.0)) < 14.0 and (-690.0 < cy < -535.0 or -215.0 < cy < -60.0))
                         )
-                        if not on_ramp_footprint and -1150 < cx < 1150 and -1150 < cy < 1150 and _safe_from_cams(cx, cy, 8.5):
+                        if not on_ramp_footprint and -2880 < cx < 2880 and -2880 < cy < 2880 and _safe_from_cams(cx, cy, 8.5):
                             cyaw = ax.angle_at(t_car) + (math.pi if sgn > 0 else 0.0)
                             if lane == ax.lanes_per_side - 1 and rng.random() < 0.15:
                                 cproto = rng.choice(bus_fleet)

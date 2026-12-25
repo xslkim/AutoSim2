@@ -218,4 +218,31 @@ def ensure_commercial_graphic_textures() -> Dict[str, str]:
         im.save(p_sub)
     out["gfx_subway_map"] = str(p_sub)
 
+    # 8. Taikoo Li Sanlitun Neon Fashion & Youth Trend Corner LED Display (`gfx_taikooli_led`, 1:1 from `sv_17`!)
+    p_tkl = CUSTOM_TEX_DIR / "T_GM_gfx_taikooli_led_BC.png"
+    if not p_tkl.exists():
+        im = Image.fromarray(_vertical_gradient(1024, 1024, (92, 58, 212), (228, 74, 152)), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        dr.ellipse((140, 180, 884, 924), fill=(42, 186, 235), outline=(255, 246, 210), width=10)
+        dr.polygon([(260, 780), (512, 260), (764, 780)], fill=(252, 212, 58))
+        dr.rectangle((36, 36, 988, 988), outline=(255, 255, 255), width=6)
+        dr.text((145, 86), "三里屯太古里", fill=(255, 255, 255), font=_get_pil_font(86))
+        dr.text((155, 196), "TAIKOO LI SANLITUN", fill=(228, 246, 255), font=_get_pil_font(44))
+        dr.text((210, 865), "LET'S PLAY FASHION · 潮玩北京", fill=(255, 252, 235), font=_get_pil_font(40))
+        im.save(p_tkl)
+    out["gfx_taikooli_led"] = str(p_tkl)
+
+    # 9. Beijing SKP Rose-Bronze Haute Horlogerie & Couture Vitrine (`gfx_skp_luxury`, 1:1 from `sv_21`!)
+    p_skp = CUSTOM_TEX_DIR / "T_GM_gfx_skp_luxury_BC.png"
+    if not p_skp.exists():
+        im = Image.fromarray(_vertical_gradient(1024, 1024, (44, 28, 30), (18, 12, 14)), mode="RGB")
+        dr = ImageDraw.Draw(im)
+        dr.rectangle((36, 36, 988, 988), outline=(218, 168, 146), width=5)
+        dr.ellipse((322, 210, 702, 590), outline=(228, 180, 158), width=12)
+        dr.text((395, 345), "SKP", fill=(238, 192, 170), font=_get_pil_font(118))
+        dr.text((215, 650), "BEIJING SKP · 北京SKP", fill=(246, 224, 212), font=_get_pil_font(48))
+        dr.text((230, 735), "RENDEZ-VOUS · HAUTE COUTURE", fill=(196, 156, 140), font=_get_pil_font(32))
+        im.save(p_skp)
+    out["gfx_skp_luxury"] = str(p_skp)
+
     return out

@@ -51,6 +51,12 @@ if (-not $SkipRouteB -and (Test-Path $UECmdExe)) {
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_E02_WandaPlaza_JianguoRd",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_E03_WFC_Jingguang_Hujialou",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_E04_TonghuiRiver_Willows",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M01_Sanlitun_TaikooLi_Adidas",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M02_GalaxySOHO_ZahaCanyon",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M03_ParkviewGreen_Dongdaqiao",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M04_BeijingSKP_Huamao",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M05_Shuangjing_FuliPlaza",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M06_Metro_36km2_Aerial",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_01_Overview"
     ) -join ","
     & $UECmdExe $UProject "/Game/CityGen/Guomao/Maps/Guomao_CBD" -game "-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor" "-ExecutorPythonClass=/Engine/PythonTypes.GMRuntimeRenderExecutor" "-Sequences=$DaySeqs" "-OutDir=$RawDir" "-ResX=3840" "-ResY=2160" "-WarmupFrames=28" "-CustomStartFrame=30" "-CustomEndFrame=31" "-SunPreset=day" -windowed -resx=1280 -resy=720 -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir 'ue_guomao_render_day.log')"

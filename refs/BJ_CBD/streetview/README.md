@@ -1,6 +1,6 @@
-# 北京国贸 CBD 及其四大扩展街区实地街景截图归档（共 16 张 1:1 地面人眼参考）
+# 北京东部都会区 36 km² 实地街景截图归档（核心区 + 内外八大扩展商圈，共 24 张 1:1 地面人眼参考）
 
-本目录归档了核心区（国贸桥、国贸地铁站、光华路、银泰、建外SOHO）及四大扩展区（世贸天阶天幕、CBD万达广场、呼家楼京广中心/WFC、通惠河庆丰公园垂柳河岸）共 16 张第一视角街景截图：
+本目录归档了核心区（国贸桥、国贸地铁站、光华路、银泰、建外SOHO）、内圈四大扩展区（世贸天阶天幕、CBD万达广场、呼家楼京广中心/WFC、通惠河庆丰公园垂柳河岸）及外圈四大商圈（三里屯太古里/SOHO、朝阳门银河SOHO/侨福芳草地、大望桥北京SKP/华贸中心、双井桥富力广场/乐成中心）共 24 张第一视角街景截图：
 
 - `sv_01_guomao_bridge_underpass_ew.png`：建国门外大街国贸桥下东向通道（多肋箱梁桥腹·圆柱/倒角桥墩·地面导向箭头）
 - `sv_02_3rd_ring_under_guomao_south.png`：东三环中路辅路国贸桥下南望（高架箱梁·东三环指路蓝牌·蓝白/红黑公交·国贸桥综合执法站岗亭）
@@ -18,3 +18,13 @@
 - `sv_14_wfc_crystal_lobby_canopy.png`：北扩区·环球金融中心WFC双水晶塔与钻石斜挑玻璃雨棚（超白斜切水晶幕墙·白色斜交钢构挑出三角玻璃门厅·6座竖向发光海报灯箱·涂白法桐与修剪绿篱）
 - `sv_15_tonghui_river_qingfeng_park_willows.png`：南扩区·通惠河庆丰公园滨水步道（碧绿河道·雕花石栏杆驳岸·拱形人行景观桥·南岸翠绿垂柳依依·球形黄杨与修剪绿篱·远眺国贸CBD天际线）
 - `sv_16_tonghui_north_expressway.png`：南扩区·通惠河北路快速路与滨河绿带（中央混凝土防撞墩灌木带·红白辅路护栏·大型蓝色指路龙门架·弯臂路灯与远景跨河立交）
+
+## v4.0 四向外扩北京核心商圈街景参考（`sv_17`–`sv_24`，36 km² 网格化扩展）
+- `sv_17_sanlitun_taikooli_south_village.png`：三里屯太古里南区（H&M 白格幕墙、adidas 黑白菱格悬挑旗舰店与太古里潮流巨幕）
+- `sv_18_sanlitun_soho_gongti_north_rd.png`：三里屯 SOHO 流线白带曲线塔楼群、工体北路红土绿化带与黑色《三里屯 SOHO》立牌
+- `sv_19_parkview_green_dongdaqiao_pyramid.png`：东大桥路侨福芳草地（白色斜交钢网玻璃金字塔环保罩幕墙）
+- `sv_20_chaoyangmen_galaxy_soho_domes.png`：东二环朝阳门银河 SOHO（扎哈流线白色参数化峡谷穹顶与多层空中连廊）
+- `sv_21_dawanglu_beijing_skp_bronze_facade.png`：西大望路北京 SKP（玫瑰古铜竖肋奢华立面、折角玻璃翼与古铜色中分护栏）
+- `sv_22_huamao_center_stepped_towers.png`：建国路大望桥华贸中心 1/2/3 号斜切顶超高层写字楼群与华贸购物中心
+- `sv_23_jianguomen_citic_chocolate_changan_lamps.png`：建国门外大街国际大厦（棕色华夫格“巧克力大厦”）与长安街玉兰华灯
+- `sv_24_shuangjing_bridge_fuli_plaza.png`：东三环双井桥跨线桥、北京富力广场（Viva/麦当劳/小米/富力双子座）与乐成中心北望中国尊
