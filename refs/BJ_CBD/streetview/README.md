@@ -105,3 +105,7 @@
 | `SV53` | [sv_53_west_6th_ring_junzhuang_mountain_cut.png](sv_53_west_6th_ring_junzhuang_mountain_cut.png) (`1024×640`) | 门头沟区 | 门头沟军庄桥西六环G4501跨永定河高架群 | `2013-07` / `324.9°` | 陡峭翠绿太行西山山体切坡 · 大曲率高墩混凝土箱梁互通匝道群 · 永定河鹅卵石河床与跨河桥墩 · 混凝土防撞护墙配单横钢管栏 |
 | `SV55` | [sv_55_south_6th_ring_shuangheng_daxing.png](sv_55_south_6th_ring_shuangheng_daxing.png) (`902×903`) | 大兴区 | 南六环路G4501东向主路大兴双源桥互通 | `2013-09` / `78.6°` | 南城开阔平原高速路堤断面 · 合流/分流白色虚实标线与高杆照明灯塔 · 中分波形梁绿防眩板 · 绿底G45固安方向指路牌与杨树林带 |
 
+## 七、四环—五环 360° 全环线走廊 22 大片区专项图库联动（共 96 张带 WGS-84 / `Tile_(tx,ty)` 坐标与朝向元数据）
+
+- 详见 [`../../BJ/baidu_streetview/README.md`](../../BJ/baidu_streetview/README.md) 与 [`../../BJ/baidu_streetview/manifest.json`](../../BJ/baidu_streetview/manifest.json)（覆盖北10区 + 东4区 + 南4区 + 西4区共 22 个城市风貌区、48 块独立 `1 km × 1 km` 国贸原点瓦片，含 83 张道路断面/立面广角与 13 张高倍变焦构件/PBR风化/古建斗拱特写，详见 [`../../../docs/beijing_4th_5th_ring_streetview_plan.md`](../../../docs/beijing_4th_5th_ring_streetview_plan.md)）。
+

@@ -1149,6 +1149,11 @@ def build_all() -> None:
             )
         md_lines.append("")
 
+    md_lines.append("## 七、四环—五环 360° 全环线走廊 22 大片区专项图库联动（共 96 张带 WGS-84 / `Tile_(tx,ty)` 坐标与朝向元数据）")
+    md_lines.append("")
+    md_lines.append("- 详见 [`../../BJ/baidu_streetview/README.md`](../../BJ/baidu_streetview/README.md) 与 [`../../BJ/baidu_streetview/manifest.json`](../../BJ/baidu_streetview/manifest.json)（覆盖北10区 + 东4区 + 南4区 + 西4区共 22 个城市风貌区、48 块独立 `1 km × 1 km` 国贸原点瓦片，含 83 张道路断面/立面广角与 13 张高倍变焦构件/PBR风化/古建斗拱特写，详见 [`../../../docs/beijing_4th_5th_ring_streetview_plan.md`](../../../docs/beijing_4th_5th_ring_streetview_plan.md)）。")
+    md_lines.append("")
+
     (SV_DIR / "README.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
     # Also load 15 Commons 6th-Ring photos + 15 Yizhuang BJ photos for the unified 89-image interactive HTML Atlas
@@ -1211,6 +1216,49 @@ def build_all() -> None:
         if not dst_p.is_file() or dst_p.stat().st_size != item["bytes"]:
             shutil.copy2(src_p, dst_p)
         atlas_items.append(item)
+
+    colleague_sv_manifest = BJ_DIR / "baidu_streetview" / "manifest.json"
+    if colleague_sv_manifest.is_file():
+        (ATLAS_REFS_DIR / "b45").mkdir(parents=True, exist_ok=True)
+        c_data = json.loads(colleague_sv_manifest.read_text(encoding="utf-8"))
+        for item in c_data.get("images", []):
+            rel_f = item["file"]
+            src_p = BJ_DIR / "baidu_streetview" / rel_f
+            if not src_p.is_file():
+                continue
+            w, h, nbytes, digest = inspect_image(src_p)
+            flat_name = rel_f.replace("/", "__")
+            dst_p = ATLAS_REFS_DIR / "b45" / flat_name
+            if not dst_p.is_file() or dst_p.stat().st_size != nbytes:
+                shutil.copy2(src_p, dst_p)
+            enu_m = item.get("enu_from_guomao_v6_m", [0.0, 0.0])
+            enu_km = [round(enu_m[0] / 1000.0, 2), round(enu_m[1] / 1000.0, 2)]
+            sec = item.get("district", "4th_5th_ring")
+            atlas_items.append({
+                "id": item["id"],
+                "dataset": "baidu_streetview",
+                "source_badge": "百度街景·四五环走廊" + ("特写" if item.get("is_closeup") else ""),
+                "file": Path(rel_f).name,
+                "atlas_rel": f"streetview_refs/b45/{flat_name}",
+                "repo_rel": f"refs/BJ/baidu_streetview/{rel_f}",
+                "ring_code": "ring4" if "4thRing" in rel_f else "ring5",
+                "ring_zone": f"四五环走廊·{sec}",
+                "district": sec,
+                "title_zh": item.get("location_zh", item["id"]),
+                "road_location": item.get("location_zh", sec),
+                "approx_enu_km": enu_km,
+                "panoid": item.get("panoid", ""),
+                "capture_date": str(item.get("capture_datetime", ""))[:10],
+                "heading_deg": item.get("heading_deg"),
+                "license": "内部目视参考（不提取贴图）",
+                "author": "Baidu Street Panorama",
+                "modeling_tags": item.get("tags", []) + [item.get("compass_dir", "")],
+                "description_zh": f"{item.get('location_zh', '')}（片区：{sec}，瓦片：{item.get('tile_1km_guomao_v6')}，朝向：{item.get('compass_dir', '')}，季节：{item.get('season', '')}）",
+                "width": w,
+                "height": h,
+                "bytes": nbytes,
+                "sha256": digest,
+            })
 
     # Generate interactive HTML Street-View Reference Atlas
     html = generate_atlas_html(atlas_items)
@@ -1569,10 +1617,10 @@ def generate_atlas_html(items: List[Dict[str, Any]]) -> str:
     <div class="sub">统一国贸桥 ENU 原点 (39.9105°N, 116.4565°E) · 覆盖 53 km × 54 km (2,862 km²) · 全部通过离线图像尺寸与 SHA-256 唯一性核验</div>
   </div>
   <div class="stat-row">
-    <div class="stat-pill"><div class="num">89</div><div class="lbl">总实景参考图</div></div>
-    <div class="stat-pill"><div class="num">59</div><div class="lbl">百度第一视角街景</div></div>
-    <div class="stat-pill"><div class="num">30</div><div class="lbl">CC/PD 开源授权实拍</div></div>
-    <div class="stat-pill"><div class="num">13</div><div class="lbl">覆盖行政区/经开区</div></div>
+    <div class="stat-pill"><div class="num" id="statTotal">185</div><div class="lbl">总实景参考图</div></div>
+    <div class="stat-pill"><div class="num" id="statSv">155</div><div class="lbl">百度第一视角街景</div></div>
+    <div class="stat-pill"><div class="num" id="statOs">30</div><div class="lbl">CC/PD 开源授权实拍</div></div>
+    <div class="stat-pill"><div class="num">22+13</div><div class="lbl">片区与行政区全覆盖</div></div>
     <div class="stat-pill"><div class="num">二→六环</div><div class="lbl">G4501 全环闭合</div></div>
   </div>
 </header>
@@ -1682,6 +1730,14 @@ document.querySelectorAll("#ringChips .chip").forEach(btn => {{
     document.querySelectorAll("#ringChips .chip").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeRing = r;
+    const svTotal = ITEMS.filter(i => i.dataset === "baidu_streetview").length;
+    const osTotal = ITEMS.length - svTotal;
+    document.getElementById("statTotal").textContent = ITEMS.length;
+    document.getElementById("statSv").textContent = svTotal;
+    document.getElementById("statOs").textContent = osTotal;
+    document.querySelector('[data-src="all"]').textContent = `全部图源 (${{ITEMS.length}})`;
+    document.querySelector('[data-src="baidu_streetview"]').textContent = `百度全景街景 (${{svTotal}})`;
+    document.querySelector('[data-src="opensource"]').textContent = `Wikimedia / Mapillary 开源实拍 (${{osTotal}})`;
     applyFilter();
   }});
 }});
@@ -1691,6 +1747,14 @@ document.querySelectorAll("#sourceChips .chip").forEach(btn => {{
     document.querySelectorAll("#sourceChips .chip").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeSrc = btn.dataset.src;
+    const svTotal = ITEMS.filter(i => i.dataset === "baidu_streetview").length;
+    const osTotal = ITEMS.length - svTotal;
+    document.getElementById("statTotal").textContent = ITEMS.length;
+    document.getElementById("statSv").textContent = svTotal;
+    document.getElementById("statOs").textContent = osTotal;
+    document.querySelector('[data-src="all"]').textContent = `全部图源 (${{ITEMS.length}})`;
+    document.querySelector('[data-src="baidu_streetview"]').textContent = `百度全景街景 (${{svTotal}})`;
+    document.querySelector('[data-src="opensource"]').textContent = `Wikimedia / Mapillary 开源实拍 (${{osTotal}})`;
     applyFilter();
   }});
 }});
