@@ -29,7 +29,6 @@ def srgb_to_lin(c: float) -> float:
 
 
 def batch_import_textures(mat_manifest: Dict[str, Any], tex_pkg: str) -> Dict[str, unreal.Texture2D]:
-    tasks = []
     specs = {}
     for mspec in mat_manifest["materials"].values():
         for kind, rel in mspec["textures"].items():
@@ -40,6 +39,13 @@ def batch_import_textures(mat_manifest: Dict[str, Any], tex_pkg: str) -> Dict[st
             if aname in specs:
                 continue
             specs[aname] = (src, kind)
+
+    spec_items = list(specs.items())
+    chunk_sz = 70
+    for c0 in range(0, len(spec_items), chunk_sz):
+        c_slice = spec_items[c0 : c0 + chunk_sz]
+        tasks = []
+        for aname, (src, _kind) in c_slice:
             t = unreal.AssetImportTask()
             t.filename = str(src)
             t.destination_path = tex_pkg
@@ -48,28 +54,43 @@ def batch_import_textures(mat_manifest: Dict[str, Any], tex_pkg: str) -> Dict[st
             t.automated = True
             t.save = False
             tasks.append(t)
-
-    if tasks:
-        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
-        if hasattr(unreal, "AssetCompilingManager"):
-            unreal.AssetCompilingManager.get().finish_all_compilation()
+        if tasks:
+            unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+            if hasattr(unreal, "AssetCompilingManager"):
+                unreal.AssetCompilingManager.get().finish_all_compilation()
+        pkgs_t = []
+        for aname, (_src, kind) in c_slice:
+            tex = unreal.EditorAssetLibrary.load_asset(f"{tex_pkg}/{aname}")
+            if not tex:
+                raise RuntimeError(f"Missing imported texture {tex_pkg}/{aname}")
+            if kind == "base_color":
+                tex.set_editor_property("srgb", True)
+            elif kind == "normal":
+                tex.set_editor_property("srgb", False)
+                tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+                tex.set_editor_property("flip_green_channel", True)
+            elif kind in ("orm", "opacity"):
+                tex.set_editor_property("srgb", False)
+                tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
+            unreal.EditorAssetLibrary.save_loaded_asset(tex)
+            try:
+                pkgs_t.append(tex.get_outermost())
+            except Exception:
+                pass
+            del tex
+        del tasks
+        try:
+            if pkgs_t and hasattr(unreal, "EditorLoadingAndSavingUtils"):
+                unreal.EditorLoadingAndSavingUtils.unload_packages(pkgs_t)
+        except Exception:
+            pass
+        unreal.SystemLibrary.collect_garbage()
 
     loaded: Dict[str, unreal.Texture2D] = {}
-    for aname, (_src, kind) in specs.items():
+    for aname in specs:
         tex = unreal.EditorAssetLibrary.load_asset(f"{tex_pkg}/{aname}")
         if not tex:
-            raise RuntimeError(f"Missing imported texture {tex_pkg}/{aname}")
-        if kind == "base_color":
-            tex.set_editor_property("srgb", True)
-        elif kind == "normal":
-            tex.set_editor_property("srgb", False)
-            tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
-            tex.set_editor_property("flip_green_channel", False)  # OpenGL +Y normals from Poly Haven & Pillow _height_to_normal_png -> flip_green_channel=True in DirectX UE!
-            tex.set_editor_property("flip_green_channel", True)
-        elif kind in ("orm", "opacity"):
-            tex.set_editor_property("srgb", False)
-            tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
-        unreal.EditorAssetLibrary.save_loaded_asset(tex)
+            raise RuntimeError(f"Missing saved texture {tex_pkg}/{aname}")
         loaded[aname] = tex
     return loaded
 
@@ -438,7 +459,7 @@ def batch_import_meshes(
     smd.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS
 
     slice_recs = inst_manifest["meshes"][start_idx:end_idx]
-    chunk_size = 15
+    chunk_size = 6
     imported_count = 0
 
     def _get_mat(mi_name: str):
@@ -526,11 +547,39 @@ def main() -> None:
 
     _, _, cmd_params = unreal.SystemLibrary.parse_command_line(unreal.SystemLibrary.get_command_line())
     stage = cmd_params.get("GMStage", "all").lower()
+    slice_arg = cmd_params.get("GMSlice", "")
     total_meshes = len(inst_manifest["meshes"])
     split_1 = min(total_meshes, 80)
     split_2 = min(total_meshes, 160)
     split_3 = min(total_meshes, 230)
     split_4 = min(total_meshes, 300)
+
+    if stage == "import_materials":
+        if unreal.EditorAssetLibrary.does_directory_exist(tex_pkg):
+            valid_tex = {Path(rel).stem for ms in mat_manifest["materials"].values() for rel in ms["textures"].values()}
+            for apath in unreal.EditorAssetLibrary.list_assets(tex_pkg, recursive=False):
+                anm = apath.split("/")[-1].split(".")[0]
+                if anm.startswith("T_GM_Auth_") and anm not in valid_tex:
+                    unreal.EditorAssetLibrary.delete_asset(apath.split(".")[0])
+        if unreal.EditorAssetLibrary.does_directory_exist(mesh_pkg):
+            valid_names = {m["mesh_id"] for m in inst_manifest["meshes"]}
+            for apath in unreal.EditorAssetLibrary.list_assets(mesh_pkg, recursive=False):
+                anm = apath.split("/")[-1].split(".")[0]
+                if anm not in valid_names:
+                    unreal.EditorAssetLibrary.delete_asset(apath.split(".")[0])
+        textures = batch_import_textures(mat_manifest, tex_pkg)
+        build_materials(mat_pkg, mat_manifest, textures)
+        del textures
+        unreal.SystemLibrary.collect_garbage()
+        unreal.log("[Guomao UE5] Stage import_materials completed cleanly.")
+        return
+
+    if stage == "import_slice" and slice_arg:
+        parts = [int(x.strip()) for x in slice_arg.split(",") if x.strip()]
+        s0, s1 = max(0, parts[0]), min(total_meshes, parts[1])
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, s0, s1)
+        unreal.log(f"[Guomao UE5] Stage import_slice ({s0}..{s1}/{total_meshes}) completed cleanly.")
+        return
 
     if stage == "refresh_materials":
         if unreal.EditorAssetLibrary.does_directory_exist(tex_pkg):

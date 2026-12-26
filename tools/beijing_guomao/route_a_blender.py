@@ -208,11 +208,21 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
             t_bc = nt.nodes.new("ShaderNodeTexImage")
             t_bc.image = img_bc
             links.new(uv_n.outputs["UV"], t_bc.inputs["Vector"])
+            bc_base_sock = t_bc.outputs["Color"]
+            t_lin_f = extra.get("tint_linear")
+            if t_lin_f and t_lin_f != [1.0, 1.0, 1.0]:
+                tm_f = nt.nodes.new("ShaderNodeMix")
+                tm_f.data_type = "RGBA"
+                tm_f.blend_type = "MULTIPLY"
+                tm_f.inputs["Factor"].default_value = 1.0
+                links.new(bc_base_sock, tm_f.inputs["A"])
+                tm_f.inputs["B"].default_value = (float(t_lin_f[0]), float(t_lin_f[1]), float(t_lin_f[2]), 1.0)
+                bc_base_sock = tm_f.outputs["Result"]
             c_mul = nt.nodes.new("ShaderNodeMix")
             c_mul.data_type = "RGBA"
             c_mul.blend_type = "MULTIPLY"
             c_mul.inputs["Factor"].default_value = 0.85
-            links.new(t_bc.outputs["Color"], c_mul.inputs["A"])
+            links.new(bc_base_sock, c_mul.inputs["A"])
             links.new(jit_ramp.outputs["Result"], c_mul.inputs["B"])
             color_sock = c_mul.outputs["Result"]
             alpha_sock = t_bc.outputs["Alpha"]
@@ -386,11 +396,22 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
         img_nor = _load_abs_image(extra.get("nor_path", ""), non_color=True)
 
         t_bc = None
+        bc_col_sock = None
         if img_bc is not None:
             t_bc = nt.nodes.new("ShaderNodeTexImage")
             t_bc.image = img_bc
             links.new(uv_sock, t_bc.inputs["Vector"])
-            links.new(t_bc.outputs["Color"], bsdf.inputs["Base Color"])
+            bc_col_sock = t_bc.outputs["Color"]
+            t_lin_p = extra.get("tint_linear")
+            if t_lin_p and t_lin_p != [1.0, 1.0, 1.0]:
+                tm_p = nt.nodes.new("ShaderNodeMix")
+                tm_p.data_type = "RGBA"
+                tm_p.blend_type = "MULTIPLY"
+                tm_p.inputs["Factor"].default_value = 1.0
+                links.new(bc_col_sock, tm_p.inputs["A"])
+                tm_p.inputs["B"].default_value = (float(t_lin_p[0]), float(t_lin_p[1]), float(t_lin_p[2]), 1.0)
+                bc_col_sock = tm_p.outputs["Result"]
+            links.new(bc_col_sock, bsdf.inputs["Base Color"])
 
         if img_orm is not None:
             t_orm = nt.nodes.new("ShaderNodeTexImage")
@@ -400,12 +421,12 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
             links.new(t_orm.outputs["Color"], sep.inputs["Color"])
             links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
             links.new(sep.outputs["Blue"], bsdf.inputs["Metallic"])
-            if t_bc is not None:
+            if bc_col_sock is not None:
                 ao_m = nt.nodes.new("ShaderNodeMix")
                 ao_m.data_type = "RGBA"
                 ao_m.blend_type = "MULTIPLY"
                 ao_m.inputs["Factor"].default_value = 0.72
-                links.new(t_bc.outputs["Color"], ao_m.inputs["A"])
+                links.new(bc_col_sock, ao_m.inputs["A"])
                 links.new(sep.outputs["Red"], ao_m.inputs["B"])
                 links.new(ao_m.outputs["Result"], bsdf.inputs["Base Color"])
             if extra.get("window_night_glow", False):
@@ -976,12 +997,12 @@ def setup_daylight_and_atmosphere(scene: bpy.types.Scene, light_coll: bpy.types.
     hnt.nodes.clear()
     v_scat = hnt.nodes.new("ShaderNodeVolumeScatter")
     v_scat.inputs["Color"].default_value = (0.85, 0.91, 1.0, 1.0)
-    v_scat.inputs["Density"].default_value = 0.000011
+    v_scat.inputs["Density"].default_value = 0.0000075
     v_scat.inputs["Anisotropy"].default_value = 0.48
     h_out = hnt.nodes.new("ShaderNodeOutputMaterial")
     hnt.links.new(v_scat.outputs["Volume"], h_out.inputs["Volume"])
 
-    hx0, hx1, hy0, hy1, hz0, hz1 = -44000.0, 28000.0, -32000.0, 32000.0, -80.0, 6200.0
+    hx0, hx1, hy0, hy1, hz0, hz1 = -52000.0, 42000.0, -42000.0, 46000.0, -90.0, 9800.0
     h_verts = [(hx0, hy0, hz0), (hx1, hy0, hz0), (hx1, hy1, hz0), (hx0, hy1, hz0),
                (hx0, hy0, hz1), (hx1, hy0, hz1), (hx1, hy1, hz1), (hx0, hy1, hz1)]
     h_faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
@@ -1041,7 +1062,7 @@ def write_multi_360_viewer_html(out_html: Path, pano_records: List[Dict[str, Any
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>北京二·三·四·五环全闭合 1,080 km² · 16 大地标站位 1.70m 人眼 &amp; 高空 360° 全景漫游 (AutoSim2 GTA v6.0)</title>
+<title>北京二·三·四·五·六环全闭合 2,862 km²（含同事亦庄R46全量三维整合）· 20 大地标站位 1.70m 人眼 &amp; 高空 360° 全景漫游 (AutoSim2 GTA v7.0)</title>
 <style>
   html, body {{ margin: 0; height: 100%; overflow: hidden; background: #0b0e14; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; user-select: none; }}
   #hud {{ position: fixed; top: 16px; left: 16px; z-index: 10; color: #f3f5f8; background: rgba(12,16,24,0.82);
@@ -1061,8 +1082,8 @@ def write_multi_360_viewer_html(out_html: Path, pano_records: List[Dict[str, Any
 </head>
 <body>
 <div id="hud">
-  <h1>北京二·三·四·五环全闭合 1,080 km² · 16 大地标站位 1.70m 人眼 &amp; 高空 360° 全景漫游（v6.0）</h1>
-  <p>左键拖拽 360° 环视（覆盖首钢滑雪大跳台、颐和园昆明湖佛香阁、798艺术区、亦庄荣京东街站、天安门故宫中轴、鸟巢水立方、望京 SOHO、三里屯、国贸 CBD）· 点击切换 16 大站位：</p>
+  <h1>北京二·三·四·五·六环全闭合 2,862 km² · 20 大地标站位 1.70m 人眼 &amp; 高空 360° 全景漫游（v7.0）</h1>
+  <p>左键拖拽 360° 环视（覆盖同事R46亦庄荣京东街A1口与过街天桥、通州城市副中心三大建筑与大运河、首都机场T3、卢沟桥宛平城、首钢园、颐和园、798、天安门故宫、鸟巢、国贸 CBD）· 点击切换 20 大站位：</p>
   <div class="btns" id="sceneBtns"></div>
 </div>
 <div id="status">正在加载 4096×2048 街头全景贴图...</div>
@@ -1295,7 +1316,7 @@ def main() -> None:
         cd.lens = float(cspec["focal_mm"])
         cd.sensor_width = 36.0
         cd.clip_start = 0.20
-        cd.clip_end = 85000.0
+        cd.clip_end = 155000.0
         co = bpy.data.objects.new(cspec["id"], cd)
         eye = Vector(cspec["eye_en_m"])
         tgt = Vector(cspec["target_en_m"])
@@ -1312,7 +1333,7 @@ def main() -> None:
         pcd.type = "PANO"
         pcd.panorama_type = "EQUIRECTANGULAR"
         pcd.clip_start = 0.20
-        pcd.clip_end = 85000.0
+        pcd.clip_end = 155000.0
         pobj = bpy.data.objects.new(pspec["id"], pcd)
         pobj.location = Vector(pspec["eye_en_m"])
         pobj.rotation_euler = (math.pi * 0.5, 0.0, 0.0)

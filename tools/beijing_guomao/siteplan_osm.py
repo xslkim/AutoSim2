@@ -29,10 +29,15 @@ from ir_model import OUT_ROOT
 TILE_SIZE_M = 1000.0
 HD_BOX = box(-2750.0, -2350.0, 2150.0, 2880.0)
 INNER_METROPOLIS_BOX = box(-3020.0, -3020.0, 3020.0, 3020.0)
-# Inner 399 km² 2nd-4th Ring bounds (`MID_BOX`) + Full 1,080 km² 5th-Ring Beijing bounds (`CITY_BOX`, `tx in [-27..8], ty in [-15..14]`)
+# Inner 399 km² 2nd-4th Ring bounds (`MID_BOX`), 1,080 km² 5th-Ring bounds (`FIVE_RING_BOX`),
+# and Full 2,862 km² 6th-Ring Beijing bounds (`CITY_BOX`, `tx in [-30..22], ty in [-25..28]`)!
 MID_BOX = box(-16050.0, -9050.0, 5050.0, 10050.0)
-CITY_BOX = box(-27050.0, -15050.0, 9050.0, 15050.0)
-SITE_BOX = box(-34500.0, -22500.0, 17500.0, 22500.0)
+FIVE_RING_BOX = box(-27050.0, -15050.0, 9050.0, 15050.0)
+CITY_BOX = box(-30050.0, -25050.0, 23050.0, 29050.0)
+SITE_BOX = box(-44000.0, -36000.0, 36000.0, 40000.0)
+
+# Colleague R46 Yizhuang 1.18 km x 1.18 km integrated tile cut box (`+4204.05m, -13107.68m`)
+R46_CUT_BOX = box(3646.05, -13675.68, 4822.05, -12499.68)
 
 TONGHUI_RIVER_KNOTS: List[Tuple[float, float]] = [
     (-2850.0, -1085.0),
@@ -442,6 +447,8 @@ AX_WEST_5TH_RING = RoadAxis(
     "west_5th_ring", "西五环主路", "XI WUHUAN", ("南", "北"),
     [
         (-20300.0, -7350.0, 29.5, 21.5),
+        (-19640.0, -6680.0, 29.5, 21.5),
+        (-21120.0, -3950.0, 30.0, 22.0),
         (-21590.0, -2950.0, 30.0, 22.0),
         (-21460.0, -480.0, 30.5, 22.5),
         (-21390.0, 1720.0, 30.5, 22.5),
@@ -483,24 +490,24 @@ AX_XIUCHI_NORTH_RD = RoadAxis(
     lanes_per_side=2, has_center_guardrail=False, has_bike_guardrail=False, is_outer_ring=True,
 )
 
-# Yizhuang BDA Core Avenues (`荣华中路/南路`, `荣京东街`, `宏达中路`, 1:1 with `beijing_yizhuang_ronghua.yaml`)
+# Yizhuang BDA Outer Approach Avenues connecting into Colleagues' R46 1.18km x 1.18km Integrated Tile (`R46_CUT_BOX`)!
 AX_RONGHUA_AVE = RoadAxis(
     "ronghua_ave", "荣华中路", "RONGHUA ZHONGLU", ("北", "南"),
-    [(2820.0, -11220.0, 22.0, 16.0), (3599.0, -12485.0, 22.5, 16.5), (4056.0, -13188.0, 22.5, 16.5), (4265.0, -13525.0, 21.5, 15.5)],
+    [(2820.0, -11220.0, 22.0, 16.0), (3599.0, -12485.0, 22.5, 16.5)],
     lanes_per_side=3, is_outer_ring=True,
 )
 AX_RONGJING_EAST_ST = RoadAxis(
     "rongjing_east_st", "荣京东街", "RONGJING DONGJIE", ("西", "东"),
-    [(3880.0, -13300.0, 19.5, 14.0), (4056.0, -13188.0, 20.5, 14.8), (4322.0, -13072.0, 20.5, 14.8), (4850.0, -12735.0, 19.5, 14.0)],
+    [(4822.0, -12755.0, 19.5, 14.0), (5850.0, -12110.0, 19.5, 14.0)],
     lanes_per_side=3, is_outer_ring=True,
 )
 AX_HONGDA_MIDDLE_RD = RoadAxis(
-    "hongda_middle_rd", "宏达中路", "HONGDA ZHONGLU", ("北", "南"),
-    [(4220.0, -12910.0, 15.5, 11.2), (4322.0, -13072.0, 16.0, 11.5), (4418.0, -13224.0, 16.0, 11.5), (4620.0, -13545.0, 15.5, 11.2)],
+    "hongda_middle_rd", "宏达南路", "HONGDA NANLU", ("北", "南"),
+    [(4695.0, -13676.0, 15.5, 11.2), (5120.0, -14380.0, 15.5, 11.2)],
     lanes_per_side=2, is_outer_ring=True,
 )
 
-# 798 / Jiuxianqiao Road (`酒仙桥路` west of 798 car-free pedestrian art zone!) & Jingtong Expressway (`京通快速路`)
+# 798 / Jiuxianqiao Road (`酒仙桥路` west of 798 car-free pedestrian art zone!) & Jingtong Expressway (`京通快速路` -> 通州城市副中心!)
 AX_JIUXIANQIAO_798 = RoadAxis(
     "jiuxianqiao_rd", "酒仙桥路", "JIUXIANQIAO LU", ("南", "北"),
     [(2320.0, 7450.0, 16.0, 11.5), (2350.0, 8045.0, 16.0, 11.5), (2708.0, 8048.0, 13.5, 9.5)],
@@ -508,7 +515,84 @@ AX_JIUXIANQIAO_798 = RoadAxis(
 )
 AX_JINGTONG_EXP = RoadAxis(
     "jingtong_exp", "京通快速路", "JINGTONG EXPRESSWAY", ("西", "东"),
-    [(4880.0, -405.0, 26.0, 19.0), (7210.0, -410.0, 26.5, 19.5), (8950.0, -415.0, 25.5, 18.5)],
+    [(4880.0, -405.0, 26.0, 19.0), (7210.0, -410.0, 26.5, 19.5), (16850.0, 180.0, 25.5, 18.5), (20630.0, -80.0, 25.0, 18.0)],
+    lanes_per_side=4, is_outer_ring=True,
+)
+
+# ==============================================================================
+# COMPLETE CLOSED 187.6 KM BEIJING 6TH RING ROAD (`G4501 北京六环路` 东·北·西·南全闭合)
+# & 6TH-RING RADIAL EXPRESSWAYS (Surveyed 1:1 from 602 OSM `G4501` Motorway Ways!)
+# ==============================================================================
+AX_EAST_6TH_RING = RoadAxis(
+    "east_6th_ring", "东六环主路", "DONG LIUHUAN (G4501)", ("南", "北"),
+    [
+        (16208.0, -10848.0, 28.5, 21.0),
+        (20154.0, -5558.0, 29.0, 21.5),
+        (20686.0, 3304.0, 29.0, 21.5),
+        (20041.0, 9039.0, 29.0, 21.5),
+        (16790.0, 14676.0, 29.0, 21.5),
+        (14098.0, 20959.0, 28.5, 21.0),
+    ],
+    lanes_per_side=4, is_outer_ring=True,
+)
+AX_NORTH_6TH_RING = RoadAxis(
+    "north_6th_ring", "北六环主路", "BEI LIUHUAN (G4501)", ("东", "西"),
+    [
+        (14098.0, 20959.0, 28.5, 21.0),
+        (9780.0, 25801.0, 28.5, 21.0),
+        (2256.0, 26889.0, 28.5, 21.0),
+        (-4005.0, 27476.0, 28.5, 21.0),
+        (-11058.0, 28753.0, 28.5, 21.0),
+        (-21622.0, 28426.0, 28.0, 20.5),
+        (-25828.0, 24288.0, 28.0, 20.5),
+    ],
+    lanes_per_side=4, is_outer_ring=True,
+)
+AX_WEST_6TH_RING = RoadAxis(
+    "west_6th_ring", "西六环主路", "XI LIUHUAN (G4501)", ("北", "南"),
+    [
+        (-25828.0, 24288.0, 28.0, 20.5),
+        (-28565.0, 16139.0, 28.0, 20.5),
+        (-29712.0, 3875.0, 28.0, 20.5),
+        (-27877.0, 608.0, 28.0, 20.5),
+        (-27529.0, -4600.0, 28.0, 20.5),
+        (-29444.0, -11548.0, 28.0, 20.5),
+        (-27318.0, -23784.0, 28.0, 20.5),
+    ],
+    lanes_per_side=4, is_outer_ring=True,
+)
+AX_SOUTH_6TH_RING = RoadAxis(
+    "south_6th_ring", "南六环主路", "NAN LIUHUAN (G4501)", ("西", "东"),
+    [
+        (-27318.0, -23784.0, 28.0, 20.5),
+        (-19675.0, -24182.0, 28.5, 21.0),
+        (-11726.0, -23660.0, 28.5, 21.0),
+        (-4672.0, -21238.0, 28.5, 21.0),
+        (1685.0, -20018.0, 28.5, 21.0),
+        (7822.0, -18160.0, 28.5, 21.0),
+        (12767.0, -15273.0, 28.5, 21.0),
+        (16208.0, -10848.0, 28.5, 21.0),
+    ],
+    lanes_per_side=4, is_outer_ring=True,
+)
+AX_AIRPORT_S12_EXP = RoadAxis(
+    "airport_exp", "首都机场高速", "CAPITAL AIRPORT EXPWY", ("南", "北"),
+    [(520.0, 5600.0, 25.0, 18.5), (3080.0, 9850.0, 25.5, 19.0), (9850.0, 14120.0, 25.5, 19.0), (13025.0, 15460.0, 24.0, 17.5)],
+    lanes_per_side=4, is_outer_ring=True,
+)
+AX_JINGZANG_G6_EXP = RoadAxis(
+    "jingzang_g6", "京藏高速", "JINGZANG EXPWY (G6)", ("南", "北"),
+    [(-7850.0, 6350.0, 26.0, 19.0), (-9250.0, 12270.0, 26.0, 19.0), (-10650.0, 21200.0, 25.5, 18.5), (-11060.0, 28750.0, 25.5, 18.5)],
+    lanes_per_side=4, is_outer_ring=True,
+)
+AX_JINGGANGAO_G4_EXP = RoadAxis(
+    "jinggangao_g4", "京港澳高速", "JINGGANGAO EXPWY (G4)", ("东", "西"),
+    [(-12840.0, -2850.0, 26.0, 19.0), (-20310.0, -7360.0, 26.0, 19.0), (-28680.0, -15280.0, 25.5, 18.5)],
+    lanes_per_side=4, is_outer_ring=True,
+)
+AX_JINGKAI_G45_EXP = RoadAxis(
+    "jingkai_g45", "京开高速", "JINGKAI EXPWY (G45)", ("北", "南"),
+    [(-7650.0, -6850.0, 25.5, 18.5), (-9750.0, -14880.0, 25.5, 18.5), (-4672.0, -21238.0, 25.5, 18.5)],
     lanes_per_side=4, is_outer_ring=True,
 )
 
@@ -562,6 +646,14 @@ PRIMARY_AXES: List[RoadAxis] = [
     AX_HONGDA_MIDDLE_RD,
     AX_JIUXIANQIAO_798,
     AX_JINGTONG_EXP,
+    AX_EAST_6TH_RING,
+    AX_NORTH_6TH_RING,
+    AX_WEST_6TH_RING,
+    AX_SOUTH_6TH_RING,
+    AX_AIRPORT_S12_EXP,
+    AX_JINGZANG_G6_EXP,
+    AX_JINGGANGAO_G4_EXP,
+    AX_JINGKAI_G45_EXP,
 ]
 
 
@@ -589,7 +681,7 @@ class GuomaoSitePlan:
         if not self.custom_union.is_empty:
             shapely.prepare(self.custom_union)
 
-        # High-precision 0.02m 2D Boolean curbed street precincts (36 km² eastern metropolis + outer Ring 2/3/4/5 landmark hubs)
+        # High-precision 0.02m 2D Boolean curbed street precincts (36 km² eastern metropolis + Ring 2/3/4/5/6 landmark hubs, minus R46_CUT_BOX!)
         self.detail_precinct = shapely.union_all([
             INNER_METROPOLIS_BOX,
             box(-6650.0, -1550.0, -4900.0, 1650.0),   # Tiananmen, Forbidden City, Jingshan, NCPA, Qianmen
@@ -602,8 +694,12 @@ class GuomaoSitePlan:
             box(-26920.0, -580.0, -25860.0, 1180.0),  # West 5th Ring Ext Shougang Park (Blast Furnace 3 & Big Air)
             box(-16350.0, 8750.0, -15420.0, 9950.0),  # NW 5th Ring Summer Palace Kunming Lake & Foxiangge
             box(2620.0, 7920.0, 3050.0, 8220.0),      # NE 5th Ring 798 Art District
-            box(3980.0, -13480.0, 4660.0, -12920.0),  # SE 5th Ring Yizhuang Rongjingdongjie Station & Dazu Plaza
-        ])
+            box(21280.0, -3650.0, 22320.0, -2420.0),  # East 6th Ring Tongzhou BMC 3 Cultural Icons & Grand Canal
+            box(16720.0, 300.0, 17520.0, 720.0),      # East 6th Ring Tongzhou Randeng Pagoda & Canal CBD
+            box(12320.0, 15420.0, 13980.0, 18680.0),  # NE 6th Ring Beijing Capital Airport T3
+            box(-20660.0, -7260.0, -19680.0, -6820.0),# SW 5th/6th Ring Lugou Bridge & Wanping Fortress
+            box(-3660.0, 19850.0, -2940.0, 20550.0),  # North 6th Ring Changping Future Science City
+        ]).difference(R46_CUT_BOX)
         shapely.prepare(self.detail_precinct)
 
         way_dict = {w["id"]: w for w in raw["ways"]}
@@ -631,23 +727,25 @@ class GuomaoSitePlan:
                 continue
 
             x0, y0 = pts[0]
-            if not (-27150.0 <= x0 <= 9150.0 and -15150.0 <= y0 <= 15150.0):
+            if not (-30150.0 <= x0 <= 23150.0 and -25150.0 <= y0 <= 29150.0):
                 continue
+            in_5th = -27150.0 <= x0 <= 9150.0 and -15150.0 <= y0 <= 15150.0
 
             is_closed = len(pts) >= 4 and math.hypot(pts[0][0] - pts[-1][0], pts[0][1] - pts[-1][1]) < 0.30
 
             if "building" in tags and is_closed:
                 if wid in self.skip_ids:
                     continue
+                min_b_area = 12.0 if in_5th else 52.0
                 poly = Polygon(pts).buffer(0)
-                if poly.is_empty or poly.area < 12.0 or not CITY_BOX.intersects(poly):
+                if poly.is_empty or poly.area < min_b_area or not CITY_BOX.intersects(poly):
                     continue
                 if not self.custom_union.is_empty and self.custom_union.intersects(poly):
                     if self.custom_union.intersection(poly).area > 0.14 * poly.area:
                         continue
                 in_det = self.detail_precinct.intersects(poly)
                 for part in shapely.get_parts(poly):
-                    if isinstance(part, Polygon) and part.area >= 12.0:
+                    if isinstance(part, Polygon) and part.area >= min_b_area:
                         self.osm_buildings.append((w, part))
                         if in_det:
                             detail_footprints.append(part)
@@ -656,15 +754,17 @@ class GuomaoSitePlan:
                 hw = tags["highway"]
                 if hw in ("motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "service"):
                     ls = LineString(pts)
+                    if R46_CUT_BOX.contains(ls):
+                        continue
                     if self.detail_precinct.intersects(ls):
                         if hw in ("secondary", "tertiary", "residential", "unclassified", "service"):
                             half_w = {"secondary": 7.5, "tertiary": 5.5, "residential": 4.5, "unclassified": 4.5, "service": 3.2}[hw]
                             minor_road_buffers.append(ls.buffer(half_w, cap_style="round", join_style="round", quad_segs=2))
                     else:
                         in_mid = -16150.0 <= x0 <= 5150.0 and -9150.0 <= y0 <= 10150.0
-                        if hw in ("motorway", "trunk", "primary", "secondary") or (in_mid and hw == "tertiary"):
+                        if (in_5th and hw in ("motorway", "trunk", "primary", "secondary")) or (in_mid and hw == "tertiary") or ((not in_5th) and hw in ("motorway", "trunk", "primary")):
                             half_w = {"motorway": 11.5, "trunk": 10.5, "primary": 9.0, "secondary": 7.0, "tertiary": 5.2}[hw]
-                            outer_road_buckets[_sec_key(x0, y0)].append(ls.simplify(1.5).buffer(half_w, cap_style="flat", join_style="bevel"))
+                            outer_road_buckets[_sec_key(x0, y0)].append(ls.simplify(2.0).buffer(half_w, cap_style="flat", join_style="bevel"))
 
             elif is_closed and (
                 tags.get("leisure") in ("park", "garden", "pitch")
@@ -823,7 +923,7 @@ class GuomaoSitePlan:
         self.outer_sector_waters: Dict[str, Any] = {}
         all_skeys = sorted(set(outer_road_buckets) | set(outer_green_buckets) | set(outer_water_buckets))
         for sx, sy in all_skeys:
-            sbox = box(sx * 3000.0, sy * 3000.0, (sx + 1) * 3000.0, (sy + 1) * 3000.0).intersection(CITY_BOX).difference(self.detail_precinct)
+            sbox = box(sx * 3000.0, sy * 3000.0, (sx + 1) * 3000.0, (sy + 1) * 3000.0).intersection(CITY_BOX).difference(self.detail_precinct).difference(R46_CUT_BOX)
             if sbox.is_empty:
                 continue
             stag = f"Sec_X{sx:+02d}_Y{sy:+02d}".replace("+", "p").replace("-", "m")

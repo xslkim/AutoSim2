@@ -795,140 +795,17 @@ def build_beijing_fifth_ring_landmarks(ir: DistrictIR, gfx: Dict[str, str]) -> N
 
     # =========================================================================
     # 5. SE 5TH RING · YIZHUANG RONGJINGDONGJIE RED-LOUVER STATION & DAZU PLAZA
-    #    (`亦庄荣京东街高架站与大族广场`, `refs/BJ/bj_92237740.jpg` & `bj_92237742.jpg` 1:1!)
+    #    [v7.0 UPGRADE]: Replaced by full 3D spatial integration of Colleagues' R46 Yizhuang scene
+    #    (`integrate_colleague_a1_r46.py`: 594 custom meshes, 1,118 actors at +4204.05m, -13107.68m)!
+    #    We only retain the outer Yizhuang Line viaduct continuation south/north of `R46_CUT_BOX`!
     # =========================================================================
-    yz = ir.batch("五环地标_亦庄荣京东街红色格栅高架站与大族广场_YizhuangRongjing")
-    # Bearing 147.8° CW from North -> ENU yaw = -57.8° (-1.0088 rad) along Hongda Middle Rd!
+    yz = ir.batch("五环地标_亦庄线高架南北延伸段_YizhuangLineViaductExt")
     yz_yaw = math.radians(-57.8)
-    st = yz.child((4356.0, -13166.1, 0.0), yz_yaw)
-    st_L, st_W, st_H = 122.0, 22.8, 17.2
-
-    # 7-step grey granite forecourt stairs & plinth (`Z = 0..1.05 m`, `bj_92237740.jpg` foreground!)
-    for ks in range(7):
-        s_pad = (7 - ks) * 0.52
-        st.box((0.0, 0.0, (ks + 0.5) * 0.15), (st_L + 2.0 * s_pad, st_W + 2.0 * s_pad, 0.15), m.causeway_stone)
-
-    # Recessed dark-red structural box + dark glazed concourse portals & vertical slit ribbon windows (`bj_92237740.jpg`!)
-    # Leave central 11.0m-wide x 7.2m-tall portal opening (`Z = 6.2..13.4 m`) for the Yizhuang Line viaduct & subway train!
-    for side_y in (-1.0, 1.0):
-        yc_w = side_y * (st_W * 0.5 - 2.6)
-        st.box((0.0, yc_w, 8.9), (st_L - 1.2, 5.0, st_H - 1.0), m.yizhuang_red_dark)
-        # Vertical staggered slit windows along upper station sides (`bj_92237740.jpg`!)
-        for xw_s in np.arange(-52.0, 54.0, 6.4):
-            st.box((float(xw_s), side_y * (st_W * 0.5 - 0.05), 11.8), (1.45, 0.22, 6.8), m.factory_glass)
-    # Top roof soffit bridging over the viaduct portal (`Z = 13.4..17.2 m`) + ground concourse portal under viaduct (`Z = 1.05..6.2 m`)
-    st.box((0.0, 0.0, 15.3), (st_L - 0.6, st_W - 0.6, 3.8), m.yizhuang_red_dark)
-    st.box((0.0, 0.0, 3.6), (st_L - 8.0, 12.2, 5.1), m.dazu_podium_dark)
-
-    # 3D Terracotta-Red Vertical Aluminum Louver Fins (`砖红色密集竖向铝格栅` + lower flared skirt `bj_92237740.jpg` 1:1!)
-    for side_y in (-1.0, 1.0):
-        y_face = side_y * (st_W * 0.5 + 0.16)
-        for xl_f in np.arange(-st_L * 0.5 + 0.4, st_L * 0.5, 0.92):
-            # Upper vertical louver fin (`Z = 7.4..17.2 m`)
-            st.box((float(xl_f), y_face, 12.3), (0.20, 0.36, 9.8), m.yizhuang_red_louver)
-            # Signature angled outward louver skirt (`Z = 3.8..7.4 m`, flaring outward by 0.85m!)
-            st.beam((float(xl_f), y_face, 7.4), (float(xl_f), y_face + side_y * 0.85, 3.8), 0.36, 0.20, m.yizhuang_red_louver)
-            # Ground-level louver pilasters flanking entrance doors (`Z = 1.05..3.8 m`)
-            if abs(xl_f + 42.0) > 7.5 and abs(xl_f - 42.0) > 7.5:
-                st.box((float(xl_f), y_face + side_y * 0.45, 2.42), (0.20, 0.36, 2.75), m.yizhuang_red_louver)
-
-    for end_s in (-1.0, 1.0):
-        x_end = end_s * (st_L * 0.5 + 0.16)
-        for yl_f in np.arange(-st_W * 0.5 + 0.4, st_W * 0.5, 0.88):
-            if abs(yl_f) > 5.6:
-                st.box((x_end, float(yl_f), 9.1), (0.36, 0.20, 16.1), m.yizhuang_red_louver)
-            else:
-                # Portal lintel red vertical louvers above viaduct opening (`Z = 13.4..17.2 m`)
-                st.box((x_end, float(yl_f), 15.3), (0.36, 0.20, 3.8), m.yizhuang_red_louver)
-
-    # Illuminated Blue `荣京东街站` Station Header Sign above NW & SE Viaduct Portals (`bj_92237740.jpg` 1:1!)
-    uv01 = ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))
-    st.quad(
-        (-st_L * 0.5 - 0.38, 4.6, 13.65),
-        (-st_L * 0.5 - 0.38, -4.6, 13.65),
-        (-st_L * 0.5 - 0.38, -4.6, 15.85),
-        (-st_L * 0.5 - 0.38, 4.6, 15.85),
-        m.sign_rongjing,
-        loop_uvs=uv01,
-    )
-    st.quad(
-        (st_L * 0.5 + 0.38, -4.6, 13.65),
-        (st_L * 0.5 + 0.38, 4.6, 13.65),
-        (st_L * 0.5 + 0.38, 4.6, 15.85),
-        (st_L * 0.5 + 0.38, -4.6, 15.85),
-        m.sign_rongjing,
-        loop_uvs=uv01,
-    )
-
-    # Yizhuang Line Fluted Concrete Elevated Viaduct (`Z = 6.4..8.6 m`, `580 m` span) + 6-Car Silver-Magenta Subway Train!
-    st.box((0.0, 0.0, 7.15), (580.0, 10.2, 1.50), m.viaduct_fluted)
-    for side_v in (-1.0, 1.0):
-        yv_p = side_v * 5.15
-        st.box((0.0, yv_p, 8.22), (580.0, 0.42, 1.28), m.viaduct_fluted)
-        # 3 Horizontal Sculpted Acoustic Parapet Ribs (`三条横向凹凸装饰线`, `bj_92237740.jpg` 1:1!)
-        for zr_v in (7.82, 8.24, 8.66):
-            st.box((0.0, yv_p + side_v * 0.24, zr_v), (580.0, 0.14, 0.16), m.viaduct_fluted)
-    for xp_v in (-256.0, -224.0, -192.0, -160.0, -128.0, -96.0, 96.0, 128.0, 160.0, 192.0, 224.0, 256.0):
-        # Skip Rongjing East St carriageway (`xp_v ~ -75..-55`)
-        st.box((xp_v, 0.0, 3.2), (2.4, 5.6, 6.4), m.bigair_conc)
-        st.cylinder((xp_v + 1.28, 2.6, 0.0), (xp_v + 1.28, 2.6, 6.5), 0.11, m.bridge_arch_white, segments=8)
-
-    # 6-Car Beijing Subway Yizhuang Line Train (`银白车身+桃红腰线列车驶入荣京东街站东南口`, `bj_92237740.jpg` 1:1!)
-    for kc_t in range(6):
-        xt_c = 22.0 + kc_t * 19.6  # Gliding NW right into the SE red-louver portal (`+61 m`)!
-        st.box((xt_c, 2.35, 9.75), (18.9, 2.85, 3.15), m.train_silver)
-        # Hot-magenta Yizhuang Line upper roof ribbon & mid waist stripe
-        st.box((xt_c, 2.35, 11.18), (18.95, 2.92, 0.34), m.train_magenta)
-        st.box((xt_c, 2.35, 9.22), (18.95, 2.92, 0.22), m.train_magenta)
-        # Dark tinted passenger windows & silver doors on both sides
-        for xw_t in np.arange(-7.2, 7.6, 2.4):
-            for wy_s in (0.90, 3.80):
-                st.box((xt_c + float(xw_t), wy_s, 10.05), (1.65, 0.08, 1.25), m.dazu_podium_dark)
-
-    # Dazu Plaza (`大族广场`, `(4276.0, -13295.0)`) Faceted Twin Blue-Grey Glass Towers with Horizontal Louver Fins (`bj_92237740.jpg`!)
-    def _build_dazu_faceted_tower(cx_d: float, cy_d: float, h_d: float, yaw_d: float, scale_xy: float = 1.0) -> None:
-        tw = yz.child((cx_d, cy_d, 0.0), yaw_d)
-        # Butterfly / folded-wing polygonal floorplate matching the notched twin-wing towers in `bj_92237740.jpg`!
-        fp = [
-            (-26.0 * scale_xy, -16.0 * scale_xy),
-            (-4.0 * scale_xy, -12.0 * scale_xy),
-            (4.0 * scale_xy, -17.5 * scale_xy),
-            (27.0 * scale_xy, -13.0 * scale_xy),
-            (24.0 * scale_xy, 15.0 * scale_xy),
-            (3.0 * scale_xy, 11.5 * scale_xy),
-            (-5.0 * scale_xy, 16.5 * scale_xy),
-            (-25.0 * scale_xy, 12.5 * scale_xy),
-        ]
-        tw.prism(fp, 0.0, h_d, m.dazu_glass)
-        # Signature serrated horizontal sunshade louver fins (`横向银灰遮阳百叶锯齿棱边`, `bj_92237740.jpg`!)
-        for z_fin in np.arange(18.0, h_d - 1.0, 3.8):
-            for p0_f, p1_f in zip(fp, fp[1:] + fp[:1]):
-                tw.beam((p0_f[0] * 1.018, p0_f[1] * 1.018, float(z_fin)), (p1_f[0] * 1.018, p1_f[1] * 1.018, float(z_fin)), 0.55, 0.22, m.dazu_louver)
-
-    _build_dazu_faceted_tower(4286.0, -13245.0, 146.0, yz_yaw + 0.18, 1.02)
-    _build_dazu_faceted_tower(4348.0, -13328.0, 122.0, yz_yaw - 0.14, 0.94)
-    # Dark curved-glass Dazu Plaza Mall Podium + Silver Circular Arch Entrance (`bj_92237740.jpg` lower-left!)
-    mp = yz.child((4342.0, -13228.0, 0.0), yz_yaw)
-    mp.box((0.0, -28.0, 11.5), (96.0, 38.0, 23.0), m.dazu_podium_dark)
-    for zp_b in (6.5, 11.5, 16.5, 21.5):
-        mp.box((0.0, -28.0, zp_b), (96.6, 38.6, 0.28), m.dazu_louver)
-    mp.cylinder((-48.4, -18.0, 4.2), (-47.2, -18.0, 4.2), 5.8, m.train_silver, segments=24)
-    mp.cylinder((-48.6, -18.0, 4.2), (-47.0, -18.0, 4.2), 4.9, m.dazu_podium_dark, segments=24)
-
-    # GR Plaza White-Framed Glass Office Twin Towers (`bj_92237742.jpg` right background!)
-    for gx_t, gy_t, gh_t in ((4228.0, -13192.0, 108.0), (4182.0, -13248.0, 102.0)):
-        grt = yz.child((gx_t, gy_t, 0.0), yz_yaw)
-        grt.box((0, 0, gh_t * 0.5), (34.0, 28.0, gh_t), m.dazu_glass)
-        for sx_g in (-16.8, -5.6, 5.6, 16.8):
-            grt.box((sx_g, 14.2, gh_t * 0.5), (0.9, 0.6, gh_t), m.bridge_arch_white)
-            grt.box((sx_g, -14.2, gh_t * 0.5), (0.9, 0.6, gh_t), m.bridge_arch_white)
-        grt.box((0, 0, gh_t - 1.2), (35.0, 29.0, 2.4), m.bridge_arch_white)
-
-    # Cantilevered Galvanized Traffic Gantry with Blue `宏达中路` Road Sign (`bj_92237742.jpg` foreground!)
-    gt = yz.child((4316.5, -13082.0, 0.145), yz_yaw + math.pi * 0.5)
-    gt.cylinder((0, 0, 0), (0, 0, 6.8), 0.18, m.bigair_steel, segments=10)
-    gt.beam((0, 0, 6.3), (8.5, 0, 6.3), 0.24, 0.24, m.bigair_steel)
-    gt.poster_quad((4.8, -0.16, 6.15), 3.2, 1.6, m.sign_hongda)
+    # South continuation outside R46_CUT_BOX (`Y < -13676m`) & North-West continuation (`X < 3646m`)
+    st_s = yz.child((4695.0, -13702.0, 0.0), yz_yaw)
+    st_s.box((140.0, 0.0, 7.15), (280.0, 10.2, 1.50), m.viaduct_fluted)
+    for xp_ext in (32.0, 72.0, 112.0, 152.0, 192.0, 232.0, 272.0):
+        st_s.box((xp_ext, 0.0, 3.2), (2.4, 5.6, 6.4), m.bigair_conc)
 
 
 def build_beijing_fifth_ring_streetscapes(
@@ -1018,22 +895,6 @@ def build_beijing_fifth_ring_streetscapes(
         if _safe_cam(tx_7, ty_7, 6.0):
             ir_st.add_instance(rng.choice(sophoras), (tx_7, ty_7, 0.148), rng.uniform(0, math.tau), 1.10)
 
-    # 2D. Yizhuang Rongjingdongjie Station Lush Sophora Street Trees, White Lotus Guardrails & Shared Bikes (`bj_92237740/42.jpg`!)
-    yz_yaw = math.radians(-57.8)
-    ca_y, sa_y = math.cos(yz_yaw), math.sin(yz_yaw)
-    # Lush Sophora trees flanking the SW side of viaduct (`bj_92237740.jpg` left!) while keeping NE portal sightline 100% open!
-    for d_along in (-98.0, -84.0, -72.0, 74.0, 88.0, 104.0):
-        lat_choices = (-18.5, 18.5) if d_along < 0 else (-18.5,)
-        for d_lat in lat_choices:
-            tx_y = 4356.0 + d_along * ca_y - d_lat * sa_y
-            ty_y = -13166.1 + d_along * sa_y + d_lat * ca_y
-            if _safe_cam(tx_y, ty_y, 5.5):
-                ir_st.add_instance(rng.choice(sophoras), (tx_y, ty_y, 0.145), rng.uniform(0, math.tau), 1.18)
-    # Beijing white lotus bike-lane guardrails along Rongjing East St & Hongda Middle Rd (`bj_92237742.jpg` foreground!)
-    for g_off in np.arange(-115.0, -68.0, 3.2):
-        gx_y = 4356.0 + float(g_off) * ca_y - (-9.5) * sa_y
-        gy_y = -13166.1 + float(g_off) * sa_y + (-9.5) * ca_y
-        if _safe_cam(gx_y, gy_y, 4.5):
-            ir_st.add_instance("bj_guardrail", (gx_y, gy_y, 0.0), yz_yaw, 1.0)
+    # 2D. Yizhuang Rongjingdongjie trees/guardrails are now provided directly by Colleagues' R46 `A1-tree-v01` & `beijing_guardrails`!
 
     return bridge_cars

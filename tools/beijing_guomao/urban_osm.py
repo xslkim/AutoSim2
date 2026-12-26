@@ -121,7 +121,7 @@ def _in_old_city_hutong_zone(cx: float, cy: float) -> bool:
 
 
 def _in_business_skyline_hub(cx: float, cy: float) -> bool:
-    """True inside Beijing's major high-rise financial/tech/industrial hubs across 2nd, 3rd, 4th & 5th Rings."""
+    """True inside Beijing's major high-rise financial/tech/industrial hubs across 2nd..6th Rings."""
     return (
         (-1300.0 < cx < 1850.0 and -1100.0 < cy < 1300.0)          # Guomao CBD + SKP/Huamao + WFC
         or (-9080.0 < cx < -7850.0 and -450.0 < cy < 1600.0)       # Financial Street (`金融街`)
@@ -131,6 +131,8 @@ def _in_business_skyline_hub(cx: float, cy: float) -> bool:
         or (-1100.0 < cx < 650.0 and 4500.0 < cy < 6200.0)         # Sanyuanqiao / Lufthansa (`燕莎/三元桥`)
         or (2800.0 < cx < 5600.0 and -14500.0 < cy < -11200.0)     # Yizhuang Economic-Tech Core (`亦庄核心区`)
         or (-14200.0 < cx < -10600.0 and 11200.0 < cy < 14200.0)   # Shangdi / Zhongguancun Software Park (`上地/软件园`)
+        or (16200.0 < cx < 18600.0 and -1200.0 < cy < 1400.0)      # East 6th Ring Tongzhou Canal CBD (`通州运河商务区`)
+        or (-4800.0 < cx < -1800.0 and 19200.0 < cy < 21800.0)     # North 6th Ring Changping Future Science City (`未来科学城`)
     )
 
 
@@ -165,6 +167,13 @@ def _parse_osm_height(w: Dict[str, Any], poly: Polygon, rng: random.Random) -> T
     # Preserve low-rise 1-2 story imperial garden pavilions around Summer Palace & Yuquan Hill (`颐和园保护区`, `sv_33` 1:1!)
     if -18500.0 < cx < -15250.0 and 8450.0 < cy < 10250.0 and h_val == 0.0 and lv_val == 0.0:
         return 4.6 + rng.uniform(-0.6, 1.2), 1, False, True
+
+    # Preserve Ming-dynasty 1-2 story grey-brick historic houses inside & around Wanping Fortress / Lugou Bridge (`宛平城历史风貌保护区`)!
+    if -21200.0 < cx < -19350.0 and -7550.0 < cy < -6550.0:
+        if -20180.0 < cx < -19680.0 and -7180.0 < cy < -6780.0:
+            return 4.5 + rng.uniform(-0.4, 1.2), 1, False, True
+        if h_val == 0.0 and lv_val == 0.0:
+            return 5.2 + rng.uniform(-0.6, 2.2), 2, False, True
 
     # Check Old Beijing 2nd-Ring Hutong Siheyuan Courtyard typology!
     if (not is_office) and area < 540.0 and _in_old_city_hutong_zone(cx, cy):
@@ -401,11 +410,16 @@ def build_osm_urban_and_skyline(
             sx = int(math.floor(cx / 3000.0))
             sy = int(math.floor(cy / 3000.0))
             tkey = f"RingSec_X{sx:+02d}_Y{sy:+02d}".replace("+", "p").replace("-", "m")
-        else:
-            # Outer 4th-to-5th Ring 4.5km x 4.5km streaming sectors across 1,080 km² (`~45` compact meshes!)
+        elif -27050.0 <= cx <= 9050.0 and -15050.0 <= cy <= 15050.0:
+            # 4th-to-5th Ring 4.5km x 4.5km streaming sectors
             sx5 = int(math.floor(cx / 4500.0))
             sy5 = int(math.floor(cy / 4500.0))
             tkey = f"Ring5Sec_X{sx5:+02d}_Y{sy5:+02d}".replace("+", "p").replace("-", "m")
+        else:
+            # Outer 5th-to-6th Ring 9km x 9km streaming sectors across 2,862 km² (`~32` compact meshes!)
+            sx6 = int(math.floor(cx / 9000.0))
+            sy6 = int(math.floor(cy / 9000.0))
+            tkey = f"Ring6Sec_X{sx6:+02d}_Y{sy6:+02d}".replace("+", "p").replace("-", "m")
         if tkey not in tile_batches:
             tile_batches[tkey] = ir.batch(f"北京网格切片_{tkey}")
         return tile_batches[tkey]
@@ -441,17 +455,17 @@ def build_osm_urban_and_skyline(
             hutong_count += 1
         built_count += 1
 
-    # Outer 6th-Ring Horizon Metropolitan Massing Ring (surrounding the 1,080 km² active 5th-Ring OSM city!)
+    # Outer Post-6th-Ring Horizon Metropolitan Massing Ring (surrounding the 2,862 km² active 6th-Ring OSM city!)
     ir.category = "07_SITE_Distant_Skyline"
-    sky = ir.batch("北京六环远景城市天际线_HorizonSkyline")
+    sky = ir.batch("北京六环外远景城市天际线_HorizonSkyline")
     rng = random.Random(202699)
     sky_count = 0
-    for gx in np.arange(-30500.0, 14500.0, 460.0):
-        for gy in np.arange(-19500.0, 19500.0, 460.0):
-            if -27080.0 < gx < 9080.0 and -15080.0 < gy < 15080.0:
+    for gx in np.arange(-34500.0, 27500.0, 620.0):
+        for gy in np.arange(-28500.0, 32500.0, 620.0):
+            if -30080.0 < gx < 23080.0 and -25080.0 < gy < 29080.0:
                 continue
-            if gx < -18500.0 and gy > 2200.0:
-                continue  # Keep Western Hills (`西山/香山`) mountain range free of urban tower blocks!
+            if gx < -18500.0 and gy > 1200.0:
+                continue  # Keep Western Hills (`西山/妙峰山/门头沟`) mountain range free of urban tower blocks!
             bx = gx + rng.uniform(-110.0, 110.0)
             by = gy + rng.uniform(-110.0, 110.0)
             bw = rng.uniform(48.0, 96.0)
