@@ -7,7 +7,7 @@ import time
 
 OUT=Path(__file__).resolve().parents[2]/"outputs"/"a1"
 TEMPLATE=Path(__file__).with_name("a1_monitor.html")
-VIEWS=("MallSurvey","Pickup","AcrossWorks","CoatBack","MedianDrive","WestCorner","BayStripe","CargoBay","SideWalk","SideWide",
+VIEWS=("BridgeDetail","RoadCourse","EyeLine","StationSkin","KerbSurvey","IslandStone","ShelterLife","DockLine","ServiceBay","ProfileFace","MallSurvey","Pickup","AcrossWorks","CoatBack","MedianDrive","WestCorner","BayStripe","CargoBay","SideWalk","SideWide",
        "TwinCrown","Crossing","HongdaName","A1","Arcade","StationLink","Workday",
        "Refuge","Signal","Avenue","Overlook","WalkDetail","BridgeUnder","SideCourt","GateMatch","A1Walkup","NorthPier","Racks","StationHall","Visitors","LiftCourt","Concourse","Threshold","CycleBridge","MallAcross","EastService","NearStair","HeadStudy","Pair","Axle","BusStop","MallFrame","BridgeLane","MallReach","Worker","BridgeEast","StationCut","PierRail","OuterRacks","StationCorner","SquareLink","TowerPair","WestApproach","Counterflow","Diagonal","PierWide","ScooterStop","ScooterPhone","BridgeTurn","PierFront","IslandBox","BayAcross","BayCurb","EastKerb","Promenade","TurnIn","ByCases","ExitStairs","FacingMall","FacingRoad")
 TAKES=(("queue","queue/A1-queue.mp4","随车刹停与起步"),

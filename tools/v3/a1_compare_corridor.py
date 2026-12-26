@@ -8,6 +8,9 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[2] / "outputs/a1"
 LABELS={
+    "BridgeDetail":"天桥侧板与栏杆","RoadCourse":"车道轮迹与修补","EyeLine":"眼镜与视线",
+    "StationSkin":"红色格栅与支架","KerbSurvey":"宏达中路停车区 · S10","IslandStone":"安全岛边缘与标线","ShelterLife":"候车人的视线和握姿",
+    "DockLine":"白拱栏内的自行车锁桩","ServiceBay":"站前环卫车 · P02b","ProfileFace":"候车人面部侧光",
     "MallSurvey":"大族广场 · S06 门头与大屏对位","Pickup":"商场临停区看红门","AcrossWorks":"路口远侧厂房",
     "CoatBack":"站前步行 · 羽绒服背面","MedianDrive":"东段中央绿化带",
     "WestCorner":"西北街角楼 · S09","BayStripe":"路侧停车位 · S10","CargoBay":"商场前配送车 · S06",
@@ -88,21 +91,22 @@ def write(batch,subdir,video):
         for old,caption in (("r07/final","R07"),("r08/before","R07"),
             ("r08/retake","R08"),("r09/before","R08"),("r09/retest","R09"),
             ("r10/before","R09"),("r10/final","R10"),("r10/retest","R10"),
-            ("r11/before","R10"),("r11/final","R11"),("r12/final","R12"),("r13/final","R13"),("r14/final","R14"),("r15/final","R15"),("r16/final","R16"),("r17/final","R17"),("r18/final","R18"),("r19/final","R19"),("r20/final","R20"),("r21/final","R21"),("r22/final","R22"),("r23/final","R23"),("r24/final","R24"),("r25/final","R25"),("r26/final","R26"),("r27/final","R27"),("r28/final","R28"),("r29/final","R29"),("r30/final","R30"),("r31/final","R31"),("r32/final","R32"),("r33/final","R33"),("r34/final","R34"),("r35/final","R35"),("r36/final","R36"),("r37/final","R37"),("r38/final","R38"),("r39/final","R39"),("r40/final","R40"),("r41/final","R41"),("r42/final","R42"),("r43/final","R43")):
+            ("r11/before","R10"),("r11/final","R11"),("r12/final","R12"),("r13/final","R13"),("r14/final","R14"),("r15/final","R15"),("r16/final","R16"),("r17/final","R17"),("r18/final","R18"),("r19/final","R19"),("r20/final","R20"),("r21/final","R21"),("r22/final","R22"),("r23/final","R23"),("r24/final","R24"),("r25/final","R25"),("r26/final","R26"),("r27/final","R27"),("r28/final","R28"),("r29/final","R29"),("r30/final","R30"),("r31/final","R31"),("r32/final","R32"),("r33/final","R33"),("r34/final","R34"),("r35/final","R35"),("r36/final","R36"),("r37/final","R37"),("r38/final","R38"),("r39/final","R39"),("r40/final","R40"),("r41/final","R41"),("r42/final","R42"),("r43/final","R43"),("r44/final","R44"),("r45/final","R45"),("r46/final","R46")):
             folder=ROOT/old
             if folder==current or int(caption[1:])>=int(batch[1:]): continue
             before=shot(folder,name,output)
             if before and before[0]==now[0]:
                 choices[caption]=before[1]
         entries.append([name,label,choices,now[1]])
-    hero=("Overlook","Crossing","WestRail","StationLink","MallFront","Arcade","Shuttle","Crossing","A1","Axle","StepsNear")
+    hero=("Overlook","Crossing","WestRail","StationLink","MallFront","Arcade","Shuttle","A1","Axle","StepsNear",
+          "StationCut","MallSurvey","BridgeTurn","KerbSurvey","BusStop")
     entries.sort(key=lambda r:hero.index(r[0]) if r[0] in hero else len(hero))
     assert entries
     link=""
     if video:
         assert (output/video).is_file()
         link=f'<a href="{video}">连续镜头 ↗</a>'
-    for route,title in (("queue","随车刹停与起步"),("forecourt","站前步行与回望"),
+    for route,title in (("queue","随车刹停与起步"),("forecourt","站前步行与回望"),("portrait","停车区人物跟拍"),
                         ("junction","路口信号周期"),("drive","车载镜头"),("bridge","经过天桥"),("traffic","对街车流"),("commuter","步行近景")):
         clip=route+"/A1-"+route+".mp4"
         if clip==video:

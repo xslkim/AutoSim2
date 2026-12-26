@@ -1,6 +1,6 @@
 # 北京荣京东街站 A1 口 · 实时街区样板
 
-[R43 复建与验证记录](r43.md)　·　[R42 历史记录](r42.md)　·　[R39 历史记录](r39.md)　·　[复建指南](../../README.md)　·　本机运行 `python -B tools/v3/a1_monitor.py` 后打开 `outputs/a1/live.html` 查看历史对照。
+[R46 复建与验证记录](r46.md)　·　[R43 历史记录](r43.md)　·　[R42 历史记录](r42.md)　·　[R39 历史记录](r39.md)　·　[复建指南](../../README.md)　·　本机运行 `python -B tools/v3/a1_monitor.py` 后打开 `outputs/a1/live.html` 查看历史对照。
 
 R04、R05 街景已交付，原图和对照页留在本机私有目录。主控独占 UE 工程写入、渲染与验收，采集 Agent 只采集。见[分工](dispatch.md)和[采集规范](street-a1-r05/START.md)。下文与 [R04 任务表](tasks-bj-r04.md)仅用于追溯。
 

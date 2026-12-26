@@ -1,5 +1,5 @@
-"""Single project launcher for Beijing Exit A1 (R01-R43).
-Supports isolated R43 batch archiving, read-only calibration replay, and street-level tracking shots.
+"""Single project launcher for Beijing Exit A1 (R01-R46).
+Supports isolated R46 batch archiving, read-only calibration replay, and street-level tracking shots.
 """
 import argparse
 import ctypes
@@ -27,7 +27,7 @@ from autosim2.citygen.builder import UE_PROJECT_PATH
 PLAN = ROOT / "configs/a1_pilot.yaml"
 SOURCE = ROOT / "configs/cities/beijing_yizhuang_ronghua.yaml"
 OUTPUT = ROOT / "outputs/a1"
-BATCH_ROOT = OUTPUT / "r43"
+BATCH_ROOT = OUTPUT / "r46"
 BATCH_JOBS = BATCH_ROOT / "_jobs"
 TILE = Path("beijing/yizhuang_ronghua_01")
 BASELINE = ROOT / "outputs/baseline/bj/city_ir" / TILE / "scene.json"
@@ -81,6 +81,9 @@ READONLY_ARCHIVES = (
     (OUTPUT / "r40").resolve(),
     (OUTPUT / "r41").resolve(),
     (OUTPUT / "r42").resolve(),
+    (OUTPUT / "r43").resolve(),
+    (OUTPUT / "r44").resolve(),
+    (OUTPUT / "r45").resolve(),
 )
 STANDARD_WIDE_VIEWS = ("A1", "C-near", "C", "A-near", "A", "B", "Bike-near", "Bike-row")
 CALIBRATION_VIEWS = ("fit64", "right2m")
@@ -639,6 +642,9 @@ def build(
     street_r41: bool = True,
     street_r42: bool = True,
     street_r43: bool = True,
+    street_r44: bool = True,
+    street_r45: bool = True,
+    street_r46: bool = True,
     winter: bool = True,
     out_override: Path | None = None,
 ):
@@ -735,6 +741,9 @@ def build(
             cfg['a1_street_r41'] = cfg['a1_street_r40'] and street_r41
             cfg['a1_street_r42'] = cfg['a1_street_r41'] and street_r42
             cfg['a1_street_r43'] = cfg['a1_street_r42'] and street_r43
+            cfg['a1_street_r44'] = cfg['a1_street_r43'] and street_r44
+            cfg['a1_street_r45'] = cfg['a1_street_r44'] and street_r45
+            cfg['a1_street_r46'] = cfg['a1_street_r45'] and street_r46
             if cfg.get("a1_street_r20"):
                 from autosim2.citygen.districts.beijing_assets.a1_r20_station import OFFSET_M
                 cfg["a1_station_offset_m"]=OFFSET_M
@@ -1141,6 +1150,33 @@ def build(
                     finish_horizon(scene,ir.parent)
                     finish_outerwear(scene,ir.parent)
                     finish_frontcourt(scene,ir.parent)
+                if cfg.get("a1_street_r44"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r44_docks import finish_docks
+                    from autosim2.citygen.districts.beijing_assets.a1_r44_sweeper import finish_sweeper as finish_sweeper_r44
+                    from autosim2.citygen.districts.beijing_assets.a1_r44_expression import finish_expression
+                    from autosim2.citygen.districts.beijing_assets.a1_r44_shadow import finish_shadow as finish_shadow_r44
+                    from autosim2.citygen.districts.beijing_assets.a1_r44_daylight import finish_daylight
+                    finish_docks(scene,ir.parent)
+                    finish_sweeper_r44(scene,ir.parent)
+                    finish_expression(scene,ir.parent)
+                    finish_shadow_r44(scene,ir.parent)
+                    finish_daylight(scene,ir.parent)
+                if cfg.get("a1_street_r45"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r45_stationfinish import finish_stationfinish
+                    from autosim2.citygen.districts.beijing_assets.a1_r45_crosswear import finish_crosswear
+                    from autosim2.citygen.districts.beijing_assets.a1_r45_waiting import finish_waiting
+                    from autosim2.citygen.districts.beijing_assets.a1_r45_bays import finish_bays as finish_bays_r45
+                    finish_stationfinish(scene,ir.parent)
+                    finish_crosswear(scene,ir.parent)
+                    finish_waiting(scene,ir.parent)
+                    finish_bays_r45(scene,ir.parent)
+                if cfg.get("a1_street_r46"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r46_asphalt import finish_asphalt
+                    from autosim2.citygen.districts.beijing_assets.a1_r46_walkbridge import finish_walkbridge
+                    from autosim2.citygen.districts.beijing_assets.a1_r46_eyewear import finish_eyewear
+                    finish_asphalt(scene,ir.parent)
+                    finish_walkbridge(scene,ir.parent)
+                    finish_eyewear(scene,ir.parent)
                 textures = {t["id"] for t in scene["textures"]}
                 for mid, spec in scene["materials"].items():
                     if spec.get("roughness_texture_id") and not all(
@@ -1340,6 +1376,9 @@ def capture_r04_calibration(dest_dir: Path, cal_views: list[str] | None = None, 
     sw["a1_street_r41"] = bool(resolved_cfg.get("a1_street_r41"))
     sw["a1_street_r42"] = bool(resolved_cfg.get("a1_street_r42"))
     sw["a1_street_r43"] = bool(resolved_cfg.get("a1_street_r43"))
+    sw["a1_street_r44"] = bool(resolved_cfg.get("a1_street_r44"))
+    sw["a1_street_r45"] = bool(resolved_cfg.get("a1_street_r45"))
+    sw["a1_street_r46"] = bool(resolved_cfg.get("a1_street_r46"))
     sw["a1_winter"] = bool(resolved_cfg.get("a1_winter"))
     shutil.copy2(rep_path, dest_Report := (job_dir / "calibration_render_report.json"))
     dest.mkdir(parents=True, exist_ok=True)
@@ -1409,6 +1448,9 @@ def run(
     street_r41: bool = True,
     street_r42: bool = True,
     street_r43: bool = True,
+    street_r44: bool = True,
+    street_r45: bool = True,
+    street_r46: bool = True,
     winter: bool = True,
     street_pass: bool = False,
     traffic_pass: bool = False,
@@ -1523,6 +1565,9 @@ def run(
             street_r41=street_r41,
             street_r42=street_r42,
             street_r43=street_r43,
+            street_r44=street_r44,
+            street_r45=street_r45,
+            street_r46=street_r46,
             winter=winter,
             out_override=job_override,
         )
@@ -1665,6 +1710,9 @@ def run(
         sw["a1_street_r41"] = bool(resolved_cfg.get("a1_street_r41"))
         sw["a1_street_r42"] = bool(resolved_cfg.get("a1_street_r42"))
         sw["a1_street_r43"] = bool(resolved_cfg.get("a1_street_r43"))
+        sw["a1_street_r44"] = bool(resolved_cfg.get("a1_street_r44"))
+        sw["a1_street_r45"] = bool(resolved_cfg.get("a1_street_r45"))
+        sw["a1_street_r46"] = bool(resolved_cfg.get("a1_street_r46"))
         sw["a1_winter"] = bool(resolved_cfg.get("a1_winter"))
 
         if mode == "walk":
@@ -1805,13 +1853,16 @@ if __name__ == "__main__":
     parser.add_argument("--paving-mode", default="p3_a1_brick_and_band", choices=["r03", "p1_m1_tone", "p2_a1_brick_lift", "p3_a1_brick_and_band"], help="U2 entrance paving contrast switch")
     parser.add_argument("--cycle-lod-mode", default="b2_screensize_lod", choices=["r03", "b1_bike06_only", "b2_screensize_lod", "b3_route_lod0"], help="U3 mid-row bike LOD switch")
     parser.add_argument("--tree-preview", default="off", choices=["off", "mid", "near"], help="U4 single sw_01 tree trial switch (default off)")
-    parser.add_argument("--out", help="Isolated R43 batch directory for verified archiving")
+    parser.add_argument("--out", help="Isolated R46 batch directory for verified archiving")
     parser.add_argument("--replay-views", action="store_true", help="Render views in read-only replay mode without rebuilding/saving map")
     parser.add_argument("--frame-range", help="START:END_EXCLUSIVE frame slice for walk-15 interval testing (e.g. 648:697)")
     parser.add_argument("--no-street-r05", action="store_true", help="Restore the R04 street, skyline and side entrances")
     parser.add_argument("--street-pass", action="store_true", help="Use the 21-second R05 curbside camera in walk-15")
     parser.add_argument("--no-street-r06", action="store_true", help="Generate the R05 layout and finishes")
     parser.add_argument("--traffic-pass", action="store_true", help="Track the traffic and station from across the street")
+    parser.add_argument("--no-street-r46", action="store_true",help="Disable road repairs, footbridge trim and pedestrian eyewear")
+    parser.add_argument("--no-street-r45", action="store_true",help="Disable station louvre finish, crossing wear, waiting passengers and side street layout")
+    parser.add_argument("--no-street-r44", action="store_true",help="Disable station lettering, relighting, tree clusters, cycle docks, sweeper and expression changes")
     parser.add_argument("--no-street-r43", action="store_true",help="Disable winter median, retail trees, industrial return, pickup bays and parka silhouettes")
     parser.add_argument("--no-street-r42", action="store_true",help="Disable mall glazing, marked parking bays, corner building and delivery trike")
     parser.add_argument("--no-street-r41", action="store_true",help="Disable glazed stair interior, pine branch forms, jackets and per-car brake lights")
@@ -1918,6 +1969,9 @@ if __name__ == "__main__":
         street_r41=not args.no_street_r41,
         street_r42=not args.no_street_r42,
         street_r43=not args.no_street_r43,
+        street_r44=not args.no_street_r44,
+        street_r45=not args.no_street_r45,
+        street_r46=not args.no_street_r46,
         winter=not args.green_canopy,
         street_pass=args.street_pass,
         traffic_pass=args.traffic_pass,
