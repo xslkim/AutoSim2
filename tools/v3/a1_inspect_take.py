@@ -14,6 +14,7 @@ def inspect(path, expected, loop=False):
     if int(spec["nb_frames"])!=expected or spec["avg_frame_rate"]!="24/1":
         raise ValueError(spec)
     frames=0
+    first=prev=None
     change=[]
     cmd=["ffmpeg","-v","error","-xerror","-i",str(path),"-an","-vf","scale=480:270:flags=area",
          "-pix_fmt","gray","-f","rawvideo","-"]
@@ -23,7 +24,7 @@ def inspect(path, expected, loop=False):
             if not data:
                 break
             img=np.frombuffer(data,np.uint8).astype(np.float32).reshape(270,480)
-            if frames:
+            if prev is not None:
                 change.append(float(np.abs(img-prev).mean()))
             else:
                 first=img
@@ -44,9 +45,11 @@ def inspect(path, expected, loop=False):
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("path",type=Path)
-    ap.add_argument("--loop",action="store_true")
+    take=ap.add_mutually_exclusive_group()
+    take.add_argument("--loop",action="store_true")
+    take.add_argument("--forecourt",action="store_true",help="Check the 48-second non-looping A1 forecourt walk")
     args=ap.parse_args()
-    result=inspect(args.path,1152 if args.loop else 504,args.loop)
+    result=inspect(args.path,1152 if args.loop or args.forecourt else 504,args.loop)
     print(json.dumps(result,indent=1))
     if result["frozen_pairs"] or result.get("seam",0)>result["peak"]*1.2:
         raise SystemExit(1)

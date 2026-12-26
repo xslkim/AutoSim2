@@ -1,5 +1,5 @@
-"""Single project launcher for Beijing Exit A1 (R01-R39).
-Supports isolated R39 batch archiving, read-only calibration replay, and four tracking shots.
+"""Single project launcher for Beijing Exit A1 (R01-R42).
+Supports isolated R42 batch archiving, read-only calibration replay, and street-level tracking shots.
 """
 import argparse
 import ctypes
@@ -27,7 +27,7 @@ from autosim2.citygen.builder import UE_PROJECT_PATH
 PLAN = ROOT / "configs/a1_pilot.yaml"
 SOURCE = ROOT / "configs/cities/beijing_yizhuang_ronghua.yaml"
 OUTPUT = ROOT / "outputs/a1"
-BATCH_ROOT = OUTPUT / "r39"
+BATCH_ROOT = OUTPUT / "r42"
 BATCH_JOBS = BATCH_ROOT / "_jobs"
 TILE = Path("beijing/yizhuang_ronghua_01")
 BASELINE = ROOT / "outputs/baseline/bj/city_ir" / TILE / "scene.json"
@@ -77,6 +77,9 @@ READONLY_ARCHIVES = (
     (OUTPUT / "r36").resolve(),
     (OUTPUT / "r37").resolve(),
     (OUTPUT / "r38").resolve(),
+    (OUTPUT / "r39").resolve(),
+    (OUTPUT / "r40").resolve(),
+    (OUTPUT / "r41").resolve(),
 )
 STANDARD_WIDE_VIEWS = ("A1", "C-near", "C", "A-near", "A", "B", "Bike-near", "Bike-row")
 CALIBRATION_VIEWS = ("fit64", "right2m")
@@ -324,11 +327,23 @@ def prepare(cfg):
     return cfg
 
 
-def street_route(traffic=False, bridge=False, commuter=False, hongda=False, scene=None, drive=False, junction=False, on_foot=False, plaza=False, approach=False, portrait=False, retail=False, stop=False, turn=False) -> tuple[Path, list[list[float]], str]:
+def street_route(traffic=False, bridge=False, commuter=False, hongda=False, scene=None, drive=False, junction=False, on_foot=False, plaza=False, approach=False, portrait=False, retail=False, stop=False, turn=False, forecourt=False, queue=False) -> tuple[Path, list[list[float]], str]:
     """Read-only R05 tracking shot from the cycle lane, between the rail and the curb."""
     from autosim2.citygen.districts.beijing_assets.roads_streetscape import RJ_ORIGIN, RJ_BRG, _line_point
     rows = []
     count = 504
+    if queue:
+        from autosim2.citygen.districts.beijing_assets.a1_r41_queue import queue_rows
+        rows=queue_rows(scene)
+        path=BATCH_ROOT / "queue_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if forecourt:
+        from autosim2.citygen.districts.beijing_assets.a1_r40_forecourt import forecourt_rows
+        rows=forecourt_rows()
+        path=BATCH_ROOT / "forecourt_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
     if turn:
         from autosim2.citygen.districts.beijing_assets.a1_r36_turn import turn_rows
         rows=turn_rows(scene)
@@ -619,6 +634,9 @@ def build(
     street_r37: bool = True,
     street_r38: bool = True,
     street_r39: bool = True,
+    street_r40: bool = True,
+    street_r41: bool = True,
+    street_r42: bool = True,
     winter: bool = True,
     out_override: Path | None = None,
 ):
@@ -711,6 +729,9 @@ def build(
             cfg['a1_street_r37'] = cfg['a1_street_r36'] and street_r37
             cfg['a1_street_r38'] = cfg['a1_street_r37'] and street_r38
             cfg['a1_street_r39'] = cfg['a1_street_r38'] and street_r39
+            cfg['a1_street_r40'] = cfg['a1_street_r39'] and street_r40
+            cfg['a1_street_r41'] = cfg['a1_street_r40'] and street_r41
+            cfg['a1_street_r42'] = cfg['a1_street_r41'] and street_r42
             if cfg.get("a1_street_r20"):
                 from autosim2.citygen.districts.beijing_assets.a1_r20_station import OFFSET_M
                 cfg["a1_station_offset_m"]=OFFSET_M
@@ -1081,6 +1102,33 @@ def build(
                     finish_north(scene,ir.parent)
                     finish_sightlines(scene,ir.parent)
                     finish_backdrop(scene,ir.parent)
+                if cfg.get("a1_street_r40"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r40_faces import finish_faces
+                    from autosim2.citygen.districts.beijing_assets.a1_r40_barriers import finish_barriers
+                    from autosim2.citygen.districts.beijing_assets.a1_r40_forecourt import finish_forecourt
+                    from autosim2.citygen.districts.beijing_assets.a1_r40_parkfinish import finish_parkfinish
+                    finish_faces(scene,ir.parent)
+                    finish_barriers(scene,ir.parent)
+                    finish_forecourt(scene,ir.parent)
+                    finish_parkfinish(scene,ir.parent)
+                if cfg.get("a1_street_r41"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r41_galleria import finish_galleria
+                    from autosim2.citygen.districts.beijing_assets.a1_r41_needles import finish_needles
+                    from autosim2.citygen.districts.beijing_assets.a1_r41_tailoring import finish_tailoring
+                    from autosim2.citygen.districts.beijing_assets.a1_r41_brakes import finish_brakes
+                    finish_galleria(scene,ir.parent)
+                    finish_needles(scene,ir.parent)
+                    finish_tailoring(scene,ir.parent)
+                    finish_brakes(scene,ir.parent)
+                if cfg.get("a1_street_r42"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r42_podium import finish_podium
+                    from autosim2.citygen.districts.beijing_assets.a1_r42_sidewalk import finish_sidewalk
+                    from autosim2.citygen.districts.beijing_assets.a1_r42_cornerblock import finish_cornerblock
+                    from autosim2.citygen.districts.beijing_assets.a1_r42_trike import finish_trike
+                    finish_podium(scene,ir.parent)
+                    finish_sidewalk(scene,ir.parent)
+                    finish_cornerblock(scene,ir.parent)
+                    finish_trike(scene,ir.parent)
                 textures = {t["id"] for t in scene["textures"]}
                 for mid, spec in scene["materials"].items():
                     if spec.get("roughness_texture_id") and not all(
@@ -1276,6 +1324,9 @@ def capture_r04_calibration(dest_dir: Path, cal_views: list[str] | None = None, 
     sw["a1_street_r37"] = bool(resolved_cfg.get("a1_street_r37"))
     sw["a1_street_r38"] = bool(resolved_cfg.get("a1_street_r38"))
     sw["a1_street_r39"] = bool(resolved_cfg.get("a1_street_r39"))
+    sw["a1_street_r40"] = bool(resolved_cfg.get("a1_street_r40"))
+    sw["a1_street_r41"] = bool(resolved_cfg.get("a1_street_r41"))
+    sw["a1_street_r42"] = bool(resolved_cfg.get("a1_street_r42"))
     sw["a1_winter"] = bool(resolved_cfg.get("a1_winter"))
     shutil.copy2(rep_path, dest_Report := (job_dir / "calibration_render_report.json"))
     dest.mkdir(parents=True, exist_ok=True)
@@ -1341,6 +1392,9 @@ def run(
     street_r37: bool = True,
     street_r38: bool = True,
     street_r39: bool = True,
+    street_r40: bool = True,
+    street_r41: bool = True,
+    street_r42: bool = True,
     winter: bool = True,
     street_pass: bool = False,
     traffic_pass: bool = False,
@@ -1356,8 +1410,10 @@ def run(
     retail_pass: bool = False,
     stop_pass: bool = False,
     turn_pass: bool = False,
+    forecourt_pass: bool = False,
+    queue_pass: bool = False,
 ):
-    if traffic_pass or bridge_pass or commuter_pass or hongda_pass or drive_pass or junction_pass or on_foot_pass or plaza_pass or approach_pass or portrait_pass or retail_pass or stop_pass or turn_pass:
+    if traffic_pass or bridge_pass or commuter_pass or hongda_pass or drive_pass or junction_pass or on_foot_pass or plaza_pass or approach_pass or portrait_pass or retail_pass or stop_pass or turn_pass or forecourt_pass or queue_pass:
         street_pass = True
     if street_pass and mode != "walk-15":
         raise ValueError("--street-pass requires walk-15")
@@ -1449,6 +1505,9 @@ def run(
             street_r37=street_r37,
             street_r38=street_r38,
             street_r39=street_r39,
+            street_r40=street_r40,
+            street_r41=street_r41,
+            street_r42=street_r42,
             winter=winter,
             out_override=job_override,
         )
@@ -1484,7 +1543,11 @@ def run(
                 look = "bike_walk"
             else:
                 look = "walk_15"
-                route_path, route_rows, route_sha = street_route(traffic_pass, bridge_pass, commuter_pass, hongda_pass,scene,drive=drive_pass,junction=junction_pass,on_foot=on_foot_pass,plaza=plaza_pass,approach=approach_pass,portrait=portrait_pass,retail=retail_pass,stop=stop_pass,turn=turn_pass) if street_pass else ensure_walk15_route()
+                route_path, route_rows, route_sha = street_route(traffic_pass, bridge_pass, commuter_pass, hongda_pass,scene,drive=drive_pass,junction=junction_pass,on_foot=on_foot_pass,plaza=plaza_pass,approach=approach_pass,portrait=portrait_pass,retail=retail_pass,stop=stop_pass,turn=turn_pass,forecourt=forecourt_pass,queue=queue_pass) if street_pass else ensure_walk15_route()
+                if queue_pass and not frame_range:
+                    frame_range="600:1104"
+                if forecourt_pass and not frame_range:
+                    frame_range="0:1152"
                 if turn_pass and not frame_range:
                     frame_range="0:504"
                 if stop_pass and not frame_range:
@@ -1583,6 +1646,9 @@ def run(
         sw["a1_street_r37"] = bool(resolved_cfg.get("a1_street_r37"))
         sw["a1_street_r38"] = bool(resolved_cfg.get("a1_street_r38"))
         sw["a1_street_r39"] = bool(resolved_cfg.get("a1_street_r39"))
+        sw["a1_street_r40"] = bool(resolved_cfg.get("a1_street_r40"))
+        sw["a1_street_r41"] = bool(resolved_cfg.get("a1_street_r41"))
+        sw["a1_street_r42"] = bool(resolved_cfg.get("a1_street_r42"))
         sw["a1_winter"] = bool(resolved_cfg.get("a1_winter"))
 
         if mode == "walk":
@@ -1597,6 +1663,12 @@ def run(
                 mp4_name = "A1-street.mp4" if not frame_range else f"A1-street_{start_frame:04d}_{end_frame - 1:04d}.mp4"
             if bridge_pass:
                 mp4_name = mp4_name.replace("A1-street","A1-bridge")
+            elif queue_pass:
+                mp4_name = ("A1-queue.mp4" if (start_frame,end_frame)==(600,1104)
+                            else mp4_name.replace("A1-street","A1-queue"))
+            elif forecourt_pass:
+                mp4_name = ("A1-forecourt.mp4" if (start_frame,end_frame)==(0,1152)
+                            else mp4_name.replace("A1-street","A1-forecourt"))
             elif turn_pass:
                 mp4_name = ("A1-turn.mp4" if (start_frame,end_frame)==(0,504)
                             else mp4_name.replace("A1-street","A1-turn"))
@@ -1667,7 +1739,7 @@ def run(
                 resolution=list(ue_runner.LOOK_RESOLUTION[look]),
                 supersample=ss,
                 fps=24,
-                hfov_deg=87.6 if turn_pass else 79.0 if stop_pass else 93.0 if retail_pass else 84.0 if drive_pass or approach_pass else 49.0 if portrait_pass else 72.0,
+                hfov_deg=69.0 if queue_pass else 78.5 if forecourt_pass else 87.6 if turn_pass else 79.0 if stop_pass else 93.0 if retail_pass else 84.0 if drive_pass or approach_pass else 49.0 if portrait_pass else 72.0,
                 saved_key_frames=saved_frames_meta,
             )
             save(frames_dir / "frames_camera.json", walk_rec)
@@ -1717,13 +1789,16 @@ if __name__ == "__main__":
     parser.add_argument("--paving-mode", default="p3_a1_brick_and_band", choices=["r03", "p1_m1_tone", "p2_a1_brick_lift", "p3_a1_brick_and_band"], help="U2 entrance paving contrast switch")
     parser.add_argument("--cycle-lod-mode", default="b2_screensize_lod", choices=["r03", "b1_bike06_only", "b2_screensize_lod", "b3_route_lod0"], help="U3 mid-row bike LOD switch")
     parser.add_argument("--tree-preview", default="off", choices=["off", "mid", "near"], help="U4 single sw_01 tree trial switch (default off)")
-    parser.add_argument("--out", help="Isolated R39 batch directory for verified archiving")
+    parser.add_argument("--out", help="Isolated R42 batch directory for verified archiving")
     parser.add_argument("--replay-views", action="store_true", help="Render views in read-only replay mode without rebuilding/saving map")
     parser.add_argument("--frame-range", help="START:END_EXCLUSIVE frame slice for walk-15 interval testing (e.g. 648:697)")
     parser.add_argument("--no-street-r05", action="store_true", help="Restore the R04 street, skyline and side entrances")
     parser.add_argument("--street-pass", action="store_true", help="Use the 21-second R05 curbside camera in walk-15")
     parser.add_argument("--no-street-r06", action="store_true", help="Generate the R05 layout and finishes")
     parser.add_argument("--traffic-pass", action="store_true", help="Track the traffic and station from across the street")
+    parser.add_argument("--no-street-r42", action="store_true",help="Disable mall glazing, marked parking bays, corner building and delivery trike")
+    parser.add_argument("--no-street-r41", action="store_true",help="Disable glazed stair interior, pine branch forms, jackets and per-car brake lights")
+    parser.add_argument("--no-street-r40", action="store_true",help="Disable facial surfaces, roadway metalwork and pedestrian return views")
     parser.add_argument("--no-street-r39", action="store_true",help="Disable northbound cars, shoulders, adjusted post and facade benchmarks")
     parser.add_argument("--no-street-r38", action="store_true",help="Disable crossing round trip, concrete pier, service cabinets and parked cars")
     parser.add_argument("--no-street-r37", action="store_true",help="Disable station passengers, gate glass, parking, retail and bus glazing")
@@ -1760,6 +1835,8 @@ if __name__ == "__main__":
     parser.add_argument("--no-street-r07", action="store_true", help="Generate R06 before corridor verification")
     parser.add_argument("--bridge-pass",action="store_true",help="21 seconds past the Han's Plaza frontage and independent footbridge")
     parser.add_argument("--commuter-pass", action="store_true",help="21 second walking shot behind the bike racks")
+    parser.add_argument("--queue-pass", action="store_true", help="Follow braking vehicles from the second car through release")
+    parser.add_argument("--forecourt-pass", action="store_true", help="Continuous rear parking row, A1 and reverse look at the street")
     parser.add_argument("--turn-pass", action="store_true", help="Follow the SUV between the bridge island and gold railing")
     parser.add_argument("--stop-pass", action="store_true", help="Stop on red and start from the crossing on green")
     parser.add_argument("--retail-pass", action="store_true", help="Westbound rear-facing shot towards the shopping centre")
@@ -1771,7 +1848,7 @@ if __name__ == "__main__":
     parser.add_argument("--drive-pass", action="store_true", help="Follow a westbound SUV from the junction to the mall")
     parser.add_argument("--hongda-pass", action="store_true", help="Travel along the station glass stair side")
     args = parser.parse_args()
-    if sum((args.street_pass,args.traffic_pass,args.bridge_pass,args.commuter_pass,args.hongda_pass,args.drive_pass,args.junction_pass,args.on_foot_pass,args.plaza_pass,args.approach_pass,args.portrait_pass,args.retail_pass,args.stop_pass,args.turn_pass))>1:
+    if sum((args.street_pass,args.traffic_pass,args.bridge_pass,args.commuter_pass,args.hongda_pass,args.drive_pass,args.junction_pass,args.on_foot_pass,args.plaza_pass,args.approach_pass,args.portrait_pass,args.retail_pass,args.stop_pass,args.turn_pass,args.forecourt_pass,args.queue_pass))>1:
         parser.error("Choose one camera route")
     run(
         args.mode,
@@ -1820,6 +1897,9 @@ if __name__ == "__main__":
         street_r37=not args.no_street_r37,
         street_r38=not args.no_street_r38,
         street_r39=not args.no_street_r39,
+        street_r40=not args.no_street_r40,
+        street_r41=not args.no_street_r41,
+        street_r42=not args.no_street_r42,
         winter=not args.green_canopy,
         street_pass=args.street_pass,
         traffic_pass=args.traffic_pass,
@@ -1835,4 +1915,6 @@ if __name__ == "__main__":
         retail_pass=args.retail_pass,
         stop_pass=args.stop_pass,
         turn_pass=args.turn_pass,
+        forecourt_pass=args.forecourt_pass,
+        queue_pass=args.queue_pass,
     )

@@ -8,6 +8,9 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[2] / "outputs/a1"
 LABELS={
+    "WestCorner":"西北街角楼 · S09","BayStripe":"路侧停车位 · S10","CargoBay":"商场前配送车 · S06",
+    "Promenade":"停车带后侧起步","TurnIn":"沿停车区转向广场","ByCases":"配电箱旁走向门洞","ExitStairs":"首级台阶外",
+    "FacingMall":"横移看向大族广场","FacingRoad":"回望路口",
     "PierFront":"站口与蓝牌 · P01","BayAcross":"金栏内侧望站口 · P03b","BayCurb":"停车区前沿 · P03b",
     "EastKerb":"东北转角 · P02a","IslandBox":"隔离岛望桥墩 · S02",
     "BridgeTurn":"天桥外侧右转车道 · S03",
@@ -83,7 +86,7 @@ def write(batch,subdir,video):
         for old,caption in (("r07/final","R07"),("r08/before","R07"),
             ("r08/retake","R08"),("r09/before","R08"),("r09/retest","R09"),
             ("r10/before","R09"),("r10/final","R10"),("r10/retest","R10"),
-            ("r11/before","R10"),("r11/final","R11"),("r12/final","R12"),("r13/final","R13"),("r14/final","R14"),("r15/final","R15"),("r16/final","R16"),("r17/final","R17"),("r18/final","R18"),("r19/final","R19"),("r20/final","R20"),("r21/final","R21"),("r22/final","R22"),("r23/final","R23"),("r24/final","R24"),("r25/final","R25"),("r26/final","R26"),("r27/final","R27"),("r28/final","R28"),("r29/final","R29"),("r30/final","R30"),("r31/final","R31"),("r32/final","R32"),("r33/final","R33"),("r34/final","R34"),("r35/final","R35"),("r36/final","R36"),("r37/final","R37"),("r38/final","R38"),("r39/final","R39")):
+            ("r11/before","R10"),("r11/final","R11"),("r12/final","R12"),("r13/final","R13"),("r14/final","R14"),("r15/final","R15"),("r16/final","R16"),("r17/final","R17"),("r18/final","R18"),("r19/final","R19"),("r20/final","R20"),("r21/final","R21"),("r22/final","R22"),("r23/final","R23"),("r24/final","R24"),("r25/final","R25"),("r26/final","R26"),("r27/final","R27"),("r28/final","R28"),("r29/final","R29"),("r30/final","R30"),("r31/final","R31"),("r32/final","R32"),("r33/final","R33"),("r34/final","R34"),("r35/final","R35"),("r36/final","R36"),("r37/final","R37"),("r38/final","R38"),("r39/final","R39"),("r40/final","R40"),("r41/final","R41"),("r42/final","R42")):
             folder=ROOT/old
             if folder==current or int(caption[1:])>=int(batch[1:]): continue
             before=shot(folder,name,output)
@@ -97,7 +100,8 @@ def write(batch,subdir,video):
     if video:
         assert (output/video).is_file()
         link=f'<a href="{video}">连续镜头 ↗</a>'
-    for route,title in (("junction","路口信号周期"),("drive","车载镜头"),("bridge","经过天桥"),("traffic","对街车流"),("commuter","步行近景")):
+    for route,title in (("queue","随车刹停与起步"),("forecourt","站前步行与回望"),
+                        ("junction","路口信号周期"),("drive","车载镜头"),("bridge","经过天桥"),("traffic","对街车流"),("commuter","步行近景")):
         clip=route+"/A1-"+route+".mp4"
         if clip==video:
             link=link.replace("连续镜头",title)

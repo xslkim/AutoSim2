@@ -475,6 +475,12 @@ def import_meshes(scene: dict, scene_dir: Path, tile_content_root: str) -> dict[
             asset_name = f"SM_{mid}_R38"
         if mid in scene.get("r39_meshes",[]):
             asset_name = f"SM_{mid}_R39"
+        if mid in scene.get("r40_meshes",[]):
+            asset_name = f"SM_{mid}_R40"
+        if mid in scene.get("r41_meshes",[]):
+            asset_name = f"SM_{mid}_R41"
+        if mid in scene.get("r42_meshes",[]):
+            asset_name = f"SM_{mid}_R42"
         task = unreal.AssetImportTask()
         task.filename = str(src)
         task.destination_path = mesh_dest

@@ -216,6 +216,9 @@ def setup_traffic():
             for index,value in enumerate((pos.x+dx,pos.y+dy)):
                 channels[index].add_key(ue.FrameNumber(f),value,interpolation=mode)
         ue.log("AS2_METRO frames=%d reset=%d"%(last,reset))
+    if scene.get("r41_brakes"):
+        import a1_r41_lamps
+        a1_r41_lamps.bind(ue,scene["r41_brakes"],by_name,seq,last)
     # Short rail shot in game. No camera cuts: user-chosen camera overrides still work.
     cam=by_name["Cam_Crossing"]
     cam.root_component.set_mobility(ue.ComponentMobility.MOVABLE)
@@ -421,6 +424,9 @@ def start():
     missing=expected-set(labels)
     if missing:
         raise RuntimeError("Missing actors: "+str(missing))
+    if scene.get("r41_brakes"):
+        import a1_r41_lamps
+        a1_r41_lamps.initial(scene["r41_brakes"],{a.get_actor_label():a for a in own})
     if scene.get("r37_busglass"):
         named = {a.get_actor_label(): a for a in own}
         for link in scene["r37_busglass"]:
@@ -599,7 +605,7 @@ def capture_walk_15():
                                           job["render_width"], job["render_height"], defer_single=True)
     cc.fov_angle = 72.0
     path_samples = []
-    movers=traffic_samples() if route_file.name in ("street_route.json","traffic_route.json","bridge_route.json","commuter_route.json","hongda_route.json","drive_route.json","junction_route.json","pedestrian_route.json","plaza_route.json","approach_route.json","portrait_route.json","retail_route.json","stop_route.json","turn_route.json") else []
+    movers=traffic_samples() if route_file.name in ("street_route.json","traffic_route.json","bridge_route.json","commuter_route.json","hongda_route.json","drive_route.json","junction_route.json","pedestrian_route.json","plaza_route.json","approach_route.json","portrait_route.json","retail_route.json","stop_route.json","turn_route.json","forecourt_route.json","queue_route.json") else []
     if route_file.name in ("drive_route.json","approach_route.json"):
         cc.fov_angle=84.0
     elif route_file.name=="portrait_route.json":
@@ -610,6 +616,10 @@ def capture_walk_15():
         cc.fov_angle=79.0
     elif route_file.name=="turn_route.json":
         cc.fov_angle=87.6
+    elif route_file.name=="forecourt_route.json":
+        cc.fov_angle=78.5
+    elif route_file.name=="queue_route.json":
+        cc.fov_angle=69.
     shadow_mode=os.getenv("AS2_WHEEL_PROBE","")
     if shadow_mode=="uncached":
         ue.SystemLibrary.execute_console_command(world,"r.Shadow.Virtual.Cache 0")
@@ -650,6 +660,11 @@ def capture_walk_15():
     stationary=movers and scene.get("r30_waiters")
     if stationary:
         import a1_r30_attention
+    lamp_samples={}
+    bulbs=scene.get("r41_brakes",[]) if movers else []
+    if bulbs:
+        import a1_r41_lamps
+        changes={t for row in bulbs for f in row["ticks"] for t in (f,f-1)}
     north_samples={}
     northbound = scene.get("r39_north",()) if movers else ()
     for rig in northbound:
@@ -728,6 +743,10 @@ def capture_walk_15():
             for part,(pe,pn,pz,tilt,az) in a1_motion.sample(w,seconds).items():
                 rot=ue.Rotator(pitch=tilt,yaw=az-90.,roll=0.)
                 parts[part].set_actor_location_and_rotation(ue.Vector(pe*100,-pn*100,pz*100),rot,False,True)
+        if bulbs:
+            a1_r41_lamps.update(bulbs,by_name,idx,i==start_f-64)
+            if i>=start_f and (i%12==0 or i in (start_f,end_f-1) or i%1152 in changes):
+                lamp_samples[i]=a1_r41_lamps.sample(bulbs,by_name)
         if moving_parts and i>=start_f and (i%12==0 or i in (start_f,end_f-1)):
             sample=motion_samples[i]={}
             for label,actor in moving_parts.items():
@@ -753,7 +772,7 @@ def capture_walk_15():
     (folder.parent / "route_actual.json").write_text(json.dumps(path_samples), encoding="utf-8")
     actors.destroy_actor(cap)
     report(ok=True, sequence_frames=len(path_samples), sequence_start_frame=start_f,
-           sequence_end_frame_exclusive=end_f, sequence_fps=24, route_source=str(route_file), traffic_samples=snapshots, motion_samples=motion_samples, metro_samples=metro_samples, far_samples=far_samples, north_samples=north_samples, wait_samples=wait_samples, signals_actual=signals_actual)
+           sequence_end_frame_exclusive=end_f, sequence_fps=24, route_source=str(route_file), traffic_samples=snapshots, motion_samples=motion_samples, metro_samples=metro_samples, far_samples=far_samples, north_samples=north_samples, lamp_samples=lamp_samples, wait_samples=wait_samples, signals_actual=signals_actual)
 
 
 def capture():

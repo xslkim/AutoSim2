@@ -7,9 +7,11 @@ import time
 
 OUT=Path(__file__).resolve().parents[2]/"outputs"/"a1"
 TEMPLATE=Path(__file__).with_name("a1_monitor.html")
-VIEWS=("TwinCrown","Crossing","HongdaName","A1","Arcade","StationLink","Workday",
+VIEWS=("WestCorner","BayStripe","CargoBay","SideWalk","SideWide",
+       "TwinCrown","Crossing","HongdaName","A1","Arcade","StationLink","Workday",
        "Refuge","Signal","Avenue","Overlook","WalkDetail","BridgeUnder","SideCourt","GateMatch","A1Walkup","NorthPier","Racks","StationHall","Visitors","LiftCourt","Concourse","Threshold","CycleBridge","MallAcross","EastService","NearStair","HeadStudy","Pair","Axle","BusStop","MallFrame","BridgeLane","MallReach","Worker","BridgeEast","StationCut","PierRail","OuterRacks","StationCorner","SquareLink","TowerPair","WestApproach","Counterflow","Diagonal","PierWide","ScooterStop","ScooterPhone","BridgeTurn","PierFront","IslandBox","BayAcross","BayCurb","EastKerb","Promenade","TurnIn","ByCases","ExitStairs","FacingMall","FacingRoad")
-TAKES=(("forecourt","forecourt/A1-forecourt.mp4","步行到站并回望"),("turn","turn/A1-turn.mp4","天桥柱岛至站口"),("stop","stop/A1-stop.mp4","停车让行"),("retail","retail/A1-retail.mp4","大族广场沿街回望"),("portrait","portrait/A1-portrait.mp4","停车区跟拍"),("approach","approach/A1-approach.mp4","宏达中路行车"),
+TAKES=(("queue","queue/A1-queue.mp4","随车刹停与起步"),
+       ("forecourt","forecourt/A1-forecourt.mp4","步行到站并回望"),("turn","turn/A1-turn.mp4","天桥柱岛至站口"),("stop","stop/A1-stop.mp4","停车让行"),("retail","retail/A1-retail.mp4","大族广场沿街回望"),("portrait","portrait/A1-portrait.mp4","停车区跟拍"),("approach","approach/A1-approach.mp4","宏达中路行车"),
        ("entrance","entrance/A1-entrance.mp4","广场走进站厅"),("full","perf/full/A1-loop.mp4","游戏视口"),("foot","foot/A1-crossing.mp4","步行过街"),
        ("junction","junction/A1-junction.mp4","路口信号周期"),("drive","drive/A1-drive.mp4","随车经过站口"))
 
@@ -91,6 +93,7 @@ def phase(d,n):
            "plaza":"核验站口步行路线","entrance":"录制步行进站","junction":"录制路口","drive":"录制行车","foot":"录制步行过街",
            "stop":"录制路口停车让行","stopUE":"复核路口跟车","attention":"检查候车动作","attentionUE":"核对候车动作","retail":"录制大族广场回望","retailUE":"核对随车视角","approach":"宏达中路随车录制","portrait":"停车区人物跟拍","far":"检查车流衔接","farUE":"核对远处车辆",
            "return":"验证过街往返","north":"核对北行车道","northUE":"核对会车","forecourt":"连续步行到站并回头","forecourtUE":"核对步行实录",
+           "queue":"随车刹停与起步","lamps":"核对刹车时序","lampsUE":"核对实录灯光和车身位置",
            "turn":"随车穿过天桥柱岛","turnUE":"核对绕行轨迹","focus":"核对眼部动作",
            "motion":"抽查人物与车辆","arrivalUE":"复核列车进站","full":"录制游戏视口",
            "winter":"对照冬季日照","crosslight":"对照侧逆光","gaze":"检查行人转头",
@@ -100,7 +103,7 @@ def phase(d,n):
         count=sum(1 for _ in (d/"perf/full").glob("tick_*.png"))
         if count:
             label+=f" · {count} / 1152"
-    if jobs.is_dir() and stage in ("junction","drive","foot","entrance","approach","portrait","retail","stop","turn","forecourt","day","winter","crosslight"):
+    if jobs.is_dir() and stage in ("junction","drive","foot","entrance","approach","portrait","retail","stop","turn","forecourt","queue","day","winter","crosslight"):
         tag="_day" if stage in ("day","winter","crosslight") else "_walk_15"
         job=max(jobs.glob("*"+tag),default=None)
         if job:
