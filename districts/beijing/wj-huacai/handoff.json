@@ -1,0 +1,78 @@
+{
+  "id": "wj-huacai",
+  "machine": "C",
+  "wave": "bj03",
+  "cell": [
+    0,
+    10
+  ],
+  "bounds_xy_m": [
+    0,
+    10000,
+    1000,
+    11000
+  ],
+  "edge": "north",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 19.0,
+  "references": [
+    "WJ_03_facade"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "Missing surveyed cross-tile road control points across north boundary Y=11000m and south boundary Y=10000m (to wj) along Guangshun North St, unphotographed east rear facades of Wangjing Huacai Center & Donghuwan residential courtyard (single wide station, no closeup), and UE runtime replay verification",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          399.2,
+          10947.9,
+          2.5
+        ],
+        "target": [
+          459.2,
+          10947.42,
+          18.58
+        ],
+        "hfov": 90.0
+      },
+      "seconds": 3.7,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          402.4,
+          10939.699999999999,
+          1.95
+        ],
+        "target": [
+          457.2,
+          10949.9,
+          19.2
+        ],
+        "hfov": 88.0
+      },
+      "seconds": 2.94,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "007d20fa7ab86b7d6c4db2556c195f503689e4a641541f4bc79090711af25a72",
+    "Offset.png": "5da08c89fc1f79a6777047c10a9f95f9175d34c1f42127f0dcf39ee9093f84ce"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 168654,
+    "polygons": 110528
+  }
+}
