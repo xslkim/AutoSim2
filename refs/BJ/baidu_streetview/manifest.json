@@ -60,7 +60,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-08 13:12:17",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -12912.2,
+        8139.2
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        8
+      ]
     },
     {
       "id": "ZGC_01_facade",
@@ -102,7 +110,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-11 10:05:32",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -12946.9,
+        8132.4
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        8
+      ]
     },
     {
       "id": "ZGC_02_axis",
@@ -144,7 +160,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-06-14 09:57:10",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        -12478.8,
+        7941.6
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        7
+      ]
     },
     {
       "id": "ZGC_02_facade",
@@ -185,7 +209,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-11 09:41:25",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -12587.1,
+        7851.5
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        7
+      ]
     },
     {
       "id": "ZGC_03_axis",
@@ -226,7 +258,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-18 14:57:19",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -12608.6,
+        7433.6
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        7
+      ]
     },
     {
       "id": "ZGC_03_facade",
@@ -267,7 +307,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-18 14:57:19",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -12608.6,
+        7433.6
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        7
+      ]
     },
     {
       "id": "ZGC_04_axis",
@@ -309,7 +357,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-09 15:15:00",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -10519.5,
+        7159.9
+      ],
+      "tile_1km_guomao_v6": [
+        -11,
+        7
+      ]
     },
     {
       "id": "ZGC_04_facade",
@@ -351,7 +407,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-08 12:15:54",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -10797.9,
+        7164.3
+      ],
+      "tile_1km_guomao_v6": [
+        -11,
+        7
+      ]
     },
     {
       "id": "ZGC_detail_01",
@@ -393,7 +457,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-06-14 09:57:10",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        -12478.8,
+        7941.6
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        7
+      ]
     },
     {
       "id": "ZGC_detail_02",
@@ -435,7 +507,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-09 15:15:00",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -10519.5,
+        7159.9
+      ],
+      "tile_1km_guomao_v6": [
+        -11,
+        7
+      ]
     },
     {
       "id": "ZGC_detail_03",
@@ -478,7 +558,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-08 12:15:54",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -10797.9,
+        7164.3
+      ],
+      "tile_1km_guomao_v6": [
+        -11,
+        7
+      ]
     },
     {
       "id": "WJ_01_axis",
@@ -519,7 +607,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 13:50:25",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        1788.0,
+        9372.6
+      ],
+      "tile_1km_guomao_v6": [
+        1,
+        9
+      ]
     },
     {
       "id": "WJ_01_facade",
@@ -561,7 +657,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 13:50:25",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        1788.0,
+        9372.6
+      ],
+      "tile_1km_guomao_v6": [
+        1,
+        9
+      ]
     },
     {
       "id": "WJ_02_axis",
@@ -602,7 +706,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-31 14:27:51",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        2051.3,
+        9715.3
+      ],
+      "tile_1km_guomao_v6": [
+        2,
+        9
+      ]
     },
     {
       "id": "WJ_02_facade",
@@ -643,7 +755,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-31 14:27:51",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        2051.3,
+        9715.3
+      ],
+      "tile_1km_guomao_v6": [
+        2,
+        9
+      ]
     },
     {
       "id": "WJ_03_axis",
@@ -684,7 +804,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 09:51:51",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        413.8,
+        11080.2
+      ],
+      "tile_1km_guomao_v6": [
+        0,
+        11
+      ]
     },
     {
       "id": "WJ_03_facade",
@@ -726,7 +854,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 10:04:11",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        399.2,
+        10947.9
+      ],
+      "tile_1km_guomao_v6": [
+        0,
+        10
+      ]
     },
     {
       "id": "WJ_04_axis",
@@ -768,7 +904,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 15:37:23",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        908.5,
+        9661.8
+      ],
+      "tile_1km_guomao_v6": [
+        0,
+        9
+      ]
     },
     {
       "id": "WJ_04_facade",
@@ -810,7 +954,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 15:37:27",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        908.5,
+        9661.8
+      ],
+      "tile_1km_guomao_v6": [
+        0,
+        9
+      ]
     },
     {
       "id": "WJ_04_bikelane",
@@ -851,7 +1003,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-07-01 17:20:19",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        964.9,
+        9313.5
+      ],
+      "tile_1km_guomao_v6": [
+        0,
+        9
+      ]
     },
     {
       "id": "WJ_detail_01",
@@ -893,7 +1053,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 13:50:25",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        1788.0,
+        9372.6
+      ],
+      "tile_1km_guomao_v6": [
+        1,
+        9
+      ]
     },
     {
       "id": "WJ_detail_02",
@@ -935,7 +1103,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-31 14:27:51",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        2051.3,
+        9715.3
+      ],
+      "tile_1km_guomao_v6": [
+        2,
+        9
+      ]
     },
     {
       "id": "WJ_detail_03",
@@ -977,7 +1153,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 15:37:27",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        908.5,
+        9661.8
+      ],
+      "tile_1km_guomao_v6": [
+        0,
+        9
+      ]
     },
     {
       "id": "SD_01_axis",
@@ -1018,7 +1202,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-07 14:26:03",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -13029.9,
+        13934.4
+      ],
+      "tile_1km_guomao_v6": [
+        -14,
+        13
+      ]
     },
     {
       "id": "SD_01_facade",
@@ -1060,7 +1252,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-07 14:26:03",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -13029.9,
+        13934.4
+      ],
+      "tile_1km_guomao_v6": [
+        -14,
+        13
+      ]
     },
     {
       "id": "SD_02_axis",
@@ -1101,7 +1301,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-07 12:47:01",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -13810.4,
+        15608.5
+      ],
+      "tile_1km_guomao_v6": [
+        -14,
+        15
+      ]
     },
     {
       "id": "SD_02_facade",
@@ -1142,7 +1350,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-07 12:47:01",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -13810.4,
+        15608.5
+      ],
+      "tile_1km_guomao_v6": [
+        -14,
+        15
+      ]
     },
     {
       "id": "SD_03_axis",
@@ -1183,7 +1399,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-07 13:01:51",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -13139.0,
+        14340.5
+      ],
+      "tile_1km_guomao_v6": [
+        -14,
+        14
+      ]
     },
     {
       "id": "SD_03_facade",
@@ -1225,7 +1449,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-07 13:01:51",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -13139.0,
+        14340.5
+      ],
+      "tile_1km_guomao_v6": [
+        -14,
+        14
+      ]
     },
     {
       "id": "SD_04_axis",
@@ -1266,7 +1498,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-08 10:38:01",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -12205.6,
+        13423.0
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        13
+      ]
     },
     {
       "id": "SD_04_facade",
@@ -1307,7 +1547,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-08 10:38:01",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -12205.6,
+        13423.0
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        13
+      ]
     },
     {
       "id": "SD_detail_01",
@@ -1349,7 +1597,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-08 10:38:01",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -12205.6,
+        13423.0
+      ],
+      "tile_1km_guomao_v6": [
+        -13,
+        13
+      ]
     },
     {
       "id": "SD_detail_02",
@@ -1392,7 +1648,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-07 13:01:51",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -13139.0,
+        14340.5
+      ],
+      "tile_1km_guomao_v6": [
+        -14,
+        14
+      ]
     },
     {
       "id": "SD_detail_03",
@@ -1434,7 +1698,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-07 12:47:01",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -13810.4,
+        15608.5
+      ],
+      "tile_1km_guomao_v6": [
+        -14,
+        15
+      ]
     },
     {
       "id": "WL_01_axis",
@@ -1475,7 +1747,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-06-16 13:18:26",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        -14298.1,
+        6932.9
+      ],
+      "tile_1km_guomao_v6": [
+        -15,
+        6
+      ]
     },
     {
       "id": "WL_01_facade",
@@ -1516,7 +1796,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-06-16 13:18:26",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        -14298.1,
+        6932.9
+      ],
+      "tile_1km_guomao_v6": [
+        -15,
+        6
+      ]
     },
     {
       "id": "WL_02_axis",
@@ -1557,7 +1845,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-08 12:22:10",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -14186.4,
+        6574.4
+      ],
+      "tile_1km_guomao_v6": [
+        -15,
+        6
+      ]
     },
     {
       "id": "WL_02_facade",
@@ -1598,7 +1894,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-08 12:22:10",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -14186.4,
+        6574.4
+      ],
+      "tile_1km_guomao_v6": [
+        -15,
+        6
+      ]
     },
     {
       "id": "WDK_01_axis",
@@ -1639,7 +1943,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-03 10:35:26",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -10769.6,
+        8993.2
+      ],
+      "tile_1km_guomao_v6": [
+        -11,
+        8
+      ]
     },
     {
       "id": "WDK_01_facade",
@@ -1680,7 +1992,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-09 15:06:51",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -11293.0,
+        8965.1
+      ],
+      "tile_1km_guomao_v6": [
+        -12,
+        8
+      ]
     },
     {
       "id": "WDK_02_axis",
@@ -1721,7 +2041,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-06 14:45:32",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -9389.3,
+        9417.2
+      ],
+      "tile_1km_guomao_v6": [
+        -10,
+        9
+      ]
     },
     {
       "id": "WDK_02_facade",
@@ -1763,7 +2091,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-06 14:45:32",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -9389.3,
+        9417.2
+      ],
+      "tile_1km_guomao_v6": [
+        -10,
+        9
+      ]
     },
     {
       "id": "WDK_02_bonus",
@@ -1803,7 +2139,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 10:11:10",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -9829.6,
+        9878.7
+      ],
+      "tile_1km_guomao_v6": [
+        -10,
+        9
+      ]
     },
     {
       "id": "QH_01_axis",
@@ -1844,7 +2188,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-10 13:51:31",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -9406.4,
+        10702.7
+      ],
+      "tile_1km_guomao_v6": [
+        -10,
+        10
+      ]
     },
     {
       "id": "QH_01_facade",
@@ -1885,7 +2237,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 10:28:01",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -9299.5,
+        10652.1
+      ],
+      "tile_1km_guomao_v6": [
+        -10,
+        10
+      ]
     },
     {
       "id": "QH_02_axis",
@@ -1927,7 +2287,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2016-01-10 14:24:02",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -7807.8,
+        9755.3
+      ],
+      "tile_1km_guomao_v6": [
+        -8,
+        9
+      ]
     },
     {
       "id": "QH_02_facade",
@@ -1968,7 +2336,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 15:12:03",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -7940.3,
+        10031.3
+      ],
+      "tile_1km_guomao_v6": [
+        -8,
+        10
+      ]
     },
     {
       "id": "OLY_01_axis",
@@ -2010,7 +2386,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-05 14:10:54",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -5949.0,
+        9563.2
+      ],
+      "tile_1km_guomao_v6": [
+        -6,
+        9
+      ]
     },
     {
       "id": "OLY_01_facade",
@@ -2052,7 +2436,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2026-11-26 14:26:52",
-      "season": "autumn"
+      "season": "autumn",
+      "enu_from_guomao_v6_m": [
+        -5981.9,
+        9087.2
+      ],
+      "tile_1km_guomao_v6": [
+        -6,
+        9
+      ]
     },
     {
       "id": "OLY_02_axis",
@@ -2093,7 +2485,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-09 14:01:28",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -6451.4,
+        8998.7
+      ],
+      "tile_1km_guomao_v6": [
+        -7,
+        8
+      ]
     },
     {
       "id": "OLY_02_facade",
@@ -2135,7 +2535,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-09 14:01:37",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -6446.9,
+        8876.9
+      ],
+      "tile_1km_guomao_v6": [
+        -7,
+        8
+      ]
     },
     {
       "id": "YYC_01_axis",
@@ -2176,7 +2584,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-14 10:46:49",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -4691.4,
+        10219.2
+      ],
+      "tile_1km_guomao_v6": [
+        -5,
+        10
+      ]
     },
     {
       "id": "YYC_01_facade",
@@ -2217,7 +2633,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-14 10:46:49",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -4691.4,
+        10219.2
+      ],
+      "tile_1km_guomao_v6": [
+        -5,
+        10
+      ]
     },
     {
       "id": "YYC_02_axis",
@@ -2258,7 +2682,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-16 16:08:33",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -3920.2,
+        10101.6
+      ],
+      "tile_1km_guomao_v6": [
+        -4,
+        10
+      ]
     },
     {
       "id": "YYC_02_facade",
@@ -2299,7 +2731,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-16 16:08:33",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -3920.2,
+        10101.6
+      ],
+      "tile_1km_guomao_v6": [
+        -4,
+        10
+      ]
     },
     {
       "id": "TYG_01_axis",
@@ -2340,7 +2780,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-14 14:48:45",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -3875.3,
+        9715.3
+      ],
+      "tile_1km_guomao_v6": [
+        -4,
+        9
+      ]
     },
     {
       "id": "TYG_01_facade",
@@ -2381,7 +2829,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-04-14 14:48:45",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -3875.3,
+        9715.3
+      ],
+      "tile_1km_guomao_v6": [
+        -4,
+        9
+      ]
     },
     {
       "id": "TYG_02_axis",
@@ -2422,7 +2878,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-31 11:23:02",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -1370.8,
+        6653.1
+      ],
+      "tile_1km_guomao_v6": [
+        -2,
+        6
+      ]
     },
     {
       "id": "TYG_02_facade",
@@ -2464,7 +2928,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-31 11:23:02",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -1370.8,
+        6653.1
+      ],
+      "tile_1km_guomao_v6": [
+        -2,
+        6
+      ]
     },
     {
       "id": "ART_01_axis",
@@ -2505,7 +2977,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-21 11:59:50",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        2658.8,
+        8461.6
+      ],
+      "tile_1km_guomao_v6": [
+        2,
+        8
+      ]
     },
     {
       "id": "ART_01_facade",
@@ -2548,7 +3028,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2016-01-13 11:54:31",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        3144.7,
+        8277.9
+      ],
+      "tile_1km_guomao_v6": [
+        3,
+        8
+      ]
     },
     {
       "id": "ART_02_closeup",
@@ -2591,7 +3079,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-07-01 13:30:35",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        3119.4,
+        8216.5
+      ],
+      "tile_1km_guomao_v6": [
+        3,
+        8
+      ]
     },
     {
       "id": "SYQ_01_axis",
@@ -2633,7 +3129,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-03 14:23:00",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        982.2,
+        7180.9
+      ],
+      "tile_1km_guomao_v6": [
+        0,
+        7
+      ]
     },
     {
       "id": "SYQ_01_facade",
@@ -2674,7 +3178,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-03 13:31:06",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -56.8,
+        7120.2
+      ],
+      "tile_1km_guomao_v6": [
+        -1,
+        7
+      ]
     },
     {
       "id": "SYQ_01_closeup",
@@ -2717,7 +3229,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-03 14:23:00",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        982.2,
+        7180.9
+      ],
+      "tile_1km_guomao_v6": [
+        0,
+        7
+      ]
     },
     {
       "id": "OLY_03_WaterCube",
@@ -2759,7 +3279,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2014-11-24 17:51:01",
-      "season": "autumn"
+      "season": "autumn",
+      "enu_from_guomao_v6_m": [
+        -6176.4,
+        8988.1
+      ],
+      "tile_1km_guomao_v6": [
+        -7,
+        8
+      ]
     },
     {
       "id": "N5R_01_axis",
@@ -2801,7 +3329,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-07-05 09:36:58",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        -4853.3,
+        12265.3
+      ],
+      "tile_1km_guomao_v6": [
+        -5,
+        12
+      ]
     },
     {
       "id": "N5R_01_barrier",
@@ -2843,7 +3379,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-13 10:46:16",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -7533.4,
+        12170.7
+      ],
+      "tile_1km_guomao_v6": [
+        -8,
+        12
+      ]
     },
     {
       "id": "ART_03_798Bauhaus",
@@ -2885,7 +3429,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2016-01-13 12:02:07",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        2893.9,
+        8257.1
+      ],
+      "tile_1km_guomao_v6": [
+        2,
+        8
+      ]
     },
     {
       "id": "ART_04_798GallerySt",
@@ -2927,7 +3479,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2013-07-31 10:29:46",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        2793.7,
+        8056.9
+      ],
+      "tile_1km_guomao_v6": [
+        2,
+        8
+      ]
     },
     {
       "id": "E11_axis",
@@ -2969,7 +3529,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-29 14:12:11",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        3975.1,
+        995.7
+      ],
+      "tile_1km_guomao_v6": [
+        3,
+        0
+      ]
     },
     {
       "id": "E11_facade",
@@ -3011,7 +3579,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-29 14:12:11",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        3975.1,
+        995.7
+      ],
+      "tile_1km_guomao_v6": [
+        3,
+        0
+      ]
     },
     {
       "id": "E12_axis",
@@ -3053,7 +3629,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-30 14:32:24",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        5636.5,
+        -1102.1
+      ],
+      "tile_1km_guomao_v6": [
+        5,
+        -2
+      ]
     },
     {
       "id": "E12_facade",
@@ -3094,7 +3678,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-16 15:24:54",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        5183.0,
+        -1893.5
+      ],
+      "tile_1km_guomao_v6": [
+        5,
+        -2
+      ]
     },
     {
       "id": "E13_axis",
@@ -3135,7 +3727,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-01 11:23:21",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        3522.0,
+        -2979.0
+      ],
+      "tile_1km_guomao_v6": [
+        3,
+        -3
+      ]
     },
     {
       "id": "E13_facade",
@@ -3176,7 +3776,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-17 12:42:09",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        3597.3,
+        -2484.9
+      ],
+      "tile_1km_guomao_v6": [
+        3,
+        -3
+      ]
     },
     {
       "id": "E14_axis",
@@ -3217,7 +3825,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-29 11:06:43",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        3200.1,
+        -5047.7
+      ],
+      "tile_1km_guomao_v6": [
+        3,
+        -6
+      ]
     },
     {
       "id": "E14_facade",
@@ -3258,7 +3874,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2022-12-29 11:06:47",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        3200.0,
+        -5089.3
+      ],
+      "tile_1km_guomao_v6": [
+        3,
+        -6
+      ]
     },
     {
       "id": "S15_axis",
@@ -3299,7 +3923,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2016-01-08 11:48:23",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -2827.0,
+        -11731.5
+      ],
+      "tile_1km_guomao_v6": [
+        -3,
+        -12
+      ]
     },
     {
       "id": "S15_facade",
@@ -3340,7 +3972,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-02 12:47:42",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -138.3,
+        -11868.5
+      ],
+      "tile_1km_guomao_v6": [
+        -1,
+        -12
+      ]
     },
     {
       "id": "S16_axis",
@@ -3382,7 +4022,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-04 15:06:28",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -5164.4,
+        -10587.4
+      ],
+      "tile_1km_guomao_v6": [
+        -6,
+        -11
+      ]
     },
     {
       "id": "S16_facade",
@@ -3423,7 +4071,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2020-03-15 10:46:17",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -5178.3,
+        -11045.2
+      ],
+      "tile_1km_guomao_v6": [
+        -6,
+        -12
+      ]
     },
     {
       "id": "S17_axis",
@@ -3464,7 +4120,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2020-03-07 12:22:29",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -8321.8,
+        -10884.4
+      ],
+      "tile_1km_guomao_v6": [
+        -9,
+        -11
+      ]
     },
     {
       "id": "S17_facade",
@@ -3505,7 +4169,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-01-06 14:49:49",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -8335.2,
+        -10769.4
+      ],
+      "tile_1km_guomao_v6": [
+        -9,
+        -11
+      ]
     },
     {
       "id": "S18_axis",
@@ -3546,7 +4218,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-18 12:34:55",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -14112.6,
+        -9518.7
+      ],
+      "tile_1km_guomao_v6": [
+        -15,
+        -10
+      ]
     },
     {
       "id": "S18_facade",
@@ -3587,7 +4267,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2016-01-10 11:33:58",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -15130.5,
+        -9834.6
+      ],
+      "tile_1km_guomao_v6": [
+        -16,
+        -10
+      ]
     },
     {
       "id": "W19_axis",
@@ -3628,7 +4316,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-22 13:06:54",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -19492.7,
+        -6824.4
+      ],
+      "tile_1km_guomao_v6": [
+        -20,
+        -7
+      ]
     },
     {
       "id": "W19_facade",
@@ -3669,7 +4365,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-07-01 09:21:51",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        -19821.9,
+        -6665.8
+      ],
+      "tile_1km_guomao_v6": [
+        -20,
+        -7
+      ]
     },
     {
       "id": "W19_closeup",
@@ -3711,7 +4415,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2017-07-01 09:21:51",
-      "season": "summer"
+      "season": "summer",
+      "enu_from_guomao_v6_m": [
+        -19821.9,
+        -6665.8
+      ],
+      "tile_1km_guomao_v6": [
+        -20,
+        -7
+      ]
     },
     {
       "id": "W20_axis",
@@ -3752,7 +4464,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-01-02 10:03:17",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -20277.9,
+        -483.9
+      ],
+      "tile_1km_guomao_v6": [
+        -21,
+        -1
+      ]
     },
     {
       "id": "W20_facade",
@@ -3793,7 +4513,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-01-05 11:26:54",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -20277.9,
+        -483.9
+      ],
+      "tile_1km_guomao_v6": [
+        -21,
+        -1
+      ]
     },
     {
       "id": "W21_axis",
@@ -3834,7 +4562,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-20 12:24:21",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -18063.0,
+        1650.6
+      ],
+      "tile_1km_guomao_v6": [
+        -19,
+        1
+      ]
     },
     {
       "id": "W21_facade",
@@ -3875,7 +4611,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2021-03-31 14:36:27",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -17662.6,
+        1963.1
+      ],
+      "tile_1km_guomao_v6": [
+        -18,
+        1
+      ]
     },
     {
       "id": "W22_axis",
@@ -3916,7 +4660,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2019-02-21 16:04:00",
-      "season": "winter"
+      "season": "winter",
+      "enu_from_guomao_v6_m": [
+        -18524.2,
+        6915.6
+      ],
+      "tile_1km_guomao_v6": [
+        -19,
+        6
+      ]
     },
     {
       "id": "W22_facade",
@@ -3958,7 +4710,15 @@
       "est_hfov_deg": 86.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-04-19 09:33:57",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -15386.2,
+        9521.7
+      ],
+      "tile_1km_guomao_v6": [
+        -16,
+        9
+      ]
     },
     {
       "id": "W22_closeup",
@@ -4001,7 +4761,15 @@
       "est_hfov_deg": 36.0,
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2023-04-19 09:33:57",
-      "season": "spring"
+      "season": "spring",
+      "enu_from_guomao_v6_m": [
+        -15386.2,
+        9521.7
+      ],
+      "tile_1km_guomao_v6": [
+        -16,
+        9
+      ]
     }
   ],
   "coordinate_standard": {
@@ -4013,7 +4781,12 @@
     "enu_formula": "east_m = (lon - lon0)*111319.488*cos(lat0), north_m = (lat - lat0)*111132.954",
     "tile_grid_m": 500,
     "ue_yaw_rule": "ue_yaw_deg = heading_deg - 90.0 (bearing clockwise from North, pitch positive up)",
-    "streetview_camera_height_m": 2.5
+    "streetview_camera_height_m": 2.5,
+    "beijing_v6_guomao_origin_wgs84": {
+      "lat": 39.9105,
+      "lon": 116.4565
+    },
+    "beijing_v6_1km_tile_rule": "gx = (lon - 116.4565)*85396.04, gy = (lat - 39.9105)*111035.00, Tile_(tx,ty) = [floor(gx/1000), floor(gy/1000)]"
   },
   "sectors_360_clockwise": [
     "04_wanliu_centurycity",

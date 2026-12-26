@@ -43,3 +43,7 @@
 - `sv_32b_shougang_cooling_towers_closeup.png`：首钢大跳台背侧四座 70m 双曲抛物面混凝土巨型冷却塔、钢构管廊与首钢园香格里拉深蓝玻璃幕墙
 - `sv_33_summer_palace_kunming_foxiangge.png`：西北五环颐和园昆明湖东堤远眺万寿山佛香阁与西山山脉（刷白垂柳花岗岩湖岸步道、墨绿木长椅、昆明湖碧水、万寿山八角三层金黄琉璃瓦佛香阁与远景西山）
 - `sv_34_798_art_zone_bauhaus.png`：东北五环大山子 798 艺术区（五跨连续包豪斯非对称抛物线弧顶锯齿形红砖厂房、北向斜天窗、山墙圆形通风窗、黑框工业钢窗、红伞外摆与当代雕塑）
+
+## 四环—五环 360° 全环线走廊 22 大片区专项图库联动（共 96 张带 WGS-84 / `Tile_(tx,ty)` 坐标与朝向元数据）
+- 详见 [`../../BJ/baidu_streetview/README.md`](../../BJ/baidu_streetview/README.md) 与 [`../../BJ/baidu_streetview/manifest.json`](../../BJ/baidu_streetview/manifest.json)（覆盖北10区 + 东4区 + 南4区 + 西4区共 22 个城市风貌区、48 块独立 `1 km × 1 km` 国贸原点瓦片，含 83 张道路断面/立面广角与 13 张高倍变焦构件/PBR风化/古建斗拱特写，详见 [`../../../docs/beijing_4th_5th_ring_streetview_plan.md`](../../../docs/beijing_4th_5th_ring_streetview_plan.md)）。
+

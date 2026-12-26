@@ -1,8 +1,8 @@
 # AutoSim2 北京全城程序化三维建模工程状态文档（v6.0 二·三·四·五环 1,080 km² 全环线闭合版）
 
 > 更新时间：2026-12-26  
-> 当前工作分支：`city/beijing-guomao`（已同步推送远端 `origin/city/beijing-guomao`；同仓库保留基线分支：`city/blender` 苏州平江路思婆桥专项）  
-> 核心目标：以真实地理矢量（OpenStreetMap）与第一视角实景街景（百度全景街景 + 实拍参考）为双重锚点，通过 `1 km × 1 km` 全城网格瓦片与多级分区流式流水线，实现北京主城区 **二环、三环、四环、五环全环线闭合（`1,080 km²`）** 及向全北京市域持续扩展的高辨识度、人眼视角与高空全局双轨（Blender 4.2 Cycles + Unreal Engine 5.8.3 RTX 硬件光追 Lumen）程序化三维重建。
+> 当前工作分支：`main` 与 `city/beijing-guomao` 已双向合并对齐（同仓库保留基线分支：`city/blender` 苏州平江路思婆桥专项）  
+> 核心目标：以真实地理矢量（OpenStreetMap）与第一视角实景街景（百度全景街景：`refs/BJ_CBD/streetview/` 35 张全城核心地标 + [`refs/BJ/baidu_streetview/`](../refs/BJ/baidu_streetview/README.md) **22 大片区 96 张四环—五环 360° 全走廊带精确 WGS-84 / `1km` 瓦片 / 相机姿态参考图库** + `refs/BJ/` 15 张实拍参考）为双重锚点，通过 `1 km × 1 km` 全城网格瓦片与多级分区流式流水线，实现北京主城区 **二环、三环、四环、五环全环线闭合（`1,080 km²`）** 及向全北京市域持续扩展的高辨识度、人眼视角与高空全局双轨（Blender 4.2 Cycles + Unreal Engine 5.8.3 RTX 硬件光追 Lumen）程序化三维重建。
 
 ---
 
