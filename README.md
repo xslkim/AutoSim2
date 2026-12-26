@@ -1,10 +1,14 @@
 # AutoSim2 · 城市程序化建模
 
-北京亦庄样板沿宏达中路经过荣京东街站 A1 口，穿过高架桥下停车区，向西南延伸至过街天桥和大族广场。当前可复建版本为 R46。地标、站房和车流根据公开资料与实景观察制作，部分尺寸为目估值。
+北京亦庄样板沿宏达中路经过荣京东街站 A1 口，穿过高架桥下停车区，向西南延伸至过街天桥和大族广场。最近完成 UE 验收记录的是 R72，默认生成器已含 R73 和 R74 的离线改动。地标、站房和车流根据公开资料与实景观察制作，部分尺寸为目估值。
+
+**北京多机入口**　[进度和缺口](docs/parallel/beijing-status.md) · [工作流](docs/parallel/beijing-workflow.md) · [各机提示词](docs/parallel/beijing-prompts.md) · [派工配置](configs/beijing_dispatch.json)
+
+离线核对参考库并导出首批任务用 `python -B tools/beijing_dispatch.py --verify --export`。该命令不会启动引擎。
 
 | 项目 | 入口 | 环境 |
 |---|---|---|
-| 北京亦庄 R46 | [生成器](tools/beijing.py)、[场景源代码](src/autosim2/citygen)、[UE 工程](ue/AutoSim2City/AutoSim2City.uproject) | Windows、UE 5.9 |
+| 北京亦庄 R72–R74 | [生成器](tools/beijing.py)、[场景源代码](src/autosim2/citygen)、[UE 工程](ue/AutoSim2City/AutoSim2City.uproject) | Windows、UE 5.9 |
 | 北京国贸与其他分区 | [建模状态](docs/beijing_city_modeling_status.md)、[复建说明](tools/beijing_guomao/README.md) | 独立的 Blender 与 UE 流程 |
 | 苏州思婆桥 | [Blender 试验说明](tools/blender_pilot/README.md) | 独立的 Blender 流程 |
 
@@ -25,13 +29,11 @@ python -B tools/beijing.py check
 先保存手工改动并关闭同一 UE 工程的编辑器。日景命令会生成或更新 `/Game/CityGen/A1/Maps/Beijing_Rongjing_A1` 和对应的场景文件。可手工编辑的内容请保存在独立层。首次执行包含着色器编译。
 
 ```powershell
-python -B tools/beijing.py day --views StationCut,KerbSurvey,BridgeTurn,RoadCourse,BusStop,MallSurvey --out outputs/a1/r46/final
-python -B tools/beijing.py walk-15 --portrait-pass --out outputs/a1/r46/portrait
-python -B tools/v3/a1_check_portrait.py outputs/a1/r46/portrait/walk_15_route_0000_0503.json
-python -B tools/v3/a1_compare_corridor.py r46 --video portrait/A1-portrait.mp4
+$env:AS2_SERIAL_GPU = '1'
+python -B tools/beijing.py day --no-street-r73 --no-street-r74 --views StationCut,StationCorner,WestEye,BeamLine,CrossWear,MallSurvey --out outputs/a1/qa/r72-rebuild
 ```
 
-打开本机 `outputs/a1/r46/index.html` 检查六个代表机位和停车区人物跟拍。历史对照只在保有往期图片的工作区内显示。完整机位、运动检查与回退方法见 [R46 复建与验证记录](docs/v3/r46.md)。
+该命令用当前入口选择 R72 生成层。关闭异步计算只作用于当前终端启动的工具，复验后可移除环境变量。新机器需先构建再重放。本机已有成果可直接打开 `outputs/a1/r72/index.html` 或 `A1-R72.mp4`。历史图片、视频和中间数据不随 Git 分发。[R72 记录](docs/v3/r72.md) · [R46 历史版本](docs/v3/r46.md)
 
 ## 仓库边界
 

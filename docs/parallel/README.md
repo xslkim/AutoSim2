@@ -1,6 +1,12 @@
-# 工作入口已统一
+# 北京多机工作入口
 
-现在两名 Agent 都从 `E:/AutoSim2` 开会话。[双人任务书](../v3/dispatch.md)规定文件分工。只启动 [AutoSim2City](../../ue/AutoSim2City/AutoSim2City.uproject) 和 [北京入口](../../tools/beijing.py)。现在只做北京荣京东街站 A1，另两个城市样板保持暂停或淘汰。旧工作树仅供归档。
+[进度与成本](beijing-status.md) · [整合与派工](beijing-workflow.md) · [Agent 提示词](beijing-prompts.md)
+
+仅复看亦庄历史任务时使用下方说明。多机首批工作以 `configs/beijing_dispatch.json` 为准。
+
+## 历史 A1 双人阶段
+
+当时两名 Agent 都从 `E:/AutoSim2` 开会话。[双人任务书](../v3/dispatch.md)规定文件分工。只启动 [AutoSim2City](../../ue/AutoSim2City/AutoSim2City.uproject) 和 [北京入口](../../tools/beijing.py)。当时只做北京荣京东街站 A1，另两个城市样板保持暂停或淘汰。旧工作树仅供归档。
 
 [预览](../../outputs/a1/index.html) · [迁移记录](../v3/migration.md) · [下一步](../v3/README.md)
 
