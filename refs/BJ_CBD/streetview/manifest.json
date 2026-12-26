@@ -1,212 +1,1704 @@
 [
   {
+    "id": "SV01",
     "file": "sv_01_guomao_bridge_underpass_ew.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD核心",
+    "district": "朝阳区",
+    "title_zh": "国贸桥下建国门外大街东向通道",
+    "road_location": "建国门外大街×东三环国贸桥下",
+    "approx_enu_km": [
+      0.0,
+      0.0
+    ],
+    "panoid": "baidu_guomao_core_01",
+    "capture_date": "2023",
+    "heading_deg": 90.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "多肋箱梁桥腹",
+      "倒角混凝土桥墩",
+      "地面导向箭头",
+      "桥下阴影照明"
+    ],
     "description_zh": "建国门外大街国贸桥下东向通道（多肋箱梁桥腹·圆柱/倒角桥墩·地面导向箭头）",
-    "bytes": 455490
+    "width": 1024,
+    "height": 906,
+    "bytes": 455490,
+    "sha256": "4825d62b3ad5eefbfd2dd355aa69fedff20a28f7a3edb58d62ed73279e2f46f6"
   },
   {
+    "id": "SV02",
     "file": "sv_02_3rd_ring_under_guomao_south.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD核心",
+    "district": "朝阳区",
+    "title_zh": "东三环中路辅路国贸桥下南望",
+    "road_location": "东三环中路辅路国贸桥南口",
+    "approx_enu_km": [
+      -0.04,
+      -0.06
+    ],
+    "panoid": "baidu_guomao_core_02",
+    "capture_date": "2023",
+    "heading_deg": 180.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "高架连续箱梁",
+      "东三环指路蓝牌",
+      "北京双色公交",
+      "综合执法岗亭"
+    ],
     "description_zh": "东三环中路辅路国贸桥下南望（高架箱梁·东三环指路蓝牌·蓝白/红黑公交·国贸桥综合执法站岗亭）",
-    "bytes": 738114
+    "width": 1024,
+    "height": 906,
+    "bytes": 738114,
+    "sha256": "1fc0f6e8807b770a11a99dbdcedaac4e45212a20971f0af5ac3204a045656ce6"
   },
   {
+    "id": "SV03",
     "file": "sv_03_guomao_bridge_intersection_pier.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD核心",
+    "district": "朝阳区",
+    "title_zh": "国贸桥十字路口桥底梁格与排水管",
+    "road_location": "国贸桥中心十字路口",
+    "approx_enu_km": [
+      0.02,
+      -0.01
+    ],
+    "panoid": "baidu_guomao_core_03",
+    "capture_date": "2023",
+    "heading_deg": 115.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "桥底纵横梁格",
+      "贴墩白色PVC落水管",
+      "京式白护栏",
+      "主辅路车流"
+    ],
     "description_zh": "国贸桥十字路口核心（桥底纵横梁格·贴墩白色PVC排水落水管·京式白护栏·黑色清漆轿车与SUV车流）",
-    "bytes": 911211
+    "width": 1024,
+    "height": 906,
+    "bytes": 911211,
+    "sha256": "6e17ac96561ed77670c2a98848fd7e0217c0af0412fd2de050cbb06152d6cb90"
   },
   {
+    "id": "SV04",
     "file": "sv_04_jianguo_ave_yintai_dabeiyao_bus.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD核心",
+    "district": "朝阳区",
+    "title_zh": "建国门外大街银泰中心与大北窑西公交站",
+    "road_location": "建国门外大街南辅路银泰中心北侧",
+    "approx_enu_km": [
+      -0.24,
+      -0.05
+    ],
+    "panoid": "baidu_guomao_core_04",
+    "capture_date": "2023",
+    "heading_deg": 245.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "银泰石材裙房",
+      "银色百叶店面",
+      "长廊公交候车亭",
+      "深棕单车围栏",
+      "国槐行道树"
+    ],
     "description_zh": "建国门外大街辅路银泰中心北侧与大北窑西公交站（石材裙房·银色百叶店面·长廊候车亭·深棕单车围栏·国槐冬枝）",
-    "bytes": 748159
+    "width": 1024,
+    "height": 906,
+    "bytes": 748159,
+    "sha256": "0bd3392e8e8605f49ffc9c3b8ca17ebd7db37557e9cdf3fb864c57fa68137925"
   },
   {
+    "id": "SV05",
     "file": "sv_05_guomao_subway_e1_cwtc_plaza.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD核心",
+    "district": "朝阳区",
+    "title_zh": "国贸地铁站E1口与国贸商城东广场",
+    "road_location": "东三环中路西辅路国贸商城前广场",
+    "approx_enu_km": [
+      -0.08,
+      0.16
+    ],
+    "panoid": "baidu_guomao_core_05",
+    "capture_date": "2023",
+    "heading_deg": 35.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "深蓝地铁出入口立柱",
+      "菱形钢网玻璃亭",
+      "金色菱格灯柱",
+      "中国尊与央视天际线"
+    ],
     "description_zh": "东三环辅路国贸地铁站E1口与国贸商城东广场（圆弧顶深蓝地铁立柱·菱形钢网玻璃亭·4根金色菱格灯柱·黄黑方格斑马线·央视与中国尊背景）",
-    "bytes": 827974
+    "width": 1024,
+    "height": 906,
+    "bytes": 827974,
+    "sha256": "fa8756cec4a3b4a6644dea919a23bb39675eb40a52ffe7f0afe914a75d9c798f"
   },
   {
+    "id": "SV06",
     "file": "sv_06_cwtc_tower_b_dropoff_canopy.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD核心",
+    "district": "朝阳区",
+    "title_zh": "国贸大厦B座首层大雨棚落客区",
+    "road_location": "国贸三期B座东侧内部落客环岛",
+    "approx_enu_km": [
+      -0.15,
+      0.34
+    ],
+    "panoid": "baidu_guomao_core_06",
+    "capture_date": "2023",
+    "heading_deg": 88.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "工字钢深挑玻璃雨棚",
+      "花岗岩矮墙玻璃栏板",
+      "造型油松与修剪绿篱"
+    ],
     "description_zh": "国贸大厦B座首层落客区（深挑出工字钢分格玻璃大雨棚·花岗岩矮墙配浅绿玻璃栏板·修剪绿篱与松树·东望央视）",
-    "bytes": 855142
+    "width": 1024,
+    "height": 906,
+    "bytes": 855142,
+    "sha256": "7f24a48e0a6a2af363a1468bad691d62104a0a31f8b96c108e893d3777c6f5e7"
   },
   {
+    "id": "SV07",
     "file": "sv_07_guanghua_rd_cctv_podium_guardrail.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD核心",
+    "district": "朝阳区",
+    "title_zh": "光华路仰视央视总部斜交钢网裙房",
+    "road_location": "光华路中段东三环东侧",
+    "approx_enu_km": [
+      0.35,
+      0.42
+    ],
+    "panoid": "baidu_guomao_core_07",
+    "capture_date": "2023",
+    "heading_deg": 20.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "央视斜交网格幕墙",
+      "橙黄路缘双排京式白护栏",
+      "北京金蓝出租车",
+      "白蜡行道树池"
+    ],
     "description_zh": "光华路南侧直视央视总部斜腿裙房（橙黄路缘台双排京式白色护栏·北京金蓝双色出租车·黄黑警示树池与高大白蜡/杨树）",
-    "bytes": 777902
+    "width": 1024,
+    "height": 906,
+    "bytes": 777902,
+    "sha256": "53d631a43c964280ca92d9a8493413e1b0eb0bb37fc08ab07c947852529d630d"
   },
   {
+    "id": "SV08",
     "file": "sv_08_jianwai_soho_commercial_street.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD核心",
+    "district": "朝阳区",
+    "title_zh": "建外SOHO东区首层纯白商业步行街",
+    "road_location": "建外SOHO东区内部步行街",
+    "approx_enu_km": [
+      -0.32,
+      -0.35
+    ],
+    "panoid": "baidu_guomao_core_08",
+    "capture_date": "2023",
+    "heading_deg": 195.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "纯白方框柱廊",
+      "通高玻璃商业橱窗",
+      "拼色步道砖与线性排水沟",
+      "浓密国槐树冠"
+    ],
     "description_zh": "建外SOHO东区首层人行商业街（纯白方框柱廊6 SOHO Villa·通高深色橱窗·拼色步道砖与玄武岩收边·铸铁线性排水沟·石材长凳与浓密国槐树冠）",
-    "bytes": 970637
+    "width": 1024,
+    "height": 906,
+    "bytes": 970637,
+    "sha256": "e48afe01b483e50fee02e4774ee69419ade5f46ea340e33145cdc517099f2054"
   },
   {
+    "id": "SV09",
     "file": "sv_09_the_place_skyscreen_plaza.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD扩展区",
+    "district": "朝阳区",
+    "title_zh": "世贸天阶中央广场与250m巨型凌空天幕",
+    "road_location": "光华路世贸天阶商业廊内广场",
+    "approx_enu_km": [
+      -1.22,
+      0.56
+    ],
+    "panoid": "baidu_cbd_ext_09",
+    "capture_date": "2023",
+    "heading_deg": 270.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "250m凌空LED天幕",
+      "双排钢构立柱",
+      "暖米黄古典拱窗裙房",
+      "X撑玻璃连廊"
+    ],
     "description_zh": "西北扩区·世贸天阶中央广场与250m巨型凌空LED天幕（双排圆柱钢构立柱·暖米黄古典拱窗石材商业裙房·X撑玻璃连廊·红灰三色花岗岩铺装·外摆大台阶）",
-    "bytes": 883909
+    "width": 760,
+    "height": 938,
+    "bytes": 883909,
+    "sha256": "33e4f67413a74de7ca8db8df785192aa12f5b1cd7857bc0e5c2eb0abf8624b8f"
   },
   {
+    "id": "SV10",
     "file": "sv_10_jintong_west_the_place_parkview.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD扩展区",
+    "district": "朝阳区",
+    "title_zh": "金桐西路世贸天阶与芳草地彩铺慢行街",
+    "road_location": "金桐西路×光华路口",
+    "approx_enu_km": [
+      -1.12,
+      0.62
+    ],
+    "panoid": "baidu_cbd_ext_10",
+    "capture_date": "2023",
+    "heading_deg": 0.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "金色中央隔离护栏",
+      "暗红彩铺非机动车道",
+      "修剪冬青绿篱带",
+      "古典石材商业裙房"
+    ],
     "description_zh": "西北扩区·金桐西路世贸天阶与侨福芳草地街景（古典石材拱窗裙房·金色中央护栏·暗红彩铺自行车道·修剪冬青绿篱带·浓密行道树冠）",
-    "bytes": 1097686
+    "width": 1010,
+    "height": 938,
+    "bytes": 1097686,
+    "sha256": "75eca36fb7f76bd7ff5c0dd949a4c58083210ecba5d8fce022ea15fc91d99f03"
   },
   {
+    "id": "SV11",
     "file": "sv_11_wanda_plaza_cbd_forecourt.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD扩展区",
+    "district": "朝阳区",
+    "title_zh": "北京CBD万达广场南前场与巨幅灯箱",
+    "road_location": "建国路北辅路CBD万达广场前",
+    "approx_enu_km": [
+      0.86,
+      0.08
+    ],
+    "panoid": "baidu_cbd_ext_11",
+    "capture_date": "2023",
+    "heading_deg": 15.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "米黄石材竖向壁柱",
+      "红色万达发光大字",
+      "转角巨幅彩色广告灯箱",
+      "球形修剪灌木坛"
+    ],
     "description_zh": "东扩区·北京CBD万达广场南广场与新世界百货（竖向米黄石材壁柱+深色幕墙·红色万达广场发光大字·转角蓝天彩色巨幅广告灯箱·球形修剪灌木花坛）",
-    "bytes": 910168
+    "width": 760,
+    "height": 938,
+    "bytes": 910168,
+    "sha256": "df86565e997837bf5e058b7d28c2b332315d576e056251a127a9d15acd6c9db9"
   },
   {
+    "id": "SV12",
     "file": "sv_12_jianguo_rd_east_wanda_corridor.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD扩展区",
+    "district": "朝阳区",
+    "title_zh": "建国路辅路大望桥西国槐林荫走廊",
+    "road_location": "建国路辅路郎家园至大望桥西",
+    "approx_enu_km": [
+      1.05,
+      -0.02
+    ],
+    "panoid": "baidu_cbd_ext_12",
+    "capture_date": "2023",
+    "heading_deg": 90.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "发光广告公交站亭",
+      "铁艺绿篱主辅隔离带",
+      "跨街人行天桥",
+      "合抱国槐林荫道"
+    ],
     "description_zh": "东扩区·建国路辅路大望桥西走廊（公交站彩色广告灯箱亭·铁艺绿篱主辅隔离带·过街天桥·浓密国槐林荫道）",
-    "bytes": 1217293
+    "width": 760,
+    "height": 938,
+    "bytes": 1217293,
+    "sha256": "1418425d8a7a37cbad95408d809279e9c7aabbbb833a365157eb414c066117ab"
   },
   {
+    "id": "SV13",
     "file": "sv_13_hujialou_jingguang_center_subway.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD扩展区",
+    "district": "朝阳区",
+    "title_zh": "东三环呼家楼桥与209m扇形京广中心",
+    "road_location": "东三环北路呼家楼桥西北角",
+    "approx_enu_km": [
+      0.06,
+      1.32
+    ],
+    "panoid": "baidu_cbd_ext_13",
+    "capture_date": "2023",
+    "heading_deg": 210.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "扇形弧面蓝玻京广中心",
+      "呼家楼跨线桥匝道",
+      "地铁6号线出入口玻璃亭",
+      "居民楼空调外机"
+    ],
     "description_zh": "北扩区·东三环呼家楼桥与京广中心/地铁6号线D口（209m扇形弧面蓝玻京广中心与石材裙房·呼家楼高架匝道·呼家楼地铁亭与老式居民楼空调外机）",
-    "bytes": 1059055
+    "width": 1010,
+    "height": 938,
+    "bytes": 1059055,
+    "sha256": "b9cf4456f2836f0f1cbc33889247b9396ca3ebcfa1931c98446aa679decc14a9"
   },
   {
+    "id": "SV14",
     "file": "sv_14_wfc_crystal_lobby_canopy.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD扩展区",
+    "district": "朝阳区",
+    "title_zh": "环球金融中心WFC双水晶塔与三角雨棚",
+    "road_location": "东三环中路辅路渣打大厦/WFC前",
+    "approx_enu_km": [
+      -0.14,
+      1.05
+    ],
+    "panoid": "baidu_cbd_ext_14",
+    "capture_date": "2023",
+    "heading_deg": 280.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "超白斜切水晶幕墙",
+      "白色斜交钢构三角门厅",
+      "竖向发光海报灯箱阵列",
+      "涂白悬铃木"
+    ],
     "description_zh": "北扩区·环球金融中心WFC双水晶塔与钻石斜挑玻璃雨棚（超白斜切水晶幕墙·白色斜交钢构挑出三角玻璃门厅·6座竖向发光海报灯箱·涂白法桐与修剪绿篱）",
-    "bytes": 1305924
+    "width": 1010,
+    "height": 938,
+    "bytes": 1305924,
+    "sha256": "cd98f47e04df87cdab3c63e2ea4ab7a5a41e08b74c583908b22f63476711f11c"
   },
   {
+    "id": "SV15",
     "file": "sv_15_tonghui_river_qingfeng_park_willows.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD扩展区",
+    "district": "朝阳区",
+    "title_zh": "通惠河庆丰公园雕花石栏与垂柳滨水带",
+    "road_location": "通惠河南岸庆丰公园滨水步道",
+    "approx_enu_km": [
+      -0.35,
+      -0.78
+    ],
+    "panoid": "baidu_cbd_ext_15",
+    "capture_date": "2023",
+    "heading_deg": 25.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "汉白玉雕花驳岸石栏",
+      "拱形景观人行桥",
+      "临水垂柳冠层",
+      "远景国贸天际线倒影"
+    ],
     "description_zh": "南扩区·通惠河庆丰公园滨水步道（碧绿河道·雕花石栏杆驳岸·拱形人行景观桥·南岸翠绿垂柳依依·球形黄杨与修剪绿篱·远眺国贸CBD天际线）",
-    "bytes": 694132
+    "width": 760,
+    "height": 938,
+    "bytes": 694132,
+    "sha256": "31b84ff6bff081a114981b7fb3570c37233de865e04c5da842aa36179fbd79e9"
   },
   {
+    "id": "SV16",
     "file": "sv_16_tonghui_north_expressway.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·国贸CBD扩展区",
+    "district": "朝阳区",
+    "title_zh": "通惠河北路快速路与蓝色指路龙门架",
+    "road_location": "通惠河北路快速路主路",
+    "approx_enu_km": [
+      -0.42,
+      -0.68
+    ],
+    "panoid": "baidu_cbd_ext_16",
+    "capture_date": "2023",
+    "heading_deg": 95.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "混凝土防撞墩绿植中分带",
+      "红白辅路隔离栏",
+      "大型蓝底指路龙门架",
+      "双挑弯臂路灯"
+    ],
     "description_zh": "南扩区·通惠河北路快速路与滨河绿带（中央混凝土防撞墩灌木带·红白辅路护栏·大型蓝色指路龙门架·弯臂路灯与远景跨河立交）",
-    "bytes": 546651
+    "width": 760,
+    "height": 938,
+    "bytes": 546651,
+    "sha256": "86852c1765d948192d396d829e26d6a5f3b34434a33e8c137db95f224519dc51"
   },
   {
+    "id": "SV17",
     "file": "sv_17_sanlitun_taikooli_south_village.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·三里屯商圈",
+    "district": "朝阳区",
+    "title_zh": "三里屯太古里南区入口广场与潮流旗舰店",
+    "road_location": "三里屯路×工体北路太古里南区南口",
+    "approx_enu_km": [
+      -0.22,
+      2.55
+    ],
+    "panoid": "baidu_cbd_outer_17",
+    "capture_date": "2023",
+    "heading_deg": 350.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "黑白菱格悬挑旗舰店",
+      "橙灰拼盒开放式街区",
+      "裸眼3D转角巨幕",
+      "商业步行广场铺装"
+    ],
     "description_zh": "北翼外扩·三里屯太古里南区入口广场（S11 H&M 白格幕墙·S10 adidas 黑白菱格悬挑旗舰店·Apple 三里屯与橙灰彩色拼盒商业街）",
-    "bytes": 780782
+    "width": 1024,
+    "height": 640,
+    "bytes": 780782,
+    "sha256": "0c56601132331ffd1d95882196cf0acdc6ffba0efe79e60b1d21ee8bb6dc67c9"
   },
   {
+    "id": "SV18",
     "file": "sv_18_sanlitun_soho_gongti_north_rd.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·三里屯商圈",
+    "district": "朝阳区",
+    "title_zh": "工人体育场北路与三里屯SOHO曲线塔楼群",
+    "road_location": "工人体育场北路三里屯SOHO北广场",
+    "approx_enu_km": [
+      -0.3,
+      2.42
+    ],
+    "panoid": "baidu_cbd_outer_18",
+    "capture_date": "2023",
+    "heading_deg": 195.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "5栋流线横向白带曲线塔楼",
+      "下沉商业广场裙房",
+      "黑色导视精神堡垒"
+    ],
     "description_zh": "北翼外扩·工人体育场北路与三里屯 SOHO（隈研吾 5 栋流线白带曲线塔楼群·下沉广场商业裙房·通盈中心与黑色《三里屯 SOHO》立牌）",
-    "bytes": 796039
+    "width": 1024,
+    "height": 640,
+    "bytes": 796039,
+    "sha256": "5fca8212f16e9787dad6d180c41f86a4c797787074972c1f444a683f2fdff762"
   },
   {
+    "id": "SV19",
     "file": "sv_19_parkview_green_dongdaqiao_pyramid.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "二三环·芳草地商圈",
+    "district": "朝阳区",
+    "title_zh": "东大桥路侨福芳草地斜切玻璃金字塔",
+    "road_location": "东大桥路侨福芳草地西侧",
+    "approx_enu_km": [
+      -1.42,
+      0.92
+    ],
+    "panoid": "baidu_cbd_outer_19",
+    "capture_date": "2023",
+    "heading_deg": 80.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "88m斜交钢网ETFE玻璃金字塔罩",
+      "罩内四子塔与空中吊桥",
+      "东大桥路林荫辅路"
+    ],
     "description_zh": "西翼外扩·东大桥路侨福芳草地（88m 斜切白色斜交钢网玻璃金字塔环保罩·内置四子塔与空中吊桥·东大桥路行道树走廊）",
-    "bytes": 937327
+    "width": 1024,
+    "height": 640,
+    "bytes": 937327,
+    "sha256": "43f01ba750c98ca4b84ef325db274f2c3c8055406371adf3a40bb91dece239ba"
   },
   {
+    "id": "SV20",
     "file": "sv_20_chaoyangmen_galaxy_soho_domes.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring2",
+    "ring_zone": "二环·朝阳门枢纽",
+    "district": "东城区",
+    "title_zh": "东二环朝阳门桥银河SOHO四穹顶与连廊峡谷",
+    "road_location": "东二环朝阳门桥西南角",
+    "approx_enu_km": [
+      -2.52,
+      1.38
+    ],
+    "panoid": "baidu_ring2_20",
+    "capture_date": "2023",
+    "heading_deg": 230.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "4座白色参数化铝板蛋形穹顶",
+      "三层流线空中连廊",
+      "首层内嵌商业亮窗"
+    ],
     "description_zh": "西翼外扩·东二环朝阳门桥银河 SOHO（扎哈 4 座流线白色铝板参数化蛋形穹顶·三层流线空中连廊峡谷·首层内嵌亮灯便利店与咖啡厅）",
-    "bytes": 837613
+    "width": 1024,
+    "height": 640,
+    "bytes": 837613,
+    "sha256": "7f89ef0de7632ddc2278660c2f2a75d717c326e4e66239f7788cecdd5b787ca1"
   },
   {
+    "id": "SV21",
     "file": "sv_21_dawanglu_beijing_skp_bronze_facade.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三四环·华贸大望路商圈",
+    "district": "朝阳区",
+    "title_zh": "西大望路北京SKP玫瑰古铜竖肋奢华立面",
+    "road_location": "建国路×西大望路大望桥东南",
+    "approx_enu_km": [
+      1.85,
+      -0.06
+    ],
+    "panoid": "baidu_cbd_outer_21",
+    "capture_date": "2023",
+    "heading_deg": 145.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "玫瑰古铜穿孔铝板与竖肋",
+      "重奢折角玻璃橱窗",
+      "红色SKP屋顶发光字",
+      "古铜中分护栏"
+    ],
     "description_zh": "东翼外扩·西大望路北京 SKP（玫瑰古铜穿孔铝板与竖向金属百叶肋奢华立面·折角重奢玻璃橱窗·红色 SKP 屋顶大字与古铜中分护栏）",
-    "bytes": 769962
+    "width": 1024,
+    "height": 640,
+    "bytes": 769962,
+    "sha256": "0f7dc4121bc4a358641a13c14f69b4312a5c2e0825f7f41aca6e2517327cbe68"
   },
   {
+    "id": "SV22",
     "file": "sv_22_huamao_center_stepped_towers.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三四环·华贸大望路商圈",
+    "district": "朝阳区",
+    "title_zh": "建国路华贸中心三塔退台皇冠写字楼群",
+    "road_location": "建国路大望桥东北角华贸中心",
+    "approx_enu_km": [
+      1.92,
+      0.14
+    ],
+    "panoid": "baidu_cbd_outer_22",
+    "capture_date": "2023",
+    "heading_deg": 55.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "三栋退台斜切皇冠超高层",
+      "石材与玻璃酒店裙房",
+      "跨街二层玻璃连廊"
+    ],
     "description_zh": "东翼外扩·建国路大望桥华贸中心（1/2/3 号退台斜切皇冠超高层写字楼群·JW 万豪/丽思卡尔顿裙房与跨街连廊）",
-    "bytes": 509551
+    "width": 1024,
+    "height": 640,
+    "bytes": 509551,
+    "sha256": "26de35175d9b98cf4c424f1519a94981382477ecf2e01d9608d087ecaa04f74e"
   },
   {
+    "id": "SV23",
     "file": "sv_23_jianguomen_citic_chocolate_changan_lamps.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring2",
+    "ring_zone": "二环·建国门长安街",
+    "district": "朝阳区",
+    "title_zh": "建国门外大街国际大厦与长安街玉兰华灯",
+    "road_location": "建国门外大街建国门桥东",
+    "approx_enu_km": [
+      -1.85,
+      -0.05
+    ],
+    "panoid": "baidu_ring2_23",
+    "capture_date": "2023",
+    "heading_deg": 120.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "深棕八角华夫格巧克力大厦",
+      "长安街九球金色玉兰华灯",
+      "双向十车道迎宾断面"
+    ],
     "description_zh": "西翼长安街·建国门外大街国际大厦（深棕八角切角华夫格“巧克力大厦”·长安街九球金色玉兰华灯阵列与宽阔十车道）",
-    "bytes": 734817
+    "width": 1024,
+    "height": 640,
+    "bytes": 734817,
+    "sha256": "bf15acd662c8bd8241d5c8d8e40149621caf8c70e297520bc355fa268aa29b5b"
   },
   {
+    "id": "SV24",
     "file": "sv_24_shuangjing_bridge_fuli_plaza.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "三环·双井商圈",
+    "district": "朝阳区",
+    "title_zh": "东三环双井桥跨线立交与富力广场双子座",
+    "road_location": "东三环南路双井桥南口",
+    "approx_enu_km": [
+      0.04,
+      -1.78
+    ],
+    "panoid": "baidu_cbd_outer_24",
+    "capture_date": "2023",
+    "heading_deg": 355.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "双井跨线高架桥",
+      "富力广场弧角商业综合体",
+      "乐成中心SPACE3",
+      "北望中国尊轴线"
+    ],
     "description_zh": "南翼外扩·东三环双井桥与北京富力广场（双井跨线立交·富力广场 Viva 弧角商业综合体与富力双子座·东侧乐成中心 SPACE3 北望 528m 中国尊）",
-    "bytes": 783487
+    "width": 1024,
+    "height": 640,
+    "bytes": 783487,
+    "sha256": "35c696e3507d65896ac6f93980deb09b188525355693750141953f45beecea02"
   },
   {
+    "id": "SV25",
     "file": "sv_25_changan_tiananmen_forbidden_city.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring2",
+    "ring_zone": "二环·皇城长安街中轴",
+    "district": "东城区",
+    "title_zh": "长安街天安门城楼、金水桥华表与金色护栏",
+    "road_location": "东长安街×天安门前",
+    "approx_enu_km": [
+      -5.08,
+      -0.34
+    ],
+    "panoid": "baidu_ring2_25",
+    "capture_date": "2023",
+    "heading_deg": 45.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "朱红城台重檐黄琉璃歇山顶",
+      "汉白玉金水桥与蟠龙华表",
+      "长安街金色莲花护栏",
+      "九球玉兰华灯"
+    ],
     "description_zh": "二环皇城中轴·长安街天安门城楼（朱红宫墙·重檐黄琉璃瓦歇山顶·汉白玉金水桥与华表·长安街金色护栏与九球玉兰华灯·远眺中国尊）",
-    "bytes": 627698
+    "width": 1024,
+    "height": 618,
+    "bytes": 627698,
+    "sha256": "adb4a69d88e43794d69f142e97264d8dd0be65753dc66dba6e738edc34ede4a2"
   },
   {
+    "id": "SV26",
     "file": "sv_26_ncpa_titanium_dome_changan.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring2",
+    "ring_zone": "二环·皇城长安街中轴",
+    "district": "西城区",
+    "title_zh": "西长安街国家大剧院拉丝钛金属巨蛋与水池",
+    "road_location": "西长安街人民大会堂西侧",
+    "approx_enu_km": [
+      -5.76,
+      -0.44
+    ],
+    "panoid": "baidu_ring2_26",
+    "capture_date": "2023",
+    "heading_deg": 195.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "212m半椭球钛金属壳体",
+      "双曲渐开玻璃帷幕",
+      "内透中国红歌剧院",
+      "花岗岩环绕水池"
+    ],
     "description_zh": "二环西长安街·国家大剧院（半椭球拉丝钛金属壳体·中央双曲玻璃幕墙内透中国红歌剧院·浅灰花岗岩水池岸与人民大会堂）",
-    "bytes": 619530
+    "width": 1024,
+    "height": 618,
+    "bytes": 619530,
+    "sha256": "08e1915854148fc5be63ecd8415b57816178d9d624138e961825b9d75926c284"
   },
   {
+    "id": "SV27",
     "file": "sv_27_qianmen_zhengyangmen_central_axis.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring2",
+    "ring_zone": "二环·南中轴前门",
+    "district": "东城区",
+    "title_zh": "前门正阳门城楼与四层白框箭窗箭楼",
+    "road_location": "前门东大街×正阳门箭楼广场",
+    "approx_enu_km": [
+      -5.09,
+      -1.28
+    ],
+    "panoid": "baidu_ring2_27",
+    "capture_date": "2023",
+    "heading_deg": 330.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "收分青砖城台",
+      "四层52孔白框箭窗",
+      "灰筒瓦绿琉璃剪边歇山顶",
+      "中轴古典宫灯"
+    ],
     "description_zh": "二环南中轴·前门正阳门城楼与箭楼（收分灰砖城台·箭楼四层白框箭窗·灰筒瓦绿琉璃剪边重檐歇山顶·中轴宫灯与北京出租车）",
-    "bytes": 526295
+    "width": 1024,
+    "height": 618,
+    "bytes": 526295,
+    "sha256": "9b61b57e1eafca59515e5280236b19b0e42f834af58cd821b267af1805918a04"
   },
   {
+    "id": "SV28",
     "file": "sv_28_west_3rd_ring_cctv_tower.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring3",
+    "ring_zone": "西三环·公主坟航天桥",
+    "district": "海淀区",
+    "title_zh": "西三环中路仰望405m中央广播电视塔",
+    "road_location": "西三环中路玉渊潭西侧",
+    "approx_enu_km": [
+      -12.78,
+      0.85
+    ],
+    "panoid": "baidu_ring3_28",
+    "capture_date": "2023",
+    "heading_deg": 285.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "405m双曲混凝土塔身",
+      "蓝银金色宫灯观景楼",
+      "红白钢构发射桅杆",
+      "西三环快速路断面"
+    ],
     "description_zh": "西三环闭合节点·西三环中路仰望 405m 中央广播电视塔（双曲混凝土塔身·蓝银金色宫灯观景楼·红白发射桅杆·西三环主路护栏车流）",
-    "bytes": 502827
+    "width": 1024,
+    "height": 618,
+    "bytes": 502827,
+    "sha256": "723079ac938cfb284ad37c74939371d186ec8203ff4d92c90d310ee8c253c202"
   },
   {
+    "id": "SV29",
     "file": "sv_29_olympic_park_birds_nest_water_cube.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring4",
+    "ring_zone": "北四环·奥林匹克中心区",
+    "district": "朝阳区",
+    "title_zh": "北四环国家体育场“鸟巢”编织钢桁架与庆典广场",
+    "road_location": "北辰东路国家体育场东广场",
+    "approx_enu_km": [
+      -5.12,
+      9.15
+    ],
+    "panoid": "baidu_ring4_29",
+    "capture_date": "2023",
+    "heading_deg": 265.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "马鞍形三维编织箱型钢桁架",
+      "内透中国红混凝土看台碗",
+      "花岗岩庆典广场与绿茵带"
+    ],
     "description_zh": "北四环奥林匹克公园·国家体育场“鸟巢”（马鞍形银灰三维编织箱型钢桁架·内透中国红看台碗·白护栏绿茵草坪与花岗岩广场）",
-    "bytes": 753281
+    "width": 1024,
+    "height": 618,
+    "bytes": 753281,
+    "sha256": "36320e69f9d7a2e455f90e503ffd197cb637ff89c4c09d3745b78b0f3e7d6640"
   },
   {
+    "id": "SV30",
     "file": "sv_30_wangjing_soho_pebble_towers.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring4",
+    "ring_zone": "东北四五环·望京CBD",
+    "district": "朝阳区",
+    "title_zh": "望京阜通东大街望京SOHO三座鹅卵石流线塔楼",
+    "road_location": "阜通东大街×望京街路口",
+    "approx_enu_km": [
+      2.05,
+      9.58
+    ],
+    "panoid": "baidu_ring4_30",
+    "capture_date": "2023",
+    "heading_deg": 315.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "200m非对称流线白铝带山峰塔",
+      "曲线玻璃商业裙房",
+      "黄黑警示阻车桩与街角斑马线"
+    ],
     "description_zh": "东北四环望京·阜通东大街望京 SOHO（扎哈三座非对称流线白色铝带鹅卵石山峰塔楼·曲线商业裙房·黄色护柱与街角斑马线）",
-    "bytes": 596385
+    "width": 1024,
+    "height": 618,
+    "bytes": 596385,
+    "sha256": "a0fceb74cb24fa6c36b813fe7a88892abc8aa6719f495b9ec92882f89618822c"
   },
   {
+    "id": "SV31",
     "file": "sv_31_shougang_blast_furnace_no3.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring5",
+    "ring_zone": "西五环·石景山首钢园",
+    "district": "石景山区",
+    "title_zh": "西五环首钢园三号高炉、热风炉与秀池展馆",
+    "road_location": "首钢园秀池北路三号高炉西侧",
+    "approx_enu_km": [
+      -24.95,
+      0.22
+    ],
+    "panoid": "baidu_ring5_31",
+    "capture_date": "2023",
+    "heading_deg": 95.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "102m深褐锈铁三号高炉",
+      "三座并列热风炉与煤气环管",
+      "天蓝斜拉上料钢桁架",
+      "秀池折面混凝土岸墙"
+    ],
     "description_zh": "西五环石景山首钢园·三号高炉与秀池北路（深褐钢铁高炉与三座热风炉·粗壮煤气环管·浅天蓝高空钢桁架廊桥·秀池深灰折面混凝土水下展馆）",
-    "bytes": 735816
+    "width": 1024,
+    "height": 618,
+    "bytes": 735816,
+    "sha256": "5a66e183f490f8d379ae1e4b4df1347b889e37087f604f64193d1d9bba1083b2"
   },
   {
+    "id": "SV32",
     "file": "sv_32_shougang_big_air_cooling_towers.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring5",
+    "ring_zone": "西五环·石景山首钢园",
+    "district": "石景山区",
+    "title_zh": "首钢滑雪大跳台“雪飞天”与群明湖广场",
+    "road_location": "首钢园群明湖西街大跳台终点区",
+    "approx_enu_km": [
+      -25.1,
+      -0.58
+    ],
+    "panoid": "baidu_ring5_32",
+    "capture_date": "2023",
+    "heading_deg": 325.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "Y形分叉混凝土支撑巨柱",
+      "外露空间钢桁架底腹",
+      "绿橙渐变飞天飘带护板",
+      "蓝红终点看台"
+    ],
     "description_zh": "西五环首钢滑雪大跳台“雪飞天”（浅灰Y形分叉混凝土立柱·外露空间钢桁架底腹·翠绿渐变暖橙飞天飘带护板·蓝红看台与群明湖广场）",
-    "bytes": 489052
+    "width": 1024,
+    "height": 618,
+    "bytes": 489052,
+    "sha256": "03dd570c59820d8f3f332e2069f367411936c3f84aab455a876a5ce53d91c0c5"
   },
   {
+    "id": "SV32B",
     "file": "sv_32b_shougang_cooling_towers_closeup.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring5",
+    "ring_zone": "西五环·石景山首钢园",
+    "district": "石景山区",
+    "title_zh": "首钢园四座70m双曲混凝土冷却塔与香格里拉幕墙",
+    "road_location": "首钢园制氧创新中心/冷却塔群旁",
+    "approx_enu_km": [
+      -25.22,
+      -0.45
+    ],
+    "panoid": "baidu_ring5_32b",
+    "capture_date": "2023",
+    "heading_deg": 240.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "70m双曲抛物面混凝土冷却塔",
+      "底部斜交人字通风柱",
+      "工业架空管廊",
+      "深蓝玻璃酒店改造立面"
+    ],
     "description_zh": "西五环首钢四座70m双曲抛物面混凝土巨型冷却塔、工业钢构管廊与首钢园香格里拉深蓝玻璃幕墙近景参考",
-    "bytes": 691942
+    "width": 1024,
+    "height": 618,
+    "bytes": 691942,
+    "sha256": "dc2548815ef049ee1db47e0b2cb5fe490efb736f468fe5728eca45c5407e54ea"
   },
   {
+    "id": "SV33",
     "file": "sv_33_summer_palace_kunming_foxiangge.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring5",
+    "ring_zone": "西北五环·颐和园三山五园",
+    "district": "海淀区",
+    "title_zh": "西北五环颐和园昆明湖东堤远眺万寿山佛香阁",
+    "road_location": "颐和园昆明湖东堤知春亭南侧",
+    "approx_enu_km": [
+      -15.85,
+      9.55
+    ],
+    "panoid": "baidu_ring5_33",
+    "capture_date": "2023",
+    "heading_deg": 310.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "八角三层四重檐金黄琉璃佛香阁",
+      "花岗岩高台排云殿群",
+      "刷白垂柳湖岸花岗岩步道",
+      "远景西山层峦"
+    ],
     "description_zh": "西北五环颐和园·昆明湖东堤远眺万寿山佛香阁与西山山脉（花岗岩湖岸黄线步道·刷白垂柳与墨绿长椅·万寿山八角三层金黄琉璃佛香阁·西山层峦背景）",
-    "bytes": 960352
+    "width": 1024,
+    "height": 618,
+    "bytes": 960352,
+    "sha256": "af4a8a1a7d007e0bfc64af924ee9048538bc57439c7f06e09f3cc82417dba8a1"
   },
   {
+    "id": "SV34",
     "file": "sv_34_798_art_zone_bauhaus.png",
-    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "ring_code": "ring5",
+    "ring_zone": "东北五环·798艺术区",
+    "district": "朝阳区",
+    "title_zh": "东北五环798艺术区包豪斯五跨锯齿弧顶红砖厂房",
+    "road_location": "酒仙桥路798艺术区798西街",
+    "approx_enu_km": [
+      3.35,
+      8.2
+    ],
+    "panoid": "baidu_ring5_34",
+    "capture_date": "2023",
+    "heading_deg": 85.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "五跨包豪斯抛物线锯齿弧顶",
+      "北向采光斜天窗与圆通风窗",
+      "清水红砖山墙与黑框钢窗",
+      "红伞外摆与当代雕塑"
+    ],
     "description_zh": "东北五环大山子798艺术区·包豪斯锯齿形弧顶红砖厂房（五跨非对称抛物线弧顶红砖山墙·北向斜天窗·山墙圆窗·黑框工业钢窗·红伞咖啡外摆与橙红雕塑）",
-    "bytes": 696122
+    "width": 1024,
+    "height": 618,
+    "bytes": 696122,
+    "sha256": "904906b811ed435a6778f07467261eeafa6e0b8c3207f3a57951a61065b4a97d"
+  },
+  {
+    "id": "SV35",
+    "file": "sv_35_tongzhou_3icons.png",
+    "ring_code": "ring6",
+    "ring_zone": "东六环·北京城市副中心",
+    "district": "通州区",
+    "title_zh": "副中心北京城市图书馆“森林书苑”银杏伞柱广场",
+    "road_location": "通州绿心森林公园北侧上码头路/汇林路",
+    "approx_enu_km": [
+      21.62,
+      -3.32
+    ],
+    "panoid": "2500720012240101172453301OI",
+    "capture_date": "2024-01",
+    "heading_deg": 168.75,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "16m超高通透玻璃幕墙",
+      "白色银杏树状分叉伞柱阵列",
+      "流线金属飞檐暖光吊顶",
+      "叠书纹理铜棕侧翼"
+    ],
+    "description_zh": "东六环北京城市副中心三大文化建筑·北京城市图书馆“森林书苑”前广场（白色银杏伞柱阵列·16m通透幕墙与流线暖光挑檐·远眺北京艺术中心“运河粮仓”）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 562839,
+    "sha256": "17ce0a13cab9dd6d1ff40444caf90997b8c98c7ab5f846ab313a6d3b307e6ef3"
+  },
+  {
+    "id": "SV36",
+    "file": "sv_36_tongzhou_canal_cbd.png",
+    "ring_code": "ring6",
+    "ring_zone": "东六环·北京城市副中心",
+    "district": "通州区",
+    "title_zh": "通州东关大桥跨北运河远眺运河商务区超高层群",
+    "road_location": "通州通胡大街东关大桥主桥面",
+    "approx_enu_km": [
+      18.45,
+      0.42
+    ],
+    "panoid": "0900220012230106154548865AD",
+    "capture_date": "2023-01",
+    "heading_deg": 318.49,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "北运河六车道跨河景观桥",
+      "阶梯白条纹中央花箱",
+      "石雕护栏与拉索塔柱",
+      "北关五河交汇超高层双子塔群"
+    ],
+    "description_zh": "东六环通州运河商务区·东关大桥跨北运河向西北眺望（宽阔六车道桥面·阶梯白条纹中分花箱·石雕栏杆·北运河冰水与五河交汇运河商务区200m+玻璃塔楼群）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 501942,
+    "sha256": "e34d944410b38bb08fa885d0e7eb46efbc0b3767e7f3cd57256758a23b770132"
+  },
+  {
+    "id": "SV37",
+    "file": "sv_37_tongzhou_universal.png",
+    "ring_code": "ring6",
+    "ring_zone": "东南六环·北京环球度假区",
+    "district": "通州区",
+    "title_zh": "北京环球影城大酒店西班牙拱廊门户广场",
+    "road_location": "通州环球大道北京环球影城入口广场",
+    "approx_enu_km": [
+      19.45,
+      -6.38
+    ],
+    "panoid": "2300220012221025151209223OI",
+    "capture_date": "2022-10",
+    "heading_deg": 103.51,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "陶红筒瓦西班牙复兴拱廊塔楼",
+      "金色UNIVERSAL STUDIOS立体字",
+      "修剪绿篱模纹花坛与棕榈景石"
+    ],
+    "description_zh": "东南六环内侧·北京环球影城大酒店门户广场（米黄立面配陶红瓦顶西班牙拱廊与双侧钟楼·金色UNIVERSAL STUDIOS BEIJING大字·弧形模纹花坛）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 955141,
+    "sha256": "f3596e5841bc88a1266db8f4dac3d00640ddb14f25208848059975627aedfcd0"
+  },
+  {
+    "id": "SV38",
+    "file": "sv_38_capital_airport_t3_departures.png",
+    "ring_code": "ring6",
+    "ring_zone": "东北六环·首都国际机场T3",
+    "district": "顺义区",
+    "title_zh": "首都国际机场T3-C出发层高架大挑檐与中国红钢柱",
+    "road_location": "首都国际机场T3航站楼四层出发高架10号门",
+    "approx_enu_km": [
+      13.38,
+      16.02
+    ],
+    "panoid": "0900220012230101143455728AS",
+    "capture_date": "2023-01",
+    "heading_deg": 277.64,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "金铜色流线大挑檐横向条板吊顶",
+      "中国红倾斜圆钢柱",
+      "银灰斜交幕墙门斗",
+      "红砖落客安全岛与防撞栏"
+    ],
+    "description_zh": "东北六环首都国际机场T3-C出发层高架落客区（福斯特金铜色流线横向条板大挑檐·中国红圆形钢柱·银灰幕墙10号门·红砖安全岛与双层防撞钢护栏）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 585454,
+    "sha256": "71f8e192804b4b371f8368ff5439494d38e920ab2263a3ec742064adc006e8cb"
+  },
+  {
+    "id": "SV39",
+    "file": "sv_39_capital_airport_t3_approach.png",
+    "ring_code": "ring6",
+    "ring_zone": "东北六环·首都国际机场T3",
+    "district": "顺义区",
+    "title_zh": "首都机场T3进场高架全景：GTC玻璃穹顶、龙形金顶与塔台",
+    "road_location": "首都机场二高速进T3航站楼南引桥高架",
+    "approx_enu_km": [
+      13.42,
+      15.48
+    ],
+    "panoid": "09002200122104201158307537Q",
+    "capture_date": "2021-04",
+    "heading_deg": 352.23,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "三车道进场高架与银灰铝护栏",
+      "320m椭圆GTC交通中心白色拱肋玻璃穹顶",
+      "T3双曲龙鳞金铜巨顶",
+      "98m机场西塔台"
+    ],
+    "description_zh": "东北六环首都国际机场T3南侧进场高架（三车道高架银灰金属护栏·前景椭圆GTC白色拱肋玻璃穹顶·中景T3双曲金铜龙形屋盖·左侧高耸空管西塔台）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 396555,
+    "sha256": "71c382307ef372e292e5f368cc595194aae9b99df697e9f296b9b3466abfa2f9"
+  },
+  {
+    "id": "SV40",
+    "file": "sv_40_changping_future_science_city.png",
+    "ring_code": "ring6",
+    "ring_zone": "北六环·昌平未来科学城",
+    "district": "昌平区",
+    "title_zh": "北六环昌平未来科学城南区央企科创总部街区",
+    "road_location": "昌平未来科学城南区岭上路×英才南一街",
+    "approx_enu_km": [
+      -3.4,
+      22.85
+    ],
+    "panoid": "09002200122305171505002675Q",
+    "capture_date": "2023-05",
+    "heading_deg": 186.22,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "浅灰石材网格框青蓝幕墙总部楼",
+      "双黄线与京式白色U型机非护栏",
+      "蓝底新城指路龙门牌",
+      "疏朗退界绿化带"
+    ],
+    "description_zh": "北六环昌平未来科学城南区岭上路科创走廊（浅灰石材竖框配青蓝低反幕墙央企研发总部群·双黄线与白色机非隔离护栏·英才南一街蓝底指路牌）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 560609,
+    "sha256": "9083299b2732adcc69bafb3d6ae350e33ab5602a44b4cd7d35460bd8aeaa8e5c"
+  },
+  {
+    "id": "SV41",
+    "file": "sv_41_haidian_xierqi_software_park.png",
+    "ring_code": "ring5_6",
+    "ring_zone": "西北五六环·中关村软件园后厂村",
+    "district": "海淀区",
+    "title_zh": "海淀西二旗中关村软件园南街（百度科技园与网易大厦）",
+    "road_location": "海淀后厂村路北侧软件园南街",
+    "approx_enu_km": [
+      -14.25,
+      15.1
+    ],
+    "panoid": "09002200011706121803220891M",
+    "capture_date": "2017-06",
+    "heading_deg": 75.22,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "深炭灰石材百度科技园方盒子群",
+      "白色横向遮阳百叶互联网总部",
+      "白色圆拱机非护栏",
+      "互联网园区单车电摩潮"
+    ],
+    "description_zh": "西北五六环海淀西二旗/后厂村·中关村软件园南街（左侧深炭灰石材百度科技园·右侧白色横向百叶幕墙互联网总部·白色圆拱机非护栏与密集共享单车流）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 787001,
+    "sha256": "b8c6226a58ff57d7f502a1c22f3d348134415d5215c928ffd59989159f2f7c75"
+  },
+  {
+    "id": "SV42",
+    "file": "sv_42_lugou_bridge_wanping.png",
+    "ring_code": "ring5_6",
+    "ring_zone": "西南五六环·卢沟桥与宛平城",
+    "district": "丰台区",
+    "title_zh": "卢沟桥东岸明代宛平城威严门青砖瓮城与重檐城楼",
+    "road_location": "丰台卢沟桥畔宛平城城北街西门外",
+    "approx_enu_km": [
+      -19.92,
+      -6.78
+    ],
+    "panoid": "09002200121707021732082939S",
+    "capture_date": "2017-07",
+    "heading_deg": 140.99,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "明代青灰城砖半圆瓮城墙",
+      "锯齿雉堞垛口与吐水石槽",
+      "朱红柱重檐歇山威严门城楼",
+      "黑铁栏杆黄花护城绿带"
+    ],
+    "description_zh": "西南五六环丰台卢沟桥畔·明代宛平城西门（威严门）与半圆瓮城（厚重青灰城砖墙体·锯齿垛口·朱红柱灰筒瓦重檐歇山城楼·黑铁护栏黄花绿带）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 560801,
+    "sha256": "194b013f2f72151c97bdcfa5a0b412d500a7172ca13a4e020d7547bbb70c02bc"
+  },
+  {
+    "id": "SV43",
+    "file": "sv_43_mentougou_yongdinglou.png",
+    "ring_code": "ring6",
+    "ring_zone": "西六环·门头沟永定河西山门户",
+    "district": "门头沟区",
+    "title_zh": "西六环门头沟滨河路七层八角永定楼与西山山脉",
+    "road_location": "门头沟石担路辅路/永定河滨河路西岸",
+    "approx_enu_km": [
+      -29.35,
+      1.45
+    ],
+    "panoid": "09002200121901111655343538B",
+    "capture_date": "2019-01",
+    "heading_deg": 60.53,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "七层八角十字脊朱红灰瓦永定楼",
+      "永定河汉白玉望柱石栏",
+      "高耸灰褐色西山群峰天际线"
+    ],
+    "description_zh": "西六环门头沟永定河畔·永定楼与北京西山山脉（汉白玉河岸石栏基座上七层八角重檐朱红灰瓦永定楼·背后连绵灰褐色门头沟西山群峰）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 434504,
+    "sha256": "19639250340cedff74c33876b1826b1a66b5e2fe24282ea4d9613b7c40ea7b0a"
+  },
+  {
+    "id": "SV44",
+    "file": "sv_44_daxing_huangcun_newtown.png",
+    "ring_code": "ring5_6",
+    "ring_zone": "南五六环·大兴黄村新城",
+    "district": "大兴区",
+    "title_zh": "南五六环大兴新城兴华大街商业综合体与毛白杨大道",
+    "road_location": "大兴黄村兴华大街新辰天地购物中心路段",
+    "approx_enu_km": [
+      -10.95,
+      -18.2
+    ],
+    "panoid": "0900220012210417151132373HM",
+    "capture_date": "2021-04",
+    "heading_deg": 332.83,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "深褐竖格栅大型商业裙房",
+      "新城高层写字楼与住宅天际线",
+      "白色圆拱中央护栏",
+      "刷白高大毛白杨行道树"
+    ],
+    "description_zh": "南五六环大兴黄村新城·兴华大街主干道（左侧深褐竖向格栅新辰天地商业裙房与高层塔楼·白色圆拱护栏·树干刷白毛白杨林荫大道）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 688615,
+    "sha256": "771fb3956a102055532838cf4ea7da73ea27e4fdac0c705ed84690e36af7f3a4"
+  },
+  {
+    "id": "SV45",
+    "file": "sv_45_yizhuang_south_6th_corridor.png",
+    "ring_code": "ring5_6",
+    "ring_zone": "东南五六环·亦庄南扩区至南六环走廊",
+    "district": "亦庄经开区",
+    "title_zh": "亦庄康定街×同济南路：朱红百叶高架地铁站与产业园",
+    "road_location": "亦庄宏达南路/同济南路站×康定街路口",
+    "approx_enu_km": [
+      6.35,
+      -15.4
+    ],
+    "panoid": "09002200122301051238130255A",
+    "capture_date": "2023-01",
+    "heading_deg": 57.93,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "朱红竖向金属百叶高架地铁站体",
+      "双柱混凝土轨道高架桥",
+      "米黄石材科创厂房园区",
+      "刷白冬树与路口共享单车"
+    ],
+    "description_zh": "东南五六环亦庄经开区南扩走廊·同济南路高架地铁站×康定街（右侧朱红竖向百叶高架站房与混凝土轨道梁·左侧米黄石材产业园·刷白行道树）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 853293,
+    "sha256": "15095215f18226d1f08a0a715c675d54a468251ee4fba63ee3468b7810ff8641"
+  },
+  {
+    "id": "SV46",
+    "file": "sv_46_fangshan_liangxiang_univ.png",
+    "ring_code": "ring6",
+    "ring_zone": "西南六环·房山良乡高教园区",
+    "district": "房山区",
+    "title_zh": "西南六环房山良乡大学城高架地铁房山线与高校楼群",
+    "road_location": "房山良乡学园北街×长虹东路路口",
+    "approx_enu_km": [
+      -24.1,
+      -20.85
+    ],
+    "panoid": "0900220012221230150432864AR",
+    "capture_date": "2022-12",
+    "heading_deg": 146.76,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "上跨路口混凝土双柱地铁高架桥",
+      "砖红浅灰拼色高校与住宅塔楼",
+      "双向八车道新城平直交叉口"
+    ],
+    "description_zh": "西南六环房山良乡大学城·学园北街×长虹东路（横跨路口的地铁房山线混凝土高架桥与双柱门式墩·砖红与浅灰拼色大学城高层建筑群）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 633541,
+    "sha256": "148bd6b9d5d0ae11da5ed403c0e8aff8e752766c196886a7e8644a394cc29cb1"
+  },
+  {
+    "id": "SV47",
+    "file": "sv_47_tongzhou_grand_canal_museum_arts.png",
+    "ring_code": "ring6",
+    "ring_zone": "东六环·北京城市副中心",
+    "district": "通州区",
+    "title_zh": "北京大运河博物馆“运河之舟”白帆巨顶与共享大厅",
+    "road_location": "通州绿心路北京大运河博物馆西门广场",
+    "approx_enu_km": [
+      21.75,
+      -3.55
+    ],
+    "panoid": "2502550012250122161327200OI",
+    "capture_date": "2025-01",
+    "heading_deg": 136.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "双曲上扬金属白帆屋盖与陶铜高窗",
+      "斜向钢构桅杆撑柱",
+      "超白蓝玻璃共享大厅",
+      "米白横纹石材展馆基座与景石草坡"
+    ],
+    "description_zh": "东六环北京城市副中心·北京大运河博物馆“运河之舟”日间正立面（上扬金属白帆巨檐与陶铜色梭形高窗·斜向钢桅杆柱·超白玻璃共享大厅与米白横纹石材主展馆）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 1164525,
+    "sha256": "640f81a1917fb7723bd79eb97c0234d0fc7c0519b29e82935db008cfea31fb15"
+  },
+  {
+    "id": "SV48",
+    "file": "sv_48_east_6th_ring_g4501_expressway.png",
+    "ring_code": "ring6",
+    "ring_zone": "六环G4501主路·东六环",
+    "district": "通州区",
+    "title_zh": "东六环G4501主路常屯桥互通出口断面与防眩护栏",
+    "road_location": "东六环路G4501南向主路常屯桥（通燕高速S12出口12）",
+    "approx_enu_km": [
+      22.15,
+      2.3
+    ],
+    "panoid": "09002200011605131614272649Z",
+    "capture_date": "2016-05",
+    "heading_deg": 172.99,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "双向四车道+应急车道高速断面",
+      "W型波形钢护栏配墨绿防眩板",
+      "白色V形匝道分流导流斑马线",
+      "国家高速绿底指路门架与防护林"
+    ],
+    "description_zh": "东六环G4501高速主路·常屯桥互通出口（双向四车道高速沥青断面·中央W型波形钢护栏配墨绿防眩板·V形分流导流线·绿底出口12通燕高速S12门架与垂柳林带）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 497059,
+    "sha256": "695bab8dae453cb0df2e455e8079a8910dececa9f68482c1be2be6bb362ccd38"
+  },
+  {
+    "id": "SV49",
+    "file": "sv_49_shunyi_new_exhibition_airport_line.png",
+    "ring_code": "ring5_6",
+    "ring_zone": "东北五六环·顺义新国展临空区",
+    "district": "顺义区",
+    "title_zh": "顺义新国展东南角京密路G101与地铁15号线高架走廊",
+    "road_location": "顺义京密路G101×天北路路口",
+    "approx_enu_km": [
+      9.65,
+      19.35
+    ],
+    "panoid": "09002200122104191549092327Q",
+    "capture_date": "2021-04",
+    "heading_deg": 335.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "宽幅京密路国门干道",
+      "并行T形独柱墩混凝土高架地铁15号线",
+      "长悬臂交通信号灯杆",
+      "临空区开阔天际线"
+    ],
+    "description_zh": "东北五六环顺义新国展片区·京密路G101×天北路（右侧并行T形混凝土独柱墩地铁15号线高架桥·宽阔国门干道斑马线与长悬臂信号灯杆）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 508250,
+    "sha256": "c751b30dde4f6acb49065486c0317e938e214167d5263ff4aa0643c20395641e"
+  },
+  {
+    "id": "SV50",
+    "file": "sv_50_north_6th_ring_changping_baige_shahe.png",
+    "ring_code": "ring6",
+    "ring_zone": "六环G4501主路·北六环",
+    "district": "昌平区",
+    "title_zh": "北六环G4501高架主路百葛桥段声屏障与G6互通门架",
+    "road_location": "北六环路G4501东向主路近百葛桥（京藏高速G6互通）",
+    "approx_enu_km": [
+      -14.8,
+      26.2
+    ],
+    "panoid": "0900220012200218152836442HE",
+    "capture_date": "2020-02",
+    "heading_deg": 96.88,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "高架六环混凝土防撞护墙",
+      "浅灰金属吸音折顶声屏障",
+      "中分波形护栏绿防眩板",
+      "绿底G6八达岭/北安河高速门架"
+    ],
+    "description_zh": "北六环G4501高架主路·昌平百葛桥G6京藏互通段（右侧混凝土防撞墙上设浅灰金属吸音声屏障·中分波形钢护栏配绿色防眩板·前方绿底G6高速门架）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 558890,
+    "sha256": "a34f530dde5272685d9da8041754fa280c2365e24c93eb855607b96309871212"
+  },
+  {
+    "id": "SV51",
+    "file": "sv_51_tiantongyuan_litang_rd_metro5.png",
+    "ring_code": "ring5_6",
+    "ring_zone": "北五六环·回天地区天通苑",
+    "district": "昌平区",
+    "title_zh": "北五六环天通苑立汤路BRT走廊与地铁5号线高架站",
+    "road_location": "昌平立汤路S213天通苑地铁站东侧南向主路",
+    "approx_enu_km": [
+      -3.65,
+      18.25
+    ],
+    "panoid": "0900220012200307101821934HJ",
+    "capture_date": "2020-03",
+    "heading_deg": 212.93,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "浅灰铝板大玻璃幕墙地铁5号线高架站",
+      "高密度板式高层居住区天际线",
+      "中央BRT快速公交专用道与站亭",
+      "连续沿街底商招牌带"
+    ],
+    "description_zh": "北五六环回天超大型居住区·天通苑立汤路走廊（右侧浅灰铝板+玻璃幕墙地铁5号线高架站与连续底商·后方高密度高层住宅群·左侧BRT快速公交站台）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 726632,
+    "sha256": "c727891e6d0333444e429d0c21e970dac7d2e95b192d1ae852cb41f4dc0f312d"
+  },
+  {
+    "id": "SV52",
+    "file": "sv_52_xiangshan_fragrant_hills_west.png",
+    "ring_code": "ring5_6",
+    "ring_zone": "西北五六环·香山与国家植物园",
+    "district": "海淀区",
+    "title_zh": "香山路西郊线国家植物园有轨电车站与香山山脉",
+    "road_location": "海淀香山路国家植物园站向西望香山主峰",
+    "approx_enu_km": [
+      -21.85,
+      9.85
+    ],
+    "panoid": "09002200121902201104379887N",
+    "capture_date": "2019-02",
+    "heading_deg": 285.0,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "西山/香山鬼见愁连绵主峰天际线",
+      "赭红钢木雨棚冰裂纹玻璃有轨电车站",
+      "中式青砖灰瓦压顶园林院墙",
+      "行道松柏与国槐混交林"
+    ],
+    "description_zh": "西北五六环香山路·西郊线国家植物园站仰望香山主峰（正前方高耸陡峭香山山脊·右侧赭红钢木挑檐配冰裂纹玻璃西郊线站台·左侧青灰瓦顶传统院墙）",
+    "width": 902,
+    "height": 903,
+    "bytes": 806896,
+    "sha256": "8e4c6266ef0a2c46bc8699da20522af79ca211407fe2eac6b072e4593003df9d"
+  },
+  {
+    "id": "SV53",
+    "file": "sv_53_west_6th_ring_junzhuang_mountain_cut.png",
+    "ring_code": "ring6",
+    "ring_zone": "六环G4501主路·西六环穿山段",
+    "district": "门头沟区",
+    "title_zh": "西六环G4501门头沟军庄桥跨永定河峡谷穿山互通高架",
+    "road_location": "门头沟军庄桥西六环G4501跨永定河高架群",
+    "approx_enu_km": [
+      -29.6,
+      8.2
+    ],
+    "panoid": "01002200001307160739391035P",
+    "capture_date": "2013-07",
+    "heading_deg": 324.89,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "陡峭翠绿太行西山山体切坡",
+      "大曲率高墩混凝土箱梁互通匝道群",
+      "永定河鹅卵石河床与跨河桥墩",
+      "混凝土防撞护墙配单横钢管栏"
+    ],
+    "description_zh": "西六环G4501穿山越水代表断面·门头沟军庄桥互通（陡峭翠绿西山群峰间大曲率高墩混凝土互通匝道飞跨永定河河谷·混凝土防撞墙配顶置横钢管栏）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 581445,
+    "sha256": "f6bee160e88cf6037a53b78a4b19a94a5fb100c369648f6fb6b68391b13140a1"
+  },
+  {
+    "id": "SV54",
+    "file": "sv_54_fengtai_science_park_hq_base.png",
+    "ring_code": "ring5",
+    "ring_zone": "西南四五环·丰台科技园总部基地",
+    "district": "丰台区",
+    "title_zh": "西南四五环丰台科技园总部基地与汉威国际广场群",
+    "road_location": "丰台科技园中环西路×丰茂南路十字路口",
+    "approx_enu_km": [
+      -14.2,
+      -10.15
+    ],
+    "panoid": "09002200121706281644063452I",
+    "capture_date": "2017-06",
+    "heading_deg": 100.63,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "成片灰白石材配深色条窗独栋总部群",
+      "超高层玻璃双子塔",
+      "鲜绿立柱园区分区精神堡垒",
+      "开阔平整产业园十字街口"
+    ],
+    "description_zh": "西南四五环丰台科技园总部基地核心区·中环西路（规整阵列式灰白石材独栋企业总部与深蓝玻璃幕墙写字楼群·鲜绿色“3 汉威国际”巨型导视立牌）",
+    "width": 902,
+    "height": 903,
+    "bytes": 646308,
+    "sha256": "96f4d7a15b59628b44821c07a4b8f20808e3018877d145e8b8359c0e8e670169"
+  },
+  {
+    "id": "SV55",
+    "file": "sv_55_south_6th_ring_shuangheng_daxing.png",
+    "ring_code": "ring6",
+    "ring_zone": "六环G4501主路·南六环",
+    "district": "大兴区",
+    "title_zh": "南六环G4501双源桥（京开高速G45互通）平原高速断面",
+    "road_location": "南六环路G4501东向主路大兴双源桥互通",
+    "approx_enu_km": [
+      -10.5,
+      -24.1
+    ],
+    "panoid": "01002200001309261548534515T",
+    "capture_date": "2013-09",
+    "heading_deg": 78.63,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "南城开阔平原高速路堤断面",
+      "合流/分流白色虚实标线与高杆照明灯塔",
+      "中分波形梁绿防眩板",
+      "绿底G45固安方向指路牌与杨树林带"
+    ],
+    "description_zh": "南六环G4501高速主路·大兴双源桥G45京开互通段（开阔南城平原高速断面·匝道合流标线·高耸枢纽高杆照明灯塔·绿底G45指路牌与浓密杨树防护林）",
+    "width": 902,
+    "height": 903,
+    "bytes": 666538,
+    "sha256": "c82a230701caa5f9708fa6b59d33b46397847f806694e26b110694c280dda7d3"
+  },
+  {
+    "id": "SV56",
+    "file": "sv_56_yizhuang_r46_a1_to_footbridge_s01.png",
+    "ring_code": "ring5",
+    "ring_zone": "东南五环·亦庄荣京东街R46集成区",
+    "district": "亦庄经开区",
+    "title_zh": "亦庄荣京东街站A1—独立过街天桥—大族广场五要素同框全景",
+    "road_location": "亦庄荣京东街（近宏达中路路口西南65m天桥电梯塔前）",
+    "approx_enu_km": [
+      4.23,
+      -13.1
+    ],
+    "panoid": "09002200122003171146048856G",
+    "capture_date": "2020-03",
+    "heading_deg": 109.57,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "砖红竖格栅荣京东街站与斜玻璃梯",
+      "穿站混凝土轨道T墩",
+      "独立过街天桥垂直电梯塔与顺路长梯",
+      "黄色中央护栏断口与白拱栏",
+      "大族广场玻璃裙房与双子塔"
+    ],
+    "description_zh": "东南五环同事R46精细街区同机位实景验证·亦庄荣京东街（砖红荣京东街高架站+混凝土轨道墩+黄白护栏断口+独立人行天桥垂直电梯塔与顺路梯+大族广场玻璃裙房五要素同框）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 741094,
+    "sha256": "2a4a9db57da1973d8d5aa6b33f40d915bdf3d9e459c101e1609d528dff6abe60"
+  },
+  {
+    "id": "SV57",
+    "file": "sv_57_zhongguancun_ave_sci_tech_hub.png",
+    "ring_code": "ring4",
+    "ring_zone": "西北四环·中关村大街科创走廊",
+    "district": "海淀区",
+    "title_zh": "海淀中关村大街新中关钢构人行天桥与科创大厦群",
+    "road_location": "中关村大街西辅路海淀黄庄至中关村桥段",
+    "approx_enu_km": [
+      -11.85,
+      7.65
+    ],
+    "panoid": "0900220012200310120737559HG",
+    "capture_date": "2020-03",
+    "heading_deg": 344.93,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "大跨度银灰现代钢箱梁人行天桥",
+      "主辅路墨绿种植槽冬青绿篱带",
+      "折面与弧面青蓝玻璃科创综合体",
+      "三脚木桩支撑悬铃木行道树"
+    ],
+    "description_zh": "西北四环海淀中关村核心区·中关村大街辅路（主辅路修剪绿篱隔离带·现代银灰大跨度钢箱梁过街天桥·新中关/欧美汇弧面玻璃幕墙科创商业楼群）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 896646,
+    "sha256": "a5e63f3971bc996389cfe9e8b41c949ef6c95acdb70ef243062ba81167499e4e"
+  },
+  {
+    "id": "SV58",
+    "file": "sv_58_financial_street_fuxingmen.png",
+    "ring_code": "ring2",
+    "ring_zone": "西二环·北京金融街核心",
+    "district": "西城区",
+    "title_zh": "西二环金融大街央行米白石材巨柱廊与金融总部峡谷",
+    "road_location": "西城区金融大街南段（近复兴门内大街）",
+    "approx_enu_km": [
+      -8.05,
+      -0.25
+    ],
+    "panoid": "09002200122104231407002687C",
+    "capture_date": "2021-04",
+    "heading_deg": 11.09,
+    "source": "https://map.baidu.com (Baidu Street Panorama visual reference capture)",
+    "usage_scope": "internal_visual_reference_only_no_texture_extraction",
+    "modeling_tags": [
+      "米白花岗岩通高巨柱廊金融总部",
+      "粉褐花岗岩阶梯退台大厦与镇宅石狮",
+      "暗红彩铺非机动车道与橙黄路缘",
+      "严整冬青绿篱墙与国槐"
+    ],
+    "description_zh": "西二环金融街核心·金融大街南段向北平视（右侧米白花岗岩巨柱廊总部·左侧粉褐石材退台大厦与石狮·国家电投大厦远景·暗红自行车道与严整绿篱）",
+    "width": 1024,
+    "height": 640,
+    "bytes": 716608,
+    "sha256": "0d9f74a2101d24cf9a7413e2670a1c6912f454264f254cb123a7f12f5aa2f9c8"
   }
 ]

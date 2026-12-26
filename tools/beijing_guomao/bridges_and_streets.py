@@ -14,6 +14,7 @@ from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 import shapely
+from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 
 from graphic_textures import ensure_commercial_graphic_textures
@@ -34,6 +35,7 @@ from siteplan_osm import (
     GuomaoSitePlan,
     MID_BOX,
     PRIMARY_AXES,
+    R46_CUT_BOX,
     RoadAxis,
 )
 
@@ -138,18 +140,22 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
     ir.category = "01_Ground_And_Streets"
     rng = random.Random(202605)
 
-    # 1. Datum slabs (expanded to 56km x 50km for 1,080 km² Ring 2/3/4/5 city + Western Hills horizon, cutting Tonghui River, Forbidden City Moat & Yongding River!)
+    # 1. Datum slabs (150km-radius planetary horizon disc for 2,862 km² 6th-Ring aerial views with zero slab corners,
+    #    cutting Tonghui River, Forbidden City Moat, Yongding River, Colleague R46 Tile, North Grand Canal & Wenyu River!)
     datum = ir.batch("城市基底面_Datum")
     moat_cut = box(-6046.0, 122.0, -5174.0, 1208.0).difference(box(-5994.0, 174.0, -5226.0, 1156.0))
     yongding_cut = box(-26960.0, -2200.0, -26450.0, 1450.0).difference(box(-27080.0, -522.0, -26280.0, -432.0))
-    water_recess_cut = shapely.union_all([sp.tonghui_canal_cut, moat_cut, yongding_cut])
-    outer_datum = box(-36000.0, -25000.0, 20000.0, 25000.0).difference(water_recess_cut)
+    bmc_canal_cut = affinity.rotate(box(22095.0 - 835.0, -2515.0 - 112.0, 22095.0 + 835.0, -2515.0 + 112.0), -38.0, origin=(22095.0, -2515.0))
+    lugou_river_cut = affinity.rotate(box(-20327.0 - 172.0, -7000.0 - 720.0, -20327.0 + 172.0, -7000.0 + 720.0), 5.08, origin=(-20295.0, -7000.0))
+    wenyu_fsc_cut = affinity.rotate(box(-3303.2 - 720.0, 20187.6 - 108.0, -3303.2 + 720.0, 20187.6 + 108.0), 8.0, origin=(-3303.2, 20187.6))
+    water_recess_cut = shapely.union_all([sp.tonghui_canal_cut, moat_cut, yongding_cut, bmc_canal_cut, lugou_river_cut, wenyu_fsc_cut, R46_CUT_BOX])
+    outer_datum = Point(-3500.0, 2000.0).buffer(145000.0, quad_segs=24).difference(water_recess_cut)
     inner_datum = box(-3400.0, -3400.0, 3400.0, 3400.0).difference(sp.tonghui_canal_cut)
     datum.paint_shapely(outer_datum, -0.045, m.ground_base)
     datum.paint_shapely(inner_datum, -0.024, m.ground_base)
 
-    # 2. Surveyed primary avenues with road_profile vertex attribute
-    claimed = Polygon()
+    # 2. Surveyed primary avenues with road_profile vertex attribute (excluding Colleague R46 tile & 6th-Ring river basins!)
+    claimed = shapely.union_all([R46_CUT_BOX, bmc_canal_cut, lugou_river_cut, wenyu_fsc_cut])
     for ax in PRIMARY_AXES:
         rb = ir.batch(f"主干道沥青_{ax.name_zh}")
         profile_attr: List[float] = []
@@ -956,8 +962,8 @@ def build_municipal_and_streetlife(
                     tx, ty, _ = ax.point_at(t_tr, sgn * (wt + 1.85))
                     if ax.axis_id == "changan_ave" and -6050.0 < tx < -5080.0:
                         continue  # Keep Tiananmen Rostrum & Square open monumental frontage!
-                    if ax.axis_id == "hongda_middle_rd" and -13275.0 < ty < -13120.0:
-                        continue  # Keep Yizhuang Rongjingdongjie red-louver station portal unobstructed (`bj_92237740.jpg`!)
+                    if 3640.0 <= tx <= 4828.0 and -13682.0 <= ty <= -12494.0:
+                        continue  # Inside Colleague R46 Yizhuang 1.18km x 1.18km integrated tile!
                     on_sw = shapely.contains_xy(sp.sidewalk_surface, tx, ty)
                     if sp.can_place_pole(tx, ty, 3.2) and (on_sw or ax.is_outer_ring) and _safe_from_cams(tx, ty, 4.5):
                         sp.reserve(tx, ty, 3.0)
@@ -1053,9 +1059,20 @@ def build_municipal_and_streetlife(
                             or (abs(cy - (-14880.0)) < 22.0 and -10170.0 < cx < -9330.0)
                             or (1300.0 < cx < 2060.0 and -11500.0 < cy < -10900.0)
                             or (cx < -26330.0 and abs(cy - (-477.0)) < 35.0)
-                            or (4290.0 < cx < 4425.0 and -13245.0 < cy < -13090.0)
+                            or (3640.0 < cx < 4828.0 and -13682.0 < cy < -12494.0)
+                            or (20540.0 < cx < 20720.0 and -560.0 < cy < 420.0)
+                            or (19810.0 < cx < 20290.0 and -6390.0 < cy < -5410.0)
+                            or (16610.0 < cx < 17190.0 and 14060.0 < cy < 14990.0)
+                            or (13780.0 < cx < 14420.0 and 20440.0 < cy < 21360.0)
+                            or (1710.0 < cx < 2690.0 and 26780.0 < cy < 26960.0)
+                            or (-11560.0 < cx < -10580.0 and 28680.0 < cy < 28820.0)
+                            or (-29800.0 < cx < -29610.0 and 3380.0 < cy < 4360.0)
+                            or (-28890.0 < cx < -28510.0 and -15790.0 < cy < -14810.0)
+                            or (-5160.0 < cx < -4180.0 and -21360.0 < cy < -21120.0)
+                            or (7340.0 < cx < 8300.0 and -18360.0 < cy < -17940.0)
+                            or (12340.0 < cx < 13200.0 and -15600.0 < cy < -14940.0)
                         )
-                        in_city_road = -26950.0 < cx < 8950.0 and -14950.0 < cy < 14950.0
+                        in_city_road = -29950.0 < cx < 22950.0 and -24950.0 < cy < 28950.0
                         if not on_ramp_footprint and in_city_road and _safe_from_cams(cx, cy, 8.5):
                             cyaw = ax.angle_at(t_car) + (math.pi if sgn > 0 else 0.0)
                             if lane == ax.lanes_per_side - 1 and rng.random() < 0.15:

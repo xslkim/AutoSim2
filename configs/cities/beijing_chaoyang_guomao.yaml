@@ -366,16 +366,52 @@ cameras:
     focal_mm: 21.0
     frame: 1
   - id: CAM_F05_Yizhuang_Rongjing_RedStation
-    name: 东南五环亦庄经开区·荣京东街砖红色竖向格栅高架地铁站与大族广场双子塔（对标实拍bj_92237740：亦庄线桃红腰线列车驶入红格栅站房·折面蓝玻大族广场）
-    eye_en_m: [4436.0, -13244.0, 1.78]
-    target_en_m: [4362.0, -13196.0, 21.5]
-    focal_mm: 21.0
+    name: 东南五环亦庄经开区（同事R46全量三维整合）·荣京东街平视荣京东街红格栅高架站、白护栏、共享单车与大族广场
+    eye_en_m: [4230.05, -13090.68, 1.68]
+    target_en_m: [4318.0, -13103.5, 6.8]
+    focal_mm: 21.5
     frame: 1
   - id: CAM_F06_Beijing_1080km2_5thRing_Aerial
     name: 北京1080平方公里（二·三·四·五环98.6km全闭合·1080个1km瓦片·7.5万栋真实建筑与西山山脉）首都全域超级大都会总览鸟瞰
     eye_en_m: [-7200.0, -17200.0, 4450.0]
     target_en_m: [-5500.0, 2200.0, 80.0]
     focal_mm: 18.5
+    frame: 1
+  - id: CAM_C01_Yizhuang_ColleagueR46_A1_Forecourt
+    name: 同事R46三维整合近景·亦庄荣京东街站A1口M2人字砖前广场、五级花岗岩踏步、A1立柱导视与高架梁底内透门厅（对标bj_125656430）
+    eye_en_m: [4308.35, -13088.58, 1.76]
+    target_en_m: [4326.14, -13112.62, 4.12]
+    focal_mm: 24.8
+    frame: 1
+  - id: CAM_C02_Yizhuang_ColleagueR46_Footbridge_HansPlaza
+    name: 同事R46三维整合街景·荣京东街过街天桥、环卫清扫车、接驳公交、通勤行人、高架红格栅站房与大族广场塔楼联动全城天际线
+    eye_en_m: [4173.90, -13109.19, 2.20]
+    target_en_m: [4248.45, -13080.57, 7.08]
+    focal_mm: 23.0
+    frame: 1
+  - id: CAM_C03_Tongzhou_BMC_GrandCanal_3CulturalIcons
+    name: 东六环北京城市副中心·通州城市绿心三大文化建筑（大运河博物馆“运河之舟”双白帆·城市图书馆“森林书苑”16m超白幕墙银杏树柱·北京艺术中心“文化粮仓”）与运河文化镜面水轴
+    eye_en_m: [21518.0, -3382.0, 2.35]
+    target_en_m: [21722.0, -3132.0, 17.5]
+    focal_mm: 18.5
+    frame: 1
+  - id: CAM_C04_CapitalAirport_T3_DragonRoof_Apron
+    name: 东北六环门户·北京首都国际机场T3航站楼诺曼·福斯特金铜巨龙三角天窗双曲屋顶、中国红斜立钢柱、登机廊桥与国航宽体客机群（对标bcia_t3实拍）
+    eye_en_m: [13342.0, 16092.0, 11.8]
+    target_en_m: [13095.0, 16335.0, 20.5]
+    focal_mm: 24.0
+    frame: 1
+  - id: CAM_C05_LugouBridge_WanpingFortress_Yongding
+    name: 西南五六环节点·永定河十一孔汉白玉卢沟桥280尊石狮望柱、“卢沟晓月”乾隆御碑亭与明代宛平城瓮城威严门城楼（对标lugou_bridge实拍）
+    eye_en_m: [-20458.0, -7018.8, 6.45]
+    target_en_m: [-20085.0, -6980.5, 11.0]
+    focal_mm: 24.0
+    frame: 1
+  - id: CAM_C06_Beijing_2862km2_All6Rings_Aerial
+    name: 北京2862平方公里（二·三·四·五·六环G4501全长187.6km全闭合·2862个1km瓦片·近10万栋真实建筑与同事R46亦庄整合）首都六环超级大都会全景鸟瞰
+    eye_en_m: [-5500.0, -24500.0, 7600.0]
+    target_en_m: [-3500.0, 3200.0, 60.0]
+    focal_mm: 18.0
     frame: 1
 
 panoramas:
@@ -436,10 +472,26 @@ panoramas:
     eye_en_m: [2795.0, 8042.0, 1.82]
     yaw_deg: 0.0
   - id: PANO_S15_Yizhuang_RongjingStation_1m7
-    name: "东南五环亦庄 1.70m · 荣京东街红色格栅高架站广场（亦庄线地铁列车驶入红盒子站房 · 大族广场折面蓝玻双子塔与林荫大道）"
-    eye_en_m: [4430.0, -13236.0, 1.85]
-    yaw_deg: 300.0
+    name: "东南五环亦庄R46整合 1.70m · 荣京东街站A1口M2人字砖广场（A1口五级踏步内透门厅 · 国槐与共享单车列阵 · 亦庄线高架与大族广场）"
+    eye_en_m: [4308.35, -13088.58, 1.78]
+    yaw_deg: 143.5
+  - id: PANO_S16_ColleagueR46_Footbridge_1m7
+    name: "同事R46整合街景 1.70m · 荣京东街过街天桥与公交候车亭（东望过街天桥与荣京东街红格栅站 · 南看大族广场红门廊 · 环卫清扫车与通勤行人）"
+    eye_en_m: [4173.90, -13109.19, 2.10]
+    yaw_deg: 69.0
+  - id: PANO_S17_Tongzhou_GrandCanal_BMC_1m7
+    name: "东六环城市副中心 1.70m · 通州三大文化建筑镜面水轴广场（东看大运河博物馆“运河之舟”白帆 · 西看城市图书馆16m超白幕墙银杏树柱 · 北望艺术中心“文化粮仓”）"
+    eye_en_m: [21592.0, -3265.0, 2.15]
+    yaw_deg: 25.0
+  - id: PANO_S18_CapitalAirport_T3_1m7
+    name: "东北六环首都机场 15m · T3巨龙航站楼机坪观景台（西北仰望诺曼·福斯特金铜巨龙三角天窗屋顶与中国红斜柱 · 环视国航宽体客机群与西塔台）"
+    eye_en_m: [13450.0, 16002.0, 15.2]
+    yaw_deg: 315.0
+  - id: PANO_S19_LugouBridge_Wanping_1m7
+    name: "西南五六环卢沟桥 1.70m · 永定河卢沟桥西桥头汉白玉华表石狮旁（东望十一孔古石桥280尊石狮望柱、“卢沟晓月”御碑亭与宛平城威严门瓮城城楼）"
+    eye_en_m: [-20472.0, -7022.5, 6.35]
+    yaw_deg: 84.0
   - id: PANO_A1_Aerial_Overview
-    name: "高空全景 420m · 北京二·三·四·五环全闭合 1,080 km² 首都全域天际线360°鸟瞰"
-    eye_en_m: [-2800.0, 200.0, 420.0]
+    name: "高空全景 520m · 北京二·三·四·五·六环全闭合 2,862 km² 首都全域天际线360°鸟瞰"
+    eye_en_m: [-2800.0, 200.0, 520.0]
     yaw_deg: 85.0

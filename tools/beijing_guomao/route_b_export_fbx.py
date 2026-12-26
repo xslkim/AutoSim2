@@ -131,8 +131,17 @@ def prepare_scan_pbr_triplets(ph_meta: Dict[str, Any]) -> Dict[str, Dict[str, st
     return result
 
 
+def lin_to_srgb(c: float) -> float:
+    c = max(0.0, min(1.0, float(c)))
+    return 12.92 * c if c <= 0.0031308 else 1.055 * (c ** (1.0 / 2.4)) - 0.055
+
+
+_AUTHORED_FILE_CACHE: Dict[str, str] = {}
+_AUTHORED_ALPHA_CACHE: Dict[str, str] = {}
+
+
 def prepare_authored_pbr_pack(idx: int, spec: Dict[str, Any], flat_pack: Dict[str, str]) -> Dict[str, str]:
-    """Prepares full-color _BC, _N, _ORM, and _OP textures for authored-UV CC0 vehicles, botanical sprigs & props."""
+    """Prepares deduplicated full-color _BC, _N, _ORM, and _OP textures for authored-UV vehicles, foliage, R46 & props."""
     extra = spec.get("extra", {})
     bc_src = Path(extra.get("bc_path", "")) if extra.get("bc_path") else None
     op_src = Path(extra.get("op_path", "")) if extra.get("op_path") else None
@@ -140,33 +149,53 @@ def prepare_authored_pbr_pack(idx: int, spec: Dict[str, Any], flat_pack: Dict[st
     orm_src = Path(extra.get("orm_path", "")) if extra.get("orm_path") else None
 
     src_hint = bc_src.stem if bc_src else spec["name"]
-    tag = f"T_GM_Auth_{idx:03d}_{slugify_ascii(src_hint, 'asset')[:28]}"
+    tag = f"T_GM_Auth_{idx:04d}_{slugify_ascii(src_hint, 'asset')[:26]}"
     out: Dict[str, str] = dict(flat_pack)
 
     if bc_src and bc_src.is_file():
-        bc_dst = TEX_OUT_DIR / f"{tag}_BC.png"
-        im = Image.open(bc_src)
-        im.convert("RGB").save(bc_dst)
-        out["base_color"] = f"textures/{bc_dst.name}"
-        if (op_src is None or not op_src.is_file()) and im.mode == "RGBA":
-            op_dst = TEX_OUT_DIR / f"{tag}_OP.png"
-            im.getchannel("A").save(op_dst)
-            out["opacity"] = f"textures/{op_dst.name}"
+        bkey = f"bc:{bc_src.resolve()}"
+        if bkey in _AUTHORED_FILE_CACHE:
+            out["base_color"] = _AUTHORED_FILE_CACHE[bkey]
+            if (op_src is None or not op_src.is_file()) and bkey in _AUTHORED_ALPHA_CACHE:
+                out["opacity"] = _AUTHORED_ALPHA_CACHE[bkey]
+        else:
+            bc_dst = TEX_OUT_DIR / f"{tag}_BC.png"
+            with Image.open(bc_src) as im:
+                im.convert("RGB").save(bc_dst)
+                _AUTHORED_FILE_CACHE[bkey] = f"textures/{bc_dst.name}"
+                out["base_color"] = _AUTHORED_FILE_CACHE[bkey]
+                if (op_src is None or not op_src.is_file()) and im.mode == "RGBA":
+                    op_dst = TEX_OUT_DIR / f"{tag}_OP.png"
+                    im.getchannel("A").save(op_dst)
+                    _AUTHORED_ALPHA_CACHE[bkey] = f"textures/{op_dst.name}"
+                    out["opacity"] = _AUTHORED_ALPHA_CACHE[bkey]
 
     if op_src and op_src.is_file():
-        op_dst = TEX_OUT_DIR / f"{tag}_OP.png"
-        Image.open(op_src).convert("L").save(op_dst)
-        out["opacity"] = f"textures/{op_dst.name}"
+        okey = f"op:{op_src.resolve()}"
+        if okey not in _AUTHORED_FILE_CACHE:
+            op_dst = TEX_OUT_DIR / f"{tag}_OP.png"
+            with Image.open(op_src) as im_op:
+                im_op.convert("L").save(op_dst)
+            _AUTHORED_FILE_CACHE[okey] = f"textures/{op_dst.name}"
+        out["opacity"] = _AUTHORED_FILE_CACHE[okey]
 
     if nor_src and nor_src.is_file():
-        n_dst = TEX_OUT_DIR / f"{tag}_N.png"
-        Image.open(nor_src).convert("RGB").save(n_dst)
-        out["normal"] = f"textures/{n_dst.name}"
+        nkey = f"n:{nor_src.resolve()}"
+        if nkey not in _AUTHORED_FILE_CACHE:
+            n_dst = TEX_OUT_DIR / f"{tag}_N.png"
+            with Image.open(nor_src) as im_n:
+                im_n.convert("RGB").save(n_dst)
+            _AUTHORED_FILE_CACHE[nkey] = f"textures/{n_dst.name}"
+        out["normal"] = _AUTHORED_FILE_CACHE[nkey]
 
     if orm_src and orm_src.is_file():
-        orm_dst = TEX_OUT_DIR / f"{tag}_ORM.png"
-        Image.open(orm_src).convert("RGB").save(orm_dst)
-        out["orm"] = f"textures/{orm_dst.name}"
+        mkey = f"orm:{orm_src.resolve()}"
+        if mkey not in _AUTHORED_FILE_CACHE:
+            orm_dst = TEX_OUT_DIR / f"{tag}_ORM.png"
+            with Image.open(orm_src) as im_m:
+                im_m.convert("RGB").save(orm_dst)
+            _AUTHORED_FILE_CACHE[mkey] = f"textures/{orm_dst.name}"
+        out["orm"] = _AUTHORED_FILE_CACHE[mkey]
 
     return out
 
@@ -238,14 +267,15 @@ def main() -> None:
         idx = len(global_mat_map)
         kind = spec["kind"]
         extra = spec.get("extra", {})
-        mi_id = f"MI_GM_{idx:03d}_{slugify_ascii(kind, 'mat')}"[:52]
+        mi_id = f"MI_GM_{idx:04d}_{slugify_ascii(kind, 'mat')}"[:52]
         global_mat_map[key] = mi_id
 
         is_authored = bool(extra.get("authored_uv", False))
         if is_authored:
             tpack = prepare_authored_pbr_pack(idx, spec, tex_packs["flat"])
             uv_scale = round(1.0 / max(0.3, float(spec.get("tile_m", 3.0))), 5) if extra.get("world_uv_tile", False) else 1.0
-            bc_srgb = [1.0, 1.0, 1.0]
+            t_lin = extra.get("tint_linear")
+            bc_srgb = [round(lin_to_srgb(c), 4) for c in t_lin] if (t_lin and t_lin != [1.0, 1.0, 1.0]) else [1.0, 1.0, 1.0]
             rough_val = 1.0 if extra.get("orm_path") else float(spec["rough"])
             metal_val = 1.0 if extra.get("orm_path") else float(spec["metal"])
         else:
@@ -318,8 +348,8 @@ def main() -> None:
                 vnormals = np.ascontiguousarray(data["vert_normals"], dtype=np.float32) if "vert_normals" in data.files else None
 
             mesh_counter += 1
-            slug = slugify_ascii(rec["proto_id"] or rec["name"], f"Batch{mesh_counter:03d}")
-            mesh_id = f"SM_GM_{mesh_counter:03d}_{slug}"[:56]
+            slug = slugify_ascii(rec["proto_id"] or rec["name"], f"Batch{mesh_counter:04d}")
+            mesh_id = f"SM_GM_{mesh_counter:04d}_{slug}"[:56]
 
             me = bpy.data.meshes.new(mesh_id)
             me.vertices.add(len(verts) // 3)

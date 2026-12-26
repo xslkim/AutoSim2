@@ -463,4 +463,83 @@ def ensure_commercial_graphic_textures() -> Dict[str, str]:
     out["gfx_bigair_ribbon_n"] = str(p_rib_n)
     out["gfx_bigair_ribbon_orm"] = str(p_rib_orm)
 
+    # 15. v7.0 6th-Ring Bespoke Signage & BCIA T3 Golden-Copper Dragon Triangular Skylight Roof (`refs/BJ_6TH_RING/`)
+    p_t3 = CUSTOM_TEX_DIR / "T_GM_gfx_sign_bcia_t3_BC.png"
+    if not p_t3.exists():
+        im = Image.new("RGB", (1024, 256), (168, 30, 32))
+        dr = ImageDraw.Draw(im)
+        dr.rounded_rectangle([10, 10, 1014, 246], radius=16, fill=(176, 32, 34), outline=(238, 198, 118), width=8)
+        dr.text((52, 34), "北京首都国际机场  3号航站楼", font=_get_pil_font(66), fill=(252, 248, 238))
+        dr.text((56, 136), "BEIJING CAPITAL INTERNATIONAL AIRPORT · TERMINAL 3", font=_get_pil_font(32), fill=(248, 222, 168))
+        im.save(p_t3)
+    out["gfx_sign_bcia_t3_bc"] = str(p_t3)
+
+    p_bmc = CUSTOM_TEX_DIR / "T_GM_gfx_sign_tongzhou_bmc_BC.png"
+    if not p_bmc.exists():
+        im = Image.new("RGB", (1024, 256), (26, 52, 86))
+        dr = ImageDraw.Draw(im)
+        dr.rounded_rectangle([10, 10, 1014, 246], radius=16, fill=(28, 56, 92), outline=(218, 184, 118), width=8)
+        dr.text((48, 34), "北京城市副中心 · 大运河博物馆", font=_get_pil_font(64), fill=(250, 248, 242))
+        dr.text((52, 138), "GRAND CANAL MUSEUM OF BEIJING · TONGZHOU", font=_get_pil_font(34), fill=(216, 228, 244))
+        im.save(p_bmc)
+    out["gfx_sign_tongzhou_bmc_bc"] = str(p_bmc)
+
+    p_lg = CUSTOM_TEX_DIR / "T_GM_gfx_stele_lugou_xiaoyue_BC.png"
+    if not p_lg.exists():
+        im = Image.new("RGB", (512, 1024), (74, 72, 68))
+        dr = ImageDraw.Draw(im)
+        dr.rectangle([18, 18, 494, 1006], fill=(64, 62, 58), outline=(196, 190, 178), width=14)
+        dr.rectangle([42, 42, 470, 982], outline=(156, 150, 138), width=4)
+        for idx_ch, ch_s in enumerate(("盧", "溝", "曉", "月")):
+            dr.text((166, 110 + idx_ch * 205), ch_s, font=_get_pil_font(168), fill=(236, 224, 192))
+        im.save(p_lg)
+    out["gfx_stele_lugou_xiaoyue_bc"] = str(p_lg)
+
+    p_g4501 = CUSTOM_TEX_DIR / "T_GM_gfx_sign_g4501_ring6_BC.png"
+    if not p_g4501.exists():
+        im = Image.new("RGB", (1024, 512), (18, 108, 62))
+        dr = ImageDraw.Draw(im)
+        dr.rounded_rectangle([12, 12, 1012, 500], radius=22, fill=(18, 108, 62), outline=(246, 248, 246), width=12)
+        dr.rounded_rectangle([42, 44, 312, 178], radius=16, fill=(204, 34, 32), outline=(250, 250, 250), width=5)
+        dr.text((66, 52), "国家高速", font=_get_pil_font(36), fill=(252, 252, 252))
+        dr.rounded_rectangle([46, 102, 308, 174], radius=10, fill=(18, 108, 62))
+        dr.text((74, 104), "G4501", font=_get_pil_font(58), fill=(252, 252, 252))
+        dr.text((348, 56), "北 京 六 环 路", font=_get_pil_font(94), fill=(252, 252, 252))
+        dr.line([(56, 232), (968, 232)], fill=(246, 248, 246), width=6)
+        dr.text((92, 266), "← 首都机场 · 未来科学城      城市副中心 · 大兴 →", font=_get_pil_font(38), fill=(252, 242, 168))
+        dr.text((196, 368), "BEIJING 6TH RING EXPRESSWAY", font=_get_pil_font(44), fill=(238, 246, 240))
+        im.save(p_g4501)
+    out["gfx_sign_g4501_ring6_bc"] = str(p_g4501)
+
+    p_t3r_bc = CUSTOM_TEX_DIR / "T_GM_gfx_t3_dragon_roof_v2_BC.png"
+    p_t3r_n = CUSTOM_TEX_DIR / "T_GM_gfx_t3_dragon_roof_v2_N.png"
+    p_t3r_orm = CUSTOM_TEX_DIR / "T_GM_gfx_t3_dragon_roof_v2_ORM.png"
+    if not (p_t3r_bc.exists() and p_t3r_n.exists() and p_t3r_orm.exists()):
+        S_t = 512
+        uu = np.linspace(0.0, 1.0, S_t, dtype=np.float32)[None, :]
+        vv = np.linspace(0.0, 1.0, S_t, dtype=np.float32)[:, None]
+        # Norman Foster T3 Rich Burnished Golden-Copper Dragon Scale + Triangular North-South Daylight Skylights!
+        gu = (uu * 8.0) % 1.0
+        gv = (vv * 8.0) % 1.0
+        skylight = (gv > 0.56) & (np.abs(gu - 0.5) < (gv - 0.56) * 0.68)
+        seam_t = (gu < 0.05) | (gv < 0.05) | (np.abs((gu - 0.5) - (gv - 0.5) * 0.7) < 0.025)
+        gold_base = np.array([216.0, 126.0, 40.0])[None, None, :] * (0.88 + 0.18 * np.sin(uu * math.pi * 16.0)[..., None])
+        glass_sky = np.array([128.0, 174.0, 206.0])[None, None, :]
+        col_t = np.where(skylight[..., None], glass_sky, gold_base)
+        col_t = np.where(seam_t[..., None] & (~skylight[..., None]), col_t * 0.68, col_t)
+        Image.fromarray(np.clip(col_t, 0, 255).astype(np.uint8), mode="RGB").save(p_t3r_bc)
+        n_t = np.zeros((S_t, S_t, 3), dtype=np.uint8)
+        n_t[:, :] = [128, 128, 255]
+        n_t[seam_t] = [104, 110, 240]
+        n_t[skylight] = [128, 145, 252]
+        Image.fromarray(n_t, mode="RGB").save(p_t3r_n)
+        orm_t = np.zeros((S_t, S_t, 3), dtype=np.uint8)
+        orm_t[:, :, 0] = np.where(seam_t, 168, 248)
+        orm_t[:, :, 1] = np.where(skylight, 36, 126)
+        orm_t[:, :, 2] = np.where(skylight, 65, 168)
+        Image.fromarray(orm_t, mode="RGB").save(p_t3r_orm)
+    out["gfx_t3_dragon_roof_bc"] = str(p_t3r_bc)
+    out["gfx_t3_dragon_roof_n"] = str(p_t3r_n)
+    out["gfx_t3_dragon_roof_orm"] = str(p_t3r_orm)
+
     return out

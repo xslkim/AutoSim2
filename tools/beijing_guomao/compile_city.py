@@ -29,6 +29,10 @@ from beijing_fifth_ring_districts import (
     build_beijing_fifth_ring_streetscapes,
 )
 from beijing_ring_landmarks import build_beijing_ring_landmarks, build_beijing_ring_streetscapes
+from beijing_sixth_ring_districts import (
+    build_beijing_sixth_ring_landmarks,
+    build_beijing_sixth_ring_streetscapes,
+)
 from botanical_trees import register_botanical_trees_and_pits
 from bridges_and_streets import (
     build_cbd_central_park,
@@ -39,6 +43,10 @@ from bridges_and_streets import (
 )
 from expanded_districts import build_expanded_landmarks, build_expanded_streetscapes_and_river
 from graphic_textures import ensure_commercial_graphic_textures
+from integrate_colleague_a1_r46 import (
+    build_colleague_r46_landmarks,
+    build_colleague_r46_streets_and_assets,
+)
 from ir_model import DistrictIR, OUT_ROOT, REPO_ROOT
 from landmarks_hd import build_all_hd_landmarks
 from outer_beijing_districts import build_outer_beijing_landmarks, build_outer_beijing_streetscapes
@@ -62,21 +70,23 @@ def compile_guomao_cbd() -> dict:
     gfx = ensure_commercial_graphic_textures()
     summary = {}
 
-    # 1. HD Core + 4 Expanded Zones + 4 Outer Hubs + Full Ring 2 / Ring 3 / Ring 4 / Ring 5 Beijing Landmarks (1,080 km²)
+    # 1. HD Core + Expanded + Outer + Full Ring 2..6 Beijing Landmarks + Colleague R46 Yizhuang Integration (2,862 km²)
     ir_hd = DistrictIR("landmarks")
     build_all_hd_landmarks(ir_hd)
     build_expanded_landmarks(ir_hd, gfx)
     build_outer_beijing_landmarks(ir_hd, gfx)
     build_beijing_ring_landmarks(ir_hd, gfx)
     build_beijing_fifth_ring_landmarks(ir_hd, gfx)
-    summary["landmarks"] = ir_hd.write_section(compiled_root / "landmarks")
-    print(f"[1/3] Landmarks (1,080 km² Full 2nd-5th Ring Beijing Icons) compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
+    r46_hd_stats = build_colleague_r46_landmarks(ir_hd)
+    build_beijing_sixth_ring_landmarks(ir_hd, gfx)
+    summary["landmarks"] = {**ir_hd.write_section(compiled_root / "landmarks"), **r46_hd_stats}
+    print(f"[1/3] Landmarks (2,862 km² Full 2nd-6th Ring + Colleague R46 Yizhuang) compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
 
-    # 2. 2D Boolean Geospatial SitePlan across 1,080 1km x 1km Beijing Tiles (Full 2nd + 3rd + 4th + 5th Rings)
+    # 2. 2D Boolean Geospatial SitePlan across 2,862 1km x 1km Beijing Tiles (Full 2nd + 3rd + 4th + 5th + 6th Rings)
     sp = GuomaoSitePlan(exclusion_polys=ir_hd.exclusion_polys, skip_way_ids=ir_hd.skip_way_ids)
-    print(f"      SitePlan ready (1,080 km²): {len(sp.osm_buildings)} deduplicated OSM buildings", flush=True)
+    print(f"      SitePlan ready (2,862 km²): {len(sp.osm_buildings)} deduplicated OSM buildings", flush=True)
 
-    # 3. Ground, Overpass, Botanical Trees, CC0 Vehicle Fleet, First-15m 3D Storefronts, River & Outer Metropolitan Corridors
+    # 3. Ground, Overpass, Botanical Trees, CC0 Vehicles, Storefronts, Colleague R46 Streetscape & 6th-Ring Corridors
     t1 = time.monotonic()
     ir_st = DistrictIR("streets_and_bridges")
     m_st = create_street_palette(ir_st)
@@ -84,6 +94,7 @@ def compile_guomao_cbd() -> dict:
     veh_groups = register_cc0_vehicle_fleet(ir_st)
     cc0_props, storefront_clip_union, m_shop = build_first_15m_streetscape(ir_st, sp, veh_groups, cam_eyes_xy, gfx=gfx)
 
+    r46_st_stats = build_colleague_r46_streets_and_assets(ir_st)
     build_ground_and_avenues(ir_st, sp, m_st)
     build_cbd_central_park(ir_st, sp, m_st)
     bridge_cars = build_guomao_overpass(ir_st, m_st, cc0_props)
@@ -91,9 +102,10 @@ def compile_guomao_cbd() -> dict:
     bridge_cars.extend(build_outer_beijing_streetscapes(ir_st, sp, m_st, m_shop, tree_groups, veh_groups, cc0_props, gfx, cam_eyes_xy))
     bridge_cars.extend(build_beijing_ring_streetscapes(ir_st, sp, m_st, tree_groups, veh_groups, gfx, cam_eyes_xy))
     bridge_cars.extend(build_beijing_fifth_ring_streetscapes(ir_st, sp, m_st, tree_groups, veh_groups, gfx, cam_eyes_xy))
+    bridge_cars.extend(build_beijing_sixth_ring_streetscapes(ir_st, sp, m_st, tree_groups, veh_groups, gfx, cam_eyes_xy))
     build_municipal_and_streetlife(ir_st, sp, m_st, bridge_cars, tree_groups, veh_groups, cc0_props, cam_eyes_xy)
 
-    summary["streets_and_bridges"] = ir_st.write_section(compiled_root / "streets_and_bridges")
+    summary["streets_and_bridges"] = {**ir_st.write_section(compiled_root / "streets_and_bridges"), **r46_st_stats}
     st_short = {k: v for k, v in summary["streets_and_bridges"].items() if not isinstance(v, list)}
     print(f"[2/3] Streets, Botanical Trees, CC0 Cars & 3D Storefronts compiled in {time.monotonic() - t1:.2f}s -> {st_short}", flush=True)
 

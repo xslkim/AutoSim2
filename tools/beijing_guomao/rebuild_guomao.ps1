@@ -35,11 +35,33 @@ if (-not $SkipRouteB -and (Test-Path $UECmdExe)) {
 
     $UProject = Join-Path $RepoRoot "ue\GuomaoCBD\GuomaoCBD.uproject"
     $AssemblePy = Join-Path $PSScriptRoot "route_b_ue_assemble.py"
-    Write-Host "[5/5] Route B: Staged low-memory UE 5.8 import (import_a..import_e -> assemble) & 4K RTX 3090 Lumen renders..."
-    foreach ($Stg in @("import_a", "import_b", "import_c", "import_d", "import_e", "assemble")) {
-        & $UECmdExe $UProject "-ExecutePythonScript=$AssemblePy" "-GMStage=$Stg" -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir "ue_guomao_$Stg.log")"
-        if ($LASTEXITCODE -ne 0) { throw "route_b_ue_assemble.py ($Stg) failed" }
+    $ExportDir = Join-Path $OutRoot "route_b\export"
+    $SliceLines = & $PythonExe -c "import json, pathlib; exp=pathlib.Path(r'$ExportDir'); ms=json.loads((exp/'instances.json').read_text(encoding='utf-8'))['meshes']; n=len(ms); s=0
+while s < n:
+    acc=0.0; e=s
+    while e < n and (e - s) < 50:
+        p = exp / ms[e]['fbx_relpath']
+        mb = p.stat().st_size / 1048576.0 if p.is_file() else 1.0
+        if e > s and (acc + mb) > 180.0: break
+        acc += mb; e += 1
+    print(f'{s},{e},{acc:.1f},{n}')
+    s = e"
+    if ($LASTEXITCODE -ne 0) { throw "Failed to compute UE FBX slices from instances.json" }
+
+    Write-Host "[5/5] Route B: Dynamic MB-budgeted low-memory UE 5.8 import & 4K RTX 3090 Lumen renders..."
+    & $UECmdExe $UProject "-ExecutePythonScript=$AssemblePy" "-GMStage=import_materials" -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir 'ue_guomao_import_materials.log')"
+    if ($LASTEXITCODE -ne 0) { throw "route_b_ue_assemble.py (import_materials) failed" }
+
+    foreach ($Line in $SliceLines) {
+        $Parts = $Line.Trim().Split(",")
+        $StartIdx = $Parts[0]; $EndIdx = $Parts[1]; $RoundMB = $Parts[2]; $TotalMeshes = $Parts[3]
+        Write-Host "      -> Importing UE mesh slice $StartIdx..$EndIdx / $TotalMeshes ($RoundMB MB)..."
+        & $UECmdExe $UProject "-ExecutePythonScript=$AssemblePy" "-GMStage=import_slice" "-GMSlice=$StartIdx,$EndIdx" -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir "ue_guomao_slice_${StartIdx}_${EndIdx}.log")"
+        if ($LASTEXITCODE -ne 0) { throw "route_b_ue_assemble.py (slice $StartIdx..$EndIdx) failed" }
     }
+
+    & $UECmdExe $UProject "-ExecutePythonScript=$AssemblePy" "-GMStage=assemble" -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir 'ue_guomao_assemble.log')"
+    if ($LASTEXITCODE -ne 0) { throw "route_b_ue_assemble.py (assemble) failed" }
 
     $RawDir = (Join-Path $OutRoot "route_b\raw") -replace '\\', '/'
     $DaySeqs = @(
@@ -76,7 +98,13 @@ if (-not $SkipRouteB -and (Test-Path $UECmdExe)) {
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F03_SummerPalace_Kunming_Foxiangge",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F04_798_ArtZone_Bauhaus_Street",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F05_Yizhuang_Rongjing_RedStation",
-        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F06_Beijing_1080km2_5thRing_Aerial"
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F06_Beijing_1080km2_5thRing_Aerial",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_C01_Yizhuang_ColleagueR46_A1_Forecourt",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_C02_Yizhuang_ColleagueR46_Footbridge_HansPlaza",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_C03_Tongzhou_BMC_GrandCanal_3CulturalIcons",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_C04_CapitalAirport_T3_DragonRoof_Apron",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_C05_LugouBridge_WanpingFortress_Yongding",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_C06_Beijing_2862km2_All6Rings_Aerial"
     ) -join ","
     & $UECmdExe $UProject "/Game/CityGen/Guomao/Maps/Guomao_CBD" -game "-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor" "-ExecutorPythonClass=/Engine/PythonTypes.GMRuntimeRenderExecutor" "-Sequences=$DaySeqs" "-OutDir=$RawDir" "-ResX=3840" "-ResY=2160" "-WarmupFrames=28" "-CustomStartFrame=30" "-CustomEndFrame=31" "-SunPreset=day" -windowed -resx=1280 -resy=720 -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir 'ue_guomao_render_day.log')"
     if ($LASTEXITCODE -ne 0) { throw "UE 5.8 Day 4K Movie Render Queue capture failed" }
