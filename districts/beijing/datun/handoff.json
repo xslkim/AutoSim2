@@ -1,0 +1,79 @@
+{
+  "id": "datun",
+  "machine": "B",
+  "wave": "bj03",
+  "cell": [
+    -4,
+    10
+  ],
+  "bounds_xy_m": [
+    -4000,
+    10000,
+    -3000,
+    11000
+  ],
+  "edge": "east",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 17.0,
+  "references": [
+    "YYC_02_axis",
+    "YYC_02_facade"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "Missing shared cross-tile surveyed control points at X=-3000 east boundary and Y=10000 south boundary of tile [-4, 10]; boundary left empty per BJ03 spec.",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -3920.2,
+          10101.6,
+          2.45
+        ],
+        "target": [
+          -3835.0,
+          10103.2,
+          4.2
+        ],
+        "hfov": 88.0
+      },
+      "seconds": 2.7,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -3927.5,
+          10096.8,
+          2.4
+        ],
+        "target": [
+          -3890.0,
+          10146.0,
+          9.5
+        ],
+        "hfov": 96.0
+      },
+      "seconds": 2.09,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "5b3372e53c6fb324b724946b01983f34f5919e180d925d58e1049ed5653566a5",
+    "Offset.png": "e9eb25a3c0cf09fa3d92970de925413e5ee4b0cf63e636ff6847cc3c7efa2aae"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 172963,
+    "polygons": 81064
+  }
+}
