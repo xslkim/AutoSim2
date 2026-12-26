@@ -28,10 +28,10 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def validate_library(folder, rows, seen):
+def validate_library(folder, rows, seen, pattern="*.png"):
     from PIL import Image
 
-    actual = {p.relative_to(folder).as_posix() for p in folder.rglob("*.png")}
+    actual = {p.relative_to(folder).as_posix() for p in (folder.glob(pattern) if pattern == "*.jpg" else folder.rglob(pattern))}
     require(len(actual) == len(rows) and actual == {r["file"] for r in rows},
             f"Image/manifest mismatch under {folder.name}")
     for row in rows:
@@ -39,9 +39,13 @@ def validate_library(folder, rows, seen):
         require(path.resolve().is_relative_to(folder.resolve()), "Invalid image path")
         if "bytes" in row:
             require(path.stat().st_size == row["bytes"], f"File size mismatch {path.name}")
+        if "sha256" in row:
+            require(hashlib.sha256(path.read_bytes()).hexdigest()==row["sha256"], f"Bad digest {path.name}")
         with Image.open(path) as im:
-            require(im.format == "PNG", f"Bad format {path.name}")
+            require(im.format == ("JPEG" if pattern == "*.jpg" else "PNG"), f"Bad format {path.name}")
             im.load()
+            if "width" in row and "height" in row:
+                require(im.size==(row["width"], row["height"]), f"Bad dimensions {path.name}")
             if "resolution_px" in row:
                 require(list(im.size) == row["resolution_px"], f"Wrong size {path.name}")
             key = (im.size, hashlib.sha256(im.convert("RGBA").tobytes()).digest())
@@ -73,6 +77,14 @@ def inventory(cfg, verify):
         seen = set()
         validate_library(BELT, rows, seen)
         validate_library(CBD, contextual, seen)
+        commons = ROOT/"refs/BJ_6TH_RING"
+        validate_library(commons, read(commons/"manifest.json"), seen, "*.jpg")
+        a1 = ROOT/"refs/BJ"
+        credits = (a1/"README.md").read_text("utf8")
+        local = [{"file": f.name} for f in a1.glob("*.jpg") if f.name in credits]
+        require(len(local)==15, "A1 attribution differs")
+        validate_library(a1, local, seen, "*.jpg")
+        print(f"Decoded {len(seen)} distinct images across four collections")
     require(len(rows) == belt["total_images"], "Incomplete belt manifest")
     by_cell, by_id = defaultdict(list), {}
     for r in rows:
@@ -86,7 +98,8 @@ def inventory(cfg, verify):
 
 
 def jobs(cfg, by_id):
-    ids, owners = set(), {}
+    ids, owners, active = set(), {}, set()
+    context_ids = {item["id"] for item in read(CBD/"manifest.json")}
     for work in cfg["jobs"]:
         slug, cell = work["id"], tuple(work["cell"])
         require(re.fullmatch(r"[a-z0-9][a-z0-9-]*", slug) and slug not in ids, f"Bad job {slug}")
@@ -95,6 +108,11 @@ def jobs(cfg, by_id):
         for ref in [work["focus"], *work["detail"]]:
             require(ref in by_id and tuple(by_id[ref]["tile_1km_guomao_v6"]) == cell, f"Check {ref}")
         require(not by_id[work["focus"]]["is_closeup"], f"Detail cannot locate {slug}")
+        require(set(work["context_only"]) <= context_ids, f"Unknown context {slug}")
+        require(work["stage"] in ("pilot", "backlog"), "Unknown stage")
+        if work["stage"] == "pilot":
+            require(work["machine"] not in active, "Duplicate pilot assignment")
+            active.add(work["machine"])
         ids.add(slug)
         owners[cell] = work
     return owners
@@ -115,7 +133,7 @@ def order(work, cfg, by_id):
             "origin_lat_lon": cfg["origin_wgs84"], "read_margin_m": cfg["read_margin_m"],
             "timebox_minutes": cfg["timebox_minutes"], "max_revisions": cfg["max_revisions"],
             "reference_views": views, "wide_stations_in_order": stations([by_id[v["id"]] for v in views]),
-            "instructions": "docs/parallel/beijing-workflow.md"}
+            "instructions": "docs/parallel/bj02.md"}
 
 
 def write_csv(name, fields, rows):
@@ -138,6 +156,9 @@ def export(cfg, by_cell, by_id, owners):
     write_csv("grid.csv", ["tx", "ty", "job", "wide_positions", "records", "ids"], table)
     write_csv("outside.csv", ["tx", "ty", "id"],
               [(*key, r["id"]) for key, rows in sorted(by_cell.items()) if not inside(key, cfg) for r in rows])
+    context = read(CBD/"manifest.json")
+    write_csv("city-context.csv", ["id","ring","location","file","approx_east_km","approx_north_km","role"],
+              [(r["id"],r["ring_code"],r["title_zh"],r["file"],*r["approx_enu_km"],"context-only") for r in context])
     for work in owners.values():
         data = order(work, cfg, by_id)
         (OUT/(work["id"]+".json")).write_text(json.dumps(data, ensure_ascii=False, indent=2)+"\n", "utf8")
@@ -244,7 +265,7 @@ def main():
         print(f"Belt images {len(ids)}, context images {cbd}, occupied cells {len(cells)}, "
               f"in-grid {sum(counts.values())}, wide position histogram {dict(sorted(counts.items()))}")
         for key, work in owners.items():
-            print(work["id"], key, work["topic"])
+            print(work["machine"], work["stage"], work["id"], key, work["topic"])
     if args.export:
         export(cfg, cells, ids, owners)
 

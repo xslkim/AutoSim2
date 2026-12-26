@@ -1,0 +1,180 @@
+"""Render one isolated Beijing DistrictIR pack. Run under Blender 4.2 in background."""
+import argparse
+import json
+import math
+from pathlib import Path
+import re
+import sys
+import time
+
+import bpy
+from mathutils import Vector
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE/"beijing_guomao"))
+from route_a_blender import create_fast_mesh, enable_gpu_optix, rgb_lin
+
+ROOT = HERE.parent
+OUT = ROOT/"outputs/beijing_jobs"
+
+
+def material(spec):
+    m = bpy.data.materials.new(spec["name"])
+    m.use_nodes = True
+    tree = m.node_tree
+    new, link = tree.nodes.new, tree.links.new
+    bs = tree.nodes.get("Principled BSDF")
+    base = rgb_lin(spec["color"])
+    bs.inputs["Base Color"].default_value = base
+    bs.inputs["Roughness"].default_value = spec["rough"]
+    bs.inputs["Metallic"].default_value = spec["metal"]
+    if spec.get("emit", 0.) > 0:
+        bs.inputs["Emission Color"].default_value = base
+        bs.inputs["Emission Strength"].default_value = spec["emit"]
+    kind = spec["kind"].lower()
+    if kind in ("glass", "clear_glass", "facade_glass"):
+        bs.inputs["IOR"].default_value = 1.48
+        bs.inputs["Roughness"].default_value = min(.21, max(.055, spec["rough"]))
+        if kind == "facade_glass":
+            bs.inputs["Metallic"].default_value = .47
+            bs.inputs["Coat Weight"].default_value = .38
+        else:
+            bs.inputs["Transmission Weight"].default_value = .73
+            bs.inputs["Metallic"].default_value = .04
+            transparent = new("ShaderNodeBsdfTransparent")
+            mix = new("ShaderNodeMixShader")
+            mix.inputs[0].default_value = .42
+            link(bs.outputs[0], mix.inputs[1])
+            link(transparent.outputs[0], mix.inputs[2])
+            link(mix.outputs[0], tree.nodes.get("Material Output").inputs[0])
+        return m
+    if "paint" in kind:
+        bs.inputs["Coat Weight"].default_value = .38
+    if kind in ("leaf", "leaves", "foliage"):
+        bs.inputs["Subsurface Weight"].default_value = .09
+    if spec["rough"] < .32:
+        return m
+    geom = new("ShaderNodeNewGeometry")
+    def noise(freq):
+        n = new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value = freq
+        n.inputs["Detail"].default_value = 4.
+        n.inputs["Roughness"].default_value = .68
+        link(geom.outputs["Position"], n.inputs[0])
+        return n.outputs["Fac"]
+    road = "asphalt" in kind
+    small = noise(105. if road else 45.)
+    large = noise(.54 if road else 1.55)
+    levels = new("ShaderNodeValToRGB")
+    lo, hi = levels.color_ramp.elements
+    lo.position, hi.position = .22, .78
+    for el, scale in ((lo, .56 if road else .72), (hi, 1.29 if road else 1.12)):
+        el.color = (*[v*scale for v in base[:3]], 1.)
+    link(large, levels.inputs[0])
+    mix = new("ShaderNodeMixRGB")
+    mix.blend_type = "MULTIPLY"
+    mix.inputs[0].default_value = .52 if road else .17
+    link(levels.outputs[0], mix.inputs[1])
+    link(small, mix.inputs[2])
+    link(mix.outputs[0], bs.inputs["Base Color"])
+    bump = new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = .37 if road else .22
+    bump.inputs["Distance"].default_value = .0042 if road else .002
+    link(small, bump.inputs["Height"])
+    link(bump.outputs["Normal"], bs.inputs["Normal"])
+    return m
+
+
+def setup_light(scene):
+    sky = bpy.data.worlds.new("Beijing daylight")
+    sky.use_nodes = True
+    scene.world = sky
+    n = sky.node_tree.nodes.new("ShaderNodeTexSky")
+    n.sky_type = 'NISHITA'
+    n.sun_disc = False
+    n.sun_elevation = math.radians(29.)
+    n.sun_rotation = math.radians(40.)
+    n.dust_density = .84
+    b = sky.node_tree.nodes.get("Background")
+    sky.node_tree.links.new(n.outputs["Color"], b.inputs["Color"])
+    b.inputs["Strength"].default_value = .35
+    sun = bpy.data.lights.new("Winter sun", "SUN")
+    sun.energy, sun.angle = 6.0, math.radians(1.23)
+    sun.color = (1., .923, .813)
+    obj = bpy.data.objects.new("Sun", sun)
+    scene.collection.objects.link(obj)
+    obj.rotation_euler = Vector((-.47, .7, -.55)).to_track_quat("-Z", "Y").to_euler()
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
+    scene.view_settings.exposure = -.2
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("job")
+    ap.add_argument("--samples", type=int, default=16)
+    ap.add_argument("--width", type=int, default=1280)
+    ap.add_argument("--view", default="")
+    ap.add_argument("--cpu", action="store_true")
+    arg = ap.parse_args(sys.argv[sys.argv.index("--")+1:])
+    if not bpy.app.background or not re.fullmatch("[a-z0-9-]+", arg.job):
+        raise RuntimeError("Use Blender background mode with a dispatch ID")
+    folder = OUT/arg.job
+    if not folder.resolve().is_relative_to(OUT.resolve()):
+        raise ValueError("Unexpected output")
+    section = json.loads((folder/"section.json").read_bytes())
+    cams = json.loads((folder/"views.json").read_bytes())
+    if section["instances"] or section["lights"]:
+        raise ValueError("Static pack renderer requires baked geometry and daylight only")
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    device = "CPU" if arg.cpu else enable_gpu_optix(scene)
+    scene.cycles.samples = arg.samples
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 6
+    scene.cycles.transparent_max_bounces = 8
+    scene.cycles.sample_clamp_indirect = 4
+    scene.cycles.seed = 2026
+    scene.render.resolution_percentage = 100
+    scene.render.resolution_x = arg.width
+    scene.render.resolution_y = round(arg.width*9/16)
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_mode = "RGB"
+    scene.render.use_persistent_data = True
+    setup_light(scene)
+    mats = [material(row) for row in section["materials"]]
+    for row in section["batches"]:
+        f = folder/row["file"]
+        if not f.resolve().is_relative_to(folder.resolve()):
+            raise ValueError("Bad batch path")
+        mesh, _ = create_fast_mesh(row["name"], f, mats)
+        obj = bpy.data.objects.new(row["name"], mesh)
+        scene.collection.objects.link(obj)
+    info = []
+    for v in cams:
+        if not re.fullmatch("[A-Za-z0-9_-]+", v["id"]):
+            raise ValueError("Invalid camera ID")
+        if arg.view and v["id"] != arg.view:
+            continue
+        data = bpy.data.cameras.new(v["id"])
+        data.sensor_fit = "HORIZONTAL"
+        data.angle = math.radians(v["hfov"])
+        data.clip_end = 2000.
+        cam = bpy.data.objects.new(v["id"], data)
+        scene.collection.objects.link(cam)
+        cam.location = Vector(v["eye"])
+        cam.rotation_euler = (Vector(v["target"])-cam.location).to_track_quat("-Z", "Y").to_euler()
+        scene.camera = cam
+        scene.render.filepath = str(folder/(v["id"]+".png"))
+        t = time.monotonic()
+        bpy.ops.render.render(write_still=True)
+        info.append(dict(camera=v, seconds=round(time.monotonic()-t, 2), device=device,
+                         samples=arg.samples, width=arg.width, version=bpy.app.version_string))
+    if not info:
+        raise ValueError("No matching view")
+    (folder/("render-"+(arg.view or "all")+".json")).write_text(json.dumps(info, indent=2), "utf8")
+
+
+if __name__ == "__main__":
+    main()

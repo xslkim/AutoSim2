@@ -18,7 +18,6 @@ from typing import Any, Dict, List, Tuple
 
 import bpy
 import numpy as np
-import yaml
 from mathutils import Vector
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -1200,6 +1199,7 @@ def main() -> None:
     ROUTE_A_DIR.mkdir(parents=True, exist_ok=True)
     RENDERS_DIR.mkdir(parents=True, exist_ok=True)
 
+    import yaml
     cfg = yaml.safe_load(CFG_PATH.read_text(encoding="utf-8"))
     ph_meta = json.loads((TEX_DIR / "license.json").read_text(encoding="utf-8")) if (TEX_DIR / "license.json").exists() else {}
 

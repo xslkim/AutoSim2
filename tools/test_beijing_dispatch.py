@@ -18,10 +18,10 @@ class DispatchTest(unittest.TestCase):
         self.owners = d.jobs(self.cfg, self.ids)
 
     def test_reference_bounds(self):
-        self.assertEqual((len(self.ids), self.cbd, len(self.cells)), (96, 35, 48))
-        self.assertEqual(sum(d.inside(c, self.cfg) for c in self.cells), 47)
+        self.assertEqual((len(self.ids), self.cbd, len(self.cells)), (96, 59, 48))
+        self.assertEqual(sum(d.inside(c, self.cfg) for c in self.cells), 48)
         self.assertEqual(d.tile(39.79245, 116.50573, self.cfg)[0], (4, -14))
-        self.assertFalse(d.inside((-14, 15), self.cfg))
+        self.assertTrue(d.inside((-14, 15), self.cfg))
         self.assertEqual(d.stations(self.cells[-13, 7]), 3)
         self.assertEqual(d.stations(self.cells[-13, 8]), 2)
         self.assertEqual(d.stations(self.cells[3, 0]), 1)

@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-beijing = ["fonttools>=4.40", "shapely>=2.1", "opencv-python-headless>=4.9", "scipy>=1.11"]
+beijing = ["mapbox-earcut>=1.0.1", "fonttools>=4.40", "shapely>=2.1", "opencv-python-headless>=4.9", "scipy>=1.11"]
 
 [project.scripts]
 autosim = "autosim2.cli:main"

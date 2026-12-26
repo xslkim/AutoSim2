@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "wave": "bj01",
+  "wave": "bj02",
   "origin_wgs84": [
     39.9105,
     116.4565
   ],
   "cell_m": 1000,
   "grid_inclusive": [
-    -27,
-    -15,
-    8,
-    14
+    -30,
+    -25,
+    22,
+    28
   ],
   "read_margin_m": 80,
   "timebox_minutes": 45,
@@ -33,7 +33,12 @@
         "桥后商业楼轮廓和道路开口"
       ],
       "reuse": "商业街过街天桥",
-      "edge": "north"
+      "edge": "north",
+      "machine": "A",
+      "stage": "pilot",
+      "context_only": [
+        "SV57"
+      ]
     },
     {
       "id": "zgc-n",
@@ -51,7 +56,12 @@
         "理想国际大厦转角轮廓"
       ],
       "reuse": "快速路主辅路断面",
-      "edge": "south"
+      "edge": "south",
+      "machine": "B",
+      "stage": "pilot",
+      "context_only": [
+        "SV57"
+      ]
     },
     {
       "id": "art798",
@@ -70,7 +80,12 @@
         "砖墙开孔与厂房街巷尺度"
       ],
       "reuse": "红砖工业厂房",
-      "edge": "east"
+      "edge": "east",
+      "machine": "C",
+      "stage": "pilot",
+      "context_only": [
+        "SV34"
+      ]
     },
     {
       "id": "wj",
@@ -90,7 +105,12 @@
         "二层底商灯箱和沿街慢行带"
       ],
       "reuse": "住宅底商与慢行带",
-      "edge": "east"
+      "edge": "east",
+      "machine": "B",
+      "stage": "backlog",
+      "context_only": [
+        "SV30"
+      ]
     },
     {
       "id": "oly",
@@ -108,7 +128,12 @@
         "宽路与大尺度广场开口"
       ],
       "reuse": "场馆外廊与仪典道路",
-      "edge": "north"
+      "edge": "north",
+      "machine": "C",
+      "stage": "backlog",
+      "context_only": [
+        "SV29"
+      ]
     }
   ]
 }
