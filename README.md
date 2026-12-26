@@ -1,10 +1,10 @@
 # AutoSim2 · 城市程序化建模
 
-北京亦庄样板沿宏达中路经过荣京东街站 A1 口，穿过高架桥下停车区，向西南延伸至过街天桥和大族广场。当前可复建版本为 R42。地标、站房和车流根据公开资料与实景观察制作，部分尺寸为目估值。
+北京亦庄样板沿宏达中路经过荣京东街站 A1 口，穿过高架桥下停车区，向西南延伸至过街天桥和大族广场。当前可复建版本为 R43。地标、站房和车流根据公开资料与实景观察制作，部分尺寸为目估值。
 
 | 项目 | 入口 | 环境 |
 |---|---|---|
-| 北京亦庄 R42 | [生成器](tools/beijing.py)、[场景源代码](src/autosim2/citygen)、[UE 工程](ue/AutoSim2City/AutoSim2City.uproject) | Windows、UE 5.9 |
+| 北京亦庄 R43 | [生成器](tools/beijing.py)、[场景源代码](src/autosim2/citygen)、[UE 工程](ue/AutoSim2City/AutoSim2City.uproject) | Windows、UE 5.9 |
 | 北京国贸与其他分区 | [建模状态](docs/beijing_city_modeling_status.md)、[复建说明](tools/beijing_guomao/README.md) | 独立的 Blender 与 UE 流程 |
 | 苏州思婆桥 | [Blender 试验说明](tools/blender_pilot/README.md) | 独立的 Blender 流程 |
 
@@ -25,13 +25,13 @@ python -B tools/beijing.py check
 先保存手工改动并关闭同一 UE 工程的编辑器。日景命令会生成或更新 `/Game/CityGen/A1/Maps/Beijing_Rongjing_A1` 和对应的场景文件。可手工编辑的内容请保存在独立层。首次执行包含着色器编译。
 
 ```powershell
-python -B tools/beijing.py day --views StationCut,SideWalk,WestCorner,BayStripe,MallFrame,CargoBay --out outputs/a1/r42/final
-python -B tools/beijing.py walk-15 --queue-pass --out outputs/a1/r42/queue
-python -B tools/v3/a1_check_lamps.py outputs/a1/r42/queue/walk_15_report_0600_1103_ss1.json --queue-route outputs/a1/r42/queue/walk_15_route_0600_1103.json
-python -B tools/v3/a1_compare_corridor.py r42 --video queue/A1-queue.mp4
+python -B tools/beijing.py day --views StationCut,MallSurvey,Pickup,MedianDrive,AcrossWorks,CoatBack --out outputs/a1/r43/final
+python -B tools/beijing.py walk-15 --queue-pass --out outputs/a1/r43/queue
+python -B tools/v3/a1_check_lamps.py outputs/a1/r43/queue/walk_15_report_0600_1103_ss1.json --queue-route outputs/a1/r43/queue/walk_15_route_0600_1103.json
+python -B tools/v3/a1_compare_corridor.py r43 --video queue/A1-queue.mp4
 ```
 
-打开本机 `outputs/a1/r42/index.html` 检查视图和视频。历史对照只在保有往期图片的工作区内显示。以上命令选取六个代表机位。更多机位、站前步行和检查方法见 [R42 复建与验证记录](docs/v3/r42.md)。
+打开本机 `outputs/a1/r43/index.html` 检查视图和视频。历史对照只在保有往期图片的工作区内显示。以上命令选取六个代表机位。更多机位、站前步行和检查方法见 [R43 复建与验证记录](docs/v3/r43.md)。
 
 ## 仓库边界
 
