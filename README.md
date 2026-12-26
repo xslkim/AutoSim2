@@ -2,7 +2,7 @@
 
 ## BJ02 · 三台 PC 当前执行入口
 
-[三机任务书](docs/parallel/bj02.md) · [B 机启动提示词](docs/parallel/bj02-B.md) · [C 机启动提示词](docs/parallel/bj02-C.md) · [亦庄复用工艺卡](.agents/skills/beijing-street/craft.md)
+[三机任务书](docs/parallel/bj02.md) · [A 机续作提示词](docs/parallel/bj02-A.md) · [B 机启动提示词](docs/parallel/bj02-B.md) · [C 机启动提示词](docs/parallel/bj02-C.md) · [亦庄复用工艺卡](.agents/skills/beijing-street/craft.md)
 
 工作机使用 `origin/bj/bj02/base`（`c567d8e`）作为同一基线，按任务分支交接。协调分支 `origin/integrate/bj02` 已汇入最新 181 张参考图与 [A 机中关村试制包](districts/beijing/zgc/report.md)。bj01 为上轮历史计划，旧计划中的网格数量和启动命令不再用于新任务。
 
