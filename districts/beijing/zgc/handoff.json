@@ -1,5 +1,7 @@
 {
   "id": "zgc",
+  "machine": "A",
+  "wave": "bj03",
   "cell": [
     -13,
     7
@@ -11,25 +13,19 @@
     8000
   ],
   "edge": "north",
-  "base": "c567d8e8894371163c287b4b77ac5202fbe2d201",
-  "status": "needs-input",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 22.0,
   "references": [
     "ZGC_02_axis",
     "ZGC_02_facade",
-    "ZGC_detail_01"
+    "ZGC_detail_01",
+    "ZGC_03_axis",
+    "ZGC_03_facade"
   ],
-  "minutes": 14,
+  "status": "needs-input",
   "boundary": [],
-  "assumptions": [
-    "桥和楼群距离由图像估算。桥下净高 5.15 m，西侧为南向车道。",
-    "北界尚无双方共用的 OSM 道路中心线及高程。",
-    "2017 年桥下车流与 2023 年鼎好立面作为不同层的参考。"
-  ],
-  "local_origin_enu_m": [
-    -12478.8,
-    7926.6,
-    0.0
-  ],
+  "reason": "北界 Y=8000 缺少与 B01 zgc-n 共用的实测道路中心线与路缘高程控制点；天桥北向背街面、海淀大街西向纵深及丹棱街东口跨街同期背景待补证",
+  "ue_verified": false,
   "preview": [
     {
       "camera": {
@@ -46,10 +42,10 @@
         ],
         "hfov": 88.0
       },
-      "seconds": 3.64,
+      "seconds": 2.09,
       "device": "OPTIX (NVIDIA GeForce RTX 5090)",
-      "samples": 32,
-      "width": 1920,
+      "samples": 16,
+      "width": 1280,
       "version": "4.2.16 LTS"
     },
     {
@@ -67,22 +63,41 @@
         ],
         "hfov": 77.0
       },
-      "seconds": 2.98,
+      "seconds": 1.3,
       "device": "OPTIX (NVIDIA GeForce RTX 5090)",
-      "samples": 32,
-      "width": 1920,
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Danleng",
+        "eye": [
+          -12616.8,
+          7431.8,
+          2.45
+        ],
+        "target": [
+          -12566.8,
+          7437.1,
+          6.2
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 1.27,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
       "version": "4.2.16 LTS"
     }
   ],
-  "geometry": {
-    "batches": 5,
-    "vertices": 626762,
-    "polygons": 375880,
-    "triangles": 559728
-  },
   "preview_file_sha256": {
-    "Main.png": "89465f29eb0a664ebadec00f202a829479a3d2ba892dc5631587bffd870365c7",
-    "Offset.png": "79ab051964ce213f0fc7d14f4a40c0b1633e76b83fdf52a1cc838fa380c751a6"
+    "Main.png": "eff28a655a7da90f3a7a2b85d38a9e3d4de2a95dbc631dc2b5cb6be0ef9dc566",
+    "Offset.png": "f607aa9388016361b60d5e2d5307f95084b3ad88273bee9105b3740a7d0d1f54"
   },
-  "ue_verified": false
+  "geometry": {
+    "batches": 6,
+    "vertices": 774974,
+    "polygons": 508530
+  }
 }
