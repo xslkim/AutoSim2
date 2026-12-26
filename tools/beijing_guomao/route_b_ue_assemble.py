@@ -527,8 +527,10 @@ def main() -> None:
     _, _, cmd_params = unreal.SystemLibrary.parse_command_line(unreal.SystemLibrary.get_command_line())
     stage = cmd_params.get("GMStage", "all").lower()
     total_meshes = len(inst_manifest["meshes"])
-    split_1 = min(total_meshes, 140)
-    split_2 = min(total_meshes, 215)
+    split_1 = min(total_meshes, 80)
+    split_2 = min(total_meshes, 160)
+    split_3 = min(total_meshes, 230)
+    split_4 = min(total_meshes, 300)
 
     if stage == "refresh_materials":
         if unreal.EditorAssetLibrary.does_directory_exist(tex_pkg):
@@ -551,9 +553,9 @@ def main() -> None:
                         pass
                 elif isinstance(act, unreal.ExponentialHeightFog):
                     try:
-                        act.component.set_editor_property("fog_density", 0.0011)
-                        act.component.set_editor_property("fog_height_falloff", 0.04)
-                        act.component.set_editor_property("fog_max_opacity", 0.94)
+                        act.component.set_editor_property("fog_density", 0.0009)
+                        act.component.set_editor_property("fog_height_falloff", 0.038)
+                        act.component.set_editor_property("fog_max_opacity", 0.92)
                     except Exception:
                         pass
             level_subsys.save_current_level()
@@ -561,7 +563,13 @@ def main() -> None:
         return
 
     if stage in ("all", "import_a"):
-        # Clean stale mesh assets first so old numbered SM_GM_* don't accumulate on disk
+        # Clean stale mesh assets & stale T_GM_Auth_* textures first
+        if unreal.EditorAssetLibrary.does_directory_exist(tex_pkg):
+            valid_tex = {Path(rel).stem for ms in mat_manifest["materials"].values() for rel in ms["textures"].values()}
+            for apath in unreal.EditorAssetLibrary.list_assets(tex_pkg, recursive=False):
+                anm = apath.split("/")[-1].split(".")[0]
+                if anm.startswith("T_GM_Auth_") and anm not in valid_tex:
+                    unreal.EditorAssetLibrary.delete_asset(apath.split(".")[0])
         if unreal.EditorAssetLibrary.does_directory_exist(mesh_pkg):
             valid_names = {m["mesh_id"] for m in inst_manifest["meshes"]}
             for apath in unreal.EditorAssetLibrary.list_assets(mesh_pkg, recursive=False):
@@ -583,8 +591,18 @@ def main() -> None:
         return
 
     if stage == "import_c":
-        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, split_2, total_meshes)
-        unreal.log(f"[Guomao UE5] Stage import_c ({split_2}..{total_meshes}) completed cleanly.")
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, split_2, split_3)
+        unreal.log(f"[Guomao UE5] Stage import_c ({split_2}..{split_3}) completed cleanly.")
+        return
+
+    if stage == "import_d":
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, split_3, split_4)
+        unreal.log(f"[Guomao UE5] Stage import_d ({split_3}..{split_4}) completed cleanly.")
+        return
+
+    if stage == "import_e":
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, split_4, total_meshes)
+        unreal.log(f"[Guomao UE5] Stage import_e ({split_4}..{total_meshes}) completed cleanly.")
         return
 
     # Load compact saved StaticMesh `.uasset` references (RenderData only, zero FMeshDescription decompression!)
@@ -666,8 +684,8 @@ def main() -> None:
     fog.set_actor_label("GM_BeijingAtmosphericFog")
     fog.tags = ["GM_GENERATED", "GM_LIGHT:fog"]
     fc = fog.component
-    fc.set_editor_property("fog_density", 0.0014)
-    fc.set_editor_property("fog_height_falloff", 0.05)
+    fc.set_editor_property("fog_density", 0.00085)
+    fc.set_editor_property("fog_height_falloff", 0.038)
     fc.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.55, 0.68, 0.88, 1.0))
 
     ppv = singletons.get("GM_LIGHT:ppv") or actor_subsys.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0))

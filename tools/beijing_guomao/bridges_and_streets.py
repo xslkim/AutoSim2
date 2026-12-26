@@ -138,11 +138,12 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
     ir.category = "01_Ground_And_Streets"
     rng = random.Random(202605)
 
-    # 1. Datum slabs (expanded to 38km x 36km for 399 km² Ring 2/3/4 city + 1,080 km² 5th-Ring horizon, cutting Tonghui River & Forbidden City Moat!)
+    # 1. Datum slabs (expanded to 56km x 50km for 1,080 km² Ring 2/3/4/5 city + Western Hills horizon, cutting Tonghui River, Forbidden City Moat & Yongding River!)
     datum = ir.batch("城市基底面_Datum")
     moat_cut = box(-6046.0, 122.0, -5174.0, 1208.0).difference(box(-5994.0, 174.0, -5226.0, 1156.0))
-    water_recess_cut = shapely.union_all([sp.tonghui_canal_cut, moat_cut])
-    outer_datum = box(-24500.0, -17500.0, 13500.0, 18500.0).difference(water_recess_cut)
+    yongding_cut = box(-26960.0, -2200.0, -26450.0, 1450.0).difference(box(-27080.0, -522.0, -26280.0, -432.0))
+    water_recess_cut = shapely.union_all([sp.tonghui_canal_cut, moat_cut, yongding_cut])
+    outer_datum = box(-36000.0, -25000.0, 20000.0, 25000.0).difference(water_recess_cut)
     inner_datum = box(-3400.0, -3400.0, 3400.0, 3400.0).difference(sp.tonghui_canal_cut)
     datum.paint_shapely(outer_datum, -0.045, m.ground_base)
     datum.paint_shapely(inner_datum, -0.024, m.ground_base)
@@ -163,7 +164,7 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
                 pa_r = ax.point_at(sa, -wa)[:2]
                 pb_l = ax.point_at(sb, wb)[:2]
                 pb_r = ax.point_at(sb, -wb)[:2]
-                sector = Polygon([pa_r, pb_r, pb_l, pa_l]).buffer(0).difference(claimed).intersection(MID_BOX)
+                sector = Polygon([pa_r, pb_r, pb_l, pa_l]).buffer(0).difference(claimed).intersection(CITY_BOX)
                 if sector.is_empty or sector.area < 0.1:
                     continue
                 v_before = rb.buf.num_verts
@@ -955,6 +956,8 @@ def build_municipal_and_streetlife(
                     tx, ty, _ = ax.point_at(t_tr, sgn * (wt + 1.85))
                     if ax.axis_id == "changan_ave" and -6050.0 < tx < -5080.0:
                         continue  # Keep Tiananmen Rostrum & Square open monumental frontage!
+                    if ax.axis_id == "hongda_middle_rd" and -13275.0 < ty < -13120.0:
+                        continue  # Keep Yizhuang Rongjingdongjie red-louver station portal unobstructed (`bj_92237740.jpg`!)
                     on_sw = shapely.contains_xy(sp.sidewalk_surface, tx, ty)
                     if sp.can_place_pole(tx, ty, 3.2) and (on_sw or ax.is_outer_ring) and _safe_from_cams(tx, ty, 4.5):
                         sp.reserve(tx, ty, 3.0)
@@ -1038,8 +1041,21 @@ def build_municipal_and_streetlife(
                             or (abs(cy - 8395.0) < 16.0 and -6300.0 < cx < -5460.0)
                             or (abs(cy - 8340.0) < 16.0 and -12970.0 < cx < -12130.0)
                             or (abs(cx - (-15420.0)) < 16.0 and -910.0 < cy < -110.0)
+                            or (abs(cx - 7210.0) < 22.0 and -840.0 < cy < 0.0)
+                            or (6750.0 < cx < 6880.0 and 1430.0 < cy < 2270.0)
+                            or (2790.0 < cx < 3350.0 and 9490.0 < cy < 10210.0)
+                            or (abs(cy - 12310.0) < 22.0 and -6300.0 < cx < -5460.0)
+                            or (abs(cy - 12270.0) < 28.0 and -9670.0 < cx < -8830.0)
+                            or (-18970.0 < cx < -18330.0 and 9630.0 < cy < 10170.0)
+                            or (abs(cx - (-21390.0)) < 22.0 and 1300.0 < cy < 2140.0)
+                            or (abs(cx - (-21460.0)) < 22.0 and -900.0 < cy < -60.0)
+                            or (-20470.0 < cx < -20130.0 and -7700.0 < cy < -7000.0)
+                            or (abs(cy - (-14880.0)) < 22.0 and -10170.0 < cx < -9330.0)
+                            or (1300.0 < cx < 2060.0 and -11500.0 < cy < -10900.0)
+                            or (cx < -26330.0 and abs(cy - (-477.0)) < 35.0)
+                            or (4290.0 < cx < 4425.0 and -13245.0 < cy < -13090.0)
                         )
-                        in_city_road = -15980.0 < cx < 4980.0 and -8980.0 < cy < 9980.0
+                        in_city_road = -26950.0 < cx < 8950.0 and -14950.0 < cy < 14950.0
                         if not on_ramp_footprint and in_city_road and _safe_from_cams(cx, cy, 8.5):
                             cyaw = ax.angle_at(t_car) + (math.pi if sgn > 0 else 0.0)
                             if lane == ax.lanes_per_side - 1 and rng.random() < 0.15:

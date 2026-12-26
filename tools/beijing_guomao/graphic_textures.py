@@ -391,4 +391,76 @@ def ensure_commercial_graphic_textures() -> Dict[str, str]:
         out[f"{fkey}_n"] = str(p_fn)
         out[f"{fkey}_orm"] = str(p_form)
 
+    # 14. v6.0 5th-Ring Bespoke Signage & Big Air "Flying Apsaras" Iridescent Ribbon Cladding (`sv_32`, `sv_34`, `bj_92237740`)
+    p_rj = CUSTOM_TEX_DIR / "T_GM_gfx_sign_rongjing_station_BC.png"
+    if not p_rj.exists():
+        im = Image.new("RGB", (1024, 256), (22, 26, 34))
+        dr = ImageDraw.Draw(im)
+        dr.rounded_rectangle([12, 12, 1012, 244], radius=18, fill=(28, 34, 46), outline=(186, 62, 48), width=6)
+        dr.rounded_rectangle([38, 46, 198, 210], radius=24, fill=(198, 28, 92), outline=(245, 245, 250), width=4)
+        dr.text((64, 62), "亦庄线", font=_get_pil_font(38), fill=(255, 255, 255))
+        dr.text((70, 118), "YZ LINE", font=_get_pil_font(28), fill=(255, 232, 242))
+        dr.text((238, 38), "荣京东街站", font=_get_pil_font(104), fill=(76, 168, 255))
+        dr.text((244, 164), "Rongjingdongjie Station", font=_get_pil_font(42), fill=(220, 234, 252))
+        im.save(p_rj)
+    out["gfx_sign_rongjing_station_bc"] = str(p_rj)
+
+    p_hd = CUSTOM_TEX_DIR / "T_GM_gfx_sign_hongda_rd_BC.png"
+    if not p_hd.exists():
+        im = Image.new("RGB", (1024, 512), (16, 78, 156))
+        dr = ImageDraw.Draw(im)
+        dr.rounded_rectangle([14, 14, 1010, 498], radius=22, fill=(16, 78, 156), outline=(246, 248, 250), width=12)
+        dr.text((190, 66), "宏 达 中 路", font=_get_pil_font(118), fill=(250, 252, 255))
+        dr.line([(72, 242), (952, 242)], fill=(246, 248, 250), width=7)
+        dr.text((198, 272), "HONGDA  ZHONGLU", font=_get_pil_font(64), fill=(245, 248, 252))
+        dr.text((255, 378), "← 荣华中路      荣京东街 →", font=_get_pil_font(48), fill=(255, 224, 110))
+        im.save(p_hd)
+    out["gfx_sign_hongda_rd_bc"] = str(p_hd)
+
+    p_798 = CUSTOM_TEX_DIR / "T_GM_gfx_sign_798_gallery_BC.png"
+    if not p_798.exists():
+        im = Image.new("RGB", (1024, 256), (34, 32, 32))
+        dr = ImageDraw.Draw(im)
+        dr.rectangle([8, 8, 1016, 248], fill=(38, 35, 34), outline=(188, 64, 44), width=8)
+        dr.rectangle([28, 36, 248, 220], fill=(196, 46, 36))
+        dr.text((48, 62), "798", font=_get_pil_font(96), fill=(252, 248, 242))
+        dr.text((284, 44), "北京798当代艺术中心", font=_get_pil_font(64), fill=(246, 242, 234))
+        dr.text((288, 142), "798 BAUHAUS ART FACTORY · DASHANZI", font=_get_pil_font(34), fill=(214, 168, 128))
+        im.save(p_798)
+    out["gfx_sign_798_gallery_bc"] = str(p_798)
+
+    p_rib_bc = CUSTOM_TEX_DIR / "T_GM_gfx_bigair_ribbon_BC.png"
+    p_rib_n = CUSTOM_TEX_DIR / "T_GM_gfx_bigair_ribbon_N.png"
+    p_rib_orm = CUSTOM_TEX_DIR / "T_GM_gfx_bigair_ribbon_ORM.png"
+    if not (p_rib_bc.exists() and p_rib_n.exists() and p_rib_orm.exists()):
+        W_r, H_r = 1024, 256
+        u = np.linspace(0.0, 1.0, W_r, dtype=np.float32)[None, :]
+        v = np.linspace(0.0, 1.0, H_r, dtype=np.float32)[:, None]
+        # Smooth Dunhuang Flying-Ribbon gradient (`sv_32`: jade emerald -> spring lime -> warm golden amber -> coral orange)
+        c0 = np.array([76.0, 172.0, 134.0])[None, None, :]
+        c1 = np.array([154.0, 204.0, 112.0])[None, None, :]
+        c2 = np.array([238.0, 192.0, 74.0])[None, None, :]
+        c3 = np.array([232.0, 112.0, 62.0])[None, None, :]
+        wave = np.clip(u + 0.12 * np.sin(v * math.pi * 2.0), 0.0, 1.0)[..., None]
+        col = np.where(
+            wave < 0.42,
+            c0 + (c1 - c0) * (wave / 0.42),
+            np.where(wave < 0.76, c1 + (c2 - c1) * ((wave - 0.42) / 0.34), c2 + (c3 - c2) * ((wave - 0.76) / 0.24)),
+        )
+        seam = (np.abs(np.sin(u * math.pi * 32.0)) > 0.985) | (np.abs(np.sin(v * math.pi * 6.0)) > 0.982)
+        col = col * np.where(seam[..., None], 0.80, 1.0)
+        Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), mode="RGB").save(p_rib_bc)
+        n_rib = np.zeros((H_r, W_r, 3), dtype=np.uint8)
+        n_rib[:, :] = [128, 128, 255]
+        n_rib[seam] = [110, 116, 246]
+        Image.fromarray(n_rib, mode="RGB").save(p_rib_n)
+        orm_rib = np.zeros((H_r, W_r, 3), dtype=np.uint8)
+        orm_rib[:, :, 0] = np.where(seam, 185, 250)
+        orm_rib[:, :, 1] = np.where(seam, 125, 62)
+        orm_rib[:, :, 2] = 115
+        Image.fromarray(orm_rib, mode="RGB").save(p_rib_orm)
+    out["gfx_bigair_ribbon_bc"] = str(p_rib_bc)
+    out["gfx_bigair_ribbon_n"] = str(p_rib_n)
+    out["gfx_bigair_ribbon_orm"] = str(p_rib_orm)
+
     return out

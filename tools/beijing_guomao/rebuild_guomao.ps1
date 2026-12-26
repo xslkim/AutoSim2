@@ -35,8 +35,8 @@ if (-not $SkipRouteB -and (Test-Path $UECmdExe)) {
 
     $UProject = Join-Path $RepoRoot "ue\GuomaoCBD\GuomaoCBD.uproject"
     $AssemblePy = Join-Path $PSScriptRoot "route_b_ue_assemble.py"
-    Write-Host "[5/5] Route B: Staged low-memory UE 5.8 import (import_a -> import_b -> import_c -> assemble) & 4K RTX 3090 Lumen renders..."
-    foreach ($Stg in @("import_a", "import_b", "import_c", "assemble")) {
+    Write-Host "[5/5] Route B: Staged low-memory UE 5.8 import (import_a..import_e -> assemble) & 4K RTX 3090 Lumen renders..."
+    foreach ($Stg in @("import_a", "import_b", "import_c", "import_d", "import_e", "assemble")) {
         & $UECmdExe $UProject "-ExecutePythonScript=$AssemblePy" "-GMStage=$Stg" -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir "ue_guomao_$Stg.log")"
         if ($LASTEXITCODE -ne 0) { throw "route_b_ue_assemble.py ($Stg) failed" }
     }
@@ -70,7 +70,13 @@ if (-not $SkipRouteB -and (Test-Path $UECmdExe)) {
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R07_Olympic_BirdsNest_Plaza",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R08_WangjingSOHO_FutongSt",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R09_LeezaSOHO_SW3rdRing",
-        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R10_Beijing_400km2_FullRings_Aerial"
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R10_Beijing_400km2_FullRings_Aerial",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F01_Shougang_BigAir_CoolingTowers",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F02_Shougang_BlastFurnace3_Xiuchi",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F03_SummerPalace_Kunming_Foxiangge",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F04_798_ArtZone_Bauhaus_Street",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F05_Yizhuang_Rongjing_RedStation",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_F06_Beijing_1080km2_5thRing_Aerial"
     ) -join ","
     & $UECmdExe $UProject "/Game/CityGen/Guomao/Maps/Guomao_CBD" -game "-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor" "-ExecutorPythonClass=/Engine/PythonTypes.GMRuntimeRenderExecutor" "-Sequences=$DaySeqs" "-OutDir=$RawDir" "-ResX=3840" "-ResY=2160" "-WarmupFrames=28" "-CustomStartFrame=30" "-CustomEndFrame=31" "-SunPreset=day" -windowed -resx=1280 -resy=720 -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir 'ue_guomao_render_day.log')"
     if ($LASTEXITCODE -ne 0) { throw "UE 5.8 Day 4K Movie Render Queue capture failed" }

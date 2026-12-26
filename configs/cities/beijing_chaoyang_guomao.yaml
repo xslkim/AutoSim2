@@ -341,6 +341,42 @@ cameras:
     target_en_m: [-4600.0, 1800.0, 60.0]
     focal_mm: 19.0
     frame: 1
+  - id: CAM_F01_Shougang_BigAir_CoolingTowers
+    name: 西五环石景山首钢园·滑雪大跳台“雪飞天”飞天彩带与四座70m双曲冷却塔（对标宿主核验街景sv_32与sv_32b：Y形树杈巨柱·空间钢桁架·蓝红看台与群明湖）
+    eye_en_m: [-26512.0, -28.0, 1.72]
+    target_en_m: [-26656.0, 92.0, 31.0]
+    focal_mm: 20.0
+    frame: 1
+  - id: CAM_F02_Shougang_BlastFurnace3_Xiuchi
+    name: 西五环石景山首钢园·秀池北路平视三号高炉热风炉群与天蓝高空钢桁架廊桥（对标街景sv_31：三座深褐热风炉·粗煤气弯管·秀池折面清水混凝土展馆）
+    eye_en_m: [-26316.0, 1072.8, 1.72]
+    target_en_m: [-26258.0, 968.0, 22.5]
+    focal_mm: 20.0
+    frame: 1
+  - id: CAM_F03_SummerPalace_Kunming_Foxiangge
+    name: 西北五环颐和园·昆明湖东堤刷白垂柳步道远眺万寿山佛香阁与西山山脉（对标街景sv_33：黄线石板岸堤·墨绿木长椅·八角金瓦佛香阁·十七孔桥与西山层峦）
+    eye_en_m: [-15538.5, 9145.0, 2.08]
+    target_en_m: [-16060.0, 9620.0, 38.0]
+    focal_mm: 23.0
+    frame: 1
+  - id: CAM_F04_798_ArtZone_Bauhaus_Street
+    name: 东北五环大山子·798艺术区五跨包豪斯抛物线锯齿弧顶红砖厂房街景（对标街景sv_34：北向斜天窗·山墙牛眼圆窗·黑框工业钢窗·红伞咖啡外摆与亮橙当代雕塑）
+    eye_en_m: [2795.0, 8034.0, 1.72]
+    target_en_m: [2795.0, 8086.0, 6.8]
+    focal_mm: 21.0
+    frame: 1
+  - id: CAM_F05_Yizhuang_Rongjing_RedStation
+    name: 东南五环亦庄经开区·荣京东街砖红色竖向格栅高架地铁站与大族广场双子塔（对标实拍bj_92237740：亦庄线桃红腰线列车驶入红格栅站房·折面蓝玻大族广场）
+    eye_en_m: [4436.0, -13244.0, 1.78]
+    target_en_m: [4362.0, -13196.0, 21.5]
+    focal_mm: 21.0
+    frame: 1
+  - id: CAM_F06_Beijing_1080km2_5thRing_Aerial
+    name: 北京1080平方公里（二·三·四·五环98.6km全闭合·1080个1km瓦片·7.5万栋真实建筑与西山山脉）首都全域超级大都会总览鸟瞰
+    eye_en_m: [-7200.0, -17200.0, 4450.0]
+    target_en_m: [-5500.0, 2200.0, 80.0]
+    focal_mm: 18.5
+    frame: 1
 
 panoramas:
   - id: PANO_S1_Jinghui_Street_1m7
@@ -387,7 +423,23 @@ panoramas:
     name: "东北四环 1.70m · 望京SOHO阜通东大街口（360°环视扎哈三座流线白铝带鹅卵石山峰塔楼与望京科创街区）"
     eye_en_m: [1748.0, 9258.0, 1.75]
     yaw_deg: 305.0
+  - id: PANO_S12_Shougang_BigAir_1m7
+    name: "西五环首钢园 1.70m · 首钢滑雪大跳台“雪飞天”与群明湖广场（西北仰望飞天彩带与四座70m冷却塔 · 南望新首钢大桥双白钢拱）"
+    eye_en_m: [-26522.0, -22.0, 1.84]
+    yaw_deg: 305.0
+  - id: PANO_S13_SummerPalace_Kunming_1m7
+    name: "西北五环颐和园 1.70m · 昆明湖东堤垂柳步道（西北远眺万寿山佛香阁与西山苍峦 · 西南看十七孔桥与南湖岛 · 东望中关村奥园）"
+    eye_en_m: [-15540.5, 9088.0, 2.15]
+    yaw_deg: 310.0
+  - id: PANO_S14_798_ArtZone_1m7
+    name: "东北五环大山子 1.70m · 798艺术区包豪斯广场（五跨锯齿形弧顶红砖厂房 · 红伞咖啡外摆 · 亮橙雕塑与46m红砖大烟囱）"
+    eye_en_m: [2795.0, 8042.0, 1.82]
+    yaw_deg: 0.0
+  - id: PANO_S15_Yizhuang_RongjingStation_1m7
+    name: "东南五环亦庄 1.70m · 荣京东街红色格栅高架站广场（亦庄线地铁列车驶入红盒子站房 · 大族广场折面蓝玻双子塔与林荫大道）"
+    eye_en_m: [4430.0, -13236.0, 1.85]
+    yaw_deg: 300.0
   - id: PANO_A1_Aerial_Overview
-    name: "高空全景 420m · 北京二·三·四环全闭合 399 km² 大都会天际线360°鸟瞰"
+    name: "高空全景 420m · 北京二·三·四·五环全闭合 1,080 km² 首都全域天际线360°鸟瞰"
     eye_en_m: [-2800.0, 200.0, 420.0]
     yaw_deg: 85.0
