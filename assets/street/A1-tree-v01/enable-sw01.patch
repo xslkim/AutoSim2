@@ -1,0 +1,73 @@
+diff --git a/src/autosim2/citygen/districts/beijing.py b/src/autosim2/citygen/districts/beijing.py
+--- a/src/autosim2/citygen/districts/beijing.py
++++ b/src/autosim2/citygen/districts/beijing.py
+@@ -163,6 +163,55 @@
+         )
+     )
+ 
++    # Opt-in R03 preview. Match the single-tree omission in the forecourt loop.
++    tree_level = cfg.get("a1_tree_preview")
++    if cfg.get("a1_finish") and tree_level in ("near", "mid"):
++        from autosim2.citygen.schema import CustomMeshSpec, MaterialSpec
++        from autosim2.citygen.districts.beijing_assets.textures import MaskedMaterialSpec
++        from autosim2.citygen.districts.beijing_assets.roads_streetscape import _st_point
++
++        kit = Path(__file__).resolve().parents[4] / "assets/street/A1-tree-v01"
++        model = json.loads((kit / "model.json").read_text("utf8"))
++        stem = "A1_Scholar_LOD0" if tree_level == "near" else "A1_Scholar_LOD1"
++        entry = next(row for row in model["levels"] if row["mesh"] == stem)
++        rel = "meshes/" + stem + ".obj"
++        shutil.copyfile(kit / (stem + ".obj"), ir_dir / rel)
++        sidecar = (kit / (stem + ".mtl")).read_text(encoding="utf8")
++        (ir_dir / rel).with_suffix(".mtl").write_text(
++            sidecar.replace(" textures/", " ../textures/"), encoding="utf8")
++        scene.custom_meshes.append(CustomMeshSpec(stem, rel, "vegetation", materials=entry["materials"]))
++        tex_dir = kit / "textures"
++        source = json.loads((tex_dir / "source.json").read_text("utf8"))
++        for rec in source["files"]:
++            tex = tex_dir / rec["name"]
++            if hashlib.sha256(tex.read_bytes()).hexdigest() != rec["sha256"]:
++                raise ValueError("Changed bark texture: " + tex.name)
++            name = "a1_tree_" + rec["channel"].lower()
++            dst = "textures/" + tex.name
++            shutil.copyfile(tex, ir_dir / dst)
++            scene.textures.append(TextureAssetSpec(name, dst, rec["srgb"], source["source"]))
++        scene.materials["A1_wood"] = MaterialSpec(
++            base_color=[1.0]*3, roughness=0.82, texture_id="a1_tree_diffuse",
++            normal_texture_id="a1_tree_nor_dx", roughness_texture_id="a1_tree_rough",
++            source=source["source"])
++        if tree_level == "mid":
++            shutil.copyfile(tex_dir / "A1_frond.png", ir_dir / "textures/A1_frond.png")
++            scene.textures.append(TextureAssetSpec("a1_tree_frond", "textures/A1_frond.png", True))
++            scene.materials["A1_frond"] = MaskedMaterialSpec(
++                base_color=[1.0]*3, roughness=0.78, specular=0.2, two_sided=True,
++                texture_id="a1_tree_frond", masked=True)
++        for slot in entry["materials"]:
++            if slot in ("A1_frond", "A1_wood"):
++                continue
++            c = model["colors"][slot]
++            scene.materials[slot] = MaterialSpec(
++                base_color=[int(c[i:i+2],16)/255 for i in (0,2,4)],
++                roughness=0.75, specular=0.2, two_sided=True)
++        scene.add_actor(ActorSpec(
++            id="A1_tree_sw_01", category="vegetation", kind="mesh", mesh_id=stem,
++            position_en_m=[*_st_point(-16.0, 33.5), 0.160], bearing_deg=90.0,
++            tags=["street_trees", "sw_01"]))
++
+     # Optional Phase-2 urban street life module (`beijing_assets/street_life.py` owned by `bj-street`)
+     try:
+         from autosim2.citygen.districts.beijing_assets.street_life import build_street_life_mesh
+diff --git a/src/autosim2/citygen/districts/beijing_assets/roads_streetscape.py b/src/autosim2/citygen/districts/beijing_assets/roads_streetscape.py
+--- a/src/autosim2/citygen/districts/beijing_assets/roads_streetscape.py
++++ b/src/autosim2/citygen/districts/beijing_assets/roads_streetscape.py
+@@ -1903,6 +1903,10 @@
+         ("bj:forecourt:tree:back_04", _st_point(+44.0, 56.0)),
+     ]
+     for tid, (te, tn) in forecourt_trees:
++        if (tid == "bj:forecourt:tree:sw_01" and cfg.get("a1_finish")
++                and cfg.get("a1_tree_preview") in ("near", "mid")):
++            _add_tree_pit(tmb, te, tn, 0.160, ST_BRG)
++            continue
+         rng = random.Random(_stable_seed(tid))
+         _add_branching_beijing_tree(
+             tmb,

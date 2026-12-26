@@ -1,0 +1,98 @@
+{
+  "stage": "M2",
+  "usage": "Optional A1 material samples. Released separately. Not bound in Unreal.",
+  "materials": [
+    {
+      "id": "granite_tile_03",
+      "width_metres": 1.802,
+      "source": "https://polyhaven.com/a/granite_tile_03",
+      "artist": "Charlotte Baglioni",
+      "license": "CC0",
+      "license_url": "https://polyhaven.com/license",
+      "files": [
+        {
+          "name": "granite_tile_03_diff_2k.jpg",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_diff_2k.jpg",
+          "bytes": 4086873,
+          "sha256": "afb8a91d3f8d9a091698285025b50dfa46e4dd27c4f55645ed458dbf68ac302c",
+          "channel": "diff",
+          "sRGB": true,
+          "source_pixels": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "granite_tile_03_nor_dx_2k.png",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/granite_tile_03/granite_tile_03_nor_dx_2k.png",
+          "bytes": 21609060,
+          "sha256": "8ed0f9b1b153e7a9def2fe4260a57a81c581233be7a9c62b6cd50af6e90eb401",
+          "channel": "nor_dx",
+          "sRGB": false,
+          "source_pixels": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "granite_tile_03_rough_2k.jpg",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_tile_03/granite_tile_03_rough_2k.jpg",
+          "bytes": 1572000,
+          "sha256": "a96689e55c4e08b8a610cd8181134e9f357cc1ac5db62c72d501545a25ef7622",
+          "channel": "rough",
+          "sRGB": false,
+          "source_pixels": [
+            2048,
+            2048
+          ]
+        }
+      ]
+    },
+    {
+      "id": "herringbone_pavement_03",
+      "width_metres": 2.4,
+      "source": "https://polyhaven.com/a/herringbone_pavement_03",
+      "artist": "Rob Tuytel",
+      "license": "CC0",
+      "license_url": "https://polyhaven.com/license",
+      "files": [
+        {
+          "name": "herringbone_pavement_03_diff_2k.jpg",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_pavement_03/herringbone_pavement_03_diff_2k.jpg",
+          "bytes": 3461842,
+          "sha256": "bf07387a99b4de7352f12775fb1b1db8793304454595a01375b199139fca6f13",
+          "channel": "diff",
+          "sRGB": true,
+          "source_pixels": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "herringbone_pavement_03_nor_dx_2k.png",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/herringbone_pavement_03/herringbone_pavement_03_nor_dx_2k.png",
+          "bytes": 23257389,
+          "sha256": "0031efd9b66cebff3d927431868cd2ccf7c4a2dbd6bdeb86f0ec8e8bd2d368a1",
+          "channel": "nor_dx",
+          "sRGB": false,
+          "source_pixels": [
+            2048,
+            2048
+          ]
+        },
+        {
+          "name": "herringbone_pavement_03_rough_2k.jpg",
+          "download_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/herringbone_pavement_03/herringbone_pavement_03_rough_2k.jpg",
+          "bytes": 2613927,
+          "sha256": "4e83b9e3c046d4f0ad2289e7d3a377c9de3f64ebf176b44b5030cc663b61ce0e",
+          "channel": "rough",
+          "sRGB": false,
+          "source_pixels": [
+            2048,
+            2048
+          ]
+        }
+      ]
+    }
+  ]
+}

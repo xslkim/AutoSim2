@@ -1,6 +1,13 @@
 # Handoff contract for the next production run. Relative paths start at the repository root.
 schema: citygen.handoff.v1
-mode: planning
+mode: a1_pilot
+production:
+  active: [bj]
+  paused: [gs, bl]
+  rejected: [sip]
+  pilot: rongjing_a1
+  brief: docs/v3/README.md
+# "lanes" holds machine paths. Only production.active is scheduled for modelling.
 units: m
 axes: [east, north, up]
 target_ue_cm: ["100 * E", "-100 * N", "100 * U"]
@@ -10,8 +17,8 @@ camera:
   eye_z_m: "position_en_m[2] + height_above_surface_m"
   hfov: horizontal_degrees
   output_px: [1920, 1080]
-  views: [A, B, C, shift]
-  diagnostics_at_ticks: [64, 96, 128]
+  views: [A1, C-near, C, A-near, A, B]
+  warmup_ticks: 128
 coverage:
   unit_m: 500
   halo_m: 30
@@ -25,51 +32,15 @@ coverage:
 lanes:
   bj:
     owner: beijing_owner
-    branch: city/bj
+    branch: main
     city: beijing
     seed: 42
     source: configs/cities/beijing_yizhuang_ronghua.yaml
     references: refs/BJ
-    output: outputs/parallel/bj
-    project: ue/BJCity/BJCity.uproject
-    package: /Game/CityGen/BJ/
+    output: outputs/a1
+    project: ue/AutoSim2City/AutoSim2City.uproject
+    package: /Game/CityGen/A1/
+    map: /Game/CityGen/A1/Maps/Beijing_Rongjing_A1
+    launcher: tools/beijing.py
     shift: {inherit: C, position_en_m: [70.94, 16.30, 0.0]}
     pilot_offset_enu_m: [0, 0, 0]
-  gs:
-    owner: primary
-    branch: city/gs
-    city: suzhou
-    seed: 108
-    source: configs/cities/suzhou_gusu_pingjiang.yaml
-    references: refs/GS
-    output: outputs/parallel/gs
-    project: ue/GSCity/GSCity.uproject
-    package: /Game/CityGen/GS/
-    pilot_offset_enu_m: [0, 0, 0]
-    pilot: configs/sipo_comparison.yaml
-  sip:
-    owner: sip_owner
-    branch: city/sip
-    city: suzhou
-    seed: 42
-    source: configs/cities/suzhou_sip_xinggang.yaml
-    references: refs/SIP
-    output: outputs/parallel/sip
-    project: ue/SIPCity/SIPCity.uproject
-    package: /Game/CityGen/SIP/
-    shift: {inherit: C, position_en_m: [-89.0, -56.0, 0.12]}
-    pilot_offset_enu_m: [4203.654265, 611.231247, 0]
-  bl:
-    owner: remote_blender
-    branch: city/blender
-    city: suzhou
-    seed: 108
-    source: configs/cities/suzhou_gusu_pingjiang.yaml
-    references: refs/GS
-    output: outputs/parallel/bl
-    project: ue/BlenderPilot/BlenderPilot.uproject
-    package: /Game/CityGen/BL/
-    pilot_offset_enu_m: [0, 0, 0]
-    pilot: configs/sipo_comparison.yaml
-    views_override: [A, C, shift]
-    merge_with_gs: false

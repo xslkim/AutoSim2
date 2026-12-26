@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>荣京东街站 A1 · 实拍与 UE 对照</title>
+<style>
+:root{color-scheme:dark;--bg:#15191b;--ink:#f7f6f0;--muted:#adb8bc;--line:#374044;--gold:#f0c682;--hi:#9fe4d1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{width:min(1500px,94%);margin:auto;padding:28px 0 60px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,2.2vw,38px);letter-spacing:.03em;line-height:1.3}h2{font-size:21px}h3{font-size:16px}
+a{color:var(--hi);text-underline-offset:4px;text-decoration-thickness:1px}small,.muted,.hint{font-size:13px;color:var(--muted)}
+header,.row,.controls,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+.tag{color:var(--gold);font-weight:600;letter-spacing:.12em;font-size:12px;margin-bottom:6px}
+.badge{color:var(--hi);border:1px solid #405951;border-radius:999px;padding:5px 15px;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(335px,30%);gap:2.5vw}
+.controls{justify-content:flex-start;margin-bottom:12px;gap:8px}
+button,select{border:1px solid #495154;color:var(--ink);background:#232a2d;font:inherit;font-size:14px;padding:6px 13px;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#15191b;border-color:var(--ink)}
+button:hover,select:hover{border-color:var(--hi)}
+button:focus-visible,select:focus-visible,input:focus-visible,#stage:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#stage{margin:0;position:relative;overflow:hidden;isolation:isolate;aspect-ratio:4/3;background:#0e1213;cursor:ew-resize;touch-action:pan-y;user-select:none;--x:50%;border-radius:4px}
+.shot{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.shot img{position:absolute;display:block;max-width:none}
+#left{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#line{position:absolute;top:0;bottom:0;left:var(--x);width:2px;background:#fff;box-shadow:0 0 3px #111;pointer-events:none}
+#line span{position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);width:40px;height:40px;display:grid;place-items:center;background:#faf9f4;border-radius:100%;box-shadow:0 2px 10px #0005;color:#121719;font-size:21px;font-weight:bold}
+.label{position:absolute;top:14px;color:white;font-size:13px;background:#121515df;padding:5px 11px;border-radius:4px;pointer-events:none}
+#lblA{left:14px}#lblB{right:14px}
+#stage.solo{cursor:auto}
+.solo #left,.solo #line,.solo #lblA{display:none}
+#bar{display:flex;align-items:center;gap:14px;margin:10px 0}input[type=range]{width:100%;accent-color:var(--hi);cursor:ew-resize}
+#bar button{white-space:nowrap;padding:4px 12px}
+#bar[hidden],[hidden]{display:none!important}
+aside{min-width:0}
+.note{margin:7px 0 14px;color:var(--muted);font-size:14px}
+.item{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;text-align:left;width:100%;padding:15px 5px;line-height:1.6}
+.item strong{font-weight:600;font-size:16px}
+.item small{display:block;margin-top:4px}
+.item .val{color:var(--gold);font:600 17px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.item[aria-pressed=true],.item:hover{background:#23312f;color:var(--ink);border-color:#56857b}
+.item[aria-pressed=true]{padding-left:11px;padding-right:11px}
+#metrics{border-bottom:1px solid var(--line)}
+.caption{padding:14px 0 0;font-size:13px;color:var(--muted)}.caption a{white-space:nowrap}
+.refs{border-top:1px solid var(--line);margin-top:25px;padding-top:20px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vw;margin-top:14px}
+.cards img{width:100%;aspect-ratio:4/3;display:block;border-radius:3px}
+.cards h3{margin-top:9px}.cards p{margin-top:5px;color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:25px;padding-top:18px;font-size:13px;color:var(--muted)}
+@media(max-width:990px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr;gap:18px}.item{padding:12px 5px}.controls button{padding:6px 9px}main{padding-top:18px}#stage{max-height:none}.label{font-size:12px;padding:4px 8px}aside{margin-top:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="tag">AUTOSIM2　 /　北京亦庄　 /　R02</div><h1>荣京东街站 A1 口</h1></div>
+<div id="status" class="badge"></div>
+</header>
+<div class="grid">
+<section aria-label="图像对照">
+<div class="controls">
+<button id="fit">实拍对照</button><button id="pair">改动前后</button><button id="shift">右移两米</button>
+<select aria-label="查看宽屏机位" id="wide"><option value="">宽屏机位</option></select>
+<button id="reset">看全图</button>
+</div>
+<figure id="stage" aria-label="拖动分界线，或使用左右方向键切换画面" tabindex="0">
+<div class="shot" id="right"><img id="imgB" draggable="false" alt="右侧 UE 日景"></div>
+<div class="shot" id="left"><img id="imgA" draggable="false" alt="左侧对照"></div>
+<div id="line"><span>↔</span></div>
+<div class="label" id="lblA"></div><div class="label" id="lblB"></div>
+</figure>
+<div id="bar"><button id="allA">全看左图</button><input aria-label="左侧画面比例" type="range" min="0" max="100" step="0.5" value="50" id="slider"><button id="allB">全看右图</button></div>
+<p class="hint" id="hint"></p>
+</section>
+<aside>
+<div class="tag">现场观察　 /　960 × 720</div>
+<div class="row"><h2>先看哪儿</h2><select id="version" aria-label="对照的渲染批次"></select></div>
+<p class="note">点下面的区域放大。数字按实拍和所选日景的顺序排列。拖动中线查看同一处。</p>
+<div id="metrics"></div>
+<div class="caption">亮度指图像灰阶中位数，范围为 0–255。格栅数字表示画面主要重复周期，开槽和背板也会影响读数。光线和曝光不同，只比较明暗关系与结构，不能当作实测尺寸或评分。</div>
+<div class="caption"><a href="../../../refs/BJ/bj_125656430.jpg">实拍预览</a>　<a href="../evidence/commons/bj_125656430.jpg">4032 像素原片</a>　<a href="before/fit64.png">彩色基准</a>　<a href="metrics.json">取样记录</a></div>
+</aside></div>
+<section class="refs">
+<div class="row"><h2>路口原片与站房朝向</h2><small>2020 年 7 月　 /　点击查看原片</small></div>
+<div class="cards">
+<article><a href="commons/bj_92237742.jpg"><img src="commons/bj_92237742.jpg" alt="隔路望向入口，桥梁向画面右侧伸出"></a><h3>疑似 A1 所在端</h3><p>左边三张浅色公告、红色禁令和竖牌的排列与 A1 接近。树冠挡住右侧，远处小字无法核清。</p></article>
+<article><a href="commons/bj_92237740.jpg"><img src="commons/bj_92237740.jpg" alt="站房另一侧，列车驶过"></a><h3>另一端对照</h3><p>公告集中在入口右边。用于辨别两端差异和站房折角，不能镜像当作 A1 的第二机位。</p></article>
+<article><a href="commons/bj_92237741.jpg"><img src="commons/bj_92237741.jpg" alt="路口桥梁、行人和写字楼"></a><h3>高架与道路</h3><p>可检查桥梁下缘、树列、过街人群和车道的相对尺度。看不到门厅。</p></article>
+</div>
+</section>
+<footer>主参考由 Air7538 拍摄于 2022 年，见 <a href="https://commons.wikimedia.org/wiki/File:Exit_A1_of_Rongjing_Dongjie_Station.jpg">A1 出口原页</a>。三张路口照片由钉钉拍摄，依次见 <a href="https://commons.wikimedia.org/wiki/File:Rongjingdongjie_Station.jpg">站端</a>、<a href="https://commons.wikimedia.org/wiki/File:Rongjingdongjie_Station,_Beijing.jpg">另一侧</a>、<a href="https://commons.wikimedia.org/wiki/File:Rongjingdongjie_Station,_Yizhuang.jpg">路口</a>。均为 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>，本页使用原始文件并局部放大显示。<br>
+<a href="before/camera.json">拍摄参数</a>　<a href="../../a1/r01/errors.csv">首轮投影误差</a>　<a href="review.md">评审记录</a>　<a href="../../../docs/v3/prompt-bj-r02.md">建模任务</a></footer>
+</main>
+<script>
+'use strict';
+const data=/*__DATA__*/;
+const $=id=>document.getElementById(id);
+const baseline='before/', after='../../a1/r02/after/', photo='../evidence/commons/bj_125656430.jpg';
+const regions=[
+ ['玻璃与横梁','window_r',[288,18,488,366],'右半窗亮度','实拍能看见明亮的楼体倒影。检查窗间压条和上窗被梁遮住的位置。'],
+ ['门厅纵深','foyer',[312,202,400,300],'入口内部亮度','对照闸机后方的远处亮口、内柱、门套和吊牌，右移时应有遮挡变化。'],
+ ['左翼格栅','fins_l',[0,30,344,258],'横向重复周期','格栅从浅色透光面前经过。不要让整面暗红色背板填满叶片之间的空隙。'],
+ ['右翼格栅','fins_r',[676,98,284,213],'横向重复周期','确认右侧格栅透空、下方开口和两张蓝牌的相对位置。'],
+ ['石阶与铺装','step',[62,312,544,408],'踏步亮度','看石材分段、磨损边缘和灰色分带。光照不同，观察材质和形状即可。']
+];
+let mode='fit',focus=-1,split=50;
+$('status').textContent=data.after?'R02 复拍已载入':'当前为改动前基准　·　待 R02 复拍';
+$('version').add(new Option('改动前','before'));
+if(data.after){$('version').add(new Option('R02 复拍','after'));$('version').value='after'}
+else{$('version').hidden=true;$('pair').hidden=true}
+data.wide.forEach(k=>$('wide').add(new Option(k,k)));
+function slide(x){
+ split=Math.min(100,Math.max(0,x));$('stage').style.setProperty('--x',split+'%');
+ $('slider').value=split;
+ $('lblA').hidden=split<28;
+ $('lblB').hidden=split>72&&!$('stage').classList.contains('solo');
+}
+function controls(){
+ const div=$('metrics');div.replaceChildren();
+ const other=data[$('version').value];
+ regions.forEach(([title,k,box,desc,note],i)=>{
+   let fmt=z=>k.startsWith('fins')?(z.period_px===null?'—':z.period_px.toFixed(1)) : Math.round(z.median);
+   const btn=document.createElement('button');
+   btn.className='item';btn.setAttribute('aria-pressed',String(i===focus));
+   btn.innerHTML='<div class="row"><strong>'+title+'</strong><span class="val">'+fmt(data.ref[k])+'　/　'+fmt(other[k])+(k.startsWith('fins')?' px':'')+'</span></div><small>'+desc+' · '+note+'</small>';
+   btn.onclick=()=>{focus=i===focus?-1:i;mode='fit';draw();if(innerWidth<990)$('stage').scrollIntoView({block:'center'})};
+   div.append(btn);
+ })
+}
+function draw(){
+ const k=$('wide').value, key=mode==='wide'?k:mode==='shift'?'right2m':'fit64';
+ const a=$('version').value==='after', ready=data.after_views.includes(key);
+ const solo=mode!=='fit'&&!ready;
+ const r02=mode==='fit'?a:ready;
+ const b=(r02?after:baseline)+key+'.png';
+ const srcA=mode==='fit'?photo:baseline+key+'.png';
+ const wide=mode==='wide';
+ if(!wide)$('wide').value='';
+ const frame=focus<0?[0,0,960,720]:regions[focus][2];
+ const [x,y,w,h]=frame;
+ const stage=$('stage');stage.style.aspectRatio=wide?'16 / 9':'4 / 3';
+ stage.classList.toggle('solo',solo);
+ for(const [img,src] of [[$('imgA'),srcA],[$('imgB'),b]]){
+   img.src=src;img.style.width=(96000/w)+'%';img.style.left=(-100*x/w)+'%';img.style.top=(-100*y/h)+'%';
+ }
+ $('lblA').textContent=mode==='fit'?'现场 · 2022':'改动前';
+ $('lblB').textContent=(r02?'R02':'UE 基准')+' · '+key;
+ $('bar').hidden=solo;
+ $('hint').textContent=mode==='fit'?'全幅 4∶3　 /　水平视角 64°　 /　近似对位。点右侧项目放大，点「看全图」还原。':mode==='shift'?'相机向右平移 2 米，用于检查门框与室内的遮挡关系。此角度没有独立实拍。':wide?'宽屏 16∶9　 /　仅比较同名宽屏镜头。':'相同机位与画幅　 /　左边是改动前，右边是 R02。';
+ if(solo)$('hint').textContent+=' 目前仅显示基准。';
+ for(const name of ['fit','pair','shift'])$(name).setAttribute('aria-pressed',String(mode===name));
+ slide(50);controls();
+}
+for(const name of ['fit','shift','pair','reset'])$(name).onclick=()=>{focus=-1;mode=name==='reset'?'fit':name;draw()};
+$('wide').onchange=()=>{focus=-1;mode=$('wide').value?'wide':'fit';draw()};
+$('version').onchange=()=>{mode='fit';draw()};
+$('slider').oninput=e=>slide(Number(e.target.value));
+$('allA').onclick=()=>slide(split===100?50:100);
+$('allB').onclick=()=>slide(split===0?50:0);
+function drag(e){const r=$('stage').getBoundingClientRect();slide(100*(e.clientX-r.left)/r.width)}
+$('stage').onpointerdown=e=>{if($('bar').hidden)return;$('stage').setPointerCapture(e.pointerId);drag(e)};
+$('stage').onpointermove=e=>{if($('stage').hasPointerCapture(e.pointerId))drag(e)};
+$('stage').onkeydown=e=>{if(!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)||$('bar').hidden)return;
+ e.preventDefault();slide(e.key==='Home'?0:e.key==='End'?100:split+(e.key==='ArrowRight'?5:-5))};
+draw();
+</script>
+</body></html>

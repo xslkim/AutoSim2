@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autosim2"
+version = "0.1.0"
+description = "AutoSim2 CityGen procedural urban scene generator and UE 5.9 render pipeline"
+requires-python = ">=3.11"
+dependencies = [
+    "PyYAML>=6.0",
+    "Pillow>=10.0",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+beijing = ["fonttools>=4.40", "shapely>=2.1", "opencv-python-headless>=4.9", "scipy>=1.11"]
+
+[project.scripts]
+autosim = "autosim2.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

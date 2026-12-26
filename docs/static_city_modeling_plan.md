@@ -1,270 +1,183 @@
-# 静态城市场景程序化建模方案（AutoSim2 · CityGen v2.0）
+> **历史记录，停止按本页派工。** 新任务见[北京 A1 实时样板](v3/README.md)与[参考素材](v3/sources.md)。园区成品退出生产。
 
-> **文档定位**：本方案**严格聚焦静态城市场景的程序化建模**，仿真模块后续单独衔接。
-> **已锁定基线（2026-12-24 确认）**：
-> - **目标引擎**：Windows 本机已安装的 **Unreal Engine 5.9**（RTX 5090，PCG + Nanite + Lumen + OpenUSD 导入）；
-> - **跨端模式**：WSL2 Ubuntu 执行轻量 Python GIS / OpenDRIVE / 几何预处理 → Windows 原生 UE 5.9 执行自动化装配与渲染；
-> - **City 1（北京）首期切片**：**亦庄荣华中路**（WGS-84 中心参考 `39.79245°N, 116.50573°E`，`800m × 800m`，与开源 DAIR-V2X-V 同区实景对标）；
-> - **City 2（苏州）双样板切片**：① **姑苏古城**（干将东路–平江河，`31.3125°N, 120.6336°E`，`600m × 600m`）；② **工业园区 SIP**（星港街–现代大道/金鸡湖西，`31.3180°N, 120.6750°E`，`600m × 600m`）。
+# 北京与苏州街区程序化建模方案 · CityGen v3
 
----
+> **执行目标**　用同一套程序在 UE 5.9 中生成三个街区。熟悉当地的人看到正常街景图，能认出北京亦庄荣京东街站附近、苏州平江路南段、苏州金鸡湖西岸东方之门附近。优先把这三处拍好，允许近似尺寸、简化建筑和艺术化布景。
+>
+> **执行入口**　从 [CityGen 任务清单](citygen_tasks.md) 领取任务、核对依赖并记录进度。本文维护画面目标、技术约定及 S0–S3 验收标准。北京首图用于验证流程，首轮评审看三个街区各一张灰模主图。最终交付三个可重建的关卡、九组同机位灰模与日景图，以及评审记录。仿真路线另见[总体方案](refactor_design_plan.md)。
 
-## 1. 数据源选型结论：为什么不用 Google 街景？
+## 1. 先决定镜头里什么最重要
 
-### 1.1 Google Street View 不能直接用的两个硬原因
-1. **中国大陆几乎零常规道路覆盖（硬伤）**：受测绘资质与法规限制，Google 街景车从未在大陆开展市政道路采集。对北京、苏州道路坐标调 Google Street View API 几乎全部返回 `ZERO_RESULTS`（仅景区内部有极少量游客上传的 Photo Sphere，无法用于道路和立面建模）。
-2. **ToS 禁止与工程障碍**：Google Maps Platform 条款（§3.2.3）明确禁止缓存落盘、抓取、提取纹理或离线 3D 建模；且存在网络访问与 GCJ-02 偏移问题。
-
-### 1.2 开源众包街景现状与破局策略
-Mapillary / KartaView 在中国大陆同样高度稀疏，因此**不能**设计成“每栋楼按经纬度抓对应街景照片贴图”。本方案采用**“100% 覆盖的开源地理几何底图 + 中国开源实景数据集驱动的风格/PBR 材质资产库”**四层底座：
-
-| 层级 | 数据内容 | 开源数据源（北京 & 苏州均可用） | 注册要求 |
-|---|---|---|---|
-| **L1 矢量路网与基底** | 道路拓扑、车道、路口、建筑基底、水系河道、绿地、用地标签 | **OpenStreetMap (OSM)**（Overpass / Geofabrik China PBF）+ **Overture Maps**（Buildings / Transportation） | **免注册** |
-| **L2 建筑真实高度** | 逐栋建筑高度（彻底解决中国 OSM 普遍缺 `height` 标签的痛点） | **3D-GloBFP**（中山大学，CC BY 4.0，矢量建筑高度，Zenodo）+ **CNBH-10m**（复旦大学，10m 全国建筑高度栅格，Zenodo） | **免注册** |
-| **L3 地形与高程** | 地面高程起伏、河道驳岸高差 | **Copernicus DEM 30m (GLO-30)**（AWS Open Data 公开源） | **免注册** |
-| **L4 视觉与街具先验** | 中式建筑立面色板/材质、国标交通标志、信号灯杆型、护栏、行道树、视觉真实感对标基线 | ① **TT100K**（清华 10 万张中国街景与国标标志，免注册）；<br>② **DAIR-V2X-V**（北京亦庄实景，与首期切片同区对标！）；<br>③ **ApolloScape**（北京多路段街景与语义，可选）；<br>④ **UE Fab 免费 Megascans 材质/树木母版** + 稀疏 Mapillary/Wikimedia CC 参考 | TT100K 免注册；DAIR-V2X-V 建议注册（见 §9） |
-
-> **坐标系唯一铁律**：全管线在 Python 侧统一采用 **WGS-84 (EPSG:4326) → 切片局部 ENU 右手米制平面**（以切片中心为 `(0, 0, 0)`，+X 东、+Y 北、+Z 上），**严禁混入 GCJ-02 / BD-09 偏移数据**。进入 UE 5.9 时由唯一换算函数转为厘米左手系：
-> `UE_X = ENU_East * 100.0`, `UE_Y = -ENU_North * 100.0`, `UE_Z = ENU_Up * 100.0`，从根源杜绝建筑/路网镜像或偏移。
-
----
-
-## 2. 总体架构：WSL2 预处理 + UE 5.9 自动化装配
-
-### 2.1 关键架构决策：混合几何装配（解决 UE 路口撕裂难题）
-
-在 UE5 中如果纯靠 Spline Mesh 放样多车道复杂路口（如亦庄双向 8 车道大十字路口 + 右转渠化岛 + 斑马线），极易产生多边形重叠与 Z-fighting。因此本方案明确采用**“精准道路离线三角化 + 城市立面与街具 UE 5.9 PCG 实例化”**的混合架构：
-
-- **道路、路口、路缘石、人行道、标线、斑马线**：在 Python 侧直接从 `road_network.xodr` 精确参数曲线三角化，按材质槽（沥青、人行道砖、白线、黄双线、斑马线、路缘石）导出标准 **OpenUSD (`.usda`/`.usdc`)** 静态网格导入 UE 5.9。
-  - 优势：① 视觉路面与 OpenDRIVE 数学车道**偏差严格为 0 cm**（未来接仿真绝不穿模/漂移）；② 大路口无接缝撕裂；③ 不开 UE5 即可用轻量 USD 查看器预检！
-- **建筑立面、街具（路牌/信号灯/护栏/路灯/公交站）、行道树、水系与桥梁**：以结构化点云/多边形/样条数据喂给 **UE 5.9 PCG Graph**，发挥 UE 5.9 的 Nanite、HISM 实例化与 Lumen 全局光照优势。
-
-> **关于 UE 5.9 与未来仿真的解耦说明**：所有地理语义与资产描述沉淀在引擎无关的 `CityIR` v1.0（含标准 `.xodr` + `GeoJSON` + `OpenUSD`）。当前直接享受 UE 5.9 最新 PCG/Nanite/Lumen 特性；未来接仿真时，既可在 UE 5.9 内直接做轻量仿真，也可把同一份 `CityIR` 无缝重放到其他支持 OpenDRIVE/USD 的引擎，零锁定风险。
-
-### 2.2 六阶段端到端流水线
-
-```mermaid
-flowchart TB
-    subgraph WSL["WSL2 (Ubuntu ext4 · 纯 Python 轻量 GIS 栈)"]
-        S1["Stage 1: ingest<br/>OSM + Overture + 3D-GloBFP + CNBH-10m + DEM<br/>裁剪缓存 + WGS84→ENU 投影"]
-        S2["Stage 2: road_builder<br/>SUMO netconvert → OpenDRIVE (.xodr)<br/>+ GB 5768 车道/非机动车道/标线后处理 + 拓扑质检"]
-        S3["Stage 3: road_mesher & urban_geometry<br/>① .xodr 精确三角化 → road_surface.usdc<br/>② 建筑直角化 + 多源高度融合 + 道路零重叠避让<br/>③ 苏州水系/驳岸/桥梁标高提取"]
-        S4["Stage 4: visual_style<br/>city_profile.yaml 规则编译<br/>+ 真实路名国标路牌动态纹理生成<br/>+ PBR 材质槽位分配"]
-        S5["Stage 5: CityIR v1.0 打包与质检<br/>输出自包含 CityIR + preview.usda<br/>同步至 Windows staging 目录 C:\AutoSim2_UE\CityIR\"]
-        S1 --> S2 --> S3 --> S4 --> S5
-    end
-
-    subgraph WIN["Windows (RTX 5090 · Unreal Engine 5.9)"]
-        S6A["Stage 6A: UE 5.9 Python 自动化导入<br/>UnrealEditor-Cmd.exe 无头脚本 / Remote Python<br/>导入 road_surface.usdc + Terrain + PCG Point/Spline 数据"]
-        S6B["Stage 6B: UE 5.9 PCG Graph 装配<br/>PCG_BuildingBuilder (底商+标准层+屋顶)<br/>PCG_RoadsideFurniture (信号灯/路牌/护栏/路灯/行道树)<br/>PCG_WaterAndBridge (河道/驳岸/桥梁)"]
-        S6C["Stage 6C: 自动巡检渲染与验收<br/>沿主干道 1.6m 车端视角批量渲染 ≥200 帧<br/>回传 WSL2 计算与 DAIR-V2X-V 的 KID"]
-        S6A --> S6B --> S6C
-    end
-
-    S5 -->|"跨端同步 (仅同步成品 IR)"| S6A
-```
-
----
-
-## 3. `CityIR` v1.0 精确数据契约（接口冻结）
-
-所有城市切片输出完全一致的目录与 Schema，位于 WSL2 `outputs/city_ir/<city_id>/<tile_id>/`，并在构建完成后单向同步到 Windows `C:\AutoSim2_UE\CityIR\<city_id>\<tile_id>\`：
-
-```text
-<tile_id>/
-├── manifest.json            # 切片元数据、WGS-84 原点、ENU↔UE5 变换参数、文件校验和
-├── road_network.xodr        # 标准 OpenDRIVE 1.4+（经 GB 5768 后处理与连通性质检）
-├── road_surface.usdc        # 由 .xodr 精确三角化的道路/路口/人行道/标线 OpenUSD 网格
-├── buildings.geojson        # 清洗后建筑轮廓 + 高度 + 建筑语法属性
-├── furniture.json           # 街具实例点与折线（信号灯、真实路名路牌、护栏、路灯、树木）
-├── water_bridges.geojson    # 水体多边形、驳岸折线、桥梁跨度与桥面抬升曲线
-├── terrain_heightmap.png    # 16-bit 灰度高程图 + terrain_meta.json
-├── generated_textures/      # 动态生成的中文路牌贴图（如“荣华中路”、“干将东路”）
-├── city_profile.yaml        # 城市风格配置文件快照
-└── qa_report.json           # 几何与拓扑自动质检结果（不通过则阻断 UE 导入）
-```
-
-### 3.1 关键 Schema 字段约定
-
-1. **`manifest.json`**：
-   ```json
-   {
-     "ir_version": "1.0.0",
-     "city_id": "beijing",
-     "tile_id": "yizhuang_ronghua_01",
-     "origin_wgs84": {"lat": 39.79245, "lon": 116.50573, "alt_m": 32.0},
-     "tile_size_m": [800.0, 800.0],
-     "ue_coord_rule": "X=East*100, Y=-North*100, Z=Up*100",
-     "sources": {"osm_date": "...", "height": ["osm", "3d_globfp", "cnbh_10m"], "dem": "copernicus_30m"}
-   }
-   ```
-2. **`buildings.geojson`（每个 Feature 的 `properties`）**：
-   - `building_id`: 全局稳定 ID（关联 OSM ID）
-   - `height_m`: 最终融合高度（米）；`height_source`: `"osm" | "3d_globfp" | "cnbh_10m" | "profile_fallback"`
-   - `floors`: 推算总层数；`podium_height_m`: 首层底商高度（0 表示无底商）；`floor_height_m`: 标准层高
-   - `roof_type`: `"flat_parapet"`（平屋顶+女儿墙，北京主流）| `"gabled_tile"`（坡屋顶黛瓦，苏州姑苏主流）
-   - `style_class`: 风格类别（如 `yizhuang_tech_office` / `bj_residential_slab` / `gusu_whitewall` / `sip_glass_tower`）
-   - `material_id`: 映射到 UE 5.9 材质实例表；`seed`: 确定性随机种子（控制立面色彩微扰与窗帘开关分布）
-3. **`furniture.json`（按类型分组）**：
-   - `traffic_lights`: `{id, x, y, z, yaw_deg, mount_type: "cantilever_horizontal"|"pole_vertical", arm_length_m}`
-   - `road_signs`: `{id, x, y, z, yaw_deg, sign_type: "gantry_blue"|"cantilever_blue"|"speed_limit"|"no_left", texture_relpath, width_m, height_m}`
-   - `guardrails`: `[{id, style: "cn_white_bike_fence"|"median_fence"|"canal_stone_rail", polyline_enu: [[x,y,z], ...]}]`
-   - `street_lamps` / `trees`: `{id, x, y, z, yaw_deg, species_or_type, scale}`（生成阶段已执行**路口视距净空过滤**）
-
----
-
-## 4. 核心算法与工程模块详细设计
-
-### 4.1 道路建模与 `.xodr` 精确三角化（`road_builder` + `road_mesher`）
-1. **OSM → OpenDRIVE**：调用 `netconvert`（开启 `--junctions.join --tls.guess --ramps.guess --opendrive-output`），把原始 OSM 转换为拓扑合法的 `.xodr`。
-2. **中国国标（GB 5768）增强**：
-   - 靠右行驶；按主干道（3.5m）/ 次干道（3.25m）/ 非机动车道（2.0–2.5m）/ 人行道（3.0–4.0m）校验并补全车道属性；
-   - 自动识别中央分隔带与机非分隔线，写入 `furniture.json` 作为护栏/绿化带生成基准线；
-   - 根据路口连接关系（`<junction>` + `<connection>`）自动推算每条进口道的导向箭头（直/左/右/掉头）、停止线与过街斑马线多边形。
-3. **离线道路网格生成（`road_mesher`）**：
-   - 沿每个 `<road>` 的 `<planView>` 与 `<laneSection>` 按 1.0–2.0m 步长采样生成带 UV 的路面/路缘/人行道条带；
-   - 对 `<junction>` 区域用 Shapely 融合所有进出口道路边界轮廓生成平滑路口大面片（杜绝多条 Spline 交叉叠面闪烁），并在路面表面上方 `z + 0.015m` 生成独立标线/斑马线网格层；
-   - 打包为单个 `road_surface.usdc`，内置 6 个清晰材质槽：`M_Asphalt`、`M_Sidewalk`、`M_Curb`、`M_Marking_White`、`M_Marking_Yellow`、`M_BikeLane_RedGreen`。
-
-### 4.2 建筑几何清洗与多源高度融合（`urban_geometry`）
-1. **清洗与直角化**：过滤 `< 15 m²` 碎多边形；对近似直角的边缘做规整化，避免 OSM 手绘扭曲导致 PCG 立面窗格畸变。
-2. **道路零重叠硬约束**：对 `road_surface` 外扩 `0.8m` 安全缓冲，所有建筑多边形执行 `building.difference(road_buffer)`；裁剪后面积不足 `15 m²` 的退化碎块自动剔除。
-3. **四级高度融合**：`OSM height/levels` → `3D-GloBFP 矢量 IoU 匹配` → `CNBH-10m 栅格中位值` → `city_profile.yaml` 同类统计均值。并在 `qa_report.json` 记录各来源占比（目标：真实高度覆盖率 ≥ 90%）。
-
-### 4.3 中文国标路牌与立面 PBR 材质策略（`visual_style`）
-- **动态中文路牌生成器（Pillow + 开源黑体/思源黑体）**：
-  - 读取当前切片 OSM 道路的 `name` 标签（如“荣华中路”、“万源街”、“荣京西街”、“干将东路”、“平江路”），按 GB 5768 蓝底白字规范自动渲染 **1024×512 高清路牌贴图**并写入 `generated_textures/`；
-  - UE 5.9 脚本自动将其绑定为路牌网格的动态材质实例，实现**“路牌文字与真实北京/苏州地名 100% 一致”**！
-- **建筑立面 PBR 材质母版库**：
-  - 结合 Fab 免费基础材质（混凝土、石材、玻璃、灰瓦、白墙灰泥）+ 从 DAIR-V2X-V / ApolloScape / CC 街景统计的中国城市色板与窗墙比参数，在 UE 5.9 中制作 **1 套主控父材质 `M_CityFacade_Master`**（支持色相偏移、窗格行列密度、窗户自发光/反光、底部污渍、随机 Seed 变异），只需 15–25 个轻量化 Material Instance 即可呈现丰富的北京/苏州建筑多样性。
-
-### 4.4 UE 5.9 工程结构与自动化装配脚本（`ue5_builder`）
-
-Windows 侧新建一个干净轻量的 UE 5.9 工程（建议路径 `C:\AutoSim2_UE\AutoSim2City\AutoSim2City.uproject`）：
-
-```text
-C:\AutoSim2_UE\
-├── CityIR\                          # WSL2 同步过来的各城市切片包
-│   ├── beijing\yizhuang_ronghua_01\
-│   └── suzhou\gusu_pingjiang_01\
-└── AutoSim2City\                    # UE 5.9 独立工程
-    ├── AutoSim2City.uproject        # 启用 PythonScriptPlugin, PCG, PCGGeometryScriptInterop, USDImporter, Water
-    └── Content\
-        ├── Assets\                  # 轻量中式模块化资产库（道路材质、建筑父材质、红绿灯、护栏、路牌框、树）
-        ├── PCG\                     # PCG_BuildingBuilder, PCG_RoadsideFurniture, PCG_WaterAndBridge
-        ├── Python\                  # build_city.py, render_audit_views.py（由 AutoSim2 仓库同步管理）
-        └── Maps\                    # 自动生成的关卡: Beijing_Yizhuang_01.umap, Suzhou_Gusu_01.umap ...
-```
-
-**两种运行方式（全自动化 + 可视化微调）**：
-1. **一键无头构建**：从 WSL2 经 PowerShell 调用 `UnrealEditor-Cmd.exe AutoSim2City.uproject -ExecutePythonScript=".../build_city.py" -CityIR="C:\AutoSim2_UE\CityIR\beijing\yizhuang_ronghua_01"`，全自动导入 USD 道路、生成建筑与街具 PCG 并保存 `.umap`。
-2. **交互式调优**：在 Windows 打开 UE 5.9 编辑器直接查看生成的 `.umap`，调整光照/PCG 规则参数后固化回 `Content/PCG/`。
-
----
-
-## 5. 双城落地规格（具体切片与风格差异表）
-
-### 5.1 City 1：北京 · 亦庄荣华中路 (`beijing / yizhuang_ronghua_01`)
-- **WGS-84 中心**：`39.79245°N, 116.50573°E`（朝林广场 / 荣华中路核心段），切片尺寸 **`800m × 800m`**（覆盖荣华中路主干道及周边 3–4 个典型灯控大十字路口与支路）。
-- **核心优势**：① 路网正交规整、无首期难啃的复杂多层立交；② 与开源 **DAIR-V2X-V** 处于同一示范区，可直接用真实行车图像做视觉风格标定与 **KID** 定量验收！
-- **典型视觉要素**：
-  - 双向 6–8 车道宽沥青主干道 + 明确机非隔离白色护栏 + 宽人行道 + 大型十字路口二次过街安全岛；
-  - 建筑以现代化科技园区写字楼（玻璃幕墙、浅灰/米色石材、40–100m）+ 规整高层住宅板楼 + 干净首层底商为主；
-  - 悬臂式横臂信号灯、蓝底白字龙门架路牌（“荣华中路”、“荣京西街”等真实路名）；
-  - 国槐 / 银杏 / 白杨等北方规整行道树。
-
-### 5.2 City 2：苏州 · 双样板切片（验证跨城泛化能力）
-
-| 切片 | WGS-84 中心与尺寸 | 道路与水系特征 | 建筑与视觉风格 | 泛化验证目标 |
-|---|---|---|---|---|
-| **样板 A：姑苏古城**<br>(`suzhou / gusu_pingjiang_01`) | `31.3125°N, 120.6336°E`<br>（干将东路–平江河片区）<br>**`600m × 600m`** | 干将东路中轴河道 + 平江河支流、石质驳岸、跨河平桥/小拱桥；2–4 车道窄路与沿河慢行路 | 2–3 层低矮**粉墙黛瓦坡屋顶**、深色木框门窗、临街古风商铺；浓密香樟、垂柳、法桐行道树 | 验证 `PCG_WaterAndBridge`、坡屋顶生成器与江南低矮历史肌理 |
-| **样板 B：工业园区 SIP**<br>(`suzhou / sip_xinggang_01`) | `31.3180°N, 120.6750°E`<br>（星港街–现代大道/金鸡湖西）<br>**`600m × 600m`** | 现代规整 6 车道宽路、宽绿化中分带、标准大路口 | 现代化玻璃幕墙高层写字楼与高绿化率住宅区 | 验证与北京亦庄同属现代城区但具江南绿化/水系细节的风格区分度 |
-
-> **泛化验收铁律**：City 2 苏州的构建必须做到 **零 `citygen` 核心 Python 代码改动**，仅新增 `configs/cities/suzhou_*.yaml` + 水系/桥梁与苏式屋顶/材质资产配置即可一键生成。
-
----
-
-## 6. 独立质检与量化验收体系（零仿真依赖）
-
-| 验收维度 | 检查项 | 自动化工具 | 达标门槛 |
-|---|---|---|---|
-| **几何与拓扑** | OpenDRIVE 车道连通性、最小曲率、路口连接完整度 | `citygen qa` (Python) | 0 断头错连，全部主干道可连通路由 |
-| **空间冲突** | 建筑-道路零重叠；树/灯杆/路牌侵入车道净空与路口视距三角检查 | `citygen qa` (Shapely) | 重叠面积 = `0 m²`，侵入件数 = `0` |
-| **高度真实性** | 真实高度（OSM + 3D-GloBFP + CNBH-10m）覆盖比例 | `citygen qa` | ≥ 90% 建筑命中真实高度源 |
-| **路面-语义一致性** | `road_surface.usdc` 顶面采样与 `.xodr` 数学路面偏差 | Python 几何抽检 | 最大垂直/水平偏差 **< 5 cm** |
-| **UE 5.9 性能** | 单切片 VRAM 占用、1280×720 渲染帧率、缺贴图/悬空检测 | UE 5.9 巡检脚本 | VRAM ≤ 10 GB，FPS ≥ 60，缺失材质 = 0 |
-| **视觉真实感** | 沿主干道 1.6m 车端前视相机每 10m 渲染一帧（≥200 帧），计算与真实街景的 **KID** + 人工抽检 | `render_audit_views.py` + KID 脚本 | 北京亦庄与 DAIR-V2X-V 产出可复现 KID 基线；中文路牌清晰可读、标线与建筑比例自然 |
-
----
-
-## 7. 仓库结构与分阶段实施计划（S0–S4）
-
-### 7.1 `/home/xsl/AutoSim2` 静态建模阶段目录规划
-```text
-AutoSim2/
-├── pyproject.toml
-├── configs/
-│   └── cities/
-│       ├── beijing_yizhuang_ronghua.yaml
-│       ├── suzhou_gusu_pingjiang.yaml
-│       └── suzhou_sip_xinggang.yaml
-├── src/autosim2/citygen/
-│   ├── ingest/              # OSM Overpass/PBF, 3D-GloBFP, CNBH-10m, Copernicus DEM
-│   ├── road/                # SUMO netconvert 封装, GB 5768 后处理, road_mesher (.usdc)
-│   ├── geometry/            # 建筑清洗直角化, 多源高度融合, 道路零重叠裁剪, 水系桥梁
-│   ├── style/               # 城市风格绑定, 中文国标路牌贴图生成, PBR 材质映射
-│   ├── ir/                  # CityIR Schema 校验, qa_report 生成, Windows 同步器
-│   ├── ue5_scripts/         # 同步到 UE 5.9 的 build_city.py 与 render_audit_views.py
-│   └── eval/                # UE5 渲染帧 vs 真实街景 KID 视觉域评估
-├── tests/                   # 坐标转换、直角化、高度融合、零重叠、Schema 单测
-└── docs/
-    ├── refactor_design_plan.md
-    └── static_city_modeling_plan.md   # 本文档
-```
-
-### 7.2 分阶段实施路线（S0–S4）
-
-| 阶段 | 核心交付 | 验收标准（DoD） |
+| 优先级 | 保留什么 | 允许怎样简化 |
 |---|---|---|
-| **S0：数据底座与管线骨架** | 初始化 `pyproject.toml` 与 `citygen/` 包结构；WSL2 安装 `sumo` 与 GIS 依赖；跑通北京亦庄 + 苏州双样板的 OSM / 3D-GloBFP / CNBH-10m / DEM 拉取与 ENU 投影 | 一键拉取三个切片原始数据并落盘缓存；`pytest` 投影与 Schema 单测全绿；三切片真实建筑高度覆盖率 ≥ 90% |
-| **S1：精准路网 + 白模 USD 预览** | 实现 `road_builder`（`netconvert` + GB 5768 后处理）、`road_mesher`（`.xodr` → `road_surface.usdc`）、`urban_geometry`（建筑清洗/避让/水系）与 `qa_report.json` | 亦庄 `800m×800m` 产出完整 `CityIR` 与 `preview.usda`；通过零重叠与连通性门禁；视觉/几何抽检无错位 |
-| **S2：UE 5.9 工程搭建 + 北京亦庄完整成城** | 创建 `C:\AutoSim2_UE\AutoSim2City` UE 5.9 工程；制作基础中式材质/街具资产库 + `PCG_BuildingBuilder` / `PCG_RoadsideFurniture`；实现一键脚本 `build_city.py` + `render_audit_views.py` | 一键在 UE 5.9 自动生成 `Beijing_Yizhuang_01.umap`；VRAM ≤ 10GB、FPS ≥ 60；输出 ≥200 帧车端视角渲染图并完成与 DAIR-V2X-V 的 KID 视觉基线对比 |
-| **S3：水系桥梁 + 苏州双样板泛化** | 补齐 `PCG_WaterAndBridge` 与苏式粉墙黛瓦坡屋顶模块；新增 `suzhou_gusu_pingjiang.yaml` 与 `suzhou_sip_xinggang.yaml` | **零 `citygen` 核心代码改动**一键生成苏州姑苏与工业园区两个 UE 5.9 关卡并通过全部质检 |
-| **S4：标准化收口与仿真契约冻结** | 固化 `CityIR` v1.0 规范、一键重跑脚本与文档；验证道路 `.xodr` 与 UE 5.9 网格精度 < 5cm | 静态建模阶段完整收口，随时可无缝接入下一阶段的轻量化仿真核心 |
+| 第一 | 地标剪影、开口、主色，路口和地标的前后左右，桥与河的关系 | 用少量参数化网格或定制资产拼出轮廓。允许调整尺度、树位和视线遮挡，保留地标相对方位 |
+| 第二 | 人眼高度的街道宽窄、临街面连续性、首层、路缘、树冠、阴影和反射 | 用道路断面模板、重复模块和少量局部覆盖。车道数、退界、店面、绿化按构图估算 |
+| 第三 | 远处天际线、屋顶层次、街巷纵深 | 用低模体块和材质变化补齐。镜头外的背街、室内、地下空间可以省略 |
 
----
+**工作原则**　先做轮廓和构图，再做光照材质，最后添加街具。如果只能认出“普通开发区”“江南古镇”“现代 CBD”，就继续修正地标和空间关系。路名和站名可以自然出现在场景里。评审直接看关卡渲染，不加地名字幕，不用整幅实景照片或单张后期修图代替建模。
 
-## 8. 需要你配合注册与准备的操作清单
+**本期不做**　整城铺满、逐栋测高、逐车道复原、厘米级精度、真实交通相位、仿真可行驶性认证。SUMO、OpenDRIVE、CARLA、多源高度融合、DEM、街景抓取、KID、200 帧巡检和固定实时帧率均不作为前置条件或出图门槛。缺少第三方账户、付费资产或 GPU 性能统计时继续工作。
 
-**好消息：S0 和 S1 阶段的核心地理建模完全免注册，零阻塞即可起步！**  
-为了在 S2（北京亦庄风格化与视觉对标）达到最佳画质，以下 3 项按优先级整理，你可以利用空闲时间顺手完成：
+## 2. 三处街区与固定镜头
 
-### 项 1【强烈推荐 · 免费 · ~3 分钟】：OpenDataLab 统一账号（一站搞定 DAIR-V2X / ApolloScape / TT100K / ONCE）
-- **为什么换这里**：清华官方旧站 `thudair.baai.ac.cn` 经常登录异常或断链；上海人工智能实验室维护的 **OpenDataLab** 国内高速直连，**一个账号同时覆盖 DAIR-V2X（北京亦庄）、ApolloScape（北京街景）、TT100K（中国国标路牌）、ONCE 全部四个数据集**，且支持按文件/子集精准下载！
-- **怎么弄**：
-  1. 打开 `https://opendatalab.com`（支持手机号 / 微信 / GitHub 一键注册登录）
-  2. 分别打开所需数据集页面点击确认协议即可访问：
-     - DAIR-V2X（北京亦庄）：`https://opendatalab.com/OpenDataLab/DAIR-V2X`
-     - TT100K（国标交通标志）：`https://opendatalab.com/OpenDataLab/TT100K`
-     - ApolloScape（北京街景参考）：`https://opendatalab.com/OpenDataLab/ApolloScape`
-  3. 如需后续在 WSL2 命令行直接按需拉取少量样片，在 OpenDataLab 个人中心生成一个 **Access Key (AK/SK)**（后续配合 `openxlab` CLI 使用，不需要全量下载几十 GB 数据）。
-  4. *备选参考*：官方 GitHub 仓 `https://github.com/AIR-THU/DAIR-V2X` 的 README 里也提供小型样例数据链接。
+坐标均为 WGS-84，顺序为纬度、经度。范围只控制底图和初始布景，可以为镜头补远景、保留跨边界的整栋建筑。每处做 **A 地点主图、B 道路视角、C 街边细节** 三个不同机位，来自同一个连续三维场景。A 优先看清地点，B 保持自然车端前视，C 交代人眼能看到的质感。
 
-### 项 2【强烈推荐 · 免费 · ~5 分钟】：UE 5.9 / Fab 免费基础资产入库（大幅提升渲染真实感）
-- **用途**：既然 Windows 已装好 UE 5.9，可直接用你已有的 **Epic Games 账号**在 **Fab**（Unreal 官方资产库，含免费 Quixel Megascans）领取几套免费通用母版，避免从零手搓贴图和树模：
-  1. **路面材质（1–2 套）**：搜索 `Megascans Asphalt` / `Concrete Sidewalk`（免费）
-  2. **建筑表面材质（3–4 套）**：搜索 `Megascans Concrete`、`Brick`、`Plaster / Stucco`（白墙灰泥，苏州姑苏刚需）、`Roof Tiles`（灰瓦）
-  3. **行道树与灌木（1–2 套免费 Nanite Foliage 包）**：如 `European Beech` / `Broadleaf Forest` / `Megascans Trees` 免费树包（先选形态接近北方国槐/江南香樟的阔叶乔木）
-- **怎么弄**：打开 Windows 上的 **Epic Games Launcher → Fab**（或浏览器登录 `https://www.fab.com`），搜上述关键词筛选 `Price: Free`，点击 `Add to My Library` 即可，等 S2 建好 UE 5.9 工程后一键导入。
+| 场景 ID | 建议中心与范围 | 本期取景决定 |
+|---|---|---|
+| `beijing/yizhuang_ronghua_01` | `39.79245, 116.50573`，800 × 800 m | 荣华中路与荣京东街一带，沿荣京东街拍到亦庄线高架和荣京东街站 |
+| `suzhou/gusu_pingjiang_01` | `31.31250, 120.63080`，600 × 600 m | 比旧中心向西移约 266 m，纳入更多平江路沿河街面，保留干将东路入口 |
+| `suzhou/sip_xinggang_01` | `31.31800, 120.67500`，600 × 600 m | 保留星港街、东方之门、苏州中心。现代大道交叉口在框外，不把它拼进来 |
 
-### 项 3【可选 · 免费 · ~3 分钟】：Mapillary Developer Token（探索性稀疏街景补充）
-- **用途**：测试北京亦庄/苏州平江路是否恰好有众包街景命中（不强依赖，没有也不影响任何流程）。
-- **怎么弄**：
-  1. 访问 `https://www.mapillary.com/dashboard/developers` 并注册登录
-  2. 点击 **Register Application**，任意填一个应用名（如 `autosim2-citygen`），勾选 **Read** 权限
-  3. 生成后复制 **Client Token**（格式如 `MLY|123456...|abcdef...`），后续写入本地 `.env`（不入 git）。
+以下点位来自 2026-12-24 读取的 [OpenStreetMap](https://www.openstreetmap.org/copyright) 几何，仅作找景起点。朝向角从正北顺时针计，俯仰角向上为正。**未进行 UE 遮挡测试**。首轮允许移动机位、调整焦距和布景。确认构图后，将实际使用的值写回配置，重拍同机位灰模用于比较。
 
-### 附：Windows UE 5.9 本机信息核对（无需现在操作，动工 S2 前确认即可）
-- 确认 UE 5.9 的安装根目录（例如 `C:\Program Files\Epic Games\UE_5.9\`）；
-- 确认 Windows C 盘（或你偏好的高速 SSD 盘）预留约 **30–50 GB** 空间用于 `C:\AutoSim2_UE\` 工程与材质缓存。
+### 2.1 北京亦庄 · 荣华中路至荣京东街站
+
+**A 要看见**　宽街向前延伸，浅灰高架横切视线，右前方出现砖红色长盒状站房，桥下有清晰的阴影和通透的柱间空隙。普通玻璃办公楼只做背景。
+
+- **A 主图**　从 `39.79222, 116.50523` 沿荣京东街向东北看，镜头朝向先试 70°，略向道路右侧取景。站房靠近宏达中路，保留它与荣华中路十字路口之间的街道纵深。
+- **B 道路**　从荣华中路交叉口驶入荣京东街，沿东行方向约 57° 看街道纵深。留出宽路口、中央分隔、白色机非护栏、蓝色指路牌和成排行道树的轮廓。缺车道数时直接选宽路模板。
+- **C 近景**　从站外人行道斜看站房侧面、进站楼梯与桥墩。站名“荣京东街”和街道路名按实际位置分别放置。
+- **制作重点**　一个可调长宽的站房模块，加深色连续窗带、砖红色外壳、外接楼梯、重复梁跨和桥墩。先试红灰冷暖对比，再处理金属板缝和混凝土污迹。树冠给站房让出窗口。
+
+定位参考用 [东行道路](https://www.openstreetmap.org/way/187903275) 与 [站房轮廓](https://www.openstreetmap.org/way/165274259)。外形参考[亦庄线站房报道](https://www.chinanews.com/cul/2011/01-12/2783704.shtml)与[站点照片集](https://commons.wikimedia.org/wiki/Category:Rongjingdongjie_Station)。沿线有相似站房，需结合道路关系和真实站名区分。
+
+### 2.2 苏州姑苏 · 干将东路、平江路南段
+
+**A 要看见**　从平江路向北看，左侧是窄河和对岸枕水民居，右侧是连续店面，前方石阶平桥横跨河道，桥头接入小巷。瓦檐、驳岸与水面构成三层明暗。
+
+- **A 主图**　从 `31.31157, 120.63061` 附近的平江路步行段朝 345°（北偏西 15°）取景，以建新巷口的思婆桥为主景。调整机位使桥侧立面、踏步和桥下水面都能看清。
+- **B 道路**　从 `31.31148, 120.63161` 的干将东路西行侧朝约 255° 拍苑桥与平江路南入口。机动车视角留在干将东路，沿河步行镜头单独标记。
+- **C 近景**　在桥头或石埠附近斜看临水山墙、深色木窗、石阶入水和局部倒影。保留邻里尺度，少量店招和垂枝即可。
+- **制作重点**　用连续的窄面宽房屋、错落的双坡屋顶和深出檐建立街墙。思婆桥用单孔石板平桥、两侧踏步和实体石栏，避免批量套用高拱桥。水面低于驳岸，石材近水处变暗。避免把每栋楼都做成同款仿古店铺。
+
+定位参考用 [平江路](https://www.openstreetmap.org/way/829919731)、[建新巷过河段](https://www.openstreetmap.org/way/838526098) 与 [苑桥](https://www.openstreetmap.org/way/801546984)。桥型和照片见苏州地方志[《平江河上的老桥》条目 83、84](https://dfzb.suzhou.gov.cn/dfzb/szdq/201811/93f014f81a794a7292a8b29a427149d0.shtml)，河街关系参看[苏州水务局平江路介绍](https://water.suzhou.gov.cn/slj/gsq/202512/f62cb034b64749a780f78ca7a50f824a.shtml)。
+
+### 2.3 苏州园区 · 金鸡湖西岸、东方之门
+
+**A 要看见**　两座塔身向上连接成门，门洞内能看到背景，顶部轮廓完整。街道、树冠和低矮商业体提供尺度参照。相邻高楼不能填满门洞。
+
+- **A 主图**　先试东侧步道 `31.31946, 120.67776`，朝 258°（西偏南 12°），仰角约 23°，水平视场角约 90°。取景过近就后退并扩展布景，保留塔冠和地面参照。
+- **B 道路**　从 `31.31540, 120.67601` 星港街北行侧朝约 7° 取景，塔楼在左前方。允许塔顶出画，优先保留真实街道视角、玻璃幕墙层次和绿化带。
+- **C 近景**　在苏州中心一侧拍低垂的翼状玻璃顶、商业裙房和入口广场，与两侧竖向塔楼形成对比。湖面只在有视线的地方出现。
+- **制作重点**　用两个独立塔身和一个上部弧形连接体建模。忽略同位置的整体拉伸体，检查正面和斜侧面的负空间。苏州中心用低层体块、弧形屋盖和肋条近似。隐藏不入镜的地下通道，保留地面开口。
+
+定位参考用 [东方之门外轮廓](https://www.openstreetmap.org/way/933819302)、[上部连接体](https://www.openstreetmap.org/way/933819303) 与 [苏州中心](https://www.openstreetmap.org/way/480395603)。同名地铁站点不能代替塔楼轮廓。造型参看[金鸡湖景区地标介绍](https://jinjilake.sipac.gov.cn/zuixinzixun_article-342-4241.html)和[东方之门照片集](https://commons.wikimedia.org/wiki/Category:Gate_of_the_Orient)。
+
+## 3. 程序如何生成画面
+
+### 3.1 最短可用路线
+
+在当前仓库实现 `Python 街区配置 → 局部布局与实例清单 CityIR → Windows UE 5.9 编辑器脚本 → 关卡与机位渲染`。Python 可直接在 Windows 运行，已有 WSL2 工具时也可用于预处理。优先复用同一份参数、几何模块和材质库。
+
+1. **锁定画面关系。** 每处先选一张能看清地标轮廓的参考和一张街道尺度参考，记下来源、观察方向和可见特征。优先使用第 2 节的地图、照片、文献或已有授权素材。照片稀缺时按地图和文字先搭体块，标注推断。不依赖逐栋街景，不把参考照片直接贴进关卡。
+2. **生成布局。** 有本地 OSM 数据就提取主街、关键路口、建筑外轮廓、河岸及桥位。缺数据就用配置里的控制点、宽度和地标占地生成同一套布局。只读取与镜头有关的信息。将可重用的最小布局和来源清单随项目保留，不能依赖某台机器的临时缓存。
+3. **预留地标和视线。** 先在道路、河岸两侧划出地标占地，生成地标和桥梁，再生成普通建筑。检查主镜头到地标的视线，必要时降低前排树高、拉开树距或移动机位。切换相机时保持同一套建筑布局。
+4. **组装与渲染。** 先用 UE 基础体块、少量自定义网格和简单材质跑通脚本建图、保存、重新打开与出图。曲线屋顶、道路或桥面需要时再离线制网格。重复构件用实例化或 PCG，USD 只作为可选导入通道。使用能实际渲染的编辑器会话或 Movie Render Queue，等待资源加载、实例生成和曝光稳定后再取图。
+
+### 3.2 同一套规则，按街区调参
+
+| 对象 | 最小实现 | 避免的画面问题 |
+|---|---|---|
+| 路面与路口 | 折线或样条加宽度模板铺面，按行驶方向区分双幅道路。路口共用一块底面，标线用贴花或单独材质。人行道、侧石、分隔带沿边生成 | 重复铺路、路口裂缝、标线闪烁、护栏横穿斑马线 |
+| 临街建筑 | 优先采用已有轮廓。空白处沿可建街边按面宽和退界分段填充，朝街或朝河布置主立面。地标整体轮廓与分部件去重 | 街边空洞、千楼一面、地标被普通楼覆盖 |
+| 高度与屋顶 | 参考可用层数，缺失时按街区抽样。姑苏以一至三层坡屋顶为起点，亦庄保留楼间空隙，园区以裙房托起塔楼。用主图调整天际线 | 低层老城混入随机高层，远楼和近楼同样精细 |
+| 水岸与立体结构 | 默认局部平地，单独设水面、驳岸、桥面、高架和建筑开口的相对高度。根据 `bridge`、`tunnel`、`layer` 和显式配置区分上下层 | 把地下道路投到地面、按二维道路缓冲裁开整栋楼、桥下被填实 |
+| 街具与植被 | 沿边界散布，路口、店门、桥头和地标视线留空。按街区选树形、间距和色调。中文用可用的中文字体生成贴图，近景校读 | 悬浮、穿墙、重复树阵遮挡主体、镜像文字、乱码 |
+
+把细节预算给屏幕上占面积最大的部分。近景门窗、檐口、栏杆、路缘用真实厚度和接触阴影。中景用模块化立面和粗糙度变化。远景以剪影为主。地标即使在远处也保留关键外形。新增通用构件可以改生成器，街区差异放进配置和资产，避免复制三套脚本。
+
+### 3.3 先把日景做好
+
+- **相机**　默认 16:9、离当前路面或步道约 1.6 m。B 视角水平视场角先试 75–85°，接近平视。A、C 按构图调节。关闭夸张景深、运动模糊和镜头光晕，保持建筑竖线自然。
+- **光照**　用定向光、天空光和少量空气透视建立日景。锁定每处曝光、白平衡和太阳方向，避免相邻镜头忽明忽暗。北京用晴天侧光表现桥下明暗，姑苏用柔光保留白墙和暗檐细节，园区让玻璃能反射有层次的天空。
+- **材质**　先做沥青、浅灰混凝土、玻璃、砖红金属、灰瓦、白灰泥、深木、驳岸石和水面等可复用材质。按实际可见性添加窗框凹凸、基脚污迹、沥青磨损、水边深色带和细小反射扰动。材质尺度跟随米制尺寸，克制重复纹理和镜面反光。
+- **资产**　优先使用已有许可的资产和自行生成的模块。为关键地标制作专用构件是允许的，关卡仍须能由脚本重新装配。缺少树木、贴图等外部资源时提供本地替代并记录差异。按实际来源保留署名和许可信息。
+
+## 4. 交给执行 Agent 的最小接口
+
+### 4.1 配置和坐标
+
+计划在 `configs/cities/` 下使用 `beijing_yizhuang_ronghua.yaml`、`suzhou_gusu_pingjiang.yaml` 和 `suzhou_sip_xinggang.yaml`。每个配置含原点、范围、稳定种子、布局、地标、街区风格、机位、光照和局部修正。先按需要实现字段，无须为整个城市设计完整数据库。
+
+以下为亦庄配置片段，示意主图、主路和站房如何关联。使用相对原点的东、北、上米制坐标。角度和资产名是制作初值，可按灰模修改。
+
+```yaml
+city_id: beijing
+tile_id: yizhuang_ronghua_01
+origin_wgs84: {lat: 39.79245, lon: 116.50573}
+size_m: [800, 800]
+seed: 42
+style: yizhuang_day
+roads:
+  - id: rongjing_east_outbound
+    path_en_m: [[-141, -86], [-37, -22], [104, 65]]
+    profile: divided_avenue_one_side
+landmarks:
+  - id: rongjing_station
+    asset: elevated_station_red
+    center_en_m: [148, -48]
+    axis_bearing_deg: 148
+    source: osm/way/165274259
+cameras:
+  - id: A
+    kind: street
+    position_en_m: [-43, -26]
+    height_above_surface_m: 1.6
+    bearing_deg: 70
+    pitch_deg: 2
+    hfov_deg: 82
+    focus_id: rongjing_station
+overrides:
+  - {target: rongjing_station, facade: brick_red}
+```
+
+- **机位以显式参数为准。** `bearing_deg`、`pitch_deg` 和 `hfov_deg` 分别控制朝向、俯仰和水平视场角。`focus_id` 只标记要核对的主体，不自动将镜头转向它。亦庄站房应出现在右前方，强制居中会改变构图。
+- **坐标只换算一次。** 引擎侧约定 `X = East × 100`、`Y = −North × 100`、`Z = Up × 100`，单位厘米。平面朝向 `UE yaw = bearing_deg − 90°`。导入器若已完成单位或坐标变换，脚本不再重复执行。用东、北两个方向的标记和一块正面文字验证尺度、左右和朝向。
+- **可复现。** 局部修正优先于底图，底图优先于生成默认值。按稳定对象 ID 和种子生成变化。人工调整写回配置、生成规则或可复用资产。重跑时只更新本切片生成的对象，不叠加实例，不覆盖手工源资产。
+- **可追溯。** 将用到的地图版本、参考链接、资产标识与来源、配置快照、人工调整和无法核实的推断写进清单。地图来源可记为 `osm`，视觉估算记为 `generated`，人工修正记为 `override`。不把估算标作实测。
+
+### 4.2 目录与调用约定
+
+```text
+configs/cities/                          # 三份街区配置及最小布局
+src/autosim2/citygen/                    # 布局、构件、材质分配、UE 脚本和命令入口
+ue/AutoSim2City/                         # 建议的 UE 工程位置，也可由本地配置指定
+outputs/city_ir/<city_id>/<tile_id>/
+  manifest.json                          # 来源、配置、版本、种子、资产映射和关卡路径
+  scene.json                             # 道路、建筑、地标、实例、材质引用、相机和光照
+outputs/renders/<city_id>/<tile_id>/
+  gray/{A,B,C}.png                       # 锁定构图的灰模
+  final/{A,B,C}.png                      # 无标注日景成图
+  rebuild/A.png                          # 从配置重建后复拍的日景主图，保留原 final/A.png
+  review.jpg                             # 同机位灰模与成图并排
+  review.md                              # 参考依据、识别线索、问题、重建命令和实际输出路径
+```
+
+以下命令是拟实现的接口示例。先支持单街区、单机位，之后再扩展批量出图。已有等效脚本可以沿用，在交付说明中给出实际验证过的命令。
+
+```powershell
+autosim citygen render --tile yizhuang_ronghua_01 --look gray --views A
+autosim citygen render --tile all --look gray --views A
+autosim citygen render --tile all --look gray --views "A,B,C"
+autosim citygen render --tile all --look final --views "A,B,C"
+```
+
+关卡分别保存为 `Beijing_Yizhuang_01`、`Suzhou_Gusu_01`、`Suzhou_SIP_01`。外置 UE 工程需注明 `.uproject` 位置、必要插件、源资产获取方式和脚本同步方法。生成缓存与大体积渲染结果和源文件分开存放。
+
+## 5. 执行顺序与看图验收
+
+| 阶段 | 执行内容 | 进入下一步的条件 |
+|---|---|---|
+| S0 跑通一张图 | 检查本机 UE 5.9 与 Python。先用北京一段道路、一座高架站和相机 A 跑通建图、保存和渲染 | 打开 UE 输出的 PNG，确认看见道路和站房。渲染受阻时保留布局预览和错误日志，S0 仍待验证 |
+| S1 三处灰模 | 先出三张 A 图比较轮廓，再确定 B、C。每处从第二个角度检查地标厚度和遮挡，锁定机位 | 三处各有 A/B/C 灰模。能看清站房与高架、河街与桥头、塔身与门洞的关系。构图失败先改机位或形体 |
+| S2 日景细化 | 先精修每处 A 图及其周边，再用 B、C 检查道路和近景，统一材质、阴影和曝光 | 三处各有三张 1920 × 1080 或更高分辨率的无标注日景图。灰模可用 1280 × 720，保持同一画幅 |
+| S3 复核与交接 | 从保存的配置重建并重拍每处 A 图。输出对比页、复核记录、重建方法、三个可打开的关卡及依赖 | 重建后机位、地标和主要实例布局一致，无重复生成。三处分别按下列标准给出通过或待改结果 |
+
+**评审顺序**
+
+1. **先看地点。** 隐去文件名和说明，缩小 A 图或暂时遮住可读地名。对照第 2 节和参考，记录能看出来的至少两条具体线索，其中一条须是地标形状或特有空间关系。再看完整 A/B/C，判断能否定位到具体街段。可以用自然出现的路名区分相似站点。只认得城市、只靠大字猜对，均须返工。
+2. **再看画质。** 原尺寸查看近景、主体和远景。无明显穿插、悬空、露底、缺贴图、乱码、锯齿或强烈重复图案。白墙保留明暗，桥下有细节，玻璃有反射，地标不被行道树或雾遮没。轻移相机检查路面闪烁、贴片露边和只在单一角度成立的假结构。
+3. **最后看可重建性。** 灰模检查轮廓和空间关系，日景再检查配色、材质和文字。两版保持相机和主要几何不变。机位或布局改变后，更新配置并重拍所有受影响的灰模与日景。将复拍结果写入 `rebuild/`，与原日景比较，无需像素级一致。
+4. **如实记录。** 在 `review.md` 按“机位、看到的线索、与参考的差异、已修问题、剩余问题”逐项填写。有独立评审者时记录其未提示地点的回答。仅做执行者自查时明确标注，不能虚构盲测结果或以脚本成功代替看图。
+
+**交付时先展示三张 A 图**，再给出对比页、关卡与重建入口。若只完成部分镜头，注明当前阶段和待补内容。本期范围限于三个街区的日景。

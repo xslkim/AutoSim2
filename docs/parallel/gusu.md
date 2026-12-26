@@ -1,6 +1,11 @@
+> **旧版任务已停止。** 当前工作只按[北京 A1 新任务书](../v3/dispatch.md)执行。以下为历史依据，不运行旧提示词和命令。
+
+<details>
+<summary>查看上轮要求</summary>
+
 # GS · 苏州姑苏，平江路南段与思婆桥
 
-**主 Agent 负责本机 GS 区和跨区集成。** 当前交付为下一轮执行方案。既有平江路 UE 样片用作本机对照。首轮建立可重复生成的河街段，随后沿河道和干将东路扩展。
+**主 Agent 负责本机 GS 区和跨区集成。** 在 `E:/AutoSim2-work/gs` 运行 `python tools/lane.py gs --check`，按[并行任务书](README.md)使用本机入口。既有平江路 UE 样片用作本机对照。首轮建立可重复生成的河街段，随后沿河道和干将东路扩展。
 
 [并行总控](README.md) · [区域配置](../../configs/cities/suzhou_gusu_pingjiang.yaml) · [两条路线共用的样板参数](../../configs/sipo_comparison.yaml) · [18 张实景及署名](../../refs/GS/README.md)
 
@@ -39,3 +44,5 @@
 | B | (46, −122.8, 1.45) + 1.60 | 251.5° / 0.5° / 78° | 干将东路与过河段相连，右侧街区入口清晰。 |
 
 交付到 `outputs/parallel/gs/`，包含 `manifest.json`、`review.md`、`renders/{A,C,shift,B}.png`、参考图编号、配置快照、导入与复拍日志。独立进程重开地图复拍，确认手工层无损、重复对象为零。技术可重建、地点可辨、图像可信逐项给证据。对照 BL 只看两条路线共同交付的三张同机位 UE 日景。
+
+</details>

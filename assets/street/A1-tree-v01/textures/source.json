@@ -1,0 +1,47 @@
+{
+  "source": "https://polyhaven.com/a/chinese_hackberry_bark",
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "authors": {
+    "Charlotte Baglioni": "All"
+  },
+  "dimensions_mm": [
+    1800.0000715255737,
+    1800.0000715255737
+  ],
+  "files": [
+    {
+      "name": "chinese_hackberry_bark_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/chinese_hackberry_bark/chinese_hackberry_bark_diff_2k.jpg",
+      "sha256": "cd2480dfb768cde70a480b93f13a0b94913ca452cc93ac41d04fc253a3af52be",
+      "channel": "Diffuse",
+      "source_pixels": [
+        2048,
+        4096
+      ],
+      "srgb": true
+    },
+    {
+      "name": "chinese_hackberry_bark_rough_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/chinese_hackberry_bark/chinese_hackberry_bark_rough_2k.jpg",
+      "sha256": "a1e0cc8bee597c4f4e3577804d2489aca7ec312a0be1322fe37f8177ab5a1208",
+      "channel": "Rough",
+      "source_pixels": [
+        2048,
+        4096
+      ],
+      "srgb": false
+    },
+    {
+      "name": "chinese_hackberry_bark_nor_dx_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/chinese_hackberry_bark/chinese_hackberry_bark_nor_dx_2k.png",
+      "sha256": "0614546d06122678cadc493ea491eb2b6636ec0095d512e3e761216fcaf6f2eb",
+      "channel": "nor_dx",
+      "source_pixels": [
+        2048,
+        4096
+      ],
+      "srgb": false
+    }
+  ]
+}

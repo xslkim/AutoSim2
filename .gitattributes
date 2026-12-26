@@ -1,0 +1,7 @@
+# Preserve the exported CityIR geometry and patch payloads byte for byte.
+/assets/street/**/*.obj -text -diff
+/assets/street/**/*.mtl -text
+/assets/street/**/*.patch -text -diff
+*.npz binary
+*.glb binary
+*.fbx binary

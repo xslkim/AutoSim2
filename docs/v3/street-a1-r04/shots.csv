@@ -1,0 +1,13 @@
+﻿shot,stage,target,status,file,source,locator,usage,capture_date,group,position,direction,evidence,note
+P01,first,站名及 A1 编号与门厅同一位置,todo,,,,,,,,,,
+P02a,first,门左向右看门框与台阶,todo,,,,,,,,,,
+P03a,first,门右向左看上窗和侧墙,todo,,,,,,,,,,
+P05a,first,从站口背向门看路缘及楼脚,todo,,,,,,,,,,
+P04a,first,停车区看站房转角和梁柱,todo,,,,,,,,,,
+P02b,extra,左侧移动到新站位检验前后柱,todo,,,,,,,,,,
+P03b,extra,右侧移动到新站位检验侧墙,todo,,,,,,,,,,
+P04b,extra,站房转角回看停车区,todo,,,,,,,,,,
+P05b,extra,站前看大族广场方向,todo,,,,,,,,,,
+P06,optional,路口看桥墩与楼群,todo,,,,,,,,,,
+P07,optional,铺地与台阶交接,todo,,,,,,,,,,
+P08,holdout,不同来源的独立斜视仅供主控,todo,,,,,,,,,,

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>荣京东街站 A1 · 现场预览</title>
+<style>
+:root{color-scheme:dark;--fg:#e7e8e4;--sub:#a8b4bd;--mint:#94e2c5;--line:#32383c}
+*{box-sizing:border-box}body{background:#101417;color:var(--fg);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;margin:0}
+main{max-width:1550px;padding:2.5vw 4vw;margin:auto}header,nav,.links,#status{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between}small,time,footer,p,figcaption{color:var(--sub)}small{font-size:12px;letter-spacing:2px}time{font:13px monospace}
+h1{font-weight:610;font-size:clamp(22px,3vw,41px);margin:6px 0 14px}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+#status{font-size:14px;padding:14px 0;border-block:1px solid var(--line);align-items:baseline;gap:10px 25px}b{color:var(--mint);margin-right:7px}
+nav,.links{margin:16px 0}button{cursor:pointer;border-radius:4px;background:#1a2024;color:inherit;border:1px solid #414c52;padding:8px 15px;font:inherit}
+button[aria-pressed=true]{background:var(--mint);color:#0c211c;border-color:transparent}button:hover{border-color:var(--mint)}
+section{display:grid;grid-template-columns:minmax(0,1fr) minmax(195px,22%);gap:18px}video,img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#090c0d}
+#films{display:flex;gap:9px;flex-direction:column}#films button{text-align:left}#films span{float:right;opacity:.75}p{margin:4px 0 12px;font-size:14px}
+#stills{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 16px}figure{margin:0}figcaption{margin-top:7px;font-size:14px}
+.links{justify-content:space-between}footer{border-top:1px solid var(--line);margin-top:30px;padding:16px 0;font-size:13px}
+@media(max-width:770px){section{grid-template-columns:1fr}#stills{grid-template-columns:repeat(2,1fr)}#films{display:grid;grid-template-columns:1fr 1fr}#info{grid-column:1/-1}button{font-size:13px;padding:6px 9px}}
+</style></head>
+<body><main>
+<header><small>北京亦庄　/　UE 5.9　/　本机预览</small><time id="stamp"></time></header>
+<h1>荣京东街站 A1 口至大族广场</h1>
+<div id="status" aria-live="polite">正在读取本地记录</div>
+<nav id="batches" aria-label="选择场景批次"></nav>
+<section><video id="player" controls muted playsinline preload="metadata"></video><aside id="films"></aside></section>
+<div class="links" id="links"></div>
+<div id="stills"></div>
+<footer>只收录 UE 原生画面。街景用于内部校对，位置和尺寸包含目视推断。批次状态来自本机文件，标注的时间是最近一次读取记录的时间。已播放的版本不会自动切换。</footer>
+</main>
+<script src="live-data.js"></script>
+<script>
+const names=['路口对角','高架与站房','宏达中路','A1 正面','大族广场','天桥与站房','站房侧面','导流带','信号灯','荣京东街','站前全景','人物近景','过街天桥','停车区','侧立面核对','步行到站','路口远眺','停车围栏','门内站厅','商场行人','天桥电梯','检票闸机','进站门槛','天桥慢行道','商场对街','商业侧墙','过街天桥近侧','面部特写','同行者','车辆近景','候车亭','商场全幅','桥下车道','西侧看商场','保洁员','公交侧窗','东北侧门','栏外停车区','白拱栏','转角与天桥','商场侧墙关系','天桥与主塔','车道西望','东北向车流','大路口','桥下门洞','路边骑手','查看手机','右转车道','站前蓝牌','桥墩电柜','金栏望站口','停车区近处','站房东北角','停车区步道','走向广场','桥下经过','门前台阶','转向商场','回望路口']
+const ids=['TwinCrown','Crossing','HongdaName','A1','Arcade','StationLink','Workday','Refuge','Signal','Avenue','Overlook','WalkDetail','BridgeUnder','SideCourt','GateMatch','A1Walkup','NorthPier','Racks','StationHall','Visitors','LiftCourt','Concourse','Threshold','CycleBridge','MallAcross','EastService','NearStair','HeadStudy','Pair','Axle','BusStop','MallFrame','BridgeLane','MallReach','Worker','BridgeEast','StationCut','PierRail','OuterRacks','StationCorner','SquareLink','TowerPair','WestApproach','Counterflow','Diagonal','PierWide','ScooterStop','ScooterPhone','BridgeTurn','PierFront','IslandBox','BayAcross','BayCurb','EastKerb','Promenade','TurnIn','ByCases','ExitStairs','FacingMall','FacingRoad']
+const get=k=>document.getElementById(k)
+let selected,previous
+function add(id,tag,txt){const el=document.createElement(tag);el.textContent=txt;get(id).append(el);return el}
+function draw(batch){
+  const row=A1_STATUS.rows.find(q=>q.batch===batch)
+  if(!row)return
+  const same=selected===batch
+  selected=batch
+  for(const b of get('batches').children)b.setAttribute('aria-pressed',String(b.dataset.key==batch))
+  for(const key of ['films','stills','links'])get(key).replaceChildren()
+  let folder='r'+batch+'/',player=get('player')
+  player.onended=null;const keep=same&&player.currentTime>0&&!player.ended
+  if(!keep){player.pause();player.removeAttribute('src');player.load()}
+  player.poster=folder+'final/'+row.views[0]+'.png'
+  function tie(text,url){add('links','a',text+' ↗').href=folder+url}
+  tie('R'+batch+' 同机位比较','index.html')
+  if(row.lighting||batch===22)tie('三组日照对照','lighting.html')
+  if(row.review)tie('检查记录','review.md')
+  row.movies.forEach(([path,title,seconds],i)=>{
+    const b=add('films','button',title)
+    const meta=document.createElement('span');meta.textContent=seconds+' 秒';b.append(meta)
+    function open(){
+      player.src=folder+path
+      for(const butt of get('films').querySelectorAll('button'))butt.setAttribute('aria-pressed',String(butt===b))
+    }
+    if(!keep&&i===0)open()
+    if(keep&&player.src.endsWith(folder+path))b.setAttribute('aria-pressed','true')
+    b.onclick=()=>{open();player.play().catch(()=>{})}
+    tie(title,path)
+  })
+  const info=add('films','div','');info.id='info'
+  if(row.movies.length)add('info','p','录像以固定 24 Hz 采集。游戏视口与逐帧场景相机分开标注。')
+  else add('info','p','可先查看静帧。录像通过逐帧检查后会出现在这里。')
+  if(row.perf.length){
+    add('info','b','游戏模式 · 1080p')
+    add('info','p','RTX 5090 离屏采样 '+row.perf[2]+' 帧，中位 '+row.perf[0]+' ms，P95 '+row.perf[1]+' ms。')
+  }
+  row.views.forEach(id=>{
+    const fig=add('stills','figure',''),a=document.createElement('a'),im=new Image()
+    im.loading='lazy';im.alt=names[ids.indexOf(id)];im.src=folder+'final/'+id+'.png';a.href=im.src
+    a.append(im);fig.append(a)
+    const cap=document.createElement('figcaption');cap.textContent=im.alt;fig.append(cap)
+  })
+}
+function update(){
+  if(!window.A1_STATUS)return
+  const {rows,stamp}=A1_STATUS
+  get('stamp').textContent=(Date.now()-Date.parse(stamp)>90000?'上次记录　':'更新于　')+stamp.slice(0,19).replace('T',' ')
+  get('status').replaceChildren()
+  const pending=rows.filter(r=>!r.done).reverse(),latest=rows.find(r=>r.done&&r.movies.length)
+  const active=pending.filter(r=>r.ue),ahead=pending.filter(r=>!r.ue)
+  const stages=[...active,...ahead.slice(0,2)]
+  if(latest)stages.push(latest)
+  for(const r of stages){
+    const item=add('status','span',''),title=document.createElement('b')
+    title.textContent=(r.ue?'UE 正在执行　':'')+'R'+r.batch;item.append(title,r.label);if(r.views.length){item.style.cursor='pointer';item.onclick=()=>draw(r.batch)}
+  }
+  if(ahead.length>2)add('status','span','其余离线批次　'+ahead.slice(2).map(r=>'R'+r.batch).join('、'))
+  const choices=rows.filter(r=>r.views.length)
+  let signature=JSON.stringify(choices.map(r=>[r.batch,r.movies.length,r.perf.length,r.review,r.lighting,r.views.length]))
+  if(previous===signature)return
+  const player=get("player")
+  if(selected&&!player.paused){
+    player.onended=()=>{player.onended=null;update()}
+    return
+  }
+  previous=signature
+  get('batches').replaceChildren()
+  for(const r of choices){
+    const b=add('batches','button','R'+r.batch+(r.movies.length?' · 录像与静帧':' · 静帧'))
+    b.dataset.key=r.batch;b.onclick=()=>draw(r.batch)
+    b.setAttribute('aria-pressed',String(selected===r.batch))
+  }
+  if(!selected||get('player').paused)draw(selected||choices.find(r=>r.movies.length)?.batch||choices[0]?.batch)
+}
+update()
+setInterval(()=>{
+  const s=document.createElement('script')
+  s.src='live-data.js?at='+Date.now()
+  s.onload=()=>{s.remove();update()};s.onerror=()=>s.remove()
+  document.head.append(s)
+},15000)
+</script></body></html>
