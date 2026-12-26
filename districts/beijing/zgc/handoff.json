@@ -1,0 +1,88 @@
+{
+  "id": "zgc",
+  "cell": [
+    -13,
+    7
+  ],
+  "bounds_xy_m": [
+    -13000,
+    7000,
+    -12000,
+    8000
+  ],
+  "edge": "north",
+  "base": "c567d8e8894371163c287b4b77ac5202fbe2d201",
+  "status": "needs-input",
+  "references": [
+    "ZGC_02_axis",
+    "ZGC_02_facade",
+    "ZGC_detail_01"
+  ],
+  "minutes": 14,
+  "boundary": [],
+  "assumptions": [
+    "桥和楼群距离由图像估算。桥下净高 5.15 m，西侧为南向车道。",
+    "北界尚无双方共用的 OSM 道路中心线及高程。",
+    "2017 年桥下车流与 2023 年鼎好立面作为不同层的参考。"
+  ],
+  "local_origin_enu_m": [
+    -12478.8,
+    7926.6,
+    0.0
+  ],
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -12478.8,
+          7941.6,
+          2.5
+        ],
+        "target": [
+          -12483.199999999999,
+          7891.6,
+          5.05
+        ],
+        "hfov": 88.0
+      },
+      "seconds": 3.64,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 32,
+      "width": 1920,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -12485.199999999999,
+          7950.6,
+          1.74
+        ],
+        "target": [
+          -12487.8,
+          7913.6,
+          4.32
+        ],
+        "hfov": 77.0
+      },
+      "seconds": 2.98,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 32,
+      "width": 1920,
+      "version": "4.2.16 LTS"
+    }
+  ],
+  "geometry": {
+    "batches": 5,
+    "vertices": 626762,
+    "polygons": 375880,
+    "triangles": 559728
+  },
+  "preview_file_sha256": {
+    "Main.png": "89465f29eb0a664ebadec00f202a829479a3d2ba892dc5631587bffd870365c7",
+    "Offset.png": "79ab051964ce213f0fc7d14f4a40c0b1633e76b83fdf52a1cc838fa380c751a6"
+  },
+  "ue_verified": false
+}
