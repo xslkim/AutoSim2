@@ -1,9 +1,40 @@
-# 北京四环—五环全域走廊百度全景参考图库（已审定北四—北五环 70 张 · WGS-84 & 相机姿态完整版）
+# 北京四环—五环 360° 全环线走廊百度全景参考图库 v3.0（22大片区 · 96张全景+特写 · WGS-84 & 相机姿态审定版）
 
-> **建模元数据完备性声明**：本目录全部 **70 张** 参考图均已通过画质、天际收头、遮挡与空间元数据审查。每张图像在 [`manifest.json`](manifest.json) 及下表中完整绑定：**WGS-84 坐标**、相对北京城市原点（`39.79245°N, 116.50573°E`）的 **ENU 米制坐标 `(East, North)`**、**`500m×500m` 网格分块索引 `[ix, iy]`**、**方位角 `heading_deg` 与16方位罗盘朝向**、**`ue_yaw_deg`（`heading - 90°`）**、**俯仰角 `pitch_deg` 与水平视场角 `est_hfov_deg`**、以及**精确拍摄时间与季节**。
-> **版权与使用边界**：保留原始比例与 `GS(2026)5982号` 百度全景标识，仅供内部程序化几何尺度、立面语法及 PBR 材质做旧规律参考，严禁直接将街景照片贴入三维模型。
+> **全环线覆盖与建模质检声明**：本图库完整覆盖北京市 **四环路至五环路之间 360° 环形城市带（北10区 + 东4区 + 南4区 + 西4区 = 22 大风貌片区）**，共 **96 张** 高清图像（**83 张广角道路断面/建筑立面 + 13 张高倍变焦构件与PBR做旧特写**）。
+> 全部 96 张图像均通过自动化空间校验并在 [`manifest.json`](manifest.json) 及下表中精确记录：**WGS-84 经纬度**、相对北京城市原点（`39.79245°N, 116.50573°E`）的 **ENU 米制坐标 `(East, North)`**、**`500m×500m` 网格块索引 `[ix, iy]`**、**方位角 `heading_deg` 与16方位罗盘朝向**、**`ue_yaw_deg`（`heading - 90°`）**、**俯仰角 `pitch_deg` 与水平视场角 `est_hfov_deg`**、以及从 `panoid` 提取的**精确拍摄时间与季节**。
+> **版权与使用边界**：保留原始比例及 `GS(2026)5982号` 百度全景标识，仅供内部程序化几何比例、模块化立面语法及 PBR 材质做旧规律参考，严禁直接将街景图像贴入三维资产。
 
-## 全量 70 张实景空间坐标与相机姿态总表
+## 一、 22 大片区统计汇总
+
+| 子目录 | 环线方位与片区名称 | 广角 | 特写 | 小计 |
+| :--- | :--- | :---: | :---: | :---: |
+| [`01_zhongguancun/`](01_zhongguancun/) | 北段 · 中关村科教商圈 | 8 | 3 | **11** |
+| [`02_wangjing/`](02_wangjing/) | 东北 · 望京国际CBD与韩国城住区 | 9 | 3 | **12** |
+| [`03_shangdi/`](03_shangdi/) | 西北 · 上地信息产业园与轨道枢纽 | 8 | 3 | **11** |
+| [`04_wanliu_centurycity/`](04_wanliu_centurycity/) | 西北 · 万柳巴沟商圈与高端住区 | 4 | 0 | **4** |
+| [`05_wudaokou_xueyuanlu/`](05_wudaokou_xueyuanlu/) | 北段 · 五道口与学院路高校走廊 | 5 | 0 | **5** |
+| [`06_qinghe_g6/`](06_qinghe_g6/) | 北段 · 学清路与京藏高速G6走廊 | 4 | 0 | **4** |
+| [`07_olympic_green/`](07_olympic_green/) | 北中轴 · 奥林匹克公园与北五环边界 | 7 | 0 | **7** |
+| [`08_yayuncun_datun/`](08_yayuncun_datun/) | 北段 · 亚运村大屯与安立路BRT | 4 | 0 | **4** |
+| [`09_taiyanggong_beiyuan/`](09_taiyanggong_beiyuan/) | 东北 · 北苑路5号线与太阳宫国际住区 | 4 | 0 | **4** |
+| [`10_798_siyuanqiao/`](10_798_siyuanqiao/) | 东北 · 798/751工业文创与四元桥立交 | 6 | 2 | **8** |
+| [`11_dongfeng_qingnianlu/`](11_dongfeng_qingnianlu/) | 东段 · 朝阳北路青年路与朝阳大悦城 | 2 | 0 | **2** |
+| [`12_dingfuzhuang_jingtong/`](12_dingfuzhuang_jingtong/) | 东段 · 京通快速八通线与高碑店古街 | 2 | 0 | **2** |
+| [`13_baiziwan_guangqu/`](13_baiziwan_guangqu/) | 东段 · 广渠快速全程高架与百子湾Loft | 2 | 0 | **2** |
+| [`14_fatou_happyvalley/`](14_fatou_happyvalley/) | 东南 · 北京欢乐谷奇观地标与垡头 | 2 | 0 | **2** |
+| [`15_jiugong_xiaohongmen/`](15_jiugong_xiaohongmen/) | 南段 · 德贤路高架声屏障与旧宫万科 | 2 | 0 | **2** |
+| [`16_nanyuan_southaxis/`](16_nanyuan_southaxis/) | 南中轴 · 南苑路无轨电车BRT1线与和义 | 2 | 0 | **2** |
+| [`17_xihongmen_xingong/`](17_xihongmen_xingong/) | 南段 · 新宫槐房西路与槐房万达广场 | 2 | 0 | **2** |
+| [`18_fengtai_abp_huaxiang/`](18_fengtai_abp_huaxiang/) | 西南 · 丰台科技园与总部基地ABP矩阵群 | 2 | 0 | **2** |
+| [`19_wanping_lugouqiao/`](19_wanping_lugouqiao/) | 西南 · 明代宛平城青砖瓮城与G4门户 | 2 | 1 | **3** |
+| [`20_lugu_shijingshan/`](20_lugu_shijingshan/) | 西段 · 长安街西延石景山路与鲁谷万达 | 2 | 0 | **2** |
+| [`21_tiancun_fushilu/`](21_tiancun_fushilu/) | 西段 · 阜石路高架BRT4走廊与田村京粮 | 2 | 0 | **2** |
+| [`22_minzhuang_summerpalace/`](22_minzhuang_summerpalace/) | 西北 · 闵庄林荫道与颐和园东宫门皇家园林 | 2 | 1 | **3** |
+| **合计（22片区）** | **四环—五环 360° 完整环形城市走廊** | **83** | **13** | **96** |
+
+---
+
+## 二、 全量 96 张实景空间坐标与相机姿态总表
 
 | ID | 分区文件 | 采样地点与核心特征 | WGS-84 (`lat, lon`) | ENU偏移 `(E, N)` m | 500m块 | 朝向 (`heading` / 罗盘) | `pitch` / `HFOV` | 实拍时间 (季节) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -77,3 +108,29 @@
 | `SYQ_01_axis` | [`SYQ_01_axis_JingmiRd_AirportExpressViaduct.png`](10_798_siyuanqiao/SYQ_01_axis_JingmiRd_AirportExpressViaduct.png) | 四元桥北京密路（G101）与首都机场线曲线高架走廊 | `39.97517, 116.46800` | `-3227.0, 20306.4` | `-7,40` | `40.23°` NE (东北) | `0.0°` / `86°` | `2023-01-03` (winter) |
 | `SYQ_01_closeup` | [`SYQ_01_closeup_ViaductBoxGirder_PierStains.png`](10_798_siyuanqiao/SYQ_01_closeup_ViaductBoxGirder_PierStains.png) | 京密路高架梯形混凝土箱梁底板、T型盖梁雨水黑渍与落水管特写 | `39.97517, 116.46800` | `-3227.0, 20306.4` | `-7,40` | `93.86°` E (正东) | `9.06°` / `36°` | `2023-01-03` (winter) |
 | `SYQ_01_facade` | [`SYQ_01_facade_SiyuanBridge_IKEAMegaBox.png`](10_798_siyuanqiao/SYQ_01_facade_SiyuanBridge_IKEAMegaBox.png) | 四元桥多层混凝土互通立交匝道与宜家蓝黄大盒子商场 | `39.97463, 116.45583` | `-4267.7, 20245.8` | `-9,40` | `66.99°` ENE (东偏北) | `-0.97°` / `86°` | `2023-01-03` (winter) |
+| `E11_axis` | [`E11_axis_ChaoyangNorthRd_JoyCityCorridor.png`](11_dongfeng_qingnianlu/E11_axis_ChaoyangNorthRd_JoyCityCorridor.png) | 朝阳北路×青年路路口东望高密都市商业走廊 | `39.91947, 116.50305` | `-228.9, 14115.8` | `-1,28` | `89.18°` E (正东) | `0.0°` / `86°` | `2022-12-29` (winter) |
+| `E11_facade` | [`E11_facade_ChaoyangJoyCity_MallTower.png`](11_dongfeng_qingnianlu/E11_facade_ChaoyangJoyCity_MallTower.png) | 朝阳北路朝阳大悦城陶板玻璃商业综合体全貌 | `39.91947, 116.50305` | `-228.9, 14115.8` | `-1,28` | `19.32°` NNE (北偏东) | `13.37°` / `86°` | `2022-12-29` (winter) |
+| `E12_axis` | [`E12_axis_JingtongExpressway_BatongLine.png`](12_dingfuzhuang_jingtong/E12_axis_JingtongExpressway_BatongLine.png) | 京通快速路高碑店段与地铁八通线并行交通走廊 | `39.90057, 116.52251` | `1435.4, 12016.1` | `2,24` | `83.8°` E (正东) | `0.01°` / `86°` | `2022-12-30` (winter) |
+| `E12_facade` | [`E12_facade_Gaobeidian_ClassicalArchwayStreet.png`](12_dingfuzhuang_jingtong/E12_facade_Gaobeidian_ClassicalArchwayStreet.png) | 高碑店古家具街传统中式彩绘门楼与青砖坡顶商街 | `39.89345, 116.51720` | `981.1, 11224.1` | `1,22` | `92.59°` E (正东) | `5.1°` / `86°` | `2019-02-16` (winter) |
+| `E13_axis` | [`E13_axis_GuangquRd_ContinuousElevatedViaduct.png`](13_baiziwan_guangqu/E13_axis_GuangquRd_ContinuousElevatedViaduct.png) | 广渠快速路大郊亭东全程连续高架箱梁与桥下辅路断面 | `39.88367, 116.49775` | `-682.8, 10137.7` | `-2,20` | `264.2°` W (正西) | `-0.1°` / `86°` | `2023-01-01` (winter) |
+| `E13_facade` | [`E13_facade_Baiziwan_YanhaiSiloCityLofts.png`](13_baiziwan_guangqu/E13_facade_Baiziwan_YanhaiSiloCityLofts.png) | 百子湾南一路沿海赛洛城极简白灰几何Loft公寓与底商 | `39.88812, 116.49863` | `-607.4, 10632.2` | `-2,21` | `106.66°` ESE (东偏南) | `5.74°` / `86°` | `2019-02-17` (winter) |
+| `E14_axis` | [`E14_axis_JinchanWestRd_OCTGrandTheatre.png`](14_fatou_happyvalley/E14_axis_JinchanWestRd_OCTGrandTheatre.png) | 金蝉西路华侨城大剧院与欢乐谷主题天桥景观大道断面 | `39.86504, 116.49398` | `-1005.3, 8067.1` | `-3,16` | `343.33°` NNW (北偏西) | `-0.01°` / `86°` | `2022-12-29` (winter) |
+| `E14_facade` | [`E14_facade_HappyValleyBeijing_CoasterPlaza.png`](14_fatou_happyvalley/E14_facade_HappyValleyBeijing_CoasterPlaza.png) | 北京欢乐谷入口广场、红色过山车轨道与奇观雕塑建筑 | `39.86467, 116.49398` | `-1005.4, 8025.5` | `-3,16` | `283.83°` WNW (西偏北) | `3.26°` / `86°` | `2022-12-29` (winter) |
+| `S15_axis` | [`S15_axis_DexianRd_ElevatedExpressway.png`](15_jiugong_xiaohongmen/S15_axis_DexianRd_ElevatedExpressway.png) | 德贤路高架快速路主路断面、声屏障与防眩板 | `39.80484, 116.42339` | `-7042.7, 1377.4` | `-15,2` | `8.38°` N (正北) | `-0.09°` / `86°` | `2016-01-08` (winter) |
+| `S15_facade` | [`S15_facade_Jiugong_VankePlazaMall.png`](15_jiugong_xiaohongmen/S15_facade_Jiugong_VankePlazaMall.png) | 旧宫住总万科广场悬挑几何商业体与朗润园红砖住宅塔楼 | `39.80361, 116.45488` | `-4349.4, 1240.2` | `-9,2` | `306.38°` NW (西北) | `2.36°` / `86°` | `2023-01-02` (winter) |
+| `S16_axis` | [`S16_axis_NanyuanRd_SouthAxisBRT1.png`](16_nanyuan_southaxis/S16_axis_NanyuanRd_SouthAxisBRT1.png) | 南中轴路（南苑路）无轨电车架空线网与蓝色BRT1线岛式站台 | `39.81515, 116.39602` | `-9384.1, 2522.5` | `-19,5` | `349.77°` N (正北) | `0.0°` / `86°` | `2023-01-04` (winter) |
+| `S16_facade` | [`S16_facade_Nanyuan_HeyiNeighborhoodRetail.png`](16_nanyuan_southaxis/S16_facade_Nanyuan_HeyiNeighborhoodRetail.png) | 南苑路和义社区超市广场与90年代6层红白砖混多层底商住宅 | `39.81103, 116.39585` | `-9398.1, 2064.3` | `-19,4` | `102.19°` ESE (东偏南) | `7.61°` / `86°` | `2020-03-15` (spring) |
+| `S17_axis` | [`S17_axis_HuaifangWestRd_XingongArterial.png`](17_xihongmen_xingong/S17_axis_HuaifangWestRd_XingongArterial.png) | 槐房西路新宫地铁站与万达外侧城南宽幅主干道断面 | `39.81247, 116.35904` | `-12546.9, 2225.2` | `-26,4` | `9.05°` N (正北) | `-0.3°` / `86°` | `2020-03-07` (spring) |
+| `S17_facade` | [`S17_facade_HuaifangWandaPlaza.png`](17_xihongmen_xingong/S17_facade_HuaifangWandaPlaza.png) | 北京槐房万达广场银灰与陶红水平百叶折面商业综合体 | `39.81351, 116.35888` | `-12560.4, 2340.3` | `-26,4` | `176.0°` S (正南) | `8.34°` / `86°` | `2023-01-06` (winter) |
+| `S18_axis` | [`S18_axis_FengkeRd_TechParkBoulevard.png`](18_fengtai_abp_huaxiang/S18_axis_FengkeRd_TechParkBoulevard.png) | 丰台科技园丰科路现代商务中轴大道（汉威国际与诺德中心） | `39.82477, 116.29122` | `-18347.8, 3592.2` | `-37,7` | `0.11°` N (正北) | `0.0°` / `86°` | `2019-02-18` (winter) |
+| `S18_facade` | [`S18_facade_ABP_HeadquartersBaseMatrix.png`](18_fengtai_abp_huaxiang/S18_facade_ABP_HeadquartersBaseMatrix.png) | 丰台科技园总部基地（ABP）矩阵式6-9层独栋企业总部楼群 | `39.82193, 116.27930` | `-19367.4, 3276.0` | `-39,6` | `285.96°` WNW (西偏北) | `0.0°` / `86°` | `2016-01-10` (winter) |
+| `W19_axis` | [`W19_axis_LugouqiaoSouthRd_G4Gateway.png`](19_wanping_lugouqiao/W19_axis_LugouqiaoSouthRd_G4Gateway.png) | 卢沟桥南路与京港澳高速G4辅路西南门户跨线桥及高速门架 | `39.84904, 116.22821` | `-23737.1, 6288.8` | `-48,12` | `57.61°` ENE (东偏北) | `0.0°` / `86°` | `2019-02-22` (winter) |
+| `W19_closeup` | [`W19_closeup_WanpingMingWall_Battlements.png`](19_wanping_lugouqiao/W19_closeup_WanpingMingWall_Battlements.png) | 明代宛平城青砖砌体灰缝、垛口雉堞与重檐木构城楼飞檐特写 | `39.85047, 116.22436` | `-24066.9, 6447.6` | `-49,12` | `299.45°` WNW (西偏北) | `9.76°` / `36°` | `2017-07-01` (summer) |
+| `W19_facade` | [`W19_facade_WanpingFortress_MingCityWallGate.png`](19_wanping_lugouqiao/W19_facade_WanpingFortress_MingCityWallGate.png) | 明代宛平城东门（顺治门）青砖瓮城雉堞城墙与重檐城楼 | `39.85047, 116.22436` | `-24066.9, 6447.6` | `-49,12` | `292.72°` WNW (西偏北) | `-0.43°` / `86°` | `2017-07-01` (summer) |
+| `W20_axis` | [`W20_axis_ShijingshanRd_ChanganWestExt.png`](20_lugu_shijingshan/W20_axis_ShijingshanRd_ChanganWestExt.png) | 石景山路（长安街西延线）鲁谷段超宽礼仪主干道断面 | `39.90614, 116.21902` | `-24523.6, 12634.9` | `-50,25` | `255.76°` WSW (西偏南) | `0.75°` / `86°` | `2019-01-02` (winter) |
+| `W20_facade` | [`W20_facade_ShijingshanWandaPlaza.png`](20_lugu_shijingshan/W20_facade_ShijingshanWandaPlaza.png) | 北京石景山万达广场弧形折面玻璃裙房与双塔写字楼酒店全貌 | `39.90614, 116.21902` | `-24523.6, 12634.9` | `-50,25` | `142.0°` SE (东南) | `12.5°` / `86°` | `2019-01-05` (winter) |
+| `W21_axis` | [`W21_axis_FushiRd_ElevatedExpresswayBRT4.png`](21_tiancun_fushilu/W21_axis_FushiRd_ElevatedExpresswayBRT4.png) | 阜石路连续高架快速路双柱墩与高架BRT4线快速公交站箱 | `39.92537, 116.24496` | `-22305.0, 14771.3` | `-45,29` | `103.04°` ESE (东偏南) | `0.0°` / `86°` | `2019-02-20` (winter) |
+| `W21_facade` | [`W21_facade_TiancunRd_JingliangPlaza.png`](21_tiancun_fushilu/W21_facade_TiancunRd_JingliangPlaza.png) | 田村路京粮广场商业街面与西城外溢生活住区底商 | `39.92818, 116.24965` | `-21903.9, 15084.1` | `-44,30` | `28.77°` NNE (北偏东) | `-0.01°` / `86°` | `2021-03-31` (spring) |
+| `W22_axis` | [`W22_axis_MinzhuangRd_GreenBoulevard.png`](22_minzhuang_summerpalace/W22_axis_MinzhuangRd_GreenBoulevard.png) | 闵庄路西郊高大乔木林荫低密生态与研发园区大道断面 | `39.97278, 116.23956` | `-22766.9, 20040.9` | `-46,40` | `103.89°` ESE (东偏南) | `0.49°` / `86°` | `2019-02-21` (winter) |
+| `W22_closeup` | [`W22_closeup_ImperialDougong_BronzeLion.png`](22_minzhuang_summerpalace/W22_closeup_ImperialDougong_BronzeLion.png) | 颐和园东宫门皇家和玺彩画斗拱、金字匾额、朱红门钉与铜狮特写 | `39.99625, 116.27631` | `-19623.5, 22649.3` | `-40,45` | `271.78°` W (正西) | `9.35°` / `36°` | `2023-04-19` (spring) |
+| `W22_facade` | [`W22_facade_SummerPalace_EastPalaceGate.png`](22_minzhuang_summerpalace/W22_facade_SummerPalace_EastPalaceGate.png) | 颐和园东宫门古典歇山顶宫门殿宇、红墙铜狮与古松花岗岩广场 | `39.99625, 116.27631` | `-19623.5, 22649.3` | `-40,45` | `262.01°` W (正西) | `1.1°` / `86°` | `2023-04-19` (spring) |

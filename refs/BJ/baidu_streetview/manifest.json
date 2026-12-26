@@ -1,12 +1,12 @@
 {
-  "dataset": "AutoSim2_Beijing_North4thTo5thRing_BaiduStreetView_Refs_v2",
+  "dataset": "AutoSim2_Beijing_Full4thTo5thRing_360Belt_BaiduStreetView_Refs_v3",
   "target_quality": "GTA_V_VI_Procedural_Urban_Realism",
-  "geographic_scope": "Full East-West Urban Corridor between Beijing North 4th Ring Road (火器营桥-四元桥) and North 5th Ring Road (肖家河桥-五元桥), plus Shangdi Tech Park",
+  "geographic_scope": "Complete 360-degree Urban Ring Belt between Beijing 4th Ring Road and 5th Ring Road (North 10 + East 4 + South 4 + West 4 = 22 Urban Sectors)",
   "source": "Baidu Maps Panorama (https://map.baidu.com)",
   "attribution_notice": "GS(2026)5982号 Baidu Panorama; internal geometric proportion, modular facade grammar, road cross-section, and PBR weathering reference only. Do not project raw imagery onto 3D assets.",
-  "total_images": 70,
-  "wide_views_count": 59,
-  "closeup_views_count": 11,
+  "total_images": 96,
+  "wide_views_count": 83,
+  "closeup_views_count": 13,
   "sectors_west_to_east": [
     "04_wanliu_centurycity",
     "01_zhongguancun",
@@ -2928,6 +2928,1080 @@
       "streetview_cam_height_m": 2.5,
       "capture_datetime": "2013-07-31 10:29:46",
       "season": "summer"
+    },
+    {
+      "id": "E11_axis",
+      "district": "11_dongfeng_qingnianlu",
+      "is_closeup": false,
+      "file": "11_dongfeng_qingnianlu/E11_axis_ChaoyangNorthRd_JoyCityCorridor.png",
+      "location_zh": "朝阳北路×青年路路口东望高密都市商业走廊",
+      "panoid": "0900220012221229141211716AE",
+      "heading_deg": 89.18,
+      "pitch_deg": 0.0,
+      "tags": [
+        "east_arterial",
+        "commercial_corridor",
+        "white_guardrails"
+      ],
+      "baidu_url": "https://map.baidu.com/@12970577.40,4827651.23,21z,87t#panoid=0900220012221229141211716AE&panotype=street&heading=89.18&pitch=0.0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012221229141211716AE",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.919467,
+        "lon": 116.503054
+      },
+      "bd09mc": {
+        "x": 12970577.4,
+        "y": 4827651.23
+      },
+      "enu_from_bj_origin_m": [
+        -228.9,
+        14115.8
+      ],
+      "tile_index_500m": [
+        -1,
+        28
+      ],
+      "compass_dir": "E (正东)",
+      "ue_yaw_deg": -0.82,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2022-12-29 14:12:11",
+      "season": "winter"
+    },
+    {
+      "id": "E11_facade",
+      "district": "11_dongfeng_qingnianlu",
+      "is_closeup": false,
+      "file": "11_dongfeng_qingnianlu/E11_facade_ChaoyangJoyCity_MallTower.png",
+      "location_zh": "朝阳北路朝阳大悦城陶板玻璃商业综合体全貌",
+      "panoid": "0900220012221229141211716AE",
+      "heading_deg": 19.32,
+      "pitch_deg": 13.37,
+      "tags": [
+        "facade_megamall",
+        "terracotta_cladding",
+        "led_billboards"
+      ],
+      "baidu_url": "https://map.baidu.com/@12970577.40,4827651.23,21z,87t#panoid=0900220012221229141211716AE&panotype=street&heading=19.32&pitch=13.37&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012221229141211716AE",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.919467,
+        "lon": 116.503054
+      },
+      "bd09mc": {
+        "x": 12970577.4,
+        "y": 4827651.23
+      },
+      "enu_from_bj_origin_m": [
+        -228.9,
+        14115.8
+      ],
+      "tile_index_500m": [
+        -1,
+        28
+      ],
+      "compass_dir": "NNE (北偏东)",
+      "ue_yaw_deg": -70.68,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2022-12-29 14:12:11",
+      "season": "winter"
+    },
+    {
+      "id": "E12_axis",
+      "district": "12_dingfuzhuang_jingtong",
+      "is_closeup": false,
+      "file": "12_dingfuzhuang_jingtong/E12_axis_JingtongExpressway_BatongLine.png",
+      "location_zh": "京通快速路高碑店段与地铁八通线并行交通走廊",
+      "panoid": "0900220012221230143224229AE",
+      "heading_deg": 83.8,
+      "pitch_deg": 0.01,
+      "tags": [
+        "commuter_expressway",
+        "parallel_metro_line",
+        "highway_gantry"
+      ],
+      "baidu_url": "https://map.baidu.com/@12972736.11,4824916.21,21z,87t#panoid=0900220012221230143224229AE&panotype=street&heading=83.8&pitch=0.01&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012221230143224229AE",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.900574,
+        "lon": 116.522511
+      },
+      "bd09mc": {
+        "x": 12972736.11,
+        "y": 4824916.21
+      },
+      "enu_from_bj_origin_m": [
+        1435.4,
+        12016.1
+      ],
+      "tile_index_500m": [
+        2,
+        24
+      ],
+      "compass_dir": "E (正东)",
+      "ue_yaw_deg": -6.2,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2022-12-30 14:32:24",
+      "season": "winter"
+    },
+    {
+      "id": "E12_facade",
+      "district": "12_dingfuzhuang_jingtong",
+      "is_closeup": false,
+      "file": "12_dingfuzhuang_jingtong/E12_facade_Gaobeidian_ClassicalArchwayStreet.png",
+      "location_zh": "高碑店古家具街传统中式彩绘门楼与青砖坡顶商街",
+      "panoid": "09002200121902161524542008L",
+      "heading_deg": 92.59,
+      "pitch_deg": 5.1,
+      "tags": [
+        "traditional_chinese_archway",
+        "classical_grey_brick_shops"
+      ],
+      "baidu_url": "https://map.baidu.com/@12972146.51,4823892.54,21z,87t#panoid=09002200121902161524542008L&panotype=street&heading=92.59&pitch=5.1&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121902161524542008L",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.893447,
+        "lon": 116.5172
+      },
+      "bd09mc": {
+        "x": 12972146.51,
+        "y": 4823892.54
+      },
+      "enu_from_bj_origin_m": [
+        981.1,
+        11224.1
+      ],
+      "tile_index_500m": [
+        1,
+        22
+      ],
+      "compass_dir": "E (正东)",
+      "ue_yaw_deg": 2.59,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2019-02-16 15:24:54",
+      "season": "winter"
+    },
+    {
+      "id": "E13_axis",
+      "district": "13_baiziwan_guangqu",
+      "is_closeup": false,
+      "file": "13_baiziwan_guangqu/E13_axis_GuangquRd_ContinuousElevatedViaduct.png",
+      "location_zh": "广渠快速路大郊亭东全程连续高架箱梁与桥下辅路断面",
+      "panoid": "0900220012230101112321720AM",
+      "heading_deg": 264.2,
+      "pitch_deg": -0.1,
+      "tags": [
+        "full_width_elevated_expressway",
+        "double_column_piers"
+      ],
+      "baidu_url": "https://map.baidu.com/@12969994.08,4822471.48,21z,87t#panoid=0900220012230101112321720AM&panotype=street&heading=264.2&pitch=-0.1&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012230101112321720AM",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.883671,
+        "lon": 116.497747
+      },
+      "bd09mc": {
+        "x": 12969994.08,
+        "y": 4822471.48
+      },
+      "enu_from_bj_origin_m": [
+        -682.8,
+        10137.7
+      ],
+      "tile_index_500m": [
+        -2,
+        20
+      ],
+      "compass_dir": "W (正西)",
+      "ue_yaw_deg": 174.2,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2023-01-01 11:23:21",
+      "season": "winter"
+    },
+    {
+      "id": "E13_facade",
+      "district": "13_baiziwan_guangqu",
+      "is_closeup": false,
+      "file": "13_baiziwan_guangqu/E13_facade_Baiziwan_YanhaiSiloCityLofts.png",
+      "location_zh": "百子湾南一路沿海赛洛城极简白灰几何Loft公寓与底商",
+      "panoid": "09002200121902171242096258L",
+      "heading_deg": 106.66,
+      "pitch_deg": 5.74,
+      "tags": [
+        "minimalist_loft_apartments",
+        "creative_district_retail"
+      ],
+      "baidu_url": "https://map.baidu.com/@12970091.15,4823115.65,21z,87t#panoid=09002200121902171242096258L&panotype=street&heading=106.66&pitch=5.74&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121902171242096258L",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.888121,
+        "lon": 116.498629
+      },
+      "bd09mc": {
+        "x": 12970091.15,
+        "y": 4823115.65
+      },
+      "enu_from_bj_origin_m": [
+        -607.4,
+        10632.2
+      ],
+      "tile_index_500m": [
+        -2,
+        21
+      ],
+      "compass_dir": "ESE (东偏南)",
+      "ue_yaw_deg": 16.66,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2019-02-17 12:42:09",
+      "season": "winter"
+    },
+    {
+      "id": "E14_axis",
+      "district": "14_fatou_happyvalley",
+      "is_closeup": false,
+      "file": "14_fatou_happyvalley/E14_axis_JinchanWestRd_OCTGrandTheatre.png",
+      "location_zh": "金蝉西路华侨城大剧院与欢乐谷主题天桥景观大道断面",
+      "panoid": "0900220012221229110643639AM",
+      "heading_deg": 343.33,
+      "pitch_deg": -0.01,
+      "tags": [
+        "themed_skybridge",
+        "southeast_parkway"
+      ],
+      "baidu_url": "https://map.baidu.com/@12969578.46,4819773.25,21z,87t#panoid=0900220012221229110643639AM&panotype=street&heading=343.33&pitch=-0.01&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012221229110643639AM",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.86504,
+        "lon": 116.493977
+      },
+      "bd09mc": {
+        "x": 12969578.46,
+        "y": 4819773.25
+      },
+      "enu_from_bj_origin_m": [
+        -1005.3,
+        8067.1
+      ],
+      "tile_index_500m": [
+        -3,
+        16
+      ],
+      "compass_dir": "NNW (北偏西)",
+      "ue_yaw_deg": 253.33,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2022-12-29 11:06:43",
+      "season": "winter"
+    },
+    {
+      "id": "E14_facade",
+      "district": "14_fatou_happyvalley",
+      "is_closeup": false,
+      "file": "14_fatou_happyvalley/E14_facade_HappyValleyBeijing_CoasterPlaza.png",
+      "location_zh": "北京欢乐谷入口广场、红色过山车轨道与奇观雕塑建筑",
+      "panoid": "0900220012221229110647092AM",
+      "heading_deg": 283.83,
+      "pitch_deg": 3.26,
+      "tags": [
+        "theme_park_landmark",
+        "roller_coaster_steel_track"
+      ],
+      "baidu_url": "https://map.baidu.com/@12969578.27,4819718.98,21z,87t#panoid=0900220012221229110647092AM&panotype=street&heading=283.83&pitch=3.26&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012221229110647092AM",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.864665,
+        "lon": 116.493976
+      },
+      "bd09mc": {
+        "x": 12969578.27,
+        "y": 4819718.98
+      },
+      "enu_from_bj_origin_m": [
+        -1005.4,
+        8025.5
+      ],
+      "tile_index_500m": [
+        -3,
+        16
+      ],
+      "compass_dir": "WNW (西偏北)",
+      "ue_yaw_deg": 193.83,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2022-12-29 11:06:47",
+      "season": "winter"
+    },
+    {
+      "id": "S15_axis",
+      "district": "15_jiugong_xiaohongmen",
+      "is_closeup": false,
+      "file": "15_jiugong_xiaohongmen/S15_axis_DexianRd_ElevatedExpressway.png",
+      "location_zh": "德贤路高架快速路主路断面、声屏障与防眩板",
+      "panoid": "09002200011601081148238298O",
+      "heading_deg": 8.38,
+      "pitch_deg": -0.09,
+      "tags": [
+        "elevated_expressway_deck",
+        "acoustic_sound_barrier"
+      ],
+      "baidu_url": "https://map.baidu.com/@12961746.07,4811078.19,21z,87t#panoid=09002200011601081148238298O&panotype=street&heading=8.38&pitch=-0.09&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200011601081148238298O",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.804844,
+        "lon": 116.423392
+      },
+      "bd09mc": {
+        "x": 12961746.07,
+        "y": 4811078.19
+      },
+      "enu_from_bj_origin_m": [
+        -7042.7,
+        1377.4
+      ],
+      "tile_index_500m": [
+        -15,
+        2
+      ],
+      "compass_dir": "N (正北)",
+      "ue_yaw_deg": -81.62,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2016-01-08 11:48:23",
+      "season": "winter"
+    },
+    {
+      "id": "S15_facade",
+      "district": "15_jiugong_xiaohongmen",
+      "is_closeup": false,
+      "file": "15_jiugong_xiaohongmen/S15_facade_Jiugong_VankePlazaMall.png",
+      "location_zh": "旧宫住总万科广场悬挑几何商业体与朗润园红砖住宅塔楼",
+      "panoid": "0900220012230102124742570AA",
+      "heading_deg": 306.38,
+      "pitch_deg": 2.36,
+      "tags": [
+        "cantilever_modern_mall",
+        "southern_residential_tower"
+      ],
+      "baidu_url": "https://map.baidu.com/@12965256.55,4810840.40,21z,87t#panoid=0900220012230102124742570AA&panotype=street&heading=306.38&pitch=2.36&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012230102124742570AA",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.80361,
+        "lon": 116.45488
+      },
+      "bd09mc": {
+        "x": 12965256.55,
+        "y": 4810840.4
+      },
+      "enu_from_bj_origin_m": [
+        -4349.4,
+        1240.2
+      ],
+      "tile_index_500m": [
+        -9,
+        2
+      ],
+      "compass_dir": "NW (西北)",
+      "ue_yaw_deg": 216.38,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2023-01-02 12:47:42",
+      "season": "winter"
+    },
+    {
+      "id": "S16_axis",
+      "district": "16_nanyuan_southaxis",
+      "is_closeup": false,
+      "file": "16_nanyuan_southaxis/S16_axis_NanyuanRd_SouthAxisBRT1.png",
+      "location_zh": "南中轴路（南苑路）无轨电车架空线网与蓝色BRT1线岛式站台",
+      "panoid": "0900220012230104150628636AR",
+      "heading_deg": 349.77,
+      "pitch_deg": 0.0,
+      "tags": [
+        "south_central_axis",
+        "brt_island_station",
+        "trolleybus_catenary_wires"
+      ],
+      "baidu_url": "https://map.baidu.com/@12958688.57,4812617.22,21z,87t#panoid=0900220012230104150628636AR&panotype=street&heading=349.77&pitch=0.0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012230104150628636AR",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.815148,
+        "lon": 116.396018
+      },
+      "bd09mc": {
+        "x": 12958688.57,
+        "y": 4812617.22
+      },
+      "enu_from_bj_origin_m": [
+        -9384.1,
+        2522.5
+      ],
+      "tile_index_500m": [
+        -19,
+        5
+      ],
+      "compass_dir": "N (正北)",
+      "ue_yaw_deg": 259.77,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2023-01-04 15:06:28",
+      "season": "winter"
+    },
+    {
+      "id": "S16_facade",
+      "district": "16_nanyuan_southaxis",
+      "is_closeup": false,
+      "file": "16_nanyuan_southaxis/S16_facade_Nanyuan_HeyiNeighborhoodRetail.png",
+      "location_zh": "南苑路和义社区超市广场与90年代6层红白砖混多层底商住宅",
+      "panoid": "09002200122003151046172376G",
+      "heading_deg": 102.19,
+      "pitch_deg": 7.61,
+      "tags": [
+        "90s_6f_walkup_slab",
+        "neighborhood_supermarket"
+      ],
+      "baidu_url": "https://map.baidu.com/@12958670.31,4812021.98,21z,87t#panoid=09002200122003151046172376G&panotype=street&heading=102.19&pitch=7.61&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200122003151046172376G",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.811025,
+        "lon": 116.395855
+      },
+      "bd09mc": {
+        "x": 12958670.31,
+        "y": 4812021.98
+      },
+      "enu_from_bj_origin_m": [
+        -9398.1,
+        2064.3
+      ],
+      "tile_index_500m": [
+        -19,
+        4
+      ],
+      "compass_dir": "ESE (东偏南)",
+      "ue_yaw_deg": 12.19,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2020-03-15 10:46:17",
+      "season": "spring"
+    },
+    {
+      "id": "S17_axis",
+      "district": "17_xihongmen_xingong",
+      "is_closeup": false,
+      "file": "17_xihongmen_xingong/S17_axis_HuaifangWestRd_XingongArterial.png",
+      "location_zh": "槐房西路新宫地铁站与万达外侧城南宽幅主干道断面",
+      "panoid": "09002200122003071222298977C",
+      "heading_deg": 9.05,
+      "pitch_deg": -0.3,
+      "tags": [
+        "southern_arterial",
+        "metro_transfer_corridor"
+      ],
+      "baidu_url": "https://map.baidu.com/@12954585.14,4812164.43,21z,87t#panoid=09002200122003071222298977C&panotype=street&heading=9.05&pitch=-0.3&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200122003071222298977C",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.812473,
+        "lon": 116.359041
+      },
+      "bd09mc": {
+        "x": 12954585.14,
+        "y": 4812164.43
+      },
+      "enu_from_bj_origin_m": [
+        -12546.9,
+        2225.2
+      ],
+      "tile_index_500m": [
+        -26,
+        4
+      ],
+      "compass_dir": "N (正北)",
+      "ue_yaw_deg": -80.95,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2020-03-07 12:22:29",
+      "season": "spring"
+    },
+    {
+      "id": "S17_facade",
+      "district": "17_xihongmen_xingong",
+      "is_closeup": false,
+      "file": "17_xihongmen_xingong/S17_facade_HuaifangWandaPlaza.png",
+      "location_zh": "北京槐房万达广场银灰与陶红水平百叶折面商业综合体",
+      "panoid": "0900220012230106144949947AR",
+      "heading_deg": 176.0,
+      "pitch_deg": 8.34,
+      "tags": [
+        "facade_wanda_plaza",
+        "horizontal_louver_cladding"
+      ],
+      "baidu_url": "https://map.baidu.com/@12954567.73,4812313.58,21z,87t#panoid=0900220012230106144949947AR&panotype=street&heading=176.0&pitch=8.34&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=0900220012230106144949947AR",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.813509,
+        "lon": 116.358884
+      },
+      "bd09mc": {
+        "x": 12954567.73,
+        "y": 4812313.58
+      },
+      "enu_from_bj_origin_m": [
+        -12560.4,
+        2340.3
+      ],
+      "tile_index_500m": [
+        -26,
+        4
+      ],
+      "compass_dir": "S (正南)",
+      "ue_yaw_deg": 86.0,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2023-01-06 14:49:49",
+      "season": "winter"
+    },
+    {
+      "id": "S18_axis",
+      "district": "18_fengtai_abp_huaxiang",
+      "is_closeup": false,
+      "file": "18_fengtai_abp_huaxiang/S18_axis_FengkeRd_TechParkBoulevard.png",
+      "location_zh": "丰台科技园丰科路现代商务中轴大道（汉威国际与诺德中心）",
+      "panoid": "09002200121902181234551088K",
+      "heading_deg": 0.11,
+      "pitch_deg": 0.0,
+      "tags": [
+        "southern_cbd_boulevard",
+        "office_tower_corridor"
+      ],
+      "baidu_url": "https://map.baidu.com/@12947008.90,4813966.97,21z,87t#panoid=09002200121902181234551088K&panotype=street&heading=0.11&pitch=0.0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121902181234551088K",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.824773,
+        "lon": 116.291222
+      },
+      "bd09mc": {
+        "x": 12947008.9,
+        "y": 4813966.97
+      },
+      "enu_from_bj_origin_m": [
+        -18347.8,
+        3592.2
+      ],
+      "tile_index_500m": [
+        -37,
+        7
+      ],
+      "compass_dir": "N (正北)",
+      "ue_yaw_deg": -89.89,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2019-02-18 12:34:55",
+      "season": "winter"
+    },
+    {
+      "id": "S18_facade",
+      "district": "18_fengtai_abp_huaxiang",
+      "is_closeup": false,
+      "file": "18_fengtai_abp_huaxiang/S18_facade_ABP_HeadquartersBaseMatrix.png",
+      "location_zh": "丰台科技园总部基地（ABP）矩阵式6-9层独栋企业总部楼群",
+      "panoid": "09002200011601101133584027O",
+      "heading_deg": 285.96,
+      "pitch_deg": 0.0,
+      "tags": [
+        "pcg_matrix_corporate_villas",
+        "cubic_brick_glass_hq"
+      ],
+      "baidu_url": "https://map.baidu.com/@12945675.07,4813570.88,21z,87t#panoid=09002200011601101133584027O&panotype=street&heading=285.96&pitch=0.0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200011601101133584027O",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.821928,
+        "lon": 116.279302
+      },
+      "bd09mc": {
+        "x": 12945675.07,
+        "y": 4813570.88
+      },
+      "enu_from_bj_origin_m": [
+        -19367.4,
+        3276.0
+      ],
+      "tile_index_500m": [
+        -39,
+        6
+      ],
+      "compass_dir": "WNW (西偏北)",
+      "ue_yaw_deg": 195.96,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2016-01-10 11:33:58",
+      "season": "winter"
+    },
+    {
+      "id": "W19_axis",
+      "district": "19_wanping_lugouqiao",
+      "is_closeup": false,
+      "file": "19_wanping_lugouqiao/W19_axis_LugouqiaoSouthRd_G4Gateway.png",
+      "location_zh": "卢沟桥南路与京港澳高速G4辅路西南门户跨线桥及高速门架",
+      "panoid": "09002200121902221306544878K",
+      "heading_deg": 57.61,
+      "pitch_deg": 0.0,
+      "tags": [
+        "southwest_gateway_highway",
+        "railway_overpass"
+      ],
+      "baidu_url": "https://map.baidu.com/@12940012.31,4817398.97,21z,87t#panoid=09002200121902221306544878K&panotype=street&heading=57.61&pitch=0.0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121902221306544878K",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.849038,
+        "lon": 116.228214
+      },
+      "bd09mc": {
+        "x": 12940012.31,
+        "y": 4817398.97
+      },
+      "enu_from_bj_origin_m": [
+        -23737.1,
+        6288.8
+      ],
+      "tile_index_500m": [
+        -48,
+        12
+      ],
+      "compass_dir": "ENE (东偏北)",
+      "ue_yaw_deg": -32.39,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2019-02-22 13:06:54",
+      "season": "winter"
+    },
+    {
+      "id": "W19_facade",
+      "district": "19_wanping_lugouqiao",
+      "is_closeup": false,
+      "file": "19_wanping_lugouqiao/W19_facade_WanpingFortress_MingCityWallGate.png",
+      "location_zh": "明代宛平城东门（顺治门）青砖瓮城雉堞城墙与重檐城楼",
+      "panoid": "09002200121707010921513879S",
+      "heading_deg": 292.72,
+      "pitch_deg": -0.43,
+      "tags": [
+        "ming_dynasty_city_wall",
+        "crenellated_barbican_gate"
+      ],
+      "baidu_url": "https://map.baidu.com/@12939585.41,4817599.74,21z,87t#panoid=09002200121707010921513879S&panotype=street&heading=292.72&pitch=-0.43&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121707010921513879S",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.850467,
+        "lon": 116.224359
+      },
+      "bd09mc": {
+        "x": 12939585.41,
+        "y": 4817599.74
+      },
+      "enu_from_bj_origin_m": [
+        -24066.9,
+        6447.6
+      ],
+      "tile_index_500m": [
+        -49,
+        12
+      ],
+      "compass_dir": "WNW (西偏北)",
+      "ue_yaw_deg": 202.72,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2017-07-01 09:21:51",
+      "season": "summer"
+    },
+    {
+      "id": "W19_closeup",
+      "district": "19_wanping_lugouqiao",
+      "is_closeup": true,
+      "file": "19_wanping_lugouqiao/W19_closeup_WanpingMingWall_Battlements.png",
+      "location_zh": "明代宛平城青砖砌体灰缝、垛口雉堞与重檐木构城楼飞檐特写",
+      "panoid": "09002200121707010921513879S",
+      "heading_deg": 299.45,
+      "pitch_deg": 9.76,
+      "tags": [
+        "closeup",
+        "historic_grey_brick_masonry",
+        "battlements_eaves"
+      ],
+      "baidu_url": "https://map.baidu.com/@12939585.41,4817599.74,21z,87t#panoid=09002200121707010921513879S&panotype=street&heading=299.45&pitch=9.76&l=13&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121707010921513879S",
+      "resolution_px": [
+        914,
+        938
+      ],
+      "wgs84": {
+        "lat": 39.850467,
+        "lon": 116.224359
+      },
+      "bd09mc": {
+        "x": 12939585.41,
+        "y": 4817599.74
+      },
+      "enu_from_bj_origin_m": [
+        -24066.9,
+        6447.6
+      ],
+      "tile_index_500m": [
+        -49,
+        12
+      ],
+      "compass_dir": "WNW (西偏北)",
+      "ue_yaw_deg": 209.45,
+      "est_hfov_deg": 36.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2017-07-01 09:21:51",
+      "season": "summer"
+    },
+    {
+      "id": "W20_axis",
+      "district": "20_lugu_shijingshan",
+      "is_closeup": false,
+      "file": "20_lugu_shijingshan/W20_axis_ShijingshanRd_ChanganWestExt.png",
+      "location_zh": "石景山路（长安街西延线）鲁谷段超宽礼仪主干道断面",
+      "panoid": "09002200121901021003176792M",
+      "heading_deg": 255.76,
+      "pitch_deg": 0.75,
+      "tags": [
+        "changan_west_extension",
+        "ceremonial_arterial"
+      ],
+      "baidu_url": "https://map.baidu.com/@12938992.18,4825639.07,21z,87t#panoid=09002200121901021003176792M&panotype=street&heading=255.76&pitch=0.75&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121901021003176792M",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.906142,
+        "lon": 116.219019
+      },
+      "bd09mc": {
+        "x": 12938992.18,
+        "y": 4825639.07
+      },
+      "enu_from_bj_origin_m": [
+        -24523.6,
+        12634.9
+      ],
+      "tile_index_500m": [
+        -50,
+        25
+      ],
+      "compass_dir": "WSW (西偏南)",
+      "ue_yaw_deg": 165.76,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2019-01-02 10:03:17",
+      "season": "winter"
+    },
+    {
+      "id": "W20_facade",
+      "district": "20_lugu_shijingshan",
+      "is_closeup": false,
+      "file": "20_lugu_shijingshan/W20_facade_ShijingshanWandaPlaza.png",
+      "location_zh": "北京石景山万达广场弧形折面玻璃裙房与双塔写字楼酒店全貌",
+      "panoid": "09002200121901051126548942M",
+      "heading_deg": 142.0,
+      "pitch_deg": 12.5,
+      "tags": [
+        "facade_wanda_complex",
+        "twin_glass_towers"
+      ],
+      "baidu_url": "https://map.baidu.com/@12938992.18,4825639.07,21z,87t#panoid=09002200121901051126548942M&panotype=street&heading=142.0&pitch=12.5&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121901051126548942M",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.906142,
+        "lon": 116.219019
+      },
+      "bd09mc": {
+        "x": 12938992.18,
+        "y": 4825639.07
+      },
+      "enu_from_bj_origin_m": [
+        -24523.6,
+        12634.9
+      ],
+      "tile_index_500m": [
+        -50,
+        25
+      ],
+      "compass_dir": "SE (东南)",
+      "ue_yaw_deg": 52.0,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2019-01-05 11:26:54",
+      "season": "winter"
+    },
+    {
+      "id": "W21_axis",
+      "district": "21_tiancun_fushilu",
+      "is_closeup": false,
+      "file": "21_tiancun_fushilu/W21_axis_FushiRd_ElevatedExpresswayBRT4.png",
+      "location_zh": "阜石路连续高架快速路双柱墩与高架BRT4线快速公交站箱",
+      "panoid": "09002200121902201224213119K",
+      "heading_deg": 103.04,
+      "pitch_deg": 0.0,
+      "tags": [
+        "elevated_expressway_and_brt",
+        "skybridge_ramp"
+      ],
+      "baidu_url": "https://map.baidu.com/@12941862.58,4828467.47,21z,87t#panoid=09002200121902201224213119K&panotype=street&heading=103.04&pitch=0.0&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121902201224213119K",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.925366,
+        "lon": 116.244958
+      },
+      "bd09mc": {
+        "x": 12941862.58,
+        "y": 4828467.47
+      },
+      "enu_from_bj_origin_m": [
+        -22305.0,
+        14771.3
+      ],
+      "tile_index_500m": [
+        -45,
+        29
+      ],
+      "compass_dir": "ESE (东偏南)",
+      "ue_yaw_deg": 13.04,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2019-02-20 12:24:21",
+      "season": "winter"
+    },
+    {
+      "id": "W21_facade",
+      "district": "21_tiancun_fushilu",
+      "is_closeup": false,
+      "file": "21_tiancun_fushilu/W21_facade_TiancunRd_JingliangPlaza.png",
+      "location_zh": "田村路京粮广场商业街面与西城外溢生活住区底商",
+      "panoid": "09002200122103311436279967B",
+      "heading_deg": 28.77,
+      "pitch_deg": -0.01,
+      "tags": [
+        "community_commercial_plaza",
+        "delivery_ebikes"
+      ],
+      "baidu_url": "https://map.baidu.com/@12942381.37,4828886.49,21z,87t#panoid=09002200122103311436279967B&panotype=street&heading=28.77&pitch=-0.01&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200122103311436279967B",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.92818,
+        "lon": 116.249647
+      },
+      "bd09mc": {
+        "x": 12942381.37,
+        "y": 4828886.49
+      },
+      "enu_from_bj_origin_m": [
+        -21903.9,
+        15084.1
+      ],
+      "tile_index_500m": [
+        -44,
+        30
+      ],
+      "compass_dir": "NNE (北偏东)",
+      "ue_yaw_deg": -61.23,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2021-03-31 14:36:27",
+      "season": "spring"
+    },
+    {
+      "id": "W22_axis",
+      "district": "22_minzhuang_summerpalace",
+      "is_closeup": false,
+      "file": "22_minzhuang_summerpalace/W22_axis_MinzhuangRd_GreenBoulevard.png",
+      "location_zh": "闵庄路西郊高大乔木林荫低密生态与研发园区大道断面",
+      "panoid": "09002200121902211604008159Z",
+      "heading_deg": 103.89,
+      "pitch_deg": 0.49,
+      "tags": [
+        "low_density_green_boulevard",
+        "suburban_parkway"
+      ],
+      "baidu_url": "https://map.baidu.com/@12941269.42,4835314.03,21z,87t#panoid=09002200121902211604008159Z&panotype=street&heading=103.89&pitch=0.49&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=09002200121902211604008159Z",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.972783,
+        "lon": 116.239557
+      },
+      "bd09mc": {
+        "x": 12941269.42,
+        "y": 4835314.03
+      },
+      "enu_from_bj_origin_m": [
+        -22766.9,
+        20040.9
+      ],
+      "tile_index_500m": [
+        -46,
+        40
+      ],
+      "compass_dir": "ESE (东偏南)",
+      "ue_yaw_deg": 13.89,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2019-02-21 16:04:00",
+      "season": "winter"
+    },
+    {
+      "id": "W22_facade",
+      "district": "22_minzhuang_summerpalace",
+      "is_closeup": false,
+      "file": "22_minzhuang_summerpalace/W22_facade_SummerPalace_EastPalaceGate.png",
+      "location_zh": "颐和园东宫门古典歇山顶宫门殿宇、红墙铜狮与古松花岗岩广场",
+      "panoid": "2500720012230419093357780OI",
+      "heading_deg": 262.01,
+      "pitch_deg": 1.1,
+      "tags": [
+        "imperial_palace_gate",
+        "vermilion_wall_grey_tile",
+        "guardian_bronze_lion"
+      ],
+      "baidu_url": "https://map.baidu.com/@12945346.65,4838775.55,21z,87t#panoid=2500720012230419093357780OI&panotype=street&heading=262.01&pitch=1.1&l=21&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=2500720012230419093357780OI",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.996254,
+        "lon": 116.276307
+      },
+      "bd09mc": {
+        "x": 12945346.65,
+        "y": 4838775.55
+      },
+      "enu_from_bj_origin_m": [
+        -19623.5,
+        22649.3
+      ],
+      "tile_index_500m": [
+        -40,
+        45
+      ],
+      "compass_dir": "W (正西)",
+      "ue_yaw_deg": 172.01,
+      "est_hfov_deg": 86.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2023-04-19 09:33:57",
+      "season": "spring"
+    },
+    {
+      "id": "W22_closeup",
+      "district": "22_minzhuang_summerpalace",
+      "is_closeup": true,
+      "file": "22_minzhuang_summerpalace/W22_closeup_ImperialDougong_BronzeLion.png",
+      "location_zh": "颐和园东宫门皇家和玺彩画斗拱、金字匾额、朱红门钉与铜狮特写",
+      "panoid": "2500720012230419093357780OI",
+      "heading_deg": 271.78,
+      "pitch_deg": 9.35,
+      "tags": [
+        "closeup",
+        "imperial_dougong_painted_beams",
+        "studded_palace_doors",
+        "bronze_lion"
+      ],
+      "baidu_url": "https://map.baidu.com/@12945346.65,4838775.55,21z,87t#panoid=2500720012230419093357780OI&panotype=street&heading=271.78&pitch=9.35&l=13&tn=B_NORMAL_MAP&sc=0&newmap=1&shareurl=1&pid=2500720012230419093357780OI",
+      "resolution_px": [
+        1024,
+        640
+      ],
+      "wgs84": {
+        "lat": 39.996254,
+        "lon": 116.276307
+      },
+      "bd09mc": {
+        "x": 12945346.65,
+        "y": 4838775.55
+      },
+      "enu_from_bj_origin_m": [
+        -19623.5,
+        22649.3
+      ],
+      "tile_index_500m": [
+        -40,
+        45
+      ],
+      "compass_dir": "W (正西)",
+      "ue_yaw_deg": 181.78,
+      "est_hfov_deg": 36.0,
+      "streetview_cam_height_m": 2.5,
+      "capture_datetime": "2023-04-19 09:33:57",
+      "season": "spring"
     }
   ],
   "coordinate_standard": {
@@ -2940,5 +4014,29 @@
     "tile_grid_m": 500,
     "ue_yaw_rule": "ue_yaw_deg = heading_deg - 90.0 (bearing clockwise from North, pitch positive up)",
     "streetview_camera_height_m": 2.5
-  }
+  },
+  "sectors_360_clockwise": [
+    "04_wanliu_centurycity",
+    "01_zhongguancun",
+    "03_shangdi",
+    "05_wudaokou_xueyuanlu",
+    "06_qinghe_g6",
+    "07_olympic_green",
+    "08_yayuncun_datun",
+    "09_taiyanggong_beiyuan",
+    "02_wangjing",
+    "10_798_siyuanqiao",
+    "11_dongfeng_qingnianlu",
+    "12_dingfuzhuang_jingtong",
+    "13_baiziwan_guangqu",
+    "14_fatou_happyvalley",
+    "15_jiugong_xiaohongmen",
+    "16_nanyuan_southaxis",
+    "17_xihongmen_xingong",
+    "18_fengtai_abp_huaxiang",
+    "19_wanping_lugouqiao",
+    "20_lugu_shijingshan",
+    "21_tiancun_fushilu",
+    "22_minzhuang_summerpalace"
+  ]
 }
