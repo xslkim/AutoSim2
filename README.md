@@ -4,6 +4,8 @@
 
 [三机长任务书](docs/parallel/bj03.md) · [A 机海淀](docs/parallel/bj03-A.md) · [B 机北四环和亚奥](docs/parallel/bj03-B.md) · [C 机酒仙桥和望京](docs/parallel/bj03-C.md) · [亦庄工艺卡](.agents/skills/beijing-street/craft.md)
 
+独立采集 Agent 可直接使用 [百度街景补拍提示词](docs/parallel/bj03-capture/START.md) 和 [66 个机位方案](docs/parallel/bj03-capture/PLAN.md)。从集成分支单独导出任务包，不在建模分支内写入截图。
+
 每台独立克隆，只开一个负责人。基线 `origin/bj/bj03/base`，工作分支 `bj/bj03/a`、`bj/bj03/b`、`bj/bj03/c`。每段提交后直接做下一段。协调机先 `git fetch origin`，再 `python -B tools/beijing_routes.py --board` 查看已推送进度。BJ02 [中关村首版](districts/beijing/zgc/report.md) 已保留，新分支不覆盖原任务。
 
 北京亦庄样板沿宏达中路经过荣京东街站 A1 口，穿过高架桥下停车区，向西南延伸至过街天桥和大族广场。最近完成 UE 验收记录的是 R72，默认生成器已含 R73 和 R74 的离线改动。地标、站房和车流根据公开资料与实景观察制作，部分尺寸为目估值。
