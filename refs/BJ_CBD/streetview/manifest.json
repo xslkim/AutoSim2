@@ -142,5 +142,41 @@
     "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
     "description_zh": "南翼外扩·东三环双井桥与北京富力广场（双井跨线立交·富力广场 Viva 弧角商业综合体与富力双子座·东侧乐成中心 SPACE3 北望 528m 中国尊）",
     "bytes": 783487
+  },
+  {
+    "file": "sv_25_changan_tiananmen_forbidden_city.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "二环皇城中轴·长安街天安门城楼（朱红宫墙·重檐黄琉璃瓦歇山顶·汉白玉金水桥与华表·长安街金色护栏与九球玉兰华灯·远眺中国尊）",
+    "bytes": 627698
+  },
+  {
+    "file": "sv_26_ncpa_titanium_dome_changan.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "二环西长安街·国家大剧院（半椭球拉丝钛金属壳体·中央双曲玻璃幕墙内透中国红歌剧院·浅灰花岗岩水池岸与人民大会堂）",
+    "bytes": 619530
+  },
+  {
+    "file": "sv_27_qianmen_zhengyangmen_central_axis.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "二环南中轴·前门正阳门城楼与箭楼（收分灰砖城台·箭楼四层白框箭窗·灰筒瓦绿琉璃剪边重檐歇山顶·中轴宫灯与北京出租车）",
+    "bytes": 526295
+  },
+  {
+    "file": "sv_28_west_3rd_ring_cctv_tower.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "西三环闭合节点·西三环中路仰望 405m 中央广播电视塔（双曲混凝土塔身·蓝银金色宫灯观景楼·红白发射桅杆·西三环主路护栏车流）",
+    "bytes": 502827
+  },
+  {
+    "file": "sv_29_olympic_park_birds_nest_water_cube.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "北四环奥林匹克公园·国家体育场“鸟巢”（马鞍形银灰三维编织箱型钢桁架·内透中国红看台碗·白护栏绿茵草坪与花岗岩广场）",
+    "bytes": 753281
+  },
+  {
+    "file": "sv_30_wangjing_soho_pebble_towers.png",
+    "source": "https://map.baidu.com (Baidu Street Panorama reference capture)",
+    "description_zh": "东北四环望京·阜通东大街望京 SOHO（扎哈三座非对称流线白色铝带鹅卵石山峰塔楼·曲线商业裙房·黄色护柱与街角斑马线）",
+    "bytes": 596385
   }
 ]

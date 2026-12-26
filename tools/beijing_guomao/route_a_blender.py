@@ -368,11 +368,19 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
             links.new(t_nor.outputs["Color"], nmap.inputs["Color"])
             links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
 
-    # --- C. Poly Haven CC0 3D Streetscape & Botanical Props (Authored 0..1 UVs) ---
+    # --- C. Poly Haven CC0 3D Streetscape & Authored Tiled PBR Facades/Roofs ---
     elif kind in ("authored_pbr", "authored_masked"):
         mat.cycles.emission_sampling = "NONE"
         uv_n = nt.nodes.new("ShaderNodeUVMap")
         uv_n.uv_map = "UVMap"
+        uv_sock = uv_n.outputs["UV"]
+        if extra.get("world_uv_tile", False):
+            uv_sc = nt.nodes.new("ShaderNodeVectorMath")
+            uv_sc.operation = "SCALE"
+            uv_sc.inputs["Scale"].default_value = 1.0 / tile_m
+            links.new(uv_n.outputs["UV"], uv_sc.inputs["Vector"])
+            uv_sock = uv_sc.outputs["Vector"]
+
         img_bc = _load_abs_image(extra.get("bc_path", ""), non_color=False)
         img_orm = _load_abs_image(extra.get("orm_path", ""), non_color=True)
         img_nor = _load_abs_image(extra.get("nor_path", ""), non_color=True)
@@ -381,13 +389,13 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
         if img_bc is not None:
             t_bc = nt.nodes.new("ShaderNodeTexImage")
             t_bc.image = img_bc
-            links.new(uv_n.outputs["UV"], t_bc.inputs["Vector"])
+            links.new(uv_sock, t_bc.inputs["Vector"])
             links.new(t_bc.outputs["Color"], bsdf.inputs["Base Color"])
 
         if img_orm is not None:
             t_orm = nt.nodes.new("ShaderNodeTexImage")
             t_orm.image = img_orm
-            links.new(uv_n.outputs["UV"], t_orm.inputs["Vector"])
+            links.new(uv_sock, t_orm.inputs["Vector"])
             sep = nt.nodes.new("ShaderNodeSeparateColor")
             links.new(t_orm.outputs["Color"], sep.inputs["Color"])
             links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
@@ -400,11 +408,38 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
                 links.new(t_bc.outputs["Color"], ao_m.inputs["A"])
                 links.new(sep.outputs["Red"], ao_m.inputs["B"])
                 links.new(ao_m.outputs["Result"], bsdf.inputs["Base Color"])
+            if extra.get("window_night_glow", False):
+                # Dusk interior window glow masked onto smooth glass panes (ORM.Green < 0.25)
+                gl_m = nt.nodes.new("ShaderNodeMapRange")
+                gl_m.inputs["From Min"].default_value = 0.28
+                gl_m.inputs["From Max"].default_value = 0.14
+                links.new(sep.outputs["Green"], gl_m.inputs["Value"])
+                wn_n = nt.nodes.new("ShaderNodeTexNoise")
+                wn_n.inputs["Scale"].default_value = 0.18
+                links.new(tex_coord.outputs["Object"], wn_n.inputs["Vector"])
+                wn_r = nt.nodes.new("ShaderNodeMapRange")
+                wn_r.inputs["From Min"].default_value = 0.50
+                wn_r.inputs["From Max"].default_value = 0.68
+                links.new(wn_n.outputs["Fac"], wn_r.inputs["Value"])
+                m1 = nt.nodes.new("ShaderNodeMath")
+                m1.operation = "MULTIPLY"
+                links.new(gl_m.outputs["Result"], m1.inputs[0])
+                links.new(wn_r.outputs["Result"], m1.inputs[1])
+                m2 = nt.nodes.new("ShaderNodeMath")
+                m2.operation = "MULTIPLY"
+                links.new(m1.outputs["Value"], m2.inputs[0])
+                links.new(dusk_grp.outputs["NightFactor"], m2.inputs[1])
+                m3 = nt.nodes.new("ShaderNodeMath")
+                m3.operation = "MULTIPLY"
+                m3.inputs[1].default_value = 1.85
+                links.new(m2.outputs["Value"], m3.inputs[0])
+                bsdf.inputs["Emission Color"].default_value = rgb_lin([1.0, 0.80, 0.52])
+                links.new(m3.outputs["Value"], bsdf.inputs["Emission Strength"])
 
         if img_nor is not None:
             t_nor = nt.nodes.new("ShaderNodeTexImage")
             t_nor.image = img_nor
-            links.new(uv_n.outputs["UV"], t_nor.inputs["Vector"])
+            links.new(uv_sock, t_nor.inputs["Vector"])
             nmap = nt.nodes.new("ShaderNodeNormalMap")
             nmap.uv_map = "UVMap"
             nmap.inputs["Strength"].default_value = 0.85
@@ -575,6 +610,14 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
     elif kind == "authored_emissive":
         uv_n = nt.nodes.new("ShaderNodeUVMap")
         uv_n.uv_map = "UVMap"
+        uv_sock_e = uv_n.outputs["UV"]
+        is_tiled_e = bool(extra.get("world_uv_tile", False))
+        if is_tiled_e:
+            uv_sc_e = nt.nodes.new("ShaderNodeVectorMath")
+            uv_sc_e.operation = "SCALE"
+            uv_sc_e.inputs["Scale"].default_value = 1.0 / tile_m
+            links.new(uv_n.outputs["UV"], uv_sc_e.inputs["Vector"])
+            uv_sock_e = uv_sc_e.outputs["Vector"]
         img_bc = _load_abs_image(extra.get("bc_path", ""), non_color=False)
         bsdf.inputs["Roughness"].default_value = 0.16
         if "Coat Weight" in bsdf.inputs:
@@ -583,8 +626,8 @@ def build_cycles_material(spec: Dict[str, Any], ph_meta: Dict[str, Any], mat_cac
         if img_bc is not None:
             t_bc = nt.nodes.new("ShaderNodeTexImage")
             t_bc.image = img_bc
-            t_bc.extension = "EXTEND"
-            links.new(uv_n.outputs["UV"], t_bc.inputs["Vector"])
+            t_bc.extension = "REPEAT" if is_tiled_e else "EXTEND"
+            links.new(uv_sock_e, t_bc.inputs["Vector"])
             links.new(t_bc.outputs["Color"], bsdf.inputs["Base Color"])
             links.new(t_bc.outputs["Color"], bsdf.inputs["Emission Color"])
         else:
@@ -933,14 +976,14 @@ def setup_daylight_and_atmosphere(scene: bpy.types.Scene, light_coll: bpy.types.
     hnt.nodes.clear()
     v_scat = hnt.nodes.new("ShaderNodeVolumeScatter")
     v_scat.inputs["Color"].default_value = (0.85, 0.91, 1.0, 1.0)
-    v_scat.inputs["Density"].default_value = 0.000068
+    v_scat.inputs["Density"].default_value = 0.000042
     v_scat.inputs["Anisotropy"].default_value = 0.48
     h_out = hnt.nodes.new("ShaderNodeOutputMaterial")
     hnt.links.new(v_scat.outputs["Volume"], h_out.inputs["Volume"])
 
-    h_ext = 12500.0
-    h_verts = [(-h_ext, -h_ext, -40.0), (h_ext, -h_ext, -40.0), (h_ext, h_ext, -40.0), (-h_ext, h_ext, -40.0),
-               (-h_ext, -h_ext, 760.0), (h_ext, -h_ext, 760.0), (h_ext, h_ext, 760.0), (-h_ext, h_ext, 760.0)]
+    hx0, hx1, hy0, hy1, hz0, hz1 = -32000.0, 24000.0, -26000.0, 26000.0, -80.0, 4200.0
+    h_verts = [(hx0, hy0, hz0), (hx1, hy0, hz0), (hx1, hy1, hz0), (hx0, hy1, hz0),
+               (hx0, hy0, hz1), (hx1, hy0, hz1), (hx1, hy1, hz1), (hx0, hy1, hz1)]
     h_faces = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
     h_me = bpy.data.meshes.new("AtmosphereVolume")
     h_me.from_pydata(h_verts, [], h_faces)
@@ -998,7 +1041,7 @@ def write_multi_360_viewer_html(out_html: Path, pano_records: List[Dict[str, Any
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>北京 36 km² 网格化大都会 · 8大商圈 1.70m 人眼街头 &amp; 高空 360° 全景漫游 (AutoSim2 GTA v4.0)</title>
+<title>北京二·三·四环全闭合 399 km² · 12 大地标站位 1.70m 人眼 &amp; 高空 360° 全景漫游 (AutoSim2 GTA v5.0)</title>
 <style>
   html, body {{ margin: 0; height: 100%; overflow: hidden; background: #0b0e14; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif; user-select: none; }}
   #hud {{ position: fixed; top: 16px; left: 16px; z-index: 10; color: #f3f5f8; background: rgba(12,16,24,0.82);
@@ -1018,8 +1061,8 @@ def write_multi_360_viewer_html(out_html: Path, pano_records: List[Dict[str, Any
 </head>
 <body>
 <div id="hud">
-  <h1>北京 36 km² 网格化城市 · 8 大核心商圈 1.70m 人眼 &amp; 高空 360° 全景漫游（v4.0）</h1>
-  <p>左键拖拽 360° 环视（已扩展至三里屯太古里/SOHO、朝阳门银河 SOHO、大望路 SKP、双井富力广场）· 点击切换 8 大站位：</p>
+  <h1>北京二·三·四环全闭合 399 km² · 12 大地标站位 1.70m 人眼 &amp; 高空 360° 全景漫游（v5.0）</h1>
+  <p>左键拖拽 360° 环视（覆盖天安门故宫中轴线、景山万春亭、奥园鸟巢水立方、望京 SOHO、三里屯、银河 SOHO、国贸 CBD）· 点击切换 12 大站位：</p>
   <div class="btns" id="sceneBtns"></div>
 </div>
 <div id="status">正在加载 4096×2048 街头全景贴图...</div>
@@ -1092,7 +1135,7 @@ function switchScene(idx) {{
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
     yaw = SCENES[idx].yaw || 0.0;
-    pitch = SCENES[idx].id.startsWith('PANO_A') ? -0.18 : (SCENES[idx].id.includes('ThePlace') ? 0.24 : 0.08);
+    pitch = (SCENES[idx].id.startsWith('PANO_A') || SCENES[idx].id.includes('Jingshan')) ? -0.18 : (SCENES[idx].id.includes('ThePlace') ? 0.24 : 0.08);
     ready = true;
     draw();
   }};
@@ -1252,7 +1295,7 @@ def main() -> None:
         cd.lens = float(cspec["focal_mm"])
         cd.sensor_width = 36.0
         cd.clip_start = 0.20
-        cd.clip_end = 25000.0
+        cd.clip_end = 55000.0
         co = bpy.data.objects.new(cspec["id"], cd)
         eye = Vector(cspec["eye_en_m"])
         tgt = Vector(cspec["target_en_m"])
@@ -1269,7 +1312,7 @@ def main() -> None:
         pcd.type = "PANO"
         pcd.panorama_type = "EQUIRECTANGULAR"
         pcd.clip_start = 0.20
-        pcd.clip_end = 25000.0
+        pcd.clip_end = 55000.0
         pobj = bpy.data.objects.new(pspec["id"], pcd)
         pobj.location = Vector(pspec["eye_en_m"])
         pobj.rotation_euler = (math.pi * 0.5, 0.0, 0.0)

@@ -6,10 +6,10 @@ origin_wgs84:
   lon: 116.4565
 tiers_m:
   tile_size_m: 1000.0
-  active_tile_grid_xy: [-3, -3, 2, 2]
-  hd_box: [-2750.0, -2350.0, 2150.0, 2880.0]
-  mid_box: [-3020.0, -3020.0, 3020.0, 3020.0]
-  site_box: [-6200.0, -6200.0, 6200.0, 6200.0]
+  active_tile_grid_xy: [-16, -9, 4, 9]
+  hd_box: [-15500.0, -8800.0, 4800.0, 9950.0]
+  mid_box: [-16050.0, -9050.0, 5050.0, 10050.0]
+  site_box: [-22500.0, -15500.0, 11500.0, 16500.0]
 seed: 2026
 
 lighting_presets:
@@ -129,6 +129,36 @@ landmarks:
     center_en_m: [-95.0, -1890.0]
     height_m: 152.0
     osm_ref: way/343683108
+  - id: tiananmen_forbidden_city_jingshan
+    name_zh: 二环皇城中轴·天安门城楼、故宫紫禁城（午门/太和殿三台/四角楼/筒子河）与景山万春亭
+    center_en_m: [-5611.3, 590.8]
+    height_m: 62.5
+    osm_ref: way/638449347
+  - id: ncpa_tiananmen_square
+    name_zh: 西长安街国家大剧院（钛金属椭球巨蛋）与天安门广场建筑群（人民大会堂/国家博物馆/纪念碑）
+    center_en_m: [-6227.5, -796.2]
+    height_m: 46.3
+    osm_ref: way/4974233
+  - id: qianmen_zhengyangmen_tiantan
+    name_zh: 南中轴前门正阳门城楼箭楼与天坛祈年殿（三重蓝琉璃瓦圆攒尖顶）/皇穹宇
+    center_en_m: [-4258.8, -3136.3]
+    height_m: 38.0
+    osm_ref: way/43921139
+  - id: west_3rd_ring_cctv_tower_leeza
+    name_zh: 西三环405m中央广播电视塔与西南三环扎哈200m丽泽SOHO双螺旋中庭塔
+    center_en_m: [-13334.7, 851.5]
+    height_m: 405.0
+    osm_ref: way/403383764
+  - id: olympic_park_birds_nest_water_cube
+    name_zh: 北四环奥林匹克公园国家体育场“鸟巢”、国家游泳中心“水立方”与246.8m奥林匹克塔
+    center_en_m: [-5653.8, 8984.3]
+    height_m: 68.5
+    osm_ref: relation/563404
+  - id: wangjing_soho_zhongguancun
+    name_zh: 东北四环望京SOHO（扎哈三座鹅卵石山峰塔）与西北四环中关村科创核心
+    center_en_m: [1546.4, 9366.5]
+    height_m: 200.0
+    osm_ref: way/327007847
 
 cameras:
   - id: CAM_S01_GTA_Drive_3rdRing
@@ -251,6 +281,66 @@ cameras:
     target_en_m: [135.0, 95.0, 155.0]
     focal_mm: 24.0
     frame: 120
+  - id: CAM_R01_Changan_Tiananmen_Rostrum
+    name: 二环长安街·天安门城楼与十里长街金色护栏九球玉兰华灯（对标街景sv_25：红墙黄琉璃瓦·汉白玉金水桥华表·远眺中国尊）
+    eye_en_m: [-5654.0, -484.5, 1.68]
+    target_en_m: [-5564.0, -358.0, 18.5]
+    focal_mm: 24.0
+    frame: 1
+  - id: CAM_R02_Jingshan_ForbiddenCity_Axis
+    name: 二环中轴制高点·景山万春亭南望故宫紫禁城金瓦殿群与老北京青砖灰瓦胡同海
+    eye_en_m: [-5628.0, 1368.0, 64.0]
+    target_en_m: [-5604.0, 585.0, 10.0]
+    focal_mm: 22.0
+    frame: 1
+  - id: CAM_R03_NCPA_Titanium_Dome_Pool
+    name: 二环西长安街·国家大剧院拉丝钛金属椭球巨蛋与环绕水池（对标街景sv_26：弧形玻璃幕墙内透中国红歌剧院·人民大会堂同框）
+    eye_en_m: [-6216.0, -624.0, 1.96]
+    target_en_m: [-6210.0, -796.2, 16.5]
+    focal_mm: 19.5
+    frame: 1
+  - id: CAM_R04_Qianmen_Zhengyangmen_Towers
+    name: 二环南中轴·前门正阳门城楼与箭楼双楼同框（对标街景sv_27：灰砖城台·四层箭窗·绿琉璃剪边重檐歇山顶·中轴宫灯车流）
+    eye_en_m: [-5402.0, -1326.0, 1.68]
+    target_en_m: [-5542.0, -1324.0, 18.5]
+    focal_mm: 19.5
+    frame: 1
+  - id: CAM_R05_Tiantan_Qiniandian_Altar
+    name: 二环南翼·天坛丹陛桥仰视祈年殿三层汉白玉圆坛与三重蓝琉璃瓦鎏金宝顶
+    eye_en_m: [-4254.5, -3256.0, 3.92]
+    target_en_m: [-4258.8, -3136.3, 21.5]
+    focal_mm: 24.0
+    frame: 1
+  - id: CAM_R06_West3rdRing_CCTV_Tower
+    name: 西三环闭合节点·西三环中路车流仰望405m中央广播电视塔宫灯观景楼（对标街景sv_28）
+    eye_en_m: [-12838.5, 536.0, 1.72]
+    target_en_m: [-13185.0, 851.5, 148.0]
+    focal_mm: 22.0
+    frame: 1
+  - id: CAM_R07_Olympic_BirdsNest_Plaza
+    name: 北四环闭合节点·奥林匹克公园草坪与国家体育场“鸟巢”三维编织钢桁架（对标街景sv_29：内透中国红看台碗·白护栏草坪广场）
+    eye_en_m: [-5948.0, 8868.0, 2.15]
+    target_en_m: [-5665.0, 8984.3, 29.0]
+    focal_mm: 21.5
+    frame: 1
+  - id: CAM_R08_WangjingSOHO_FutongSt
+    name: 东北四环门户·阜通东大街平视望京SOHO扎哈三座鹅卵石流线山峰塔（对标宿主核验街景sv_30）
+    eye_en_m: [1762.0, 9248.0, 1.72]
+    target_en_m: [1555.0, 9415.0, 74.0]
+    focal_mm: 22.0
+    frame: 1
+  - id: CAM_R09_LeezaSOHO_SW3rdRing
+    name: 西南三环金融核·丽泽路平视扎哈200m丽泽SOHO扭转双螺旋中庭玻璃塔与丽泽商务区
+    eye_en_m: [-11165.0, -5112.0, 1.72]
+    target_en_m: [-11266.8, -4971.2, 86.0]
+    focal_mm: 22.0
+    frame: 1
+  - id: CAM_R10_Beijing_400km2_FullRings_Aerial
+    name: 北京399平方公里（二环·三环·四环全闭合·399个1km瓦片·5万栋真实建筑）古都中轴与现代CBD全域总览鸟瞰
+    eye_en_m: [-6200.0, -9600.0, 2450.0]
+    target_en_m: [-4600.0, 1800.0, 60.0]
+    focal_mm: 19.0
+    frame: 1
 
 panoramas:
   - id: PANO_S1_Jinghui_Street_1m7
@@ -281,7 +371,23 @@ panoramas:
     name: "地面人眼 1.70m · 东二环朝阳门银河SOHO扎哈白色峡谷中心（360°仰望四座流线穹顶与多层曲线空中连廊）"
     eye_en_m: [-2526.0, 980.0, 1.86]
     yaw_deg: 35.0
+  - id: PANO_S8_Tiananmen_Changan_1m7
+    name: "二环中轴 1.70m · 天安门广场北端与长安街（北望天安门城楼金水桥 · 南望人民英雄纪念碑 · 西望大会堂与大剧院 · 东望国博与中国尊）"
+    eye_en_m: [-5570.2, -528.0, 1.96]
+    yaw_deg: 0.0
+  - id: PANO_S9_Jingshan_ForbiddenCity
+    name: "二环制高点 45m · 景山万春亭俯瞰故宫紫禁城360°（南瞰故宫金瓦群与二环胡同海 · 西看北海白塔 · 北望钟鼓楼与鸟巢 · 东眺中国尊）"
+    eye_en_m: [-5635.0, 1425.0, 45.40]
+    yaw_deg: 180.0
+  - id: PANO_S10_Olympic_BirdsNest_WaterCube_1m7
+    name: "北四环奥园 1.70m · 奥林匹克中心景观大道（东看国家体育场“鸟巢”编织钢构 · 西看“水立方”蓝色气泡膜 · 北望奥林匹克塔）"
+    eye_en_m: [-5975.0, 8988.0, 1.88]
+    yaw_deg: 90.0
+  - id: PANO_S11_WangjingSOHO_1m7
+    name: "东北四环 1.70m · 望京SOHO阜通东大街口（360°环视扎哈三座流线白铝带鹅卵石山峰塔楼与望京科创街区）"
+    eye_en_m: [1748.0, 9258.0, 1.75]
+    yaw_deg: 305.0
   - id: PANO_A1_Aerial_Overview
-    name: "高空全景 220m · 北京36平方公里（东二环至SKP · 双井至三里屯）大都会天际线鸟瞰"
-    eye_en_m: [-35.0, -165.0, 220.0]
-    yaw_deg: 45.0
+    name: "高空全景 420m · 北京二·三·四环全闭合 399 km² 大都会天际线360°鸟瞰"
+    eye_en_m: [-2800.0, 200.0, 420.0]
+    yaw_deg: 85.0

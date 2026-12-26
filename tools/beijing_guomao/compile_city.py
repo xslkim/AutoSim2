@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+from beijing_ring_landmarks import build_beijing_ring_landmarks, build_beijing_ring_streetscapes
 from botanical_trees import register_botanical_trees_and_pits
 from bridges_and_streets import (
     build_cbd_central_park,
@@ -57,17 +58,18 @@ def compile_guomao_cbd() -> dict:
     gfx = ensure_commercial_graphic_textures()
     summary = {}
 
-    # 1. HD Core + 4 Expanded Zones + 4 Outer Beijing Metropolitan Hubs (Sanlitun, Galaxy SOHO/Parkview, SKP/Huamao, Shuangjing)
+    # 1. HD Core + 4 Expanded Zones + 4 Outer Hubs + Full Ring 2 / Ring 3 / Ring 4 Beijing Landmarks (399 km²)
     ir_hd = DistrictIR("landmarks")
     build_all_hd_landmarks(ir_hd)
     build_expanded_landmarks(ir_hd, gfx)
     build_outer_beijing_landmarks(ir_hd, gfx)
+    build_beijing_ring_landmarks(ir_hd, gfx)
     summary["landmarks"] = ir_hd.write_section(compiled_root / "landmarks")
-    print(f"[1/3] Landmarks (36 km² Beijing Hubs) compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
+    print(f"[1/3] Landmarks (399 km² Multi-Ring Beijing Icons) compiled in {time.monotonic() - t0:.2f}s -> {summary['landmarks']}", flush=True)
 
-    # 2. 2D Boolean Geospatial SitePlan across 36 1km x 1km Beijing Tiles
+    # 2. 2D Boolean Geospatial SitePlan across 399 1km x 1km Beijing Tiles (Full 2nd + 3rd + 4th Rings)
     sp = GuomaoSitePlan(exclusion_polys=ir_hd.exclusion_polys, skip_way_ids=ir_hd.skip_way_ids)
-    print(f"      SitePlan ready (36 km²): {len(sp.osm_buildings)} deduplicated OSM buildings", flush=True)
+    print(f"      SitePlan ready (399 km²): {len(sp.osm_buildings)} deduplicated OSM buildings", flush=True)
 
     # 3. Ground, Overpass, Botanical Trees, CC0 Vehicle Fleet, First-15m 3D Storefronts, River & Outer Metropolitan Corridors
     t1 = time.monotonic()
@@ -82,6 +84,7 @@ def compile_guomao_cbd() -> dict:
     bridge_cars = build_guomao_overpass(ir_st, m_st, cc0_props)
     bridge_cars.extend(build_expanded_streetscapes_and_river(ir_st, sp, m_st, m_shop, tree_groups, veh_groups, cc0_props, cam_eyes_xy))
     bridge_cars.extend(build_outer_beijing_streetscapes(ir_st, sp, m_st, m_shop, tree_groups, veh_groups, cc0_props, gfx, cam_eyes_xy))
+    bridge_cars.extend(build_beijing_ring_streetscapes(ir_st, sp, m_st, tree_groups, veh_groups, gfx, cam_eyes_xy))
     build_municipal_and_streetlife(ir_st, sp, m_st, bridge_cars, tree_groups, veh_groups, cc0_props, cam_eyes_xy)
 
     summary["streets_and_bridges"] = ir_st.write_section(compiled_root / "streets_and_bridges")

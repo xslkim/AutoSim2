@@ -34,9 +34,12 @@ if (-not $SkipRouteB -and (Test-Path $UECmdExe)) {
     if ($LASTEXITCODE -ne 0) { throw "route_b_export_fbx.py failed" }
 
     $UProject = Join-Path $RepoRoot "ue\GuomaoCBD\GuomaoCBD.uproject"
-    Write-Host "[5/5] Route B: Importing into UE 5.8 GuomaoCBD & rendering 4K RTX 3090 Hardware-Ray-Traced Lumen views..."
-    & $UECmdExe $UProject "-ExecutePythonScript=$(Join-Path $PSScriptRoot 'route_b_ue_assemble.py')" -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir 'ue_guomao_assemble.log')"
-    if ($LASTEXITCODE -ne 0) { throw "route_b_ue_assemble.py failed" }
+    $AssemblePy = Join-Path $PSScriptRoot "route_b_ue_assemble.py"
+    Write-Host "[5/5] Route B: Staged low-memory UE 5.8 import (import_a -> import_b -> import_c -> assemble) & 4K RTX 3090 Lumen renders..."
+    foreach ($Stg in @("import_a", "import_b", "import_c", "assemble")) {
+        & $UECmdExe $UProject "-ExecutePythonScript=$AssemblePy" "-GMStage=$Stg" -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir "ue_guomao_$Stg.log")"
+        if ($LASTEXITCODE -ne 0) { throw "route_b_ue_assemble.py ($Stg) failed" }
+    }
 
     $RawDir = (Join-Path $OutRoot "route_b\raw") -replace '\\', '/'
     $DaySeqs = @(
@@ -57,7 +60,17 @@ if (-not $SkipRouteB -and (Test-Path $UECmdExe)) {
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M04_BeijingSKP_Huamao",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M05_Shuangjing_FuliPlaza",
         "/Game/CityGen/Guomao/Sequences/SEQ_CAM_M06_Metro_36km2_Aerial",
-        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_01_Overview"
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_01_Overview",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R01_Changan_Tiananmen_Rostrum",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R02_Jingshan_ForbiddenCity_Axis",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R03_NCPA_Titanium_Dome_Pool",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R04_Qianmen_Zhengyangmen_Towers",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R05_Tiantan_Qiniandian_Altar",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R06_West3rdRing_CCTV_Tower",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R07_Olympic_BirdsNest_Plaza",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R08_WangjingSOHO_FutongSt",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R09_LeezaSOHO_SW3rdRing",
+        "/Game/CityGen/Guomao/Sequences/SEQ_CAM_R10_Beijing_400km2_FullRings_Aerial"
     ) -join ","
     & $UECmdExe $UProject "/Game/CityGen/Guomao/Maps/Guomao_CBD" -game "-MoviePipelineLocalExecutorClass=/Script/MovieRenderPipelineCore.MoviePipelinePythonHostExecutor" "-ExecutorPythonClass=/Engine/PythonTypes.GMRuntimeRenderExecutor" "-Sequences=$DaySeqs" "-OutDir=$RawDir" "-ResX=3840" "-ResY=2160" "-WarmupFrames=28" "-CustomStartFrame=30" "-CustomEndFrame=31" "-SunPreset=day" -windowed -resx=1280 -resy=720 -unattended -nop4 -nosplash "-abslog=$(Join-Path $LogsDir 'ue_guomao_render_day.log')"
     if ($LASTEXITCODE -ne 0) { throw "UE 5.8 Day 4K Movie Render Queue capture failed" }
