@@ -1,0 +1,408 @@
+{
+  "wave": "bj03",
+  "routes": {
+    "A": [
+      {
+        "id": "zgc",
+        "cell": [-13, 7],
+        "topic": "中关村大街天桥及丹棱街商业段",
+        "focus": "ZGC_02_axis",
+        "detail": [
+          "ZGC_02_facade",
+          "ZGC_detail_01",
+          "ZGC_03_axis",
+          "ZGC_03_facade"
+        ],
+        "signature": [
+          "天桥钢箱梁、圆柱墩与桥后公交区的遮挡次序",
+          "丹棱街中央花箱与领展购物广场沿街店面，独立核对街道围合"
+        ],
+        "reuse": "商业街过街天桥与沿街商场基座",
+        "edge": "north",
+        "context_only": [
+          "SV57"
+        ]
+      },
+      {
+        "id": "zhichun",
+        "cell": [-11, 7],
+        "topic": "知春路 13 号线跨街高架及南侧老楼",
+        "focus": "ZGC_04_axis",
+        "detail": [
+          "ZGC_04_facade",
+          "ZGC_detail_02",
+          "ZGC_detail_03"
+        ],
+        "signature": [
+          "黄色钢梁与连续弧顶的分段关系，梁下桥墩带警示条纹",
+          "南侧老楼缺损瓷砖露出砂浆，外挂机与底商雨篷分层"
+        ],
+        "reuse": "轨道钢梁加劲肋与旧楼瓷砖墙面",
+        "edge": "east",
+        "context_only": []
+      },
+      {
+        "id": "wanliu",
+        "cell": [-15, 6],
+        "topic": "巴沟路万柳购物中心与万柳中路住宅段",
+        "focus": "WL_01_axis",
+        "detail": [
+          "WL_01_facade",
+          "WL_02_axis",
+          "WL_02_facade"
+        ],
+        "signature": [
+          "购物中心浅色弧形转角前为开敞广场和非机动车停放区",
+          "万柳中路白色分隔栏与坡顶板楼的街道断面"
+        ],
+        "reuse": "商场弧形外墙与住宅大道隔离栏",
+        "edge": "north",
+        "context_only": []
+      },
+      {
+        "id": "chengfu",
+        "cell": [-12, 8],
+        "topic": "成府路清华科技园启迪科技大厦",
+        "focus": "WDK_01_facade",
+        "detail": [],
+        "signature": [
+          "浅色玻璃塔和深色塔楼前后错位，楼板边沿突出",
+          "基座入口台阶、沿街树列和白色护栏的遮挡层次"
+        ],
+        "reuse": "科技园塔楼退台与玻璃幕墙分格",
+        "edge": "north",
+        "context_only": []
+      },
+      {
+        "id": "wudaokou",
+        "cell": [-11, 8],
+        "topic": "成府路五道口 13 号线高架站",
+        "focus": "WDK_01_axis",
+        "detail": [],
+        "signature": [
+          "波浪形站顶横跨道路，右侧见更高的商业楼",
+          "路口中央护栏收头与过街线、信号灯的相对位置"
+        ],
+        "reuse": "波浪形高架站棚与路口收口",
+        "edge": "east",
+        "context_only": []
+      },
+      {
+        "id": "xueyuan",
+        "cell": [-10, 9],
+        "topic": "学院路矿大校门与清华东路高校街段",
+        "focus": "WDK_02_axis",
+        "detail": [
+          "WDK_02_facade",
+          "WDK_02_bonus"
+        ],
+        "signature": [
+          "学院路主辅路之间的树列和绿篱，校门侧可见玉兰灯",
+          "矿大入口大跨拱门与门卫亭的高差，清华东路另核树列间距"
+        ],
+        "reuse": "校园拱门与林荫主辅路",
+        "edge": "north",
+        "context_only": []
+      },
+      {
+        "id": "xueqing",
+        "cell": [-10, 10],
+        "topic": "学清路圣熙 8 号商业段",
+        "focus": "QH_01_axis",
+        "detail": [
+          "QH_01_facade"
+        ],
+        "signature": [
+          "北向车道左侧连续拱栏与右侧绿化分隔带",
+          "商场长条浅色上墙与首层店招的高度比例"
+        ],
+        "reuse": "城市干道绿化分隔带与商场外墙",
+        "edge": "north",
+        "context_only": []
+      },
+      {
+        "id": "shangdi",
+        "cell": [-13, 13],
+        "topic": "上地东二路地铁上地站 A 口",
+        "focus": "SD_04_axis",
+        "detail": [
+          "SD_04_facade",
+          "SD_detail_01"
+        ],
+        "signature": [
+          "黑框拱形雨棚与站房水平窗带的高度关系",
+          "非机动车沿站口路缘密集停放，远处斜拉桥塔高出树冠"
+        ],
+        "reuse": "轨道站口玻璃雨棚与单车接驳区",
+        "edge": "north",
+        "context_only": []
+      }
+    ],
+    "B": [
+      {
+        "id": "zgc-n",
+        "cell": [-13, 8],
+        "topic": "北四环西路中关村一号桥辅路",
+        "focus": "ZGC_01_axis",
+        "detail": [
+          "ZGC_01_facade"
+        ],
+        "signature": [
+          "主辅路之间导流线、分隔栏和出口的先后次序",
+          "理想国际大厦转角幕墙与路口金色护栏的层次"
+        ],
+        "reuse": "快速路主辅路断面",
+        "edge": "south",
+        "context_only": [
+          "SV57"
+        ]
+      },
+      {
+        "id": "g6-beishatan",
+        "cell": [-8, 9],
+        "topic": "京藏高速北沙滩段",
+        "focus": "QH_02_axis",
+        "detail": [],
+        "signature": [
+          "主路两侧护栏高度及绿色防眩板间距",
+          "左侧低处公交车道与右侧浅色弧形楼群的相对高度"
+        ],
+        "reuse": "高速公路护栏与防眩板",
+        "edge": "north",
+        "context_only": []
+      },
+      {
+        "id": "g6-east",
+        "cell": [-8, 10],
+        "topic": "京藏高速东辅路家居商场段",
+        "focus": "QH_02_facade",
+        "detail": [],
+        "signature": [
+          "东辅路左侧挡土墙与上层道路的高差",
+          "右侧商场菱形表皮下方的入口退距与停车区"
+        ],
+        "reuse": "辅路挡土墙与大跨度零售建筑",
+        "edge": "south",
+        "context_only": []
+      },
+      {
+        "id": "oly",
+        "cell": [-7, 8],
+        "topic": "北辰西路盘古大观及水立方东门广场",
+        "focus": "OLY_02_facade",
+        "detail": [
+          "OLY_02_axis",
+          "OLY_03_WaterCube"
+        ],
+        "signature": [
+          "盘古大观白色花岗岩廊柱与菱形幕墙的分层关系",
+          "另核水立方东门膜结构气枕与入口挑框、广场尺度"
+        ],
+        "reuse": "场馆外廊与膜结构单元",
+        "edge": "north",
+        "context_only": [
+          "SV29"
+        ]
+      },
+      {
+        "id": "oly-axis",
+        "cell": [-6, 9],
+        "topic": "国家体育场北路与奥运中轴",
+        "focus": "OLY_01_axis",
+        "detail": [
+          "OLY_01_facade"
+        ],
+        "signature": [
+          "玲珑塔叠层轮廓和中轴步道两侧灯列的相对尺度",
+          "独立核对体育场交织钢构与冰裂纹广场铺装的交界"
+        ],
+        "reuse": "轴线步道灯列与场馆编织钢构",
+        "edge": "south",
+        "context_only": []
+      },
+      {
+        "id": "anli",
+        "cell": [-5, 10],
+        "topic": "安立路快速公交与慧忠北里",
+        "focus": "YYC_01_axis",
+        "detail": [
+          "YYC_01_facade"
+        ],
+        "signature": [
+          "路中蓝色封闭站台与分隔栏、机动车道的排列",
+          "住宅塔楼阳台节奏与低层商业裙房的退距"
+        ],
+        "reuse": "快速公交岛式站台与住宅裙房",
+        "edge": "north",
+        "context_only": []
+      },
+      {
+        "id": "datun",
+        "cell": [-4, 10],
+        "topic": "大屯路东站跨街高架及换乘连廊",
+        "focus": "YYC_02_axis",
+        "detail": [
+          "YYC_02_facade"
+        ],
+        "signature": [
+          "换乘连廊横跨车道，支柱与中央护栏分开落地",
+          "高架站房玻璃通道和道路上方连廊的转折关系"
+        ],
+        "reuse": "高架站房与封闭换乘连廊",
+        "edge": "east",
+        "context_only": []
+      },
+      {
+        "id": "beiyuan",
+        "cell": [-4, 9],
+        "topic": "北苑路顾家庄桥南高架并行段",
+        "focus": "TYG_01_axis",
+        "detail": [
+          "TYG_01_facade"
+        ],
+        "signature": [
+          "混凝土箱梁沿道路右侧纵向延伸，墩柱与树列交错",
+          "对侧板式住宅凸窗竖向节奏与底商门面高度"
+        ],
+        "reuse": "并行高架与凸窗住宅立面",
+        "edge": "north",
+        "context_only": []
+      }
+    ],
+    "C": [
+      {
+        "id": "art798",
+        "cell": [2, 8],
+        "topic": "798 艺术区 706 北一街红砖厂房",
+        "focus": "ART_03_798Bauhaus",
+        "detail": [
+          "ART_04_798GallerySt",
+          "ART_01_axis"
+        ],
+        "signature": [
+          "弧形厂房山墙上两道浅色横带与镂空砖墙的交接",
+          "入口前砖铺广场经低矮拱栏转入窄巷，侧墙长窗沿巷延伸"
+        ],
+        "reuse": "红砖工业厂房与透空砖墙",
+        "edge": "east",
+        "context_only": [
+          "SV34"
+        ]
+      },
+      {
+        "id": "art751",
+        "cell": [3, 8],
+        "topic": "751 园区架空蒸汽管道街段",
+        "focus": "ART_01_facade",
+        "detail": [
+          "ART_02_closeup"
+        ],
+        "signature": [
+          "粗管沿砖厂房外墙架空，钢架支座与出入口错开",
+          "特写中多层锈蚀管线、钢窗和砖墙灰缝的相对尺度"
+        ],
+        "reuse": "工业管架与锈蚀钢管",
+        "edge": "west",
+        "context_only": []
+      },
+      {
+        "id": "jingmi",
+        "cell": [0, 7],
+        "topic": "四元桥京密路机场线高架段",
+        "focus": "SYQ_01_axis",
+        "detail": [
+          "SYQ_01_closeup"
+        ],
+        "signature": [
+          "右侧高架沿道路弯转，绿色围挡沿桥墩连续延伸",
+          "梯形箱梁底板、T 形盖梁和侧面落水管的衔接"
+        ],
+        "reuse": "曲线混凝土高架与排水构件",
+        "edge": "east",
+        "context_only": []
+      },
+      {
+        "id": "syq-ikea",
+        "cell": [-1, 7],
+        "topic": "四元桥互通与宜家商场段",
+        "focus": "SYQ_01_facade",
+        "detail": [],
+        "signature": [
+          "不同高程的匝道与桥下车道交叠",
+          "左侧蓝黄商场体块隔着树列与道路相望"
+        ],
+        "reuse": "互通匝道与大型零售立面",
+        "edge": "east",
+        "context_only": []
+      },
+      {
+        "id": "wj",
+        "cell": [0, 9],
+        "topic": "望京西园四区沿街底商",
+        "focus": "WJ_04_facade",
+        "detail": [
+          "WJ_04_axis",
+          "WJ_detail_03",
+          "WJ_04_bikelane"
+        ],
+        "signature": [
+          "浅色住宅塔楼与二层餐饮底商的退距",
+          "底商灯箱、临停车辆与指路牌背架的遮挡层次"
+        ],
+        "reuse": "住宅底商与路缘停车带",
+        "edge": "east",
+        "context_only": [
+          "SV30"
+        ]
+      },
+      {
+        "id": "wj-soho",
+        "cell": [1, 9],
+        "topic": "阜通东大街望京 SOHO 三塔",
+        "focus": "WJ_01_facade",
+        "detail": [
+          "WJ_01_axis",
+          "WJ_detail_01"
+        ],
+        "signature": [
+          "三塔弧形轮廓错落，低矮圆角裙房在前",
+          "白色铝板水平飘带在转角连续，条窗向内退进"
+        ],
+        "reuse": "流线塔楼与连续铝板窗带",
+        "edge": "west",
+        "context_only": []
+      },
+      {
+        "id": "wj-greenland",
+        "cell": [2, 9],
+        "topic": "宏泰东街望京绿地中心",
+        "focus": "WJ_02_facade",
+        "detail": [
+          "WJ_02_axis",
+          "WJ_detail_02"
+        ],
+        "signature": [
+          "塔楼斜交网格和玻璃裙房折面的尺度差",
+          "裙房转角前的绿色围挡与树列分层"
+        ],
+        "reuse": "斜交幕墙与折面裙房",
+        "edge": "west",
+        "context_only": []
+      },
+      {
+        "id": "wj-huacai",
+        "cell": [0, 10],
+        "topic": "广顺北大街望京华彩商业中心",
+        "focus": "WJ_03_facade",
+        "detail": [],
+        "signature": [
+          "正面宽塔楼完整屋顶收边与右侧窄长楼体的高差",
+          "下层商业广告带、停车区与临街绿篱的前后次序"
+        ],
+        "reuse": "商业塔楼收顶与裙房广告带",
+        "edge": "north",
+        "context_only": []
+      }
+    ]
+  }
+}

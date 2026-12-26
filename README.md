@@ -1,16 +1,16 @@
 # AutoSim2 · 城市程序化建模
 
-## BJ02 · 三台 PC 当前执行入口
+## BJ03 · 每台 PC 连续执行八个街段
 
-[三机任务书](docs/parallel/bj02.md) · [A 机续作提示词](docs/parallel/bj02-A.md) · [B 机启动提示词](docs/parallel/bj02-B.md) · [C 机启动提示词](docs/parallel/bj02-C.md) · [亦庄复用工艺卡](.agents/skills/beijing-street/craft.md)
+[三机长任务书](docs/parallel/bj03.md) · [A 机海淀](docs/parallel/bj03-A.md) · [B 机北四环和亚奥](docs/parallel/bj03-B.md) · [C 机酒仙桥和望京](docs/parallel/bj03-C.md) · [亦庄工艺卡](.agents/skills/beijing-street/craft.md)
 
-工作机使用 `origin/bj/bj02/base`（`c567d8e`）作为同一基线，按任务分支交接。协调分支 `origin/integrate/bj02` 已汇入最新 181 张参考图与 [A 机中关村试制包](districts/beijing/zgc/report.md)。bj01 为上轮历史计划，旧计划中的网格数量和启动命令不再用于新任务。
+每台独立克隆，只开一个负责人。基线 `origin/bj/bj03/base`，工作分支 `bj/bj03/a`、`bj/bj03/b`、`bj/bj03/c`。每段提交后直接做下一段。协调机先 `git fetch origin`，再 `python -B tools/beijing_routes.py --board` 查看已推送进度。BJ02 [中关村首版](districts/beijing/zgc/report.md) 已保留，新分支不覆盖原任务。
 
 北京亦庄样板沿宏达中路经过荣京东街站 A1 口，穿过高架桥下停车区，向西南延伸至过街天桥和大族广场。最近完成 UE 验收记录的是 R72，默认生成器已含 R73 和 R74 的离线改动。地标、站房和车流根据公开资料与实景观察制作，部分尺寸为目估值。
 
-**北京多机入口**　[进度和缺口](docs/parallel/beijing-status.md) · [工作流](docs/parallel/beijing-workflow.md) · [各机提示词](docs/parallel/beijing-prompts.md) · [派工配置](configs/beijing_dispatch.json)
+**北京多机入口**　[派工配置](configs/beijing_routes.json) · [上一轮试制](docs/parallel/bj02.md) · [历史成本与缺口](docs/parallel/beijing-status.md)
 
-离线核对参考库并导出首批任务用 `python -B tools/beijing_dispatch.py --verify --export`。该命令不会启动引擎。
+当前队列用 `python -B tools/beijing_routes.py --plan` 查看。旧工具 `python -B tools/beijing_dispatch.py --verify` 仍可离线核查图库，其中打印的 BJ02 工单仅供历史对照。
 
 | 项目 | 入口 | 环境 |
 |---|---|---|

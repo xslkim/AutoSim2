@@ -1,7 +1,9 @@
-"""Portable local assembly for a single Beijing pilot. No changes to the global map."""
+"""Assemble one Beijing pilot or route package without changing the global map."""
 import json
 import math
 import random
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -12,22 +14,76 @@ sys.path.insert(0, str(Path(__file__).resolve().parent/"beijing_guomao"))
 from ir_model import DistrictIR
 
 
+_ROUTE_WAVE = "bj03"
+_WORKERS = {f"bj/{_ROUTE_WAVE}/{pc.lower()}": pc for pc in ("A", "B", "C")}
+
+
+def _current_branch():
+    """Read the checkout that contains the package, independent of the caller's cwd."""
+    if not (dispatch.ROOT/".git").exists():
+        return ""  # Exported BJ02 sources have no branch metadata.
+    return subprocess.check_output(
+        ["git", "branch", "--show-current"], cwd=dispatch.ROOT, text=True
+    ).strip()
+
+
+def _route_ticket(job, branch):
+    # Keep the route inventory optional for historical pilot checkouts.
+    try:
+        import beijing_routes
+    except ModuleNotFoundError as exc:
+        if exc.name != "beijing_routes":
+            raise
+        raise ValueError(f"No {_ROUTE_WAVE} inventory available for {job}") from exc
+
+    matches = [(pc, ticket) for pc, route in beijing_routes.load_routes().items()
+               for ticket in route if ticket["id"] == job]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one {_ROUTE_WAVE} assignment for {job}, found {len(matches)}")
+    pc, ticket = matches[0]
+    if (pc not in _WORKERS.values() or ticket["stage"] != "route" or ticket["machine"] != pc
+            or _WORKERS.get(ticket["branch"]) != pc
+            or ticket.get("wave", _ROUTE_WAVE) != _ROUTE_WAVE):
+        raise ValueError(f"Inconsistent {_ROUTE_WAVE} assignment for {job}")
+    if branch in _WORKERS and _WORKERS[branch] != pc:
+        raise ValueError(f"{job} belongs to {ticket['branch']}, not {branch}")
+    return _ROUTE_WAVE, ticket
+
+
+def _assignment(job, branch):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", job):
+        raise ValueError("Invalid Beijing job ID")
+    if branch in _WORKERS or branch == f"integrate/{_ROUTE_WAVE}":
+        return _route_ticket(job, branch)
+
+    cfg = dispatch.read(dispatch.CONFIG)
+    # The first three BJ03 packages reuse the BJ02 IDs. On main only an
+    # explicit merged handoff may change which ticket an old pilot receives.
+    if branch == "main":
+        handoff = dispatch.ROOT/"districts"/"beijing"/job/"handoff.json"
+        pilot = any(w["id"] == job and w["stage"] == "pilot" for w in cfg["jobs"])
+        if not pilot or (handoff.is_file() and dispatch.read(handoff).get("wave") == _ROUTE_WAVE):
+            return _route_ticket(job, branch)
+
+    _, refs, _ = dispatch.inventory(cfg, False)
+    work = next((w for w in dispatch.jobs(cfg, refs).values() if w["id"] == job), None)
+    if work is None or work["stage"] != "pilot":
+        raise ValueError(f"{job} is not an assigned pilot on this branch")
+    return cfg["wave"], dispatch.order(work, cfg, refs)
+
+
 def assemble(job, parts, views, *, origin, rotation_deg=0.):
     """Use a local metric XY frame. Angles here are CCW from east, in degrees."""
-    cfg = dispatch.read(dispatch.CONFIG)
-    cells, refs, _ = dispatch.inventory(cfg, False)
-    w = next(w for w in dispatch.jobs(cfg, refs).values() if w["id"] == job)
-    if w["stage"] != "pilot":
-        raise ValueError("Backlog job is not assigned yet")
-    ticket = dispatch.order(w, cfg, refs)
+    wave, ticket = _assignment(job, _current_branch())
     dest = dispatch.ROOT/"outputs"/"beijing_jobs"/job
-    if not dest.resolve().is_relative_to((dispatch.ROOT/"outputs").resolve()):
+    if (ticket["local_out"] != f"outputs/beijing_jobs/{job}"
+            or dest.resolve() != (dispatch.ROOT/"outputs").resolve()/"beijing_jobs"/job):
         raise ValueError("Unexpected output path")
     if len(views) < 2 or len({v['id'] for v in views}) != len(views):
         raise ValueError("Provide distinct main and offset views")
     random.seed(2026)
     np.random.seed(2026)
-    ir = DistrictIR(cfg["wave"]+"_"+job)
+    ir = DistrictIR(wave+"_"+job)
     for key, build in parts.items():
         root = ir.batch(f"{job}_{key}").child(tuple(origin), math.radians(rotation_deg))
         build(ir, root)
@@ -46,7 +102,7 @@ def assemble(job, parts, views, *, origin, rotation_deg=0.):
         if min(faces)<0 or max(faces)>=len(v) or not 0<=min(batch.mat_indices)<=max(batch.mat_indices)<len(ir.materials):
             raise ValueError("Bad vertex/material index")
     if ir.instances or ir.lights:
-        raise ValueError("Pilot uses only static baked geometry")
+        raise ValueError("Beijing packages use only static baked geometry")
     shots = [dict(v, eye=root.to_world(v["eye"]), target=root.to_world(v["target"])) for v in views]
     stats = ir.write_section(dest)
     for name, data in [("views", shots), ("assignment", ticket)]:
