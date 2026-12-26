@@ -347,6 +347,7 @@ def start():
                     color_saturation=ue.Vector4(*([float(scene["lighting"].get("saturation",1.0))]*3),1.0),
                     dynamic_global_illumination_method=ue.DynamicGlobalIlluminationMethod.LUMEN,
                     reflection_method=ue.ReflectionMethod.LUMEN,
+                    **scene.get("r54_curblens", {}),
                 ).items():
                     post.set_editor_property("override_" + k, True)
                     post.set_editor_property(k, v)
@@ -355,16 +356,16 @@ def start():
                     post.set_editor_property("lumen_front_layer_translucency_reflections",True)
                 camera.set_editor_property("post_process_settings", post)
         setup_traffic()
-        if scene.get("r37_busglass"):
+        if scene.get("r37_busglass") or scene.get("r50_eyefilm") or scene.get("r60_train_glass") or scene.get("r67_car_glass"):
             # Preserve the exact parent animation in Sequencer, game and
-            # frame-by-frame captures. Both meshes share one vehicle origin.
+            # frame-by-frame captures. Paired meshes share their actor origin and scale.
             named = {a.get_actor_label(): a for a in actors.get_all_level_actors()}
             snap = ue.AttachmentRule.SNAP_TO_TARGET
-            for link in scene["r37_busglass"]:
+            for link in scene.get("r37_busglass", []) + scene.get("r50_eyefilm", {}).get("spectacles", []) + scene.get("r60_train_glass", []) + scene.get("r67_car_glass", []):
                 child, parent = named[link["id"]], named[link["parent"]]
                 child.static_mesh_component.set_mobility(ue.ComponentMobility.MOVABLE)
                 if not child.attach_to_actor(parent, ue.Name("None"), snap, snap, snap, False):
-                    raise RuntimeError("Could not attach shuttle panes " + link["id"])
+                    raise RuntimeError("Could not attach glass " + link["id"])
         if not levels.save_current_level():
             raise RuntimeError("Map save failed")
         ue.EditorAssetLibrary.save_directory(base, only_if_is_dirty=True, recursive=True)
@@ -407,6 +408,11 @@ def start():
                     playing.get_editor_property("loop_count").get_editor_property("value")!=-1 or
                     seq.get_playback_end()!=round(24*scene["r38_crossers"]["period_s"])):
                 raise RuntimeError("Second crossing did not survive map reload")
+            if scene.get("r73_ebike"):
+                pairs = scene["r38_crossers"]["pairs"]
+                limbs = sum(len(a1_motion.parts(w)) for w in scene["r08_walkers"] if w["id"] in pairs)
+                if len(seq.get_bindings()) != limbs + len(scene["r73_ebike"]["ids"]):
+                    raise RuntimeError("Rider bindings missing after reload")
             ue.log("AS2_RETURN frames="+str(seq.get_playback_end()))
     guards=[a for a in actors.get_all_level_actors() if a.get_actor_label()==marker and "ManualLayer" in a.tags]
     if len(guards)!=1:
@@ -414,6 +420,20 @@ def start():
     own = [a for a in actors.get_all_level_actors() if tag in a.tags]
     labels = [a.get_actor_label() for a in own]
     scene_cam_ids = {c["id"] for c in scene.get("cameras", [])}
+    if scene.get("r54_curblens") and os.getenv("AS2_REPLAY")!="1":
+        count = 0
+        for actor in own:
+            if not actor.get_actor_label().startswith("Cam_"):
+                continue
+            post = actor.get_cine_camera_component().get_editor_property("post_process_settings")
+            for key, value in scene["r54_curblens"].items():
+                if (not post.get_editor_property("override_" + key)
+                        or abs(post.get_editor_property(key) - value) > .01):
+                    raise RuntimeError("Game camera lost its Lumen override: " + key)
+            count += 1
+        if count != len(scene_cam_ids):
+            raise RuntimeError("Incomplete set of calibrated game cameras")
+        ue.log("AS2_LUMEN_CAMERAS " + str(count))
     cams_ok = all(v in scene_cam_ids for v in views) if os.getenv("AS2_REPLAY") == "1" else all("Cam_" + v in labels for v in views)
     if len(set(labels)) != len(labels) or not cams_ok:
         raise RuntimeError(str(labels))
@@ -427,20 +447,25 @@ def start():
     if scene.get("r41_brakes"):
         import a1_r41_lamps
         a1_r41_lamps.initial(scene["r41_brakes"],{a.get_actor_label():a for a in own})
-    if scene.get("r37_busglass"):
+    if scene.get("r37_busglass") or scene.get("r50_eyefilm") or scene.get("r60_train_glass") or scene.get("r67_car_glass"):
         named = {a.get_actor_label(): a for a in own}
-        for link in scene["r37_busglass"]:
+        for link in scene.get("r37_busglass", []) + scene.get("r50_eyefilm", {}).get("spectacles", []) + scene.get("r60_train_glass", []) + scene.get("r67_car_glass", []):
             child, parent = named[link["id"]], named[link["parent"]]
             if child.get_attach_parent_actor() != parent:
-                raise RuntimeError("Lost shuttle pane attachment " + link["id"])
+                raise RuntimeError("Lost glass attachment " + link["id"])
             root_component = child.static_mesh_component
             p = root_component.get_editor_property("relative_location")
             r = root_component.get_editor_property("relative_rotation")
             scale = root_component.get_editor_property("relative_scale3d")
             delta = (p.x,p.y,p.z,r.pitch,r.yaw,r.roll,scale.x-1.,scale.y-1.,scale.z-1.)
             if max(map(abs, delta)) > 1.e-4:
-                raise RuntimeError("Shuttle pane transform changed " + str(delta))
-            ue.log("AS2_BUSGLASS " + link["id"] + " on " + link["parent"])
+                raise RuntimeError("Glass transform changed " + str(delta))
+            attachment_label = "AS2_EYEGLASS " if link in scene.get("r50_eyefilm", {}).get("spectacles", []) else "AS2_BUSGLASS "
+            if link in scene.get("r60_train_glass", []):
+                attachment_label = "AS2_TRAIN_GLASS "
+            if link in scene.get("r67_car_glass", []):
+                attachment_label = "AS2_CAR_GLASS "
+            ue.log(attachment_label + link["id"] + " on " + link["parent"])
     for a in own:
         if isinstance(a,ue.StaticMeshActor):
             sm = a.static_mesh_component.static_mesh
@@ -596,6 +621,11 @@ def capture_bike_walk():
 def capture_walk_15():
     """Deterministic 1.5 m/s, 24fps, HFOV 72 deg capture along the selected JSON route."""
     folder = Path(job["raw_output_dir"]).parent / "sequence"
+    if os.environ.get("AS2_WALK15_SCRATCH"):
+        scratch = Path(os.environ["AS2_WALK15_SCRATCH"]).resolve()
+        if scratch.parent != folder.parent.resolve() or not scratch.name.startswith("take_") or not scratch.is_dir():
+            raise ValueError("Invalid capture scratch path")
+        folder = scratch
     folder.mkdir(exist_ok=True)
     route_file = Path(os.environ["AS2_WALK15_ROUTE"])
     rows = json.loads(route_file.read_text("utf-8"))
@@ -605,7 +635,7 @@ def capture_walk_15():
                                           job["render_width"], job["render_height"], defer_single=True)
     cc.fov_angle = 72.0
     path_samples = []
-    movers=traffic_samples() if route_file.name in ("street_route.json","traffic_route.json","bridge_route.json","commuter_route.json","hongda_route.json","drive_route.json","junction_route.json","pedestrian_route.json","plaza_route.json","approach_route.json","portrait_route.json","retail_route.json","stop_route.json","turn_route.json","forecourt_route.json","queue_route.json") else []
+    movers=traffic_samples() if route_file.name in ("street_route.json","traffic_route.json","bridge_route.json","commuter_route.json","hongda_route.json","drive_route.json","junction_route.json","pedestrian_route.json","plaza_route.json","approach_route.json","portrait_route.json","retail_route.json","stop_route.json","turn_route.json","forecourt_route.json","queue_route.json","rail_route.json","sweep_route.json","refuge_route.json","signwalk_route.json","stopline_route.json","shopwalk_route.json","axis_route.json","foredrive_route.json","westwalk_route.json") else []
     if route_file.name in ("drive_route.json","approach_route.json"):
         cc.fov_angle=84.0
     elif route_file.name=="portrait_route.json":
@@ -618,6 +648,16 @@ def capture_walk_15():
         cc.fov_angle=87.6
     elif route_file.name=="forecourt_route.json":
         cc.fov_angle=78.5
+    elif route_file.name=="rail_route.json":
+        cc.fov_angle=55.2
+    elif route_file.name=="axis_route.json":
+        cc.fov_angle=65.7046
+    elif route_file.name=="foredrive_route.json":
+        cc.fov_angle=84.0
+    elif route_file.name=="westwalk_route.json":
+        cc.fov_angle=77.4386
+    elif route_file.name=="signwalk_route.json":
+        cc.fov_angle=52.8
     elif route_file.name=="queue_route.json":
         cc.fov_angle=69.
     shadow_mode=os.getenv("AS2_WHEEL_PROBE","")
@@ -661,10 +701,21 @@ def capture_walk_15():
     if stationary:
         import a1_r30_attention
     lamp_samples={}
+    spectacles = [(by_name[lens["id"]], by_name[lens["parent"]])
+                  for lens in scene.get("r50_eyefilm", {}).get("spectacles", [])] if movers else []
     bulbs=scene.get("r41_brakes",[]) if movers else []
     if bulbs:
         import a1_r41_lamps
         changes={t for row in bulbs for f in row["ticks"] for t in (f,f-1)}
+    ebike_samples={}
+    ebike = scene.get("r73_ebike") if movers else None
+    if ebike:
+        import a1_r73_ride
+        for uid in ebike["wheels"]:
+            c = by_name[uid].static_mesh_component
+            if not shadow_mode and c.get_editor_property(
+                    "shadow_cache_invalidation_behavior") != ue.ShadowCacheInvalidationBehavior.ALWAYS:
+                raise RuntimeError(uid + " wheel shadow invalidation")
     north_samples={}
     northbound = scene.get("r39_north",()) if movers else ()
     for rig in northbound:
@@ -683,6 +734,17 @@ def capture_walk_15():
                     if shadow!=ue.ShadowCacheInvalidationBehavior.ALWAYS:
                         raise RuntimeError(part["id"]+" shadow invalidation")
     metro_samples={}
+    pane_samples={}
+    car_glazing = {}
+    car_links = scene.get("r67_car_glass", []) if movers else []
+    car_windows = [(by_name[link["parent"]], by_name[link["id"]], link["id"]) for link in car_links]
+    pane_links = scene.get("r60_train_glass",[]) if metro else []
+    if pane_links:
+        train_windows=by_name[pane_links[0]["id"]]
+        if len(pane_links)!=1 or train_windows.get_attach_parent_actor()!=by_name[metro["id"]]:
+            raise RuntimeError("Train glazing not attached to the saved metro actor")
+    elif route_file.name=="rail_route.json":
+        raise RuntimeError("Missing train glazing on rail pass")
     if metro:
         train=by_name[metro["id"]]
         train_origin=train.get_actor_location()
@@ -706,6 +768,9 @@ def capture_walk_15():
         if southwest:
             snapshot=far_samples.setdefault(i,{}) if i>=start_f and (i%12==0 or i in (start_f,end_f-1)) else None
             a1_r27_traffic.capture(ue,scene,props,timetable,by_name,idx,snapshot)
+        if ebike:
+            record = ebike_samples.setdefault(i,{}) if i>=start_f and (i%12==0 or i in (start_f,end_f-1)) else None
+            a1_r73_ride.capture(ue,by_name,ebike,idx,record)
         for rig in northbound:
             for j,part in enumerate(rig["parts"]):
                 actor = by_name[part["id"]]
@@ -728,6 +793,15 @@ def capture_walk_15():
         if metro:
             dx,dy=a1_arrival.relative_cm(metro,seconds)
             train.set_actor_location(ue.Vector(train_origin.x+dx,train_origin.y+dy,train_origin.z),False,True)
+            if i>=start_f and pane_links:
+                a,b=train.get_actor_location(),train_windows.get_actor_location()
+                error=((a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2)**.5
+                l,r=train.get_actor_rotation(),train_windows.get_actor_rotation()
+                turn_error=max(abs((x-y+180.)%360.-180.) for x,y in (
+                    (l.pitch,r.pitch),(l.roll,r.roll),(l.yaw,r.yaw)))
+                pane_samples[i]=[error,turn_error]
+                if error>.05 or turn_error>.01:
+                    raise RuntimeError("Drifting metro glazing at frame %d"%i)
             if i>=start_f and (i%12==0 or i in (start_f,end_f-1)):
                 loc=train.get_actor_location()
                 metro_samples[i]=[loc.x,loc.y,loc.z]
@@ -743,11 +817,31 @@ def capture_walk_15():
             for part,(pe,pn,pz,tilt,az) in a1_motion.sample(w,seconds).items():
                 rot=ue.Rotator(pitch=tilt,yaw=az-90.,roll=0.)
                 parts[part].set_actor_location_and_rotation(ue.Vector(pe*100,-pn*100,pz*100),rot,False,True)
+        for lens, head in spectacles:
+            offset = lens.get_actor_location() - head.get_actor_location()
+            rot, base_rot = lens.get_actor_rotation(), head.get_actor_rotation()
+            dr = [rot.pitch-base_rot.pitch, rot.yaw-base_rot.yaw, rot.roll-base_rot.roll]
+            if (max(abs(offset.x),abs(offset.y),abs(offset.z)) > .01
+                    or max(abs((a+180.)%360.-180.) for a in dr) > .01):
+                raise RuntimeError(f"Eyeglass drift on {head.get_actor_label()} at {i}")
         if bulbs:
             a1_r41_lamps.update(bulbs,by_name,idx,i==start_f-64)
             if i>=start_f and (i%12==0 or i in (start_f,end_f-1) or i%1152 in changes):
                 lamp_samples[i]=a1_r41_lamps.sample(bulbs,by_name)
         if moving_parts and i>=start_f and (i%12==0 or i in (start_f,end_f-1)):
+            if car_windows:
+                windows = car_glazing[i] = {}
+                for body, glass, uid in car_windows:
+                    if glass.get_attach_parent_actor() != body:
+                        raise RuntimeError("Car window detached " + uid)
+                    p, q = body.get_actor_location(), glass.get_actor_location()
+                    delta_cm = ((p.x-q.x)**2 + (p.y-q.y)**2 + (p.z-q.z)**2)**.5
+                    a, b = body.get_actor_rotation(), glass.get_actor_rotation()
+                    delta_deg = max(abs((x-y+180.) % 360.-180.) for x,y in (
+                        (a.pitch, b.pitch), (a.roll, b.roll), (a.yaw, b.yaw)))
+                    if delta_cm >= .08 or delta_deg >= .1:
+                        raise RuntimeError(f"Car window drift {uid} frame {i}")
+                    windows[uid] = [delta_cm, delta_deg]
             sample=motion_samples[i]={}
             for label,actor in moving_parts.items():
                 pos,rot=actor.get_actor_location(),actor.get_actor_rotation()
@@ -772,7 +866,7 @@ def capture_walk_15():
     (folder.parent / "route_actual.json").write_text(json.dumps(path_samples), encoding="utf-8")
     actors.destroy_actor(cap)
     report(ok=True, sequence_frames=len(path_samples), sequence_start_frame=start_f,
-           sequence_end_frame_exclusive=end_f, sequence_fps=24, route_source=str(route_file), traffic_samples=snapshots, motion_samples=motion_samples, metro_samples=metro_samples, far_samples=far_samples, north_samples=north_samples, lamp_samples=lamp_samples, wait_samples=wait_samples, signals_actual=signals_actual)
+           sequence_end_frame_exclusive=end_f, sequence_fps=24, route_source=str(route_file), traffic_samples=snapshots, motion_samples=motion_samples, metro_samples=metro_samples, metro_glazing=pane_samples, car_glazing=car_glazing, far_samples=far_samples, north_samples=north_samples, ebike_samples=ebike_samples, lamp_samples=lamp_samples, wait_samples=wait_samples, signals_actual=signals_actual)
 
 
 def capture():

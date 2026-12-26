@@ -8,6 +8,36 @@ from PIL import Image
 
 ROOT=Path(__file__).resolve().parents[2] / "outputs/a1"
 LABELS={
+    "SideHall":"侧翼首层玻璃返边","ServiceFleet":"服务车与清扫车",
+    "HongdaBlade":"宏达中路牌和站前广场","BladeEdge":"路牌包边和铆钉",
+    "StairSide":"过街天桥北梯",
+    "WestEye":"梁下西侧横道","Inlet":"宏达路缘与雨水箅","CurbTree":"右侧行道树","BeamLine":"高架箱梁腹板",
+    "ShowCourt":"展厅立牌与围栏","ShowGlass":"展厅玻璃","LotCars":"院内车辆","RoadPine":"宏达路树列",
+    "AxisCheck":"西向路口与天际线","WestMast":"西向信号杆","WestTowers":"荣华路远楼","PrivetLight":"冬季绿篱光照","CrossWear":"过街行人冬装",
+    "EntryDetail":"入口门把与地垫","ShopWalk":"商业前庭行人","PlateFit":"斜看车牌","CourtWinter":"花池与冬季枝叶",
+    "RongjingAxis":"荣京东街西望","CenterEnd":"分隔栏端头","TurnArrows":"转向标线","CenterTaper":"中央栏与双线",
+    "CarWindow":"车窗与灯罩",
+    "CrossHead":"停止线与桥下禁行牌","OuterLens":"延伸段岛头信号灯",
+    "SignGap":"对街人行道看站名","RoadGrazing":"路面磨损与反光","CrowdDetail":"行人衣领近景","RefugeLens":"分流岛信号灯","CrossGate":"停止线看站口","CrossWest":"停止线看天桥",
+    "BikeRail":"站前非机动车护栏","TreeSignal":"路口树干与信号灯","CornerRider":"路口等灯骑车人","RefugeGate":"来车道看站口","RefugeWest":"分流岛与迎面车流","PanelNose":"分流岛端部双排桩",
+    "CabinTrim":"车窗与座椅","DeskApproach":"办公楼入口与大堂","TicketFace":"持卡乘客近景","HubDetail":"轮毂与刹车盘","SharedPier":"路口看桥墩","SharedWest":"同一位置转向天桥",
+    "WindHair":"站前短发与口罩","PrivetEdge":"路缘冬青细枝","TowerLight":"办公塔楼与裙房","RailApproach":"亦庄线高架与侧窗",
+    "TreadFace":"轮胎接地与前轮拱","SaloonSide":"轿车车门及机盖","LobbyPath":"办公楼门前步道","LanePeople":"侧巷行人与座椅",
+    "CapDetail":"站口格栅与明窗","HedgeLine":"西段冬青和路缘","StepsFace":"进站擦肩的行人","CarriageGlass":"亦庄线列车客室内外",
+    "MorningGroup":"广场同行乘客","UnderRail":"安全岛正对高架桥墩","MallReturn":"大族广场侧墙和转角","ShoeLine":"分隔栏底座和路面修补","CanopyCheck":"树冠和绿篱的阴影",
+    "Hall":"荣京东街站 A1 门厅正面",
+    "GateTraveler":"乘客的持卡手和脸部","DoorLeaf":"入口玻璃门五金","PlazaEdge":"大族广场侧边步道","ServiceWindow":"乘客服务窗口内部",
+    "TwoCrossings":"荣京东街轨道高架和过街天桥","RailPaint":"分隔栏底座和标线","CabinEdge":"顶棚和侧窗立柱","CourtEnd":"侧巷远端办公楼入口","WingReturn":"站口竖条格栅迎光角度",
+    "CoachCab":"公交车驾驶室和前排乘客","BridgeEdge":"天桥横肋与侧板","MallPlaneTree":"大族广场冬树","CycleReturn":"站侧单车与长椅","PlazaSightline":"荣京东街车道看商场和电梯塔",
+    "TaxiBelt":"荣京东街红黄双色出租车","DriversView":"驾驶员握姿和座舱","StationScreen":"A1站房竖格栅与玻璃内层","BackLane":"站房和商业楼之间的行道树",
+    "ParcelVan":"车棚后排厢式货车","EvergreenGroup":"电梯塔侧冬季常绿树群","EnforcementArm":"导流岛交通摄像挑臂","CoverApproach":"宏达中路井盖和过街标线",
+    "MallVeil":"大族广场玻璃与街道倒影","Whitewash":"站侧树干刷白与树池","Crossers":"斑马线上双向过街","CycleGuide":"非机动车道短虚线与井盖","CrossingAngle":"路口斜看站房、桥墩和电梯塔",
+    "RailPortal":"箱梁上方天窗和门楣玻璃","ServiceCart":"站前黄色售货车","CycleSurface":"慢车道车辙与排水口","WinterBed":"站前石花池冬景",
+    "PierGlass":"桥墩后方玻璃转角","RailMouth":"拱形护栏与停车区开口","JunctionRiders":"路口候灯骑手","PostSleeves":"导流斜线与反光柱",
+    "EyeReflection":"眼镜与视线","LipContact":"唇线和下颌","WinterCoat":"领口与袖筒","RackLife":"冬季挡风被与车篮",
+    "A1Crosshead":"过街信号与站房","A1Refuge":"斑马线和反光柱","GlassReturn":"迎光玻璃与站名","SideCommuters":"侧门通勤者","CrossingTrees":"横道正面的树冠",
+    "BayGround":"站侧树池与停车框","PhoneGrip":"候车时握手机的手势","BeamJoint":"桥底接缝和落水管","MallKerb":"大族广场路边花池",
+    "FlankFront":"站房侧面与两道门","ParcelShelf":"后窗加热丝与座舱","WinterCrown":"冬枝与站房","NoseStudy":"侧光下的鼻唇轮廓",
     "BridgeDetail":"天桥侧板与栏杆","RoadCourse":"车道轮迹与修补","EyeLine":"眼镜与视线",
     "StationSkin":"红色格栅与支架","KerbSurvey":"宏达中路停车区 · S10","IslandStone":"安全岛边缘与标线","ShelterLife":"候车人的视线和握姿",
     "DockLine":"白拱栏内的自行车锁桩","ServiceBay":"站前环卫车 · P02b","ProfileFace":"候车人面部侧光",
@@ -91,7 +121,7 @@ def write(batch,subdir,video):
         for old,caption in (("r07/final","R07"),("r08/before","R07"),
             ("r08/retake","R08"),("r09/before","R08"),("r09/retest","R09"),
             ("r10/before","R09"),("r10/final","R10"),("r10/retest","R10"),
-            ("r11/before","R10"),("r11/final","R11"),("r12/final","R12"),("r13/final","R13"),("r14/final","R14"),("r15/final","R15"),("r16/final","R16"),("r17/final","R17"),("r18/final","R18"),("r19/final","R19"),("r20/final","R20"),("r21/final","R21"),("r22/final","R22"),("r23/final","R23"),("r24/final","R24"),("r25/final","R25"),("r26/final","R26"),("r27/final","R27"),("r28/final","R28"),("r29/final","R29"),("r30/final","R30"),("r31/final","R31"),("r32/final","R32"),("r33/final","R33"),("r34/final","R34"),("r35/final","R35"),("r36/final","R36"),("r37/final","R37"),("r38/final","R38"),("r39/final","R39"),("r40/final","R40"),("r41/final","R41"),("r42/final","R42"),("r43/final","R43"),("r44/final","R44"),("r45/final","R45"),("r46/final","R46")):
+            ("r11/before","R10"),("r11/final","R11"),("r12/final","R12"),("r13/final","R13"),("r14/final","R14"),("r15/final","R15"),("r16/final","R16"),("r17/final","R17"),("r18/final","R18"),("r19/final","R19"),("r20/final","R20"),("r21/final","R21"),("r22/final","R22"),("r23/final","R23"),("r24/final","R24"),("r25/final","R25"),("r26/final","R26"),("r27/final","R27"),("r28/final","R28"),("r29/final","R29"),("r30/final","R30"),("r31/final","R31"),("r32/final","R32"),("r33/final","R33"),("r34/final","R34"),("r35/final","R35"),("r36/final","R36"),("r37/final","R37"),("r38/final","R38"),("r39/final","R39"),("r40/final","R40"),("r41/final","R41"),("r42/final","R42"),("r43/final","R43"),("r44/final","R44"),("r45/final","R45"),("r46/final","R46"),("r47/final","R47"),("r48/final","R48"),("r49/final","R49"),("r50/final","R50"),("r51/final","R51"),("r52/final","R52"),("r53/final","R53"),("r54/final","R54"),("r55/final","R55"),("r56/final","R56"),("r57/final","R57"),("r58/final","R58"),("r59/final","R59"),("r60/final","R60"),("r61/final","R61"),("r62/final","R62"),("r63/final","R63"),("r64/final","R64"),("r65/final","R65"),("r66/final","R66"),("r67/final","R67"),("r68/final","R68"),("r69/final","R69"),("r70/final","R70"),("r71/final","R71"),("r72/final","R72"),("r73/final","R73"),("r74/final","R74")):
             folder=ROOT/old
             if folder==current or int(caption[1:])>=int(batch[1:]): continue
             before=shot(folder,name,output)
@@ -106,13 +136,25 @@ def write(batch,subdir,video):
     if video:
         assert (output/video).is_file()
         link=f'<a href="{video}">连续镜头 ↗</a>'
-    for route,title in (("queue","随车刹停与起步"),("forecourt","站前步行与回望"),("portrait","停车区人物跟拍"),
-                        ("junction","路口信号周期"),("drive","车载镜头"),("bridge","经过天桥"),("traffic","对街车流"),("commuter","步行近景")):
+    for route,title in (("entrance","步行进入 A1 口"),("queue","随车刹停与起步"),("forecourt","站前步行与回望"),("portrait","停车区人物跟拍"),
+                        ("stop","路口停车与起步"),("street","车棚外侧步行"),("approach","沿宏达中路进站"),
+                        ("foredrive","宏达中路跟车"),("junction","路口信号周期"),("drive","车载镜头"),("bridge","经过天桥"),("traffic","对街车流"),("commuter","步行近景")):
         clip=route+"/A1-"+route+".mp4"
         if clip==video:
             link=link.replace("连续镜头",title)
         elif (output/clip).is_file():
             link+=f'<a href="{clip}">{title} ↗</a>'
+    if (output/"axis.html").is_file():
+        link+='<a href="axis.html">路口过街对照 ↗</a>'
+    if (output/f"A1-{batch.upper()}.mp4").is_file() and video != f"A1-{batch.upper()}.mp4":
+        link+=f'<a href="A1-{batch.upper()}.mp4">街区短片 ↗</a>'
+    game = "perf/gameplay/A1-game.mp4"
+    if (output/game).is_file() and (output/"perf/gameplay/game_take.json").is_file():
+        link+=f'<a href="{game}">游戏模式跟拍 · 24 帧/秒 ↗</a>'
+    if (output/"motion.html").is_file():
+        link+='<a href="motion.html">行车对照 ↗</a>'
+    if (output/"walk.html").is_file():
+        link+='<a href="walk.html">进站对照 ↗</a>'
     html=TEMPLATE.replace("__DATA__",json.dumps(entries,ensure_ascii=False)).replace("__NEW__",batch.upper()).replace("__VIDEO__",link)
     (output/"index.html").write_text(html,encoding="utf8")
     print("Matched",sum(bool(i[2]) for i in entries),"of",len(entries),"views",output/"index.html")

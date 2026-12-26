@@ -1,9 +1,10 @@
-"""Single project launcher for Beijing Exit A1 (R01-R46).
-Supports isolated R46 batch archiving, read-only calibration replay, and street-level tracking shots.
+"""Single project launcher for Beijing Exit A1 (R01-R74).
+Supports isolated R74 batch archiving, read-only calibration replay, and street-level tracking shots.
 """
 import argparse
 import ctypes
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
+from tempfile import TemporaryDirectory
 from ctypes import wintypes as w
 from datetime import datetime, timezone
 import hashlib
@@ -27,7 +28,7 @@ from autosim2.citygen.builder import UE_PROJECT_PATH
 PLAN = ROOT / "configs/a1_pilot.yaml"
 SOURCE = ROOT / "configs/cities/beijing_yizhuang_ronghua.yaml"
 OUTPUT = ROOT / "outputs/a1"
-BATCH_ROOT = OUTPUT / "r46"
+BATCH_ROOT = OUTPUT / "r74"
 BATCH_JOBS = BATCH_ROOT / "_jobs"
 TILE = Path("beijing/yizhuang_ronghua_01")
 BASELINE = ROOT / "outputs/baseline/bj/city_ir" / TILE / "scene.json"
@@ -84,6 +85,34 @@ READONLY_ARCHIVES = (
     (OUTPUT / "r43").resolve(),
     (OUTPUT / "r44").resolve(),
     (OUTPUT / "r45").resolve(),
+    (OUTPUT / "r46").resolve(),
+    (OUTPUT / "r47").resolve(),
+    (OUTPUT / "r48").resolve(),
+    (OUTPUT / "r49").resolve(),
+    (OUTPUT / "r50").resolve(),
+    (OUTPUT / "r51").resolve(),
+    (OUTPUT / "r52").resolve(),
+    (OUTPUT / "r53").resolve(),
+    (OUTPUT / "r54").resolve(),
+    (OUTPUT / "r55").resolve(),
+    (OUTPUT / "r56").resolve(),
+    (OUTPUT / "r57").resolve(),
+    (OUTPUT / "r58").resolve(),
+    (OUTPUT / "r59").resolve(),
+    (OUTPUT / "r60").resolve(),
+    (OUTPUT / "r61").resolve(),
+    (OUTPUT / "r62").resolve(),
+    (OUTPUT / "r63").resolve(),
+    (OUTPUT / "r64").resolve(),
+    (OUTPUT / "r65").resolve(),
+    (OUTPUT / "r66").resolve(),
+    (OUTPUT / "r67").resolve(),
+    (OUTPUT / "r68").resolve(),
+    (OUTPUT / "r69").resolve(),
+    (OUTPUT / "r70").resolve(),
+    (OUTPUT / "r71").resolve(),
+    (OUTPUT / "r72").resolve(),
+    (OUTPUT / "r73").resolve(),
 )
 STANDARD_WIDE_VIEWS = ("A1", "C-near", "C", "A-near", "A", "B", "Bike-near", "Bike-row")
 CALIBRATION_VIEWS = ("fit64", "right2m")
@@ -331,11 +360,65 @@ def prepare(cfg):
     return cfg
 
 
-def street_route(traffic=False, bridge=False, commuter=False, hongda=False, scene=None, drive=False, junction=False, on_foot=False, plaza=False, approach=False, portrait=False, retail=False, stop=False, turn=False, forecourt=False, queue=False) -> tuple[Path, list[list[float]], str]:
+def street_route(traffic=False, bridge=False, commuter=False, hongda=False, scene=None, drive=False, junction=False, on_foot=False, plaza=False, approach=False, portrait=False, retail=False, stop=False, turn=False, forecourt=False, queue=False, rail=False, sweep=False, refuge=False, signwalk=False, stopline=False, shopwalk=False, axis=False, foredrive=False, westwalk=False) -> tuple[Path, list[list[float]], str]:
     """Read-only R05 tracking shot from the cycle lane, between the rail and the curb."""
     from autosim2.citygen.districts.beijing_assets.roads_streetscape import RJ_ORIGIN, RJ_BRG, _line_point
     rows = []
     count = 504
+    if westwalk:
+        from autosim2.citygen.districts.beijing_assets.a1_r72_westeye import westwalk_rows
+        rows=westwalk_rows()
+        path=BATCH_ROOT / "westwalk_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if foredrive:
+        from autosim2.citygen.districts.beijing_assets.a1_r72_foredrive import foredrive_rows
+        rows=foredrive_rows(scene)
+        path=BATCH_ROOT / "foredrive_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if axis:
+        from autosim2.citygen.districts.beijing_assets.a1_r70_westmast import axis_rows
+        rows=axis_rows()
+        path=BATCH_ROOT / "axis_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if shopwalk:
+        from autosim2.citygen.districts.beijing_assets.a1_r69_shopwalk import shopwalk_rows
+        rows=shopwalk_rows()
+        path=BATCH_ROOT / "shopwalk_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if stopline:
+        from autosim2.citygen.districts.beijing_assets.a1_r66_stopline import stopline_rows
+        rows=stopline_rows()
+        path=BATCH_ROOT / "stopline_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if signwalk:
+        from autosim2.citygen.districts.beijing_assets.a1_r65_signwalk import signwalk_rows
+        rows=signwalk_rows()
+        path=BATCH_ROOT / "signwalk_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if refuge:
+        from autosim2.citygen.districts.beijing_assets.a1_r64_refugerows import refuge_rows
+        rows=refuge_rows()
+        path=BATCH_ROOT / "refuge_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if sweep:
+        from autosim2.citygen.districts.beijing_assets.a1_r63_crosspan import sweep_rows
+        rows=sweep_rows()
+        path=BATCH_ROOT / "sweep_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
+    if rail:
+        from autosim2.citygen.districts.beijing_assets.a1_r62_coping import train_rows
+        rows=train_rows(scene)
+        path=BATCH_ROOT / "rail_route.json"
+        save(path,rows)
+        return path,rows,digest(path)
     if queue:
         from autosim2.citygen.districts.beijing_assets.a1_r41_queue import queue_rows
         rows=queue_rows(scene)
@@ -645,6 +728,34 @@ def build(
     street_r44: bool = True,
     street_r45: bool = True,
     street_r46: bool = True,
+    street_r47: bool = True,
+    street_r48: bool = True,
+    street_r49: bool = True,
+    street_r50: bool = True,
+    street_r51: bool = True,
+    street_r52: bool = True,
+    street_r53: bool = True,
+    street_r54: bool = True,
+    street_r55: bool = True,
+    street_r56: bool = True,
+    street_r57: bool = True,
+    street_r58: bool = True,
+    street_r59: bool = True,
+    street_r60: bool = True,
+    street_r61: bool = True,
+    street_r62: bool = True,
+    street_r63: bool = True,
+    street_r64: bool = True,
+    street_r65: bool = True,
+    street_r66: bool = True,
+    street_r67: bool = True,
+    street_r68: bool = True,
+    street_r69: bool = True,
+    street_r70: bool = True,
+    street_r71: bool = True,
+    street_r72: bool = True,
+    street_r73: bool = True,
+    street_r74: bool = True,
     winter: bool = True,
     out_override: Path | None = None,
 ):
@@ -744,6 +855,34 @@ def build(
             cfg['a1_street_r44'] = cfg['a1_street_r43'] and street_r44
             cfg['a1_street_r45'] = cfg['a1_street_r44'] and street_r45
             cfg['a1_street_r46'] = cfg['a1_street_r45'] and street_r46
+            cfg['a1_street_r47'] = cfg['a1_street_r46'] and street_r47
+            cfg['a1_street_r48'] = cfg['a1_street_r47'] and street_r48
+            cfg['a1_street_r49'] = cfg['a1_street_r48'] and street_r49
+            cfg['a1_street_r50'] = cfg['a1_street_r49'] and street_r50
+            cfg['a1_street_r51'] = cfg['a1_street_r50'] and street_r51
+            cfg['a1_street_r52'] = cfg['a1_street_r51'] and street_r52
+            cfg['a1_street_r53'] = cfg['a1_street_r52'] and street_r53
+            cfg['a1_street_r54'] = cfg['a1_street_r53'] and street_r54
+            cfg['a1_street_r55'] = cfg['a1_street_r54'] and street_r55
+            cfg['a1_street_r56'] = cfg['a1_street_r55'] and street_r56
+            cfg['a1_street_r57'] = cfg['a1_street_r56'] and street_r57
+            cfg['a1_street_r58'] = cfg['a1_street_r57'] and street_r58
+            cfg['a1_street_r59'] = cfg['a1_street_r58'] and street_r59
+            cfg['a1_street_r60'] = cfg['a1_street_r59'] and street_r60
+            cfg['a1_street_r61'] = cfg['a1_street_r60'] and street_r61
+            cfg['a1_street_r62'] = cfg['a1_street_r61'] and street_r62
+            cfg['a1_street_r63'] = cfg['a1_street_r62'] and street_r63
+            cfg['a1_street_r64'] = cfg['a1_street_r63'] and street_r64
+            cfg['a1_street_r65'] = cfg['a1_street_r64'] and street_r65
+            cfg['a1_street_r66'] = cfg['a1_street_r65'] and street_r66
+            cfg['a1_street_r67'] = cfg['a1_street_r66'] and street_r67
+            cfg['a1_street_r68'] = cfg['a1_street_r67'] and street_r68
+            cfg['a1_street_r69'] = cfg['a1_street_r68'] and street_r69
+            cfg['a1_street_r70'] = cfg['a1_street_r69'] and street_r70
+            cfg['a1_street_r71'] = cfg['a1_street_r70'] and street_r71
+            cfg['a1_street_r72'] = cfg['a1_street_r71'] and street_r72
+            cfg['a1_street_r73'] = cfg['a1_street_r72'] and street_r73
+            cfg['a1_street_r74'] = cfg['a1_street_r73'] and street_r74
             if cfg.get("a1_street_r20"):
                 from autosim2.citygen.districts.beijing_assets.a1_r20_station import OFFSET_M
                 cfg["a1_station_offset_m"]=OFFSET_M
@@ -1177,6 +1316,276 @@ def build(
                     finish_asphalt(scene,ir.parent)
                     finish_walkbridge(scene,ir.parent)
                     finish_eyewear(scene,ir.parent)
+                if cfg.get("a1_street_r47"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r47_avenue import finish_avenue
+                    from autosim2.citygen.districts.beijing_assets.a1_r47_flank import finish_flank
+                    from autosim2.citygen.districts.beijing_assets.a1_r47_cabins import finish_cabins
+                    from autosim2.citygen.districts.beijing_assets.a1_r47_features import finish_features
+                    finish_avenue(scene,ir.parent)
+                    finish_flank(scene,ir.parent)
+                    finish_cabins(scene,ir.parent)
+                    finish_features(scene,ir.parent)
+                if cfg.get("a1_street_r48"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r48_viaduct import finish_viaduct
+                    from autosim2.citygen.districts.beijing_assets.a1_r48_planters import finish_planters
+                    from autosim2.citygen.districts.beijing_assets.a1_r48_grip import finish_grip
+                    from autosim2.citygen.districts.beijing_assets.a1_r48_sidebays import finish_sidebays
+                    finish_viaduct(scene,ir.parent)
+                    finish_planters(scene,ir.parent)
+                    finish_grip(scene,ir.parent)
+                    finish_sidebays(scene,ir.parent)
+                if cfg.get("a1_street_r49"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r49_stationlight import finish_stationlight
+                    from autosim2.citygen.districts.beijing_assets.a1_r49_crossingtrees import finish_crossingtrees
+                    from autosim2.citygen.districts.beijing_assets.a1_r49_crosshead import finish_crosshead
+                    from autosim2.citygen.districts.beijing_assets.a1_r49_commuters import finish_commuters
+                    finish_stationlight(scene,ir.parent)
+                    finish_crossingtrees(scene,ir.parent)
+                    finish_crosshead(scene,ir.parent)
+                    finish_commuters(scene,ir.parent)
+                if cfg.get("a1_street_r50"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r50_eyefilm import finish_eyefilm
+                    from autosim2.citygen.districts.beijing_assets.a1_r50_lipform import finish_lipform
+                    from autosim2.citygen.districts.beijing_assets.a1_r50_coat import finish_coat
+                    from autosim2.citygen.districts.beijing_assets.a1_r50_racklife import finish_racklife
+                    from autosim2.citygen.districts.beijing_assets.a1_r50_wintersun import finish_wintersun
+                    finish_eyefilm(scene,ir.parent)
+                    finish_lipform(scene,ir.parent)
+                    finish_coat(scene,ir.parent)
+                    finish_racklife(scene,ir.parent)
+                    finish_wintersun(scene,ir.parent)
+                if cfg.get("a1_street_r51"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r51_pierglass import finish_pierglass
+                    from autosim2.citygen.districts.beijing_assets.a1_r51_cyclefence import finish_cyclefence
+                    from autosim2.citygen.districts.beijing_assets.a1_r51_courier import finish_courier
+                    from autosim2.citygen.districts.beijing_assets.a1_r51_skinfold import finish_skinfold
+                    from autosim2.citygen.districts.beijing_assets.a1_r51_refugepaint import finish_refugepaint
+                    finish_pierglass(scene,ir.parent)
+                    finish_cyclefence(scene,ir.parent)
+                    finish_courier(scene,ir.parent)
+                    finish_skinfold(scene,ir.parent)
+                    finish_refugepaint(scene,ir.parent)
+                if cfg.get("a1_street_r52"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r52_winterbed import finish_winterbed
+                    from autosim2.citygen.districts.beijing_assets.a1_r52_portal import finish_portal
+                    from autosim2.citygen.districts.beijing_assets.a1_r52_servicecart import finish_servicecart
+                    from autosim2.citygen.districts.beijing_assets.a1_r52_drywear import finish_drywear
+                    finish_winterbed(scene,ir.parent)
+                    finish_portal(scene,ir.parent)
+                    finish_servicecart(scene,ir.parent)
+                    finish_drywear(scene,ir.parent)
+                if cfg.get("a1_street_r53"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r53_mallveil import finish_mallveil
+                    from autosim2.citygen.districts.beijing_assets.a1_r53_treewash import finish_treewash
+                    from autosim2.citygen.districts.beijing_assets.a1_r53_crossers import finish_crossers
+                    from autosim2.citygen.districts.beijing_assets.a1_r53_guides import finish_guides
+                    finish_mallveil(scene,ir.parent)
+                    finish_treewash(scene,ir.parent)
+                    finish_crossers(scene,ir.parent)
+                    finish_guides(scene,ir.parent)
+                if cfg.get("a1_street_r54"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r54_shadowcast import finish_shadowcast
+                    from autosim2.citygen.districts.beijing_assets.a1_r54_clump import finish_clump
+                    from autosim2.citygen.districts.beijing_assets.a1_r54_gantry import finish_gantry
+                    from autosim2.citygen.districts.beijing_assets.a1_r54_delivery import finish_delivery
+                    from autosim2.citygen.districts.beijing_assets.a1_r54_curblens import finish_curblens
+                    finish_shadowcast(scene,ir.parent)
+                    finish_clump(scene,ir.parent)
+                    finish_gantry(scene,ir.parent)
+                    finish_delivery(scene,ir.parent)
+                    finish_curblens(scene,ir.parent)
+                if cfg.get("a1_street_r55"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r55_drivers import finish_drivers
+                    from autosim2.citygen.districts.beijing_assets.a1_r55_louvres import finish_louvres
+                    from autosim2.citygen.districts.beijing_assets.a1_r55_backlane import finish_backlane
+                    from autosim2.citygen.districts.beijing_assets.a1_r55_carfinish import finish_carfinish
+                    finish_drivers(scene,ir.parent)
+                    finish_louvres(scene,ir.parent)
+                    finish_backlane(scene,ir.parent)
+                    finish_carfinish(scene,ir.parent)
+                if cfg.get("a1_street_r56"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r56_coachcab import finish_coachcab
+                    from autosim2.citygen.districts.beijing_assets.a1_r56_baffles import finish_baffles
+                    from autosim2.citygen.districts.beijing_assets.a1_r56_shelterbelt import finish_shelterbelt
+                    from autosim2.citygen.districts.beijing_assets.a1_r56_wings import finish_wings
+                    from autosim2.citygen.districts.beijing_assets.a1_r56_lanekit import finish_lanekit
+                    finish_coachcab(scene,ir.parent)
+                    finish_baffles(scene,ir.parent)
+                    finish_shelterbelt(scene,ir.parent)
+                    finish_wings(scene,ir.parent)
+                    finish_lanekit(scene,ir.parent)
+                if cfg.get("a1_street_r57"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r57_antiglare import finish_antiglare
+                    from autosim2.citygen.districts.beijing_assets.a1_r57_cabtrim import finish_cabtrim
+                    from autosim2.citygen.districts.beijing_assets.a1_r57_courtyard import finish_courtyard
+                    from autosim2.citygen.districts.beijing_assets.a1_r57_medianpaint import finish_medianpaint
+                    finish_antiglare(scene,ir.parent)
+                    finish_cabtrim(scene,ir.parent)
+                    finish_courtyard(scene,ir.parent)
+                    finish_medianpaint(scene,ir.parent)
+                if cfg.get("a1_street_r58"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r58_gatepass import finish_gatepass
+                    from autosim2.citygen.districts.beijing_assets.a1_r58_hinges import finish_hinges
+                    from autosim2.citygen.districts.beijing_assets.a1_r58_plazaedge import finish_plazaedge
+                    from autosim2.citygen.districts.beijing_assets.a1_r58_folded import finish_folded
+                    from autosim2.citygen.districts.beijing_assets.a1_r58_counter import finish_counter
+                    finish_gatepass(scene,ir.parent)
+                    finish_hinges(scene,ir.parent)
+                    finish_plazaedge(scene,ir.parent)
+                    finish_folded(scene,ir.parent)
+                    finish_counter(scene,ir.parent)
+                if cfg.get("a1_street_r59"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r59_commuters import finish_commuters as finish_plaza_pair
+                    from autosim2.citygen.districts.beijing_assets.a1_r59_canopy import finish_canopy as finish_canopy_clusters
+                    from autosim2.citygen.districts.beijing_assets.a1_r59_retailreturn import finish_retailreturn
+                    from autosim2.citygen.districts.beijing_assets.a1_r59_reseal import finish_reseal
+                    finish_plaza_pair(scene,ir.parent)
+                    finish_canopy_clusters(scene,ir.parent)
+                    finish_retailreturn(scene,ir.parent)
+                    finish_reseal(scene,ir.parent)
+                if cfg.get("a1_street_r60"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r60_screenparts import finish_screenparts
+                    from autosim2.citygen.districts.beijing_assets.a1_r60_hedgerow import finish_hedgerow
+                    from autosim2.citygen.districts.beijing_assets.a1_r60_passers import finish_passers
+                    from autosim2.citygen.districts.beijing_assets.a1_r60_stationcoat import finish_stationcoat
+                    from autosim2.citygen.districts.beijing_assets.a1_r60_carriages import finish_carriages
+                    finish_screenparts(scene,ir.parent)
+                    finish_hedgerow(scene,ir.parent)
+                    finish_passers(scene,ir.parent)
+                    finish_stationcoat(scene,ir.parent)
+                    finish_carriages(scene,ir.parent)
+                if cfg.get("a1_street_r61"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r61_officecourt import finish_officecourt
+                    from autosim2.citygen.districts.beijing_assets.a1_r61_saloons import finish_saloons
+                    from autosim2.citygen.districts.beijing_assets.a1_r61_sidelife import finish_sidelife
+                    from autosim2.citygen.districts.beijing_assets.a1_r61_tyrework import finish_tyrework
+                    finish_officecourt(scene,ir.parent)
+                    finish_saloons(scene,ir.parent)
+                    finish_sidelife(scene,ir.parent)
+                    finish_tyrework(scene,ir.parent)
+                if cfg.get("a1_street_r62"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r62_windhair import finish_windhair
+                    from autosim2.citygen.districts.beijing_assets.a1_r62_privetbank import finish_privetbank
+                    from autosim2.citygen.districts.beijing_assets.a1_r62_shopglass import finish_shopglass
+                    from autosim2.citygen.districts.beijing_assets.a1_r62_coping import finish_coping
+                    finish_windhair(scene,ir.parent)
+                    finish_privetbank(scene,ir.parent)
+                    finish_shopglass(scene,ir.parent)
+                    finish_coping(scene,ir.parent)
+                if cfg.get("a1_street_r63"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r63_gateface import finish_gateface
+                    from autosim2.citygen.districts.beijing_assets.a1_r63_cabintrim import finish_cabintrim
+                    from autosim2.citygen.districts.beijing_assets.a1_r63_lobbyhall import finish_lobbyhall
+                    from autosim2.citygen.districts.beijing_assets.a1_r63_lathe import finish_lathe
+                    from autosim2.citygen.districts.beijing_assets.a1_r63_crosspan import finish_crosspan
+                    from autosim2.citygen.districts.beijing_assets.a1_r63_skybalance import finish_skybalance
+                    finish_gateface(scene,ir.parent)
+                    finish_cabintrim(scene,ir.parent)
+                    finish_lobbyhall(scene,ir.parent)
+                    finish_lathe(scene,ir.parent)
+                    finish_crosspan(scene,ir.parent)
+                    finish_skybalance(scene,ir.parent)
+                if cfg.get("a1_street_r64"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r64_cyclehardware import finish_cyclehardware
+                    from autosim2.citygen.districts.beijing_assets.a1_r64_intersectiontrees import finish_intersectiontrees
+                    from autosim2.citygen.districts.beijing_assets.a1_r64_cornerlife import finish_cornerlife
+                    from autosim2.citygen.districts.beijing_assets.a1_r64_refugerows import finish_refugerows
+                    finish_cyclehardware(scene,ir.parent)
+                    finish_intersectiontrees(scene,ir.parent)
+                    finish_cornerlife(scene,ir.parent)
+                    finish_refugerows(scene,ir.parent)
+                if cfg.get("a1_street_r65"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r65_roadpatina import finish_roadpatina
+                    from autosim2.citygen.districts.beijing_assets.a1_r65_treeoutline import finish_treeoutline
+                    from autosim2.citygen.districts.beijing_assets.a1_r65_crowdclose import finish_crowdclose
+                    from autosim2.citygen.districts.beijing_assets.a1_r65_islandlight import finish_islandlight
+                    from autosim2.citygen.districts.beijing_assets.a1_r65_signwalk import finish_signwalk
+                    finish_roadpatina(scene,ir.parent)
+                    finish_treeoutline(scene,ir.parent)
+                    finish_crowdclose(scene,ir.parent)
+                    finish_islandlight(scene,ir.parent)
+                    finish_signwalk(scene,ir.parent)
+                if cfg.get("a1_street_r66"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r66_islandreach import finish_islandreach
+                    from autosim2.citygen.districts.beijing_assets.a1_r66_straightrail import finish_straightrail
+                    from autosim2.citygen.districts.beijing_assets.a1_r66_stopline import finish_stopline
+                    finish_islandreach(scene,ir.parent)
+                    finish_straightrail(scene,ir.parent)
+                    finish_stopline(scene,ir.parent)
+                if cfg.get("a1_street_r67"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r67_carwindows import finish_carwindows
+                    finish_carwindows(scene,ir.parent)
+                if cfg.get("a1_street_r68"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r68_centerbed import finish_centerbed
+                    from autosim2.citygen.districts.beijing_assets.a1_r68_centerrail import finish_centerrail
+                    from autosim2.citygen.districts.beijing_assets.a1_r68_turnpaint import finish_turnpaint
+                    from autosim2.citygen.districts.beijing_assets.a1_r68_singlehead import finish_singlehead
+                    finish_centerbed(scene,ir.parent)
+                    finish_centerrail(scene,ir.parent)
+                    finish_turnpaint(scene,ir.parent)
+                    finish_singlehead(scene,ir.parent)
+                if cfg.get("a1_street_r69"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r69_platefit import finish_platefit
+                    from autosim2.citygen.districts.beijing_assets.a1_r69_courtwinter import finish_courtwinter
+                    from autosim2.citygen.districts.beijing_assets.a1_r69_shoppers import finish_shoppers
+                    from autosim2.citygen.districts.beijing_assets.a1_r69_entrysigns import finish_entrysigns
+                    finish_platefit(scene,ir.parent)
+                    finish_courtwinter(scene,ir.parent)
+                    finish_shoppers(scene,ir.parent)
+                    finish_entrysigns(scene,ir.parent)
+                if cfg.get("a1_street_r70"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r70_westmast import finish_westmast
+                    from autosim2.citygen.districts.beijing_assets.a1_r70_westtowers import finish_westtowers
+                    from autosim2.citygen.districts.beijing_assets.a1_r70_privetlight import finish_privetlight
+                    from autosim2.citygen.districts.beijing_assets.a1_r70_crosswear import finish_crosswear
+                    finish_westmast(scene,ir.parent)
+                    finish_westtowers(scene,ir.parent)
+                    finish_privetlight(scene,ir.parent)
+                    finish_crosswear(scene,ir.parent)
+                if cfg.get("a1_street_r71"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r71_showglass import finish_showglass
+                    from autosim2.citygen.districts.beijing_assets.a1_r71_showcourt import finish_showcourt
+                    from autosim2.citygen.districts.beijing_assets.a1_r71_roadpine import finish_roadpine
+                    from autosim2.citygen.districts.beijing_assets.a1_r71_lotcars import finish_lotcars
+                    from autosim2.citygen.districts.beijing_assets.a1_r71_lobbywash import finish_lobbywash
+                    finish_showglass(scene,ir.parent)
+                    finish_showcourt(scene,ir.parent)
+                    finish_roadpine(scene,ir.parent)
+                    finish_lotcars(scene,ir.parent)
+                    finish_lobbywash(scene,ir.parent)
+                if cfg.get("a1_street_r72"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r72_beamline import finish_beamline
+                    from autosim2.citygen.districts.beijing_assets.a1_r72_curbtree import finish_curbtree
+                    from autosim2.citygen.districts.beijing_assets.a1_r72_crosspair import finish_crosspair
+                    from autosim2.citygen.districts.beijing_assets.a1_r72_stance import finish_stance
+                    from autosim2.citygen.districts.beijing_assets.a1_r72_gutter import finish_gutter
+                    from autosim2.citygen.districts.beijing_assets.a1_r72_westeye import finish_westeye
+                    finish_beamline(scene,ir.parent)
+                    finish_curbtree(scene,ir.parent)
+                    finish_crosspair(scene,ir.parent)
+                    finish_stance(scene,ir.parent)
+                    finish_gutter(scene,ir.parent)
+                    finish_westeye(scene,ir.parent)
+                if cfg.get("a1_street_r73"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r73_dealerglass import finish_dealerglass
+                    from autosim2.citygen.districts.beijing_assets.a1_r73_salespad import finish_salespad
+                    from autosim2.citygen.districts.beijing_assets.a1_r73_roots import finish_roots
+                    from autosim2.citygen.districts.beijing_assets.a1_r73_stairside import finish_stairside
+                    from autosim2.citygen.districts.beijing_assets.a1_r73_ebike import finish_ebike
+                    finish_dealerglass(scene,ir.parent)
+                    finish_salespad(scene,ir.parent)
+                    finish_roots(scene,ir.parent)
+                    finish_stairside(scene,ir.parent)
+                    finish_ebike(scene,ir.parent)
+                if cfg.get("a1_street_r74"):
+                    from autosim2.citygen.districts.beijing_assets.a1_r74_sidehall import finish_sidehall
+                    from autosim2.citygen.districts.beijing_assets.a1_r74_servicefleet import finish_servicefleet
+                    from autosim2.citygen.districts.beijing_assets.a1_r74_draincells import finish_draincells
+                    from autosim2.citygen.districts.beijing_assets.a1_r74_hongdablade import finish_hongdablade
+                    finish_sidehall(scene,ir.parent)
+                    finish_servicefleet(scene,ir.parent)
+                    finish_draincells(scene,ir.parent)
+                    finish_hongdablade(scene,ir.parent)
                 textures = {t["id"] for t in scene["textures"]}
                 for mid, spec in scene["materials"].items():
                     if spec.get("roughness_texture_id") and not all(
@@ -1379,6 +1788,34 @@ def capture_r04_calibration(dest_dir: Path, cal_views: list[str] | None = None, 
     sw["a1_street_r44"] = bool(resolved_cfg.get("a1_street_r44"))
     sw["a1_street_r45"] = bool(resolved_cfg.get("a1_street_r45"))
     sw["a1_street_r46"] = bool(resolved_cfg.get("a1_street_r46"))
+    sw["a1_street_r47"] = bool(resolved_cfg.get("a1_street_r47"))
+    sw["a1_street_r48"] = bool(resolved_cfg.get("a1_street_r48"))
+    sw["a1_street_r49"] = bool(resolved_cfg.get("a1_street_r49"))
+    sw["a1_street_r50"] = bool(resolved_cfg.get("a1_street_r50"))
+    sw["a1_street_r51"] = bool(resolved_cfg.get("a1_street_r51"))
+    sw["a1_street_r52"] = bool(resolved_cfg.get("a1_street_r52"))
+    sw["a1_street_r53"] = bool(resolved_cfg.get("a1_street_r53"))
+    sw["a1_street_r54"] = bool(resolved_cfg.get("a1_street_r54"))
+    sw["a1_street_r55"] = bool(resolved_cfg.get("a1_street_r55"))
+    sw["a1_street_r56"] = bool(resolved_cfg.get("a1_street_r56"))
+    sw["a1_street_r57"] = bool(resolved_cfg.get("a1_street_r57"))
+    sw["a1_street_r58"] = bool(resolved_cfg.get("a1_street_r58"))
+    sw["a1_street_r59"] = bool(resolved_cfg.get("a1_street_r59"))
+    sw["a1_street_r60"] = bool(resolved_cfg.get("a1_street_r60"))
+    sw["a1_street_r61"] = bool(resolved_cfg.get("a1_street_r61"))
+    sw["a1_street_r62"] = bool(resolved_cfg.get("a1_street_r62"))
+    sw["a1_street_r63"] = bool(resolved_cfg.get("a1_street_r63"))
+    sw["a1_street_r64"] = bool(resolved_cfg.get("a1_street_r64"))
+    sw["a1_street_r65"] = bool(resolved_cfg.get("a1_street_r65"))
+    sw["a1_street_r66"] = bool(resolved_cfg.get("a1_street_r66"))
+    sw["a1_street_r67"] = bool(resolved_cfg.get("a1_street_r67"))
+    sw["a1_street_r68"] = bool(resolved_cfg.get("a1_street_r68"))
+    sw["a1_street_r69"] = bool(resolved_cfg.get("a1_street_r69"))
+    sw["a1_street_r70"] = bool(resolved_cfg.get("a1_street_r70"))
+    sw["a1_street_r71"] = bool(resolved_cfg.get("a1_street_r71"))
+    sw["a1_street_r72"] = bool(resolved_cfg.get("a1_street_r72"))
+    sw["a1_street_r73"] = bool(resolved_cfg.get("a1_street_r73"))
+    sw["a1_street_r74"] = bool(resolved_cfg.get("a1_street_r74"))
     sw["a1_winter"] = bool(resolved_cfg.get("a1_winter"))
     shutil.copy2(rep_path, dest_Report := (job_dir / "calibration_render_report.json"))
     dest.mkdir(parents=True, exist_ok=True)
@@ -1451,6 +1888,34 @@ def run(
     street_r44: bool = True,
     street_r45: bool = True,
     street_r46: bool = True,
+    street_r47: bool = True,
+    street_r48: bool = True,
+    street_r49: bool = True,
+    street_r50: bool = True,
+    street_r51: bool = True,
+    street_r52: bool = True,
+    street_r53: bool = True,
+    street_r54: bool = True,
+    street_r55: bool = True,
+    street_r56: bool = True,
+    street_r57: bool = True,
+    street_r58: bool = True,
+    street_r59: bool = True,
+    street_r60: bool = True,
+    street_r61: bool = True,
+    street_r62: bool = True,
+    street_r63: bool = True,
+    street_r64: bool = True,
+    street_r65: bool = True,
+    street_r66: bool = True,
+    street_r67: bool = True,
+    street_r68: bool = True,
+    street_r69: bool = True,
+    street_r70: bool = True,
+    street_r71: bool = True,
+    street_r72: bool = True,
+    street_r73: bool = True,
+    street_r74: bool = True,
     winter: bool = True,
     street_pass: bool = False,
     traffic_pass: bool = False,
@@ -1468,8 +1933,17 @@ def run(
     turn_pass: bool = False,
     forecourt_pass: bool = False,
     queue_pass: bool = False,
+    rail_pass: bool = False,
+    sweep_pass: bool = False,
+    refuge_pass: bool = False,
+    signwalk_pass: bool = False,
+    stopline_pass: bool = False,
+    shopwalk_pass: bool = False,
+    axis_pass: bool = False,
+    foredrive_pass: bool = False,
+    westwalk_pass: bool = False,
 ):
-    if traffic_pass or bridge_pass or commuter_pass or hongda_pass or drive_pass or junction_pass or on_foot_pass or plaza_pass or approach_pass or portrait_pass or retail_pass or stop_pass or turn_pass or forecourt_pass or queue_pass:
+    if traffic_pass or bridge_pass or commuter_pass or hongda_pass or drive_pass or junction_pass or on_foot_pass or plaza_pass or approach_pass or portrait_pass or retail_pass or stop_pass or turn_pass or forecourt_pass or queue_pass or rail_pass or sweep_pass or refuge_pass or signwalk_pass or stopline_pass or shopwalk_pass or axis_pass or foredrive_pass or westwalk_pass:
         street_pass = True
     if street_pass and mode != "walk-15":
         raise ValueError("--street-pass requires walk-15")
@@ -1501,7 +1975,7 @@ def run(
     if mode == "check":
         return
 
-    with lock():
+    with lock(), ExitStack() as scratch:
         if mode == "capture":
             if not out_dir:
                 raise ValueError("--out is required for capture mode")
@@ -1568,6 +2042,34 @@ def run(
             street_r44=street_r44,
             street_r45=street_r45,
             street_r46=street_r46,
+            street_r47=street_r47,
+            street_r48=street_r48,
+            street_r49=street_r49,
+            street_r50=street_r50,
+            street_r51=street_r51,
+            street_r52=street_r52,
+            street_r53=street_r53,
+            street_r54=street_r54,
+            street_r55=street_r55,
+            street_r56=street_r56,
+            street_r57=street_r57,
+            street_r58=street_r58,
+            street_r59=street_r59,
+            street_r60=street_r60,
+            street_r61=street_r61,
+            street_r62=street_r62,
+            street_r63=street_r63,
+            street_r64=street_r64,
+            street_r65=street_r65,
+            street_r66=street_r66,
+            street_r67=street_r67,
+            street_r68=street_r68,
+            street_r69=street_r69,
+            street_r70=street_r70,
+            street_r71=street_r71,
+            street_r72=street_r72,
+            street_r73=street_r73,
+            street_r74=street_r74,
             winter=winter,
             out_override=job_override,
         )
@@ -1603,7 +2105,7 @@ def run(
                 look = "bike_walk"
             else:
                 look = "walk_15"
-                route_path, route_rows, route_sha = street_route(traffic_pass, bridge_pass, commuter_pass, hongda_pass,scene,drive=drive_pass,junction=junction_pass,on_foot=on_foot_pass,plaza=plaza_pass,approach=approach_pass,portrait=portrait_pass,retail=retail_pass,stop=stop_pass,turn=turn_pass,forecourt=forecourt_pass,queue=queue_pass) if street_pass else ensure_walk15_route()
+                route_path, route_rows, route_sha = street_route(traffic_pass, bridge_pass, commuter_pass, hongda_pass,scene,drive=drive_pass,junction=junction_pass,on_foot=on_foot_pass,plaza=plaza_pass,approach=approach_pass,portrait=portrait_pass,retail=retail_pass,stop=stop_pass,turn=turn_pass,forecourt=forecourt_pass,queue=queue_pass,rail=rail_pass,sweep=sweep_pass,refuge=refuge_pass,signwalk=signwalk_pass,stopline=stopline_pass,shopwalk=shopwalk_pass,axis=axis_pass,foredrive=foredrive_pass,westwalk=westwalk_pass) if street_pass else ensure_walk15_route()
                 if queue_pass and not frame_range:
                     frame_range="600:1104"
                 if forecourt_pass and not frame_range:
@@ -1614,6 +2116,8 @@ def run(
                     frame_range="648:1152"
                 if retail_pass and not frame_range:
                     frame_range="432:936"
+                if (axis_pass or westwalk_pass) and not frame_range:
+                    frame_range="648:864"
                 if approach_pass and not frame_range:
                     frame_range="552:1056"
                 if on_foot_pass and not frame_range:
@@ -1649,6 +2153,20 @@ def run(
             ue_runner.LOOK_RESOLUTION[look] = (1920, 1080) if street_pass else (1280, 720)
 
         dest = render_out / "renders" / TILE / look
+        # Optional for frequent movie iterations. Keep the encoded take,
+        # camera samples and original keyframes. Only the new intermediate
+        # sequence belongs to the context manager. Default stays archival.
+        sequence_folder = dest / "sequence"
+        if mode == "walk-15":
+            prior = os.environ.pop("AS2_WALK15_SCRATCH", None)
+            if prior is not None:
+                scratch.callback(os.environ.__setitem__, "AS2_WALK15_SCRATCH", prior)
+            if batch_dest is not None and os.environ.get("AS2_TRANSIENT_FRAMES") == "1":
+                dest.mkdir(parents=True, exist_ok=True)
+                sequence_folder = Path(scratch.enter_context(TemporaryDirectory(
+                    prefix="take_", dir=dest)))
+                os.environ["AS2_WALK15_SCRATCH"] = str(sequence_folder)
+                scratch.callback(os.environ.pop, "AS2_WALK15_SCRATCH", None)
         (dest / "render_report.json").unlink(missing_ok=True)
         report = ue_runner.run_ue_assemble_and_render(ir, look, views, ss, 1800)
         if report["ue_map_path"] != os.environ["AS2_MAP"] or not report["reloaded_ok"]:
@@ -1713,6 +2231,34 @@ def run(
         sw["a1_street_r44"] = bool(resolved_cfg.get("a1_street_r44"))
         sw["a1_street_r45"] = bool(resolved_cfg.get("a1_street_r45"))
         sw["a1_street_r46"] = bool(resolved_cfg.get("a1_street_r46"))
+        sw["a1_street_r47"] = bool(resolved_cfg.get("a1_street_r47"))
+        sw["a1_street_r48"] = bool(resolved_cfg.get("a1_street_r48"))
+        sw["a1_street_r49"] = bool(resolved_cfg.get("a1_street_r49"))
+        sw["a1_street_r50"] = bool(resolved_cfg.get("a1_street_r50"))
+        sw["a1_street_r51"] = bool(resolved_cfg.get("a1_street_r51"))
+        sw["a1_street_r52"] = bool(resolved_cfg.get("a1_street_r52"))
+        sw["a1_street_r53"] = bool(resolved_cfg.get("a1_street_r53"))
+        sw["a1_street_r54"] = bool(resolved_cfg.get("a1_street_r54"))
+        sw["a1_street_r55"] = bool(resolved_cfg.get("a1_street_r55"))
+        sw["a1_street_r56"] = bool(resolved_cfg.get("a1_street_r56"))
+        sw["a1_street_r57"] = bool(resolved_cfg.get("a1_street_r57"))
+        sw["a1_street_r58"] = bool(resolved_cfg.get("a1_street_r58"))
+        sw["a1_street_r59"] = bool(resolved_cfg.get("a1_street_r59"))
+        sw["a1_street_r60"] = bool(resolved_cfg.get("a1_street_r60"))
+        sw["a1_street_r61"] = bool(resolved_cfg.get("a1_street_r61"))
+        sw["a1_street_r62"] = bool(resolved_cfg.get("a1_street_r62"))
+        sw["a1_street_r63"] = bool(resolved_cfg.get("a1_street_r63"))
+        sw["a1_street_r64"] = bool(resolved_cfg.get("a1_street_r64"))
+        sw["a1_street_r65"] = bool(resolved_cfg.get("a1_street_r65"))
+        sw["a1_street_r66"] = bool(resolved_cfg.get("a1_street_r66"))
+        sw["a1_street_r67"] = bool(resolved_cfg.get("a1_street_r67"))
+        sw["a1_street_r68"] = bool(resolved_cfg.get("a1_street_r68"))
+        sw["a1_street_r69"] = bool(resolved_cfg.get("a1_street_r69"))
+        sw["a1_street_r70"] = bool(resolved_cfg.get("a1_street_r70"))
+        sw["a1_street_r71"] = bool(resolved_cfg.get("a1_street_r71"))
+        sw["a1_street_r72"] = bool(resolved_cfg.get("a1_street_r72"))
+        sw["a1_street_r73"] = bool(resolved_cfg.get("a1_street_r73"))
+        sw["a1_street_r74"] = bool(resolved_cfg.get("a1_street_r74"))
         sw["a1_winter"] = bool(resolved_cfg.get("a1_winter"))
 
         if mode == "walk":
@@ -1727,6 +2273,24 @@ def run(
                 mp4_name = "A1-street.mp4" if not frame_range else f"A1-street_{start_frame:04d}_{end_frame - 1:04d}.mp4"
             if bridge_pass:
                 mp4_name = mp4_name.replace("A1-street","A1-bridge")
+            elif westwalk_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-westwalk")
+            elif foredrive_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-foredrive")
+            elif axis_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-axis")
+            elif shopwalk_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-shopwalk")
+            elif stopline_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-stopline")
+            elif signwalk_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-signwalk")
+            elif refuge_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-refuge")
+            elif sweep_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-sweep")
+            elif rail_pass:
+                mp4_name = mp4_name.replace("A1-street","A1-rail")
             elif queue_pass:
                 mp4_name = ("A1-queue.mp4" if (start_frame,end_frame)==(600,1104)
                             else mp4_name.replace("A1-street","A1-queue"))
@@ -1766,7 +2330,7 @@ def run(
             target_dir.mkdir(parents=True, exist_ok=True)
             target_mp4 = target_dir / mp4_name
             if n_frames > 1:
-                encode_sequence(dest / "sequence", target_mp4, count=n_frames, start_index=start_frame)
+                encode_sequence(sequence_folder, target_mp4, count=n_frames, start_index=start_frame)
             frames_dir = target_dir / ("frames" if ss == 1 else f"frames_ss{ss}")
             frames_dir.mkdir(parents=True, exist_ok=True)
             keep_indices = sorted(set(
@@ -1779,7 +2343,7 @@ def run(
             saved_frames_meta = {}
             end_sig = bytes.fromhex("0000000049454e44ae426082")
             for k in keep_indices:
-                raw_bytes = (dest / "sequence" / f"{k:04d}.png").read_bytes()
+                raw_bytes = (sequence_folder / f"{k:04d}.png").read_bytes()
                 clean_png = raw_bytes[:raw_bytes.index(end_sig) + len(end_sig)]
                 fp_out = frames_dir / f"{k:04d}.png"
                 fp_out.write_bytes(clean_png)
@@ -1803,7 +2367,7 @@ def run(
                 resolution=list(ue_runner.LOOK_RESOLUTION[look]),
                 supersample=ss,
                 fps=24,
-                hfov_deg=69.0 if queue_pass else 78.5 if forecourt_pass else 87.6 if turn_pass else 79.0 if stop_pass else 93.0 if retail_pass else 84.0 if drive_pass or approach_pass else 49.0 if portrait_pass else 72.0,
+                hfov_deg=52.8 if signwalk_pass else 65.7046 if axis_pass else 77.4386 if westwalk_pass else 55.2 if rail_pass else 69.0 if queue_pass else 78.5 if forecourt_pass else 87.6 if turn_pass else 79.0 if stop_pass else 93.0 if retail_pass else 84.0 if drive_pass or approach_pass or foredrive_pass else 49.0 if portrait_pass else 72.0,
                 saved_key_frames=saved_frames_meta,
             )
             save(frames_dir / "frames_camera.json", walk_rec)
@@ -1853,13 +2417,50 @@ if __name__ == "__main__":
     parser.add_argument("--paving-mode", default="p3_a1_brick_and_band", choices=["r03", "p1_m1_tone", "p2_a1_brick_lift", "p3_a1_brick_and_band"], help="U2 entrance paving contrast switch")
     parser.add_argument("--cycle-lod-mode", default="b2_screensize_lod", choices=["r03", "b1_bike06_only", "b2_screensize_lod", "b3_route_lod0"], help="U3 mid-row bike LOD switch")
     parser.add_argument("--tree-preview", default="off", choices=["off", "mid", "near"], help="U4 single sw_01 tree trial switch (default off)")
-    parser.add_argument("--out", help="Isolated R46 batch directory for verified archiving")
+    parser.add_argument("--out", help="Isolated R74 batch directory for verified archiving")
     parser.add_argument("--replay-views", action="store_true", help="Render views in read-only replay mode without rebuilding/saving map")
     parser.add_argument("--frame-range", help="START:END_EXCLUSIVE frame slice for walk-15 interval testing (e.g. 648:697)")
     parser.add_argument("--no-street-r05", action="store_true", help="Restore the R04 street, skyline and side entrances")
     parser.add_argument("--street-pass", action="store_true", help="Use the 21-second R05 curbside camera in walk-15")
     parser.add_argument("--no-street-r06", action="store_true", help="Generate the R05 layout and finishes")
+    parser.add_argument("--westwalk-pass", action="store_true", help="Watch the farther zebra below the railway with the original traffic clock")
+    parser.add_argument("--foredrive-pass", action="store_true", help="Ride down Hongda from the showroom to the signal queue")
+    parser.add_argument("--axis-pass", action="store_true", help="Look west above the east crossing while both groups walk")
+    parser.add_argument("--shopwalk-pass", action="store_true", help="Walk along the Han's Plaza storefronts toward the red entrance")
+    parser.add_argument("--stopline-pass", action="store_true", help="Pan from A1 to the footbridge beside the stop line")
+    parser.add_argument("--signwalk-pass", action="store_true", help="Walk on the north sidewalk looking at the A1 lettering")
+    parser.add_argument("--refuge-pass", action="store_true", help="Turn from A1 to the footbridge over approaching traffic")
+    parser.add_argument("--sweep-pass", action="store_true", help="Pan from the rail pier to the footbridge at one point")
+    parser.add_argument("--rail-pass", action="store_true", help="Track the moving Yizhuang train for 14 seconds")
     parser.add_argument("--traffic-pass", action="store_true", help="Track the traffic and station from across the street")
+    parser.add_argument("--no-street-r74", action="store_true",help="Disable Hongda ground glazing, maintenance vehicles, sign and drain cells")
+    parser.add_argument("--no-street-r73", action="store_true",help="Disable showroom finishes, stair contrast, winter roots and bicycle crossing")
+    parser.add_argument("--no-street-r72", action="store_true",help="Disable viaduct web, paired pedestrians, kerb trees and inlets")
+    parser.add_argument("--no-street-r71", action="store_true",help="Disable Hongda showroom, winter cypresses, parking and lobby light falloff")
+    parser.add_argument("--no-street-r70", action="store_true",help="Disable westbound signals, Ronghua skyline, winter median and pedestrians")
+    parser.add_argument("--no-street-r69", action="store_true",help="Disable Han’s Plaza visitors, street-facing windbreaks, glass door detailing and recessed plates")
+    parser.add_argument("--no-street-r68", action="store_true",help="Disable central railing, left-turn pocket and a single island signal")
+    parser.add_argument("--no-street-r67", action="store_true",help="Disable separate automotive glazing with Nanite bodywork")
+    parser.add_argument("--no-street-r66", action="store_true",help="Disable the northeast end of the bridge island, lane return and warning panel")
+    parser.add_argument("--no-street-r65", action="store_true",help="Disable dry road sheen, winter pines, jacket, island signals and sidewalk camera")
+    parser.add_argument("--no-street-r64", action="store_true",help="Disable street corner riders, trees, cycle rail and outer refuge")
+    parser.add_argument("--no-street-r63", action="store_true",help="Disable lobby, ticket holder, seat trim, wheel finishes and shared road viewpoints")
+    parser.add_argument("--no-street-r62", action="store_true",help="Disable winter planting, hair, high-rise glazing, rail parapet and tracking camera")
+    parser.add_argument("--no-street-r61", action="store_true",help="Disable office approach, side lane commuters, saloon panels and rounded tyre shoulders")
+    parser.add_argument("--no-street-r60", action="store_true",help="Disable folded screen clusters, west road hedge, walking pair and occupied train")
+    parser.add_argument("--no-street-r59", action="store_true",help="Disable A1 plaza travellers, retail panels, foliage clusters and road repairs")
+    parser.add_argument("--no-street-r58", action="store_true",help="Disable A1 passenger, entrance fittings, plaza return and service counter")
+    parser.add_argument("--no-street-r57", action="store_true",help="Disable station blades, vehicle pillars, tower base, painted centre rail and camera fit")
+    parser.add_argument("--no-street-r56", action="store_true",help="Disable shuttle cabin, bridge soffit, plaza trees, wing groups and cycle bay")
+    parser.add_argument("--no-street-r55", action="store_true",help="Disable traffic cabins, station screens, tree line and winter car finishes")
+    parser.add_argument("--no-street-r54", action="store_true",help="Disable winter canopy, service vehicle glazing, parcel delivery, gantry and camera consistency")
+    parser.add_argument("--no-street-r53", action="store_true",help="Disable crosswalk markings, commuters, limewash and mall glazing")
+    parser.add_argument("--no-street-r52", action="store_true",help="Disable winter planting, rail portal, service van and dry road wear")
+    parser.add_argument("--no-street-r51", action="store_true",help="Disable plaza return, cycle fence, waiting riders and skin folds and island paint")
+    parser.add_argument("--no-street-r50", action="store_true",help="Disable eyes, lips, coat, bike rows and winter light")
+    parser.add_argument("--no-street-r49", action="store_true",help="Disable station glazing, winter forks, corner signal and side entrance commuters")
+    parser.add_argument("--no-street-r48", action="store_true",help="Disable viaduct runoff, planters, hand grips and station kerb")
+    parser.add_argument("--no-street-r47", action="store_true",help="Disable station side bay, winter tree crowns, car cabins and pedestrian features")
     parser.add_argument("--no-street-r46", action="store_true",help="Disable road repairs, footbridge trim and pedestrian eyewear")
     parser.add_argument("--no-street-r45", action="store_true",help="Disable station louvre finish, crossing wear, waiting passengers and side street layout")
     parser.add_argument("--no-street-r44", action="store_true",help="Disable station lettering, relighting, tree clusters, cycle docks, sweeper and expression changes")
@@ -1916,7 +2517,7 @@ if __name__ == "__main__":
     parser.add_argument("--drive-pass", action="store_true", help="Follow a westbound SUV from the junction to the mall")
     parser.add_argument("--hongda-pass", action="store_true", help="Travel along the station glass stair side")
     args = parser.parse_args()
-    if sum((args.street_pass,args.traffic_pass,args.bridge_pass,args.commuter_pass,args.hongda_pass,args.drive_pass,args.junction_pass,args.on_foot_pass,args.plaza_pass,args.approach_pass,args.portrait_pass,args.retail_pass,args.stop_pass,args.turn_pass,args.forecourt_pass,args.queue_pass))>1:
+    if sum((args.street_pass,args.traffic_pass,args.bridge_pass,args.commuter_pass,args.hongda_pass,args.drive_pass,args.junction_pass,args.on_foot_pass,args.plaza_pass,args.approach_pass,args.portrait_pass,args.retail_pass,args.stop_pass,args.turn_pass,args.forecourt_pass,args.queue_pass,args.rail_pass,args.sweep_pass,args.refuge_pass,args.signwalk_pass,args.stopline_pass,args.shopwalk_pass,args.axis_pass,args.foredrive_pass,args.westwalk_pass))>1:
         parser.error("Choose one camera route")
     run(
         args.mode,
@@ -1972,6 +2573,34 @@ if __name__ == "__main__":
         street_r44=not args.no_street_r44,
         street_r45=not args.no_street_r45,
         street_r46=not args.no_street_r46,
+        street_r47=not args.no_street_r47,
+        street_r48=not args.no_street_r48,
+        street_r49=not args.no_street_r49,
+        street_r50=not args.no_street_r50,
+        street_r51=not args.no_street_r51,
+        street_r52=not args.no_street_r52,
+        street_r53=not args.no_street_r53,
+        street_r54=not args.no_street_r54,
+        street_r55=not args.no_street_r55,
+        street_r56=not args.no_street_r56,
+        street_r57=not args.no_street_r57,
+        street_r58=not args.no_street_r58,
+        street_r59=not args.no_street_r59,
+        street_r60=not args.no_street_r60,
+        street_r61=not args.no_street_r61,
+        street_r62=not args.no_street_r62,
+        street_r63=not args.no_street_r63,
+        street_r64=not args.no_street_r64,
+        street_r65=not args.no_street_r65,
+        street_r66=not args.no_street_r66,
+        street_r67=not args.no_street_r67,
+        street_r68=not args.no_street_r68,
+        street_r69=not args.no_street_r69,
+        street_r70=not args.no_street_r70,
+        street_r71=not args.no_street_r71,
+        street_r72=not args.no_street_r72,
+        street_r73=not args.no_street_r73,
+        street_r74=not args.no_street_r74,
         winter=not args.green_canopy,
         street_pass=args.street_pass,
         traffic_pass=args.traffic_pass,
@@ -1989,4 +2618,13 @@ if __name__ == "__main__":
         turn_pass=args.turn_pass,
         forecourt_pass=args.forecourt_pass,
         queue_pass=args.queue_pass,
+        rail_pass=args.rail_pass,
+        sweep_pass=args.sweep_pass,
+        refuge_pass=args.refuge_pass,
+        signwalk_pass=args.signwalk_pass,
+        stopline_pass=args.stopline_pass,
+        shopwalk_pass=args.shopwalk_pass,
+        axis_pass=args.axis_pass,
+        foredrive_pass=args.foredrive_pass,
+        westwalk_pass=args.westwalk_pass,
     )

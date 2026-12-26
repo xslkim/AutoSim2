@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT/'src'))
 from autosim2.citygen.ue_scripts import a1_intervals as schedule, a1_r27_traffic as far
 from autosim2.citygen.ue_scripts.a1_motion import wheel_pitch
 from autosim2.citygen.districts.beijing_assets.roads_streetscape import RJ_BRG, RJ_ORIGIN
-from a1_check_motion import pose_error, SCENE
+from a1_check_motion import pose_error, SCENE, capture_samples
 
 
 def check(s, report=None):
@@ -29,8 +29,9 @@ def check(s, report=None):
     first = len(lanes)
     frames = {}
     if report:
-        frames = json.loads(Path(report).read_bytes())["far_samples"]
-        assert len(frames)>=43
+        raw = json.loads(Path(report).read_bytes())
+        frames = raw["far_samples"]
+        assert set(frames)==set(map(str,capture_samples(raw))), "Missing or unexpected far-traffic samples"
     max_fit = max_turn = max_switch = max_cm = max_deg = 0.
     assert len(s["r27_extensions"])==16
     for rig in s["r27_extensions"]:

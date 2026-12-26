@@ -84,6 +84,12 @@ def sequence(ue,scene,actors,named,folder,tags):
                 channels = bindings[part]
                 for k,v in ((0,e*100.),(1,north*-100.),(2,z*100.),(4,pitch),(5,brg-90.)):
                     channels[k].add_key(frame,v,interpolation=linear)
+    if scene.get("r73_ebike"):
+        if __package__:
+            from . import a1_r73_ride
+        else:
+            import a1_r73_ride
+        count += a1_r73_ride.bind(ue,seq,named,scene["r73_ebike"],2*n)
     owner = actors.spawn_actor_from_class(ue.LevelSequenceActor,ue.Vector(0,0,0))
     owner.set_actor_label("R38_CrossingSequence")
     owner.tags = tags

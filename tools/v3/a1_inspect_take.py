@@ -48,8 +48,11 @@ if __name__=="__main__":
     take=ap.add_mutually_exclusive_group()
     take.add_argument("--loop",action="store_true")
     take.add_argument("--forecourt",action="store_true",help="Check the 48-second non-looping A1 forecourt walk")
+    take.add_argument("--frames",type=int,help="Expected frame count for a fixed-step game take")
     args=ap.parse_args()
-    result=inspect(args.path,1152 if args.loop or args.forecourt else 504,args.loop)
+    if args.frames is not None and args.frames < 2:
+        ap.error("--frames requires at least two frames for motion checks")
+    result=inspect(args.path,args.frames or (1152 if args.loop or args.forecourt else 504),args.loop)
     print(json.dumps(result,indent=1))
     if result["frozen_pairs"] or result.get("seam",0)>result["peak"]*1.2:
         raise SystemExit(1)

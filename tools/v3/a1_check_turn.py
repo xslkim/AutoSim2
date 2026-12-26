@@ -23,7 +23,8 @@ def verify(path,actual=None):
     angle=np.radians(RJ_BRG)
     basis=np.array([[np.sin(angle),np.cos(angle)],[np.cos(angle),-np.sin(angle)]])
     sr=(rows[:,1:3]-RJ_ORIGIN)@basis
-    rail=np.array([curve.RAIL+curve.offset(q)*curve.RAIL_SHIFT/curve.SHIFT for q in sr[:,0]])
+    follow=next(c for c in scene["r06_traffic"] if c["id"]==FOLLOW)
+    rail=np.array([curve.RAIL+curve.offset(q,follow)*curve.RAIL_SHIFT/curve.SHIFT for q in sr[:,0]])
     between=np.flatnonzero(abs(sr[:,0]-scene['r36_divider']['pier_sr'][0])<1.1)
     assert len(between)>5
     pier=float(min(sr[between,1])-curve.PIER)

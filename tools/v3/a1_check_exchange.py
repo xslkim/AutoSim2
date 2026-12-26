@@ -10,7 +10,11 @@ from a1_check_motion import SCENE
 
 def verify(scene):
     pairs = exchange.members(scene)
-    assert len(pairs)==2
+    # R53 gives the second pair independent wardrobe and head meshes too.
+    # Check identities as well as counts so a missing return track is visible.
+    groups = (0, 1, 2) if "r72_crosspair" in scene else (0, 1) if "r53_crossers" in scene else (1,)
+    expected = {f"R21_Walk_{g}_{end}" for g in groups for end in (0, 1)}
+    assert set(pairs) == expected, (sorted(pairs), sorted(expected))
     walkers = {w['id']:w for w in scene['r08_walkers']}
     props = {w['id']:w for w in scene['props']}
     half = round(24*scene["r12_loop_s"])
@@ -42,7 +46,8 @@ def verify(scene):
             prev = out
         assert f==2*half
     assert pos<.0001 and angle<.001 and step<.30 and turn<60.
-    return dict(poses=2*half+1,people=len(pairs),limbs=len(parts),position_seam_m=pos,
+    bindings = sum(len(exchange.motion.parts(walkers[uid])) for uid in pairs)
+    return dict(poses=2*half+1,people=len(pairs),limbs=len(parts),bindings=bindings,position_seam_m=pos,
                 rotation_seam_deg=angle,max_step_m=step,max_yaw_step_deg=turn)
 
 

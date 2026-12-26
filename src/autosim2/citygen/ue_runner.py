@@ -108,6 +108,9 @@ def run_ue_assemble_and_render(
         "-nosplash",
         "-stdout",
         "-FullStdOutLogOutput",
+        # Optional DX12 queue isolation for large camera cuts. Leave the
+        # default unchanged and record the choice alongside the images.
+        *(["-DisableAsyncCompute"] if env.get("AS2_SERIAL_GPU") == "1" else []),
     ]
 
     t0 = time.monotonic()
@@ -168,6 +171,7 @@ def run_ue_assemble_and_render(
         except OSError:
             pass
 
+    report["gpu_options"] = [flag for flag in cmd if flag == "-DisableAsyncCompute"]
     report["elapsed_s"] = round(elapsed, 2)
     report["log_path"] = str(log_path)
     report["final_outputs"] = final_outputs

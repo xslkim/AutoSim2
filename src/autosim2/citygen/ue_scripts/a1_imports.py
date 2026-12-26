@@ -25,7 +25,7 @@ def digest(path):
 
 def package_name(scene,mid):
     suffix="R06" if mid in scene.get("nanite_meshes", []) else ""
-    for v in range(9,47):
+    for v in range(9,75):
         if mid in scene.get("r%02d_meshes"%v,[]):
             suffix="R%02d"%v
     return "SM_"+mid+("_"+suffix if suffix else "")

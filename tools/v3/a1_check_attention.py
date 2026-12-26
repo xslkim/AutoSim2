@@ -5,13 +5,21 @@ import sys
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"src"))
 from autosim2.citygen.ue_scripts import a1_r30_attention as attention
-from a1_check_motion import SCENE
+from a1_check_motion import SCENE, capture_samples
 
 
 def check(s, report=None):
     expected = s["r30_waiters"]
     riders={"ScooterStop","ScooterPhone"}
     required=set(attention._BEATS)
+    if not s.get("r64_cornerlife"):
+        required.discard("CornerRider")
+    if not s.get("r61_sidelife"):
+        required.discard("LaneBench")
+    if not s.get("r59_commuters"):
+        required-={"RouteShow","RouteListen"}
+    if not s.get("r49_commuters"):
+        required.discard("SideWait")
     if not s.get("r36_meeting"):
         required-={"MeetGuest","MeetGuide","MeetCycle"}
     if not s.get("r33_scooters"):
@@ -21,7 +29,8 @@ def check(s, report=None):
     if report:
         raw = json.loads(Path(report).read_bytes())
         observed = raw["wait_samples"]
-        assert len(observed)>=43 and observed.keys()==raw["motion_samples"].keys()
+        assert set(observed)==set(map(str,capture_samples(raw))), "Missing or unexpected head samples"
+        assert observed.keys()==raw["motion_samples"].keys()
         for r in observed.values():
             assert set(r)=={w["head_id"] for w in expected}
     props = {a["id"]:a for a in s["props"]}

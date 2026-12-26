@@ -489,6 +489,62 @@ def import_meshes(scene: dict, scene_dir: Path, tile_content_root: str) -> dict[
             asset_name = f"SM_{mid}_R45"
         if mid in scene.get("r46_meshes",[]):
             asset_name = f"SM_{mid}_R46"
+        if mid in scene.get("r47_meshes",[]):
+            asset_name = f"SM_{mid}_R47"
+        if mid in scene.get("r48_meshes",[]):
+            asset_name = f"SM_{mid}_R48"
+        if mid in scene.get("r49_meshes",[]):
+            asset_name = f"SM_{mid}_R49"
+        if mid in scene.get("r50_meshes",[]):
+            asset_name = f"SM_{mid}_R50"
+        if mid in scene.get("r51_meshes",[]):
+            asset_name = f"SM_{mid}_R51"
+        if mid in scene.get("r52_meshes",[]):
+            asset_name = f"SM_{mid}_R52"
+        if mid in scene.get("r53_meshes",[]):
+            asset_name = f"SM_{mid}_R53"
+        if mid in scene.get("r54_meshes",[]):
+            asset_name = f"SM_{mid}_R54"
+        if mid in scene.get("r55_meshes",[]):
+            asset_name = f"SM_{mid}_R55"
+        if mid in scene.get("r56_meshes",[]):
+            asset_name = f"SM_{mid}_R56"
+        if mid in scene.get("r57_meshes",[]):
+            asset_name = f"SM_{mid}_R57"
+        if mid in scene.get("r58_meshes",[]):
+            asset_name = f"SM_{mid}_R58"
+        if mid in scene.get("r59_meshes",[]):
+            asset_name = f"SM_{mid}_R59"
+        if mid in scene.get("r60_meshes",[]):
+            asset_name = f"SM_{mid}_R60"
+        if mid in scene.get("r61_meshes",[]):
+            asset_name = f"SM_{mid}_R61"
+        if mid in scene.get("r62_meshes",[]):
+            asset_name = f"SM_{mid}_R62"
+        if mid in scene.get("r63_meshes",[]):
+            asset_name = f"SM_{mid}_R63"
+        if mid in scene.get("r64_meshes",[]):
+            asset_name = f"SM_{mid}_R64"
+        if mid in scene.get("r65_meshes",[]):
+            asset_name = f"SM_{mid}_R65"
+        if mid in scene.get("r66_meshes",[]):
+            asset_name = f"SM_{mid}_R66"
+        if mid in scene.get("r67_meshes",[]):
+            asset_name = f"SM_{mid}_R67"
+        if mid in scene.get("r68_meshes",[]):
+            asset_name = f"SM_{mid}_R68"
+        if mid in scene.get("r69_meshes",[]):
+            asset_name = f"SM_{mid}_R69"
+        if mid in scene.get("r70_meshes",[]):
+            asset_name = f"SM_{mid}_R70"
+        if mid in scene.get("r71_meshes",[]):
+            asset_name = f"SM_{mid}_R71"
+        if mid in scene.get("r72_meshes",[]):
+            asset_name = f"SM_{mid}_R72"
+        if mid in scene.get("r73_meshes",[]):
+            asset_name = f"SM_{mid}_R73"
+        if mid in scene.get("r74_meshes",[]):
+            asset_name = f"SM_{mid}_R74"
         task = unreal.AssetImportTask()
         task.filename = str(src)
         task.destination_path = mesh_dest

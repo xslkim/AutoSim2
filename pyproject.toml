@@ -9,7 +9,7 @@ description = "AutoSim2 CityGen procedural urban scene generator and UE 5.9 rend
 requires-python = ">=3.11"
 dependencies = [
     "PyYAML>=6.0",
-    "Pillow>=10.0",
+    "Pillow>=10.1",
     "numpy>=1.26",
 ]
 

@@ -263,14 +263,20 @@ def check_rider_wheels(scene, velocity, props, meshes):
     return len(pairs)
 
 
-def capture(report, walkers, wheels, velocity, props, timeline):
-    from autosim2.citygen.ue_scripts import a1_intervals as clock
-    """Check all exported transforms including segment endpoints and cropped takes."""
+def capture_samples(report):
+    """The writer samples the first and last frame and each 12th absolute frame."""
     start, end = report["sequence_start_frame"], report["sequence_end_frame_exclusive"]
     require(report.get("ok") and end > start >= 0 and report["sequence_fps"] == FPS
             and report["sequence_frames"] == end-start, "invalid UE frame range")
+    return {start, end-1} | {f for f in range(start, end) if f % 12 == 0}
+
+
+def capture(report, walkers, wheels, velocity, props, timeline):
+    """Check all exported transforms including segment endpoints and cropped takes."""
+    from autosim2.citygen.ue_scripts import a1_intervals as clock
+    start, end = report["sequence_start_frame"], report["sequence_end_frame_exclusive"]
     samples = {int(k): v for k, v in report["motion_samples"].items()}
-    expected_frames = {start, end-1} | {f for f in range(start, end) if f % 12 == 0}
+    expected_frames = capture_samples(report)
     require(expected_frames.issubset(samples) and all(start <= k < end for k in samples),
             "missing or out-of-range motion sample frames")
     cars = {int(k): v for k, v in report["traffic_samples"].items()}

@@ -60,6 +60,13 @@ def check(scene, report=None):
             differences.append(dist((100*e,-100*n,100*z),v))
         require(max(differences)<.1,"UE train deviates from analytic path")
         out.update(ue_samples=len(differences),ue_max_delta_cm=max(differences))
+        if "metro_glazing" in report and scene.get("r60_train_glass"):
+            panes={int(f):v for f,v in report["metro_glazing"].items()}
+            require(set(panes)==set(range(start,stop)), "Incomplete train glass samples")
+            require(all(0.<=pos<=.05 and 0.<=rot<=.01 for pos,rot in panes.values()),
+                    "Glazing offset or rotation outside tolerance")
+            out.update(glazing_frames=len(panes),glass_max_cm=max(p[0] for p in panes.values()),
+                       glass_max_deg=max(p[1] for p in panes.values()))
     return out
 
 

@@ -66,7 +66,8 @@ def crossing_pose(w,t,standard):
     except ImportError:
         from a1_r21_gesture import _leg,_joint
     def lane_offset(y):
-        return side*.877*_ease((12.-abs(y))/9.8)
+        return (side*.877*_ease((12.-abs(y))/9.8)
+                + w.get("r72_setback",0.)*_ease((abs(y)-10.9)/5.1))
     def map_point(pt):
         x,y=local(*pt[:2])
         u=x+lane_offset(y)
@@ -78,13 +79,24 @@ def crossing_pose(w,t,standard):
     scale=w["scale"]
     z+=scale*(.003*cos(t*pi*.5)-.003*cos(run*pi*.5))
     a=radians(yaw)
+    # Ease out of the walking crouch during the two waits. The feet
+    # stay planted. Resume the old stride before moving onto the kerb.
+    rest = 0.
+    if w.get("r72_upright"):
+        if t < away:
+            rest = max(_ease(-time/.56),
+                       _ease((time-travel)/.55)*_ease((away-t)/.60))
+        else:
+            rest = _ease((time-travel-1.3)/.55)
+        z += rest*scale*(.0335-.0025*cos(t*pi*.5))
+    reach = .856 + .006*rest
     axes={}
     for sign,suffix in ((1,"_l"),(-1,"_r")):
         ankle=pose["shoe"+suffix]
         x,y,_=_joint((e,n,z,pitch,yaw),0.,.097*sign,scale)
         q=(ankle[0]-x)/scale
         r=(ankle[1]-y)/scale
-        z=min(z,ankle[2]+scale*sqrt(max(.01,.856**2-q*q-r*r)))
+        z=min(z,ankle[2]+scale*sqrt(max(.01,reach**2-q*q-r*r)))
         axes[suffix]=(x,y,q*sin(a)+r*cos(a),-q*cos(a)+r*sin(a))
     pose["torso"]=(e,n,z,pitch,yaw)
     for sign,suffix in ((1,"_l"),(-1,"_r")):
