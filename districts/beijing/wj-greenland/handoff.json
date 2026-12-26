@@ -1,0 +1,80 @@
+{
+  "id": "wj-greenland",
+  "machine": "C",
+  "wave": "bj03",
+  "cell": [
+    2,
+    9
+  ],
+  "bounds_xy_m": [
+    2000,
+    9000,
+    3000,
+    10000
+  ],
+  "edge": "west",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 17.0,
+  "references": [
+    "WJ_02_facade",
+    "WJ_02_axis",
+    "WJ_detail_02"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "Missing surveyed cross-tile road control points across west boundary X=2000m (to wj-soho) on Hongtai East St / Futong East St, unphotographed northeast rear commercial court of Wangjing Greenland Center (single wide station), and UE runtime replay verification",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          2047.936054287565,
+          9714.33881882884,
+          2.48
+        ],
+        "target": [
+          2107.132222689738,
+          9737.261971895154,
+          23.2
+        ],
+        "hfov": 88.5
+      },
+      "seconds": 3.72,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          2056.1104309885086,
+          9711.073919817987,
+          1.96
+        ],
+        "target": [
+          2109.7026627355795,
+          9729.133617943047,
+          22.8
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 2.94,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "0fffaaa67f0da7fafdf965ca751da4c16d16b3ee4b558b06ef13a6b5f67c984d",
+    "Offset.png": "2a2ad3bbfa3e4f7ed2379ba13b28a157d80849b823fcae10c51b93b7f79daca7"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 139369,
+    "polygons": 100814
+  }
+}
