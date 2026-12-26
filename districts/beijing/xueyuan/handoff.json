@@ -1,0 +1,122 @@
+{
+  "id": "xueyuan",
+  "machine": "A",
+  "wave": "bj03",
+  "cell": [
+    -10,
+    9
+  ],
+  "bounds_xy_m": [
+    -10000,
+    9000,
+    -9000,
+    10000
+  ],
+  "edge": "north",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 10.0,
+  "references": [
+    "WDK_02_axis",
+    "WDK_02_facade",
+    "WDK_02_bonus"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "北界 Y=10000 缺少与 A07 xueqing 共用的实测主辅路道路中心线与高程控制点；学院路与清华东路交叉口段及校园纵深待补证",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -9389.3,
+          9417.2,
+          2.32
+        ],
+        "target": [
+          -9399.099999999999,
+          9463.2,
+          5.8
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 1.84,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -9387.0,
+          9409.7,
+          1.78
+        ],
+        "target": [
+          -9400.5,
+          9455.2,
+          5.4
+        ],
+        "hfov": 80.0
+      },
+      "seconds": 1.23,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Gate",
+        "eye": [
+          -9386.3,
+          9416.6,
+          2.32
+        ],
+        "target": [
+          -9415.8,
+          9407.0,
+          6.3
+        ],
+        "hfov": 108.0
+      },
+      "seconds": 1.2,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "QinghuaEast",
+        "eye": [
+          -9829.599999999999,
+          9878.7,
+          2.32
+        ],
+        "target": [
+          -9781.3,
+          9880.0,
+          4.2
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 1.17,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "120d0e6bed85eec2dc90efdc97d1899c812573446d519d6e5992c5fad5bf899f",
+    "Offset.png": "ee5c9e8a7169ffeae571a9bcc47645d60ca1eaf454808c82dfe822aa1718fbed"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 188014,
+    "polygons": 123562
+  }
+}
