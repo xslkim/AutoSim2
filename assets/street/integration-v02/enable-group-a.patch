@@ -1,0 +1,58 @@
+diff --git a/src/autosim2/citygen/districts/beijing.py b/src/autosim2/citygen/districts/beijing.py
+--- a/src/autosim2/citygen/districts/beijing.py
++++ b/src/autosim2/citygen/districts/beijing.py
+@@ -172,6 +172,21 @@
+     if build_street_life_mesh is not None:
+         street_life_mesh = build_street_life_mesh(cfg, ir_dir)
+         scene.custom_meshes.append(street_life_mesh)
++        if cfg.get("a1_finish") and cfg.get("a1_cycle_preview"):
++            from autosim2.citygen.schema import CustomMeshSpec, MaterialSpec
++
++            kit = Path(__file__).resolve().parents[4] / "assets/street/A1-cycle-v01"
++            group = json.loads((kit / "group_a.json").read_text(encoding="utf-8"))
++            for key, params in group["materials"].items():
++                scene.materials[key] = MaterialSpec(**params)
++            for mesh in group["custom_meshes"]:
++                path = kit / mesh["obj_path"]
++                for sidecar in (path, path.with_suffix(".mtl")):
++                    shutil.copyfile(sidecar, ir_dir / "meshes" / sidecar.name)
++                mesh["obj_path"] = "meshes/" + path.name
++                scene.custom_meshes.append(CustomMeshSpec(**mesh))
++            for actor in group["props"]:
++                scene.add_actor(ActorSpec(**actor))
+         scene.props.append(
+             ActorSpec(
+                 id="beijing_street_life",
+diff --git a/src/autosim2/citygen/districts/beijing_assets/street_life.py b/src/autosim2/citygen/districts/beijing_assets/street_life.py
+--- a/src/autosim2/citygen/districts/beijing_assets/street_life.py
++++ b/src/autosim2/citygen/districts/beijing_assets/street_life.py
+@@ -218,6 +218,7 @@
+     z_surface: float,
+     count: int,
+     spacing: float = 0.76,
++    replace_a1: bool = False,
+ ) -> None:
+     """Add a neat row of parked shared & commuter bicycles in a stainless wheel-slot rack + white ground box."""
+     row_len = count * spacing + 0.6
+@@ -233,6 +234,13 @@
+     for u_edge in (-row_len * 0.5, +row_len * 0.5):
+         pe, pn = mid_e + fwd[0] * u_edge, mid_n + fwd[1] * u_edge
+         mb.add_box(pe, pn, z_surface, 0.08, bw, 0.004, "road_marking_white", bearing_deg=row_bearing)
++
++    if group_id == "bj:bikes:forecourt_a1_flank" and replace_a1:
++        # Keep original pitch markings. Leave the first 0.77 m clear for the front wheel.
++        e, n = _line_point((mid_e, mid_n), row_bearing, 0, 0.81)
++        mb.add_box(e, n, z_surface - 0.01, row_len - 0.3, 0.08, 0.06,
++                   "metal_silver_clad", bearing_deg=row_bearing)
++        return
+ 
+     # Low stainless-steel wheel-holder base bar along front wheel line
+     bf_fwd = bearing_unit_en(bike_bearing)
+@@ -624,6 +632,7 @@
+         z_surface=0.160,
+         count=10,
+         spacing=0.78,
++        replace_a1=bool(cfg.get("a1_finish") and cfg.get("a1_cycle_preview")),
+     )
+     # Group B: Secondary commuter e-bike/shared-bike rack further SE past the wrap-around steps (`ST(u)=-26..-18, ST(r)=17.4`)
+     _add_bike_parking_rack_group(

@@ -1,5 +1,47 @@
-# Keep generated UE projects, large binary exports, renders and logs in local workspace
+# Local evidence, generated output, untracked working snapshots and local secrets
 /outputs/
-/ue/
+/archive/
+.env
+.env.*
+!.env.example
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Unreal generates derived content from the local project and CityIR.
+/ue/*/Content/CityGen/
+/ue/*/Config/DefaultEngine.ini
+/ue/*/Saved/
+/ue/*/DerivedDataCache/
+/ue/*/Intermediate/
+/ue/*/Binaries/
+/ue/*/.vs/
+*.sln
+
+# Large source textures stay local. Sources and hashes are in manifest.json.
+/assets/materials/*/*.png
+/assets/materials/*/*.jpg
+/assets/materials/*/READY
+/assets/street/A1-tree-v01/textures/chinese_hackberry_bark_*
+
+# Other Blender/Unreal project outputs stay local. Only track the A1 launcher and safe templates.
+/ue/*
+!/ue/AutoSim2City/
+/ue/AutoSim2City/*
+!/ue/AutoSim2City/AutoSim2City.uproject
+!/ue/AutoSim2City/Config/
+/ue/AutoSim2City/Config/*
+!/ue/AutoSim2City/Config/DefaultEditor.ini
+!/ue/AutoSim2City/Config/DefaultInput.ini
+!/ue/AutoSim2City/Config/DefaultEngine.example.ini
+# Local Blender project sessions contain machine paths. See the procedural rebuild scripts.
+/assets/street/*/*.blend
+/assets/street/*/*.blend[0-9]
+# Input, caches and credentials
+/_capture/
+/AutoSim2-input/
+*.pem
+*.pfx
+*.key

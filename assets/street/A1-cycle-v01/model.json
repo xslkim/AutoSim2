@@ -1,0 +1,108 @@
+{
+  "units": "metre, OBJ centimetre",
+  "front": "+X",
+  "up": "+Z",
+  "wheelbase_m": 1.08,
+  "wheel_radius_m": 0.31,
+  "lod": [
+    {
+      "mesh": "A1_Cycle_LOD0",
+      "triangles": 25556,
+      "vertices": 13892,
+      "min_m": [
+        -0.8900356888771057,
+        -0.30774158239364624,
+        0.0
+      ],
+      "max_m": [
+        0.8500000000000001,
+        0.30774158239364624,
+        1.0440000295639038
+      ],
+      "nonmanifold_edges": 0,
+      "zero_area": 0
+    },
+    {
+      "mesh": "A1_Cycle_LOD1",
+      "triangles": 6186,
+      "vertices": 3417,
+      "min_m": [
+        -0.8906729817390442,
+        -0.30687588453292847,
+        0.0
+      ],
+      "max_m": [
+        0.8500000000000001,
+        0.30774158239364624,
+        1.0440000295639038
+      ],
+      "nonmanifold_edges": 0,
+      "zero_area": 0
+    }
+  ],
+  "materials": {
+    "cycle_frame": {
+      "base_color": [
+        1.0,
+        0.70588,
+        0.05882
+      ],
+      "metallic": 0.28,
+      "roughness": 0.26
+    },
+    "cycle_charcoal": {
+      "base_color": [
+        0.15294,
+        0.19216,
+        0.23137
+      ],
+      "metallic": 0.43,
+      "roughness": 0.3
+    },
+    "cycle_tire": {
+      "base_color": [
+        0.09412,
+        0.11373,
+        0.13333
+      ],
+      "metallic": 0.01,
+      "roughness": 0.67
+    },
+    "cycle_metal": {
+      "base_color": [
+        0.72941,
+        0.76078,
+        0.77255
+      ],
+      "metallic": 0.89,
+      "roughness": 0.27
+    },
+    "cycle_trim": {
+      "base_color": [
+        0.95686,
+        0.93333,
+        0.8549
+      ],
+      "metallic": 0.28,
+      "roughness": 0.31
+    },
+    "cycle_amber": {
+      "base_color": [
+        1.0,
+        0.46667,
+        0.01569
+      ],
+      "metallic": 0.18,
+      "roughness": 0.24
+    },
+    "cycle_lens": {
+      "base_color": [
+        0.86667,
+        0.14118,
+        0.1098
+      ],
+      "metallic": 0.18,
+      "roughness": 0.18
+    }
+  }
+}

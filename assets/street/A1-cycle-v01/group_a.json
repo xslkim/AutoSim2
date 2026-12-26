@@ -1,0 +1,642 @@
+{
+  "custom_meshes": [
+    {
+      "id": "A1_Cycle_LOD0",
+      "obj_path": "A1_Cycle_LOD0.obj",
+      "category": "prop",
+      "source": "generated",
+      "materials": [
+        "cycle_frame",
+        "cycle_charcoal",
+        "cycle_tire",
+        "cycle_metal",
+        "cycle_trim",
+        "cycle_amber",
+        "cycle_lens"
+      ]
+    },
+    {
+      "id": "A1_Cycle_LOD1",
+      "obj_path": "A1_Cycle_LOD1.obj",
+      "category": "prop",
+      "source": "generated",
+      "materials": [
+        "cycle_frame",
+        "cycle_charcoal",
+        "cycle_tire",
+        "cycle_metal",
+        "cycle_trim",
+        "cycle_amber",
+        "cycle_lens"
+      ]
+    }
+  ],
+  "materials": {
+    "cycle_frame": {
+      "base_color": [
+        1.0,
+        0.70588,
+        0.05882
+      ],
+      "roughness": 0.26,
+      "metallic": 0.28,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    },
+    "cycle_charcoal": {
+      "base_color": [
+        0.15294,
+        0.19216,
+        0.23137
+      ],
+      "roughness": 0.3,
+      "metallic": 0.43,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    },
+    "cycle_tire": {
+      "base_color": [
+        0.09412,
+        0.11373,
+        0.13333
+      ],
+      "roughness": 0.67,
+      "metallic": 0.01,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    },
+    "cycle_metal": {
+      "base_color": [
+        0.72941,
+        0.76078,
+        0.77255
+      ],
+      "roughness": 0.27,
+      "metallic": 0.89,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    },
+    "cycle_trim": {
+      "base_color": [
+        0.95686,
+        0.93333,
+        0.8549
+      ],
+      "roughness": 0.31,
+      "metallic": 0.28,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    },
+    "cycle_amber": {
+      "base_color": [
+        1.0,
+        0.46667,
+        0.01569
+      ],
+      "roughness": 0.24,
+      "metallic": 0.18,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    },
+    "cycle_lens": {
+      "base_color": [
+        0.86667,
+        0.14118,
+        0.1098
+      ],
+      "roughness": 0.18,
+      "metallic": 0.18,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    },
+    "cycle_teal": {
+      "base_color": [
+        0.023,
+        0.687,
+        0.724
+      ],
+      "roughness": 0.26,
+      "metallic": 0.28,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    },
+    "cycle_slate": {
+      "base_color": [
+        0.216,
+        0.287,
+        0.363
+      ],
+      "roughness": 0.26,
+      "metallic": 0.28,
+      "specular": 0.5,
+      "emissive_color": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "emissive_strength": 0.0,
+      "texture_id": null,
+      "normal_texture_id": null,
+      "roughness_texture_id": null,
+      "texture_tint_linear": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "emissive_textured": false,
+      "translucent_glass": false,
+      "opacity": 1.0,
+      "fresnel_exponent": 4.0,
+      "uv_scale": [
+        1.0,
+        1.0
+      ],
+      "two_sided": false,
+      "gray_value": 0.52,
+      "gray_roughness": 0.8,
+      "source": "generated"
+    }
+  },
+  "props": [
+    {
+      "id": "A1_cycle_00",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        104.40275987198315,
+        -19.637830370810317,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 239.93465002298547,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD0",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_frame"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_01",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        104.8122105119768,
+        -20.288026952996308,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 238.33668507746884,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_frame"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_02",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        105.23179743125841,
+        -20.954319673532982,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 239.35422107406842,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_teal"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_03",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        105.64583027028024,
+        -21.611792664291844,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 238.93861757841853,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_teal"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_04",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        106.07027130373112,
+        -22.285793587317695,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 239.90069071613433,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_slate"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_05",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        106.46071724338402,
+        -22.905811217512742,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 234.7068615092028,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_frame"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_06",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        106.87388005280779,
+        -23.561902624715966,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 234.06676111792123,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_teal"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_07",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        107.30320655086327,
+        -24.24366153387747,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 237.59743598285607,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_frame"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_08",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        107.71780405548232,
+        -24.90203119838777,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 237.32753520114625,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_frame"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    },
+    {
+      "id": "A1_cycle_09",
+      "category": "props",
+      "kind": "mesh",
+      "position_en_m": [
+        108.12557255600453,
+        -25.54955658842441,
+        0.16
+      ],
+      "size_m": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bearing_deg": 235.29552170118816,
+      "pitch_deg": 0.0,
+      "roll_deg": 0.0,
+      "mesh_id": "A1_Cycle_LOD1",
+      "material": "cycle_charcoal",
+      "material_overrides": {
+        "cycle_frame": "cycle_teal"
+      },
+      "cast_shadow": true,
+      "source": "generated",
+      "tags": [
+        "A1_Cycle"
+      ]
+    }
+  ]
+}

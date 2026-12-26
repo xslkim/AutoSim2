@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>荣京东街站 A1 ｜机位与几何复核</title>
+<style>
+*{box-sizing:border-box}body{background:#142126;color:#f4f4ee;margin:0;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1520px;margin:auto;padding:2.6vw}h1{font-size:clamp(22px,2.6vw,38px);margin:.25em 0}h2{font-size:19px;margin:0 0 8px}p{margin:.5em 0 1em}a,.mint{color:#6bedd4}small,.sub{color:#c0cfd1;font-size:14px}button,select{font:inherit;color:#142126;background:#eee;border:0;padding:4px 10px;border-radius:5px;cursor:pointer}button[aria-pressed=true]{background:#6bedd4}header{border-bottom:1px solid #46585b;margin-bottom:20px}.cols{display:grid;grid-template-columns:1.34fr 1fr;gap:2vw}section{min-width:0}img,svg{display:block;width:100%}.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 16px}.legend{font-size:14px;margin:8px 0}.nums{display:grid;grid-template-columns:1fr 1fr;gap:1em;margin:12px 0}b{display:block;font:600 32px/1.3 system-ui;color:#6bedd4}aside{border-top:1px solid #46585b;padding:12px 0;margin-top:14px}#pose{font-variant-numeric:tabular-nums}.amber{color:#ffbe68}svg{position:absolute;inset:0}figure{margin:0;position:relative}details{margin-top:16px}summary{cursor:pointer}table{border-collapse:collapse;width:100%}td,th{text-align:left;border-bottom:1px solid #46585b;padding:6px;font-size:14px}@media(max-width:830px){.cols{grid-template-columns:1fr}main{padding:16px}}
+</style>
+<main>
+<header><small>AUTOSIM2　/　北京亦庄　/　试验 01</small>
+<h1>荣京东街站 A1 口，换机位能修正多少偏差？</h1>
+<p>同一套旧几何，改变视角后入口对齐有明显改善。门洞相对上窗仍偏窄，导视牌也有偏移。下方叠加的是模型点的数学投影，尚未在 UE 中重拍。</p></header>
+<div class="cols"><section>
+<h2>2022 年现场照片 · 960 × 720</h2>
+<div class="bar"><button id="before">旧机位</button><button id="after">只调机位</button><select id="test" aria-label="水平视场角"></select>
+<label><input type="checkbox" id="show" checked>显示标记</label></div>
+<figure><img src="../../refs/BJ/bj_125656430.jpg" alt="Air7538 实拍 A1 口"><svg id="marks" viewBox="0 0 960 720" role="img" aria-label="手标点与投影误差"></svg></figure>
+<div class="legend">○ 白圈为人工标注　<span class="mint">● 青点为拟合投影</span>　<span class="amber">● 橙点为同图留出投影</span>　连线越短越好</div>
+<small>照片由 Air7538 拍摄于 2022-11-16，<a href="https://commons.wikimedia.org/wiki/File:Exit_A1_of_Rongjing_Dongjie_Station.jpg">Wikimedia Commons 原页</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。原图未改，图层另加标记，标注同许可。</small></section>
+<section><h2>旧版 UE · C-near 原画面</h2>
+<p class="sub">右图固定。左图的两个按钮切换投影，选单可试其他水平视场角。</p>
+<a href="../baseline/bj/renders/C-near.png"><img src="../baseline/bj/renders/C-near.png" alt="旧版 UE 渲染"></a>
+<div class="nums"><div>8 个拟合点 · 中位误差<b id="train"></b></div><div>7 个留出点 · 中位误差<b id="valid"></b></div></div>
+<div id="pose" class="sub"></div>
+<aside>门洞净宽约占上窗总宽的 <strong>85%</strong>，旧模型尺寸比约 <strong>63%</strong>。两处接近共面，建议先复核门洞、侧窗与立柱分配，再调光。不能按这个比例直接放大实物尺寸。</aside>
+<small>固定眼高、主点居中、不计畸变与横滚。旧机位也按 4∶3 重新投影。标识与内栅未参与拟合，来自同一张照片，仍需另一条独立拍摄路线验收。</small>
+</section></div>
+<details><summary>查看每个点的误差和计算条件</summary><p>用旧图在 960 × 540 复算，8 个外框点中位偏差约 2 px。实拍在 960 × 720 标注，近似值会受模糊边缘、遮挡和结构对应影响。各试算仅拟合东西、南北、方位、俯仰四个量。下列误差按实拍像素计算。</p>
+<table><thead><tr><th>语义位置</th><th>实拍 x, y</th><th>模型投影 x, y</th><th>偏差</th></tr></thead><tbody id="points"></tbody></table></details>
+<aside>
+<small>AUTOSIM2　/　荣京东街　/　试验 02</small>
+<h2>同一个路口，为什么道路镜头仍显得陌生？</h2>
+<p>两处路口参考的方向字段与行进方向冲突，选片时必须回看图像。照片和旧渲染保留各自画幅，未做几何配准。点击按钮换位置。</p>
+<div class="bar"><button id="roadB">B · 路口</button><button id="roadA">A · 接近高架</button></div>
+<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))"><section>
+<img id="street" alt="Mapillary 2017 年街景">
+<small><a id="source">Mapillary 原图</a> · <a href="https://www.mapillary.com/app/user/cdch414">cdch414</a>，2017-02-11 · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。原图未改。</small>
+</section><section><img id="streetUE" alt="旧版 UE 道路镜头"><p class="mint" id="heading"></p><p id="focus"></p></section></div>
+<small>仅用拍摄时间相邻的两个位置估计行进方向。原缓存缺序列号，行进方向也不能代替相机朝向。方向冲突触发人工复核，不自动修正。</small>
+</aside>
+<aside><a href="a1.json">计算记录</a>　<a href="coverage.csv">街景匹配表</a>　<a href="bearing_checks.csv">朝向复核</a>　<a href="assets.json">网格与材质统计</a>　<a href="../../docs/v3/README.md">执行方案</a></aside>
+</main>
+<script>
+const d=__A1_DATA__,get=id=>document.getElementById(id);
+const test=get('test'),marks=get('marks'),before=get('before'),after=get('after');
+for(const k of Object.keys(d.variants).slice(1)){test.add(new Option(k,k))}
+test.value="试算 64°";
+function draw(old){
+  const row=d.variants[old?'旧机位':test.value],cam=row.enu_eye_m_bearing_pitch_hfov_deg;
+  before.setAttribute('aria-pressed',old);after.setAttribute('aria-pressed',!old);
+  get('train').textContent=row.fit_median_px+' px';get('valid').textContent=row.check_median_px+' px';
+  get('pose').textContent='眼点 ENU ('+cam.slice(0,3).map(v=>v.toFixed(2)).join(', ')+') m　方位 '+cam[3].toFixed(1)+'°　俯仰 '+cam[4].toFixed(1)+'°　水平视场 '+cam[5]+'°';
+  marks.innerHTML='';get('points').innerHTML='';
+  row.projected.forEach(([x,y],i)=>{
+    const [u,v]=d.photo_px[i],color=i<d.fit_count?'#2ae9cc':'#ffac3d';
+    marks.innerHTML+='<g><title>'+d.labels[i]+' '+row.errors_px[i]+' px</title><path d="M'+u+' '+v+' L'+x+' '+y+'" stroke="#081b23" stroke-width="4"/><path d="M'+u+' '+v+' L'+x+' '+y+'" stroke="'+color+'" stroke-width="2"/><circle cx="'+u+'" cy="'+v+'" r="5" stroke="black" stroke-width="4" fill="none"/><circle cx="'+u+'" cy="'+v+'" r="5" stroke="white" stroke-width="2" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="5" stroke="black" fill="'+color+'"/></g>';
+    get('points').innerHTML+='<tr><td>'+d.labels[i]+'</td><td>'+u+', '+v+'</td><td>'+x+', '+y+'</td><td>'+row.errors_px[i]+' px</td></tr>';
+  });
+}
+before.onclick=()=>draw(true);after.onclick=test.onchange=()=>draw(false);
+get('show').onchange=e=>{marks.style.display=e.target.checked?'block':'none'};draw(false);
+function road(view){
+ const isB=view==='B', id=isB?'810544159873960':'736555320350263';
+ get('roadB').setAttribute('aria-pressed',isB);get('roadA').setAttribute('aria-pressed',!isB);
+ get('street').src='../../refs/BJ/yizhuang_'+view+'_'+id+'.jpg';
+ get('streetUE').src='../baseline/bj/renders/'+view+'.png';
+ get('source').href='https://www.mapillary.com/app/?pKey='+id;
+ get('heading').textContent=isB?'方向字段 140.9°　行进约 56.8°　旧镜头 58.5°':'方向字段 140.0°　行进约 57.5°　旧镜头 70°';
+ get('focus').textContent=isB?'先看路口两侧的天空开口。左侧突出塔楼和低层裙房、右侧大面积深色玻璃立面把路口框起来。旧图把两侧换成连续、同亮度的窗格，远处天桥弱化。信号灯数字相同也难以补回这组轮廓。':'先核对白护栏在哪一侧。车道前方横跨道路的天桥、右侧阶梯、树木与红站体的遮挡，是比增加高楼数量更值得核实的线索。照片拍于冬季，季节与年代差异要分开解释。';
+}
+get('roadA').onclick=()=>road('A');get('roadB').onclick=()=>road('B');road('B');
+</script></html>

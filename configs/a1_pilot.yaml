@@ -1,0 +1,57 @@
+# Proposed QA targets and seed poses. Not a CityGen build input.
+pilot: beijing/rongjing_a1
+state: local_preview
+integrator: bj
+team:
+  coordinator: {workspace: "E:/AutoSim2", owns: [model, materials, assets, UE, QA]}
+  collector: {workspace: "E:/AutoSim2-input/A1/_capture", owns: [street_references]}
+  dispatch: docs/v3/dispatch.md
+  phase: r39_street_review
+  kit: assets/materials/M1-v01
+  incoming: "E:/AutoSim2-input/A1"
+  handoff: "outputs/a1/r39"
+excluded: [sip]
+origin_wgs84: {lat: 39.79245, lon: 116.50573}
+units: m
+axes: [east, north, up]
+ue_cm: ["100 * E", "-100 * N", "100 * U"]
+bearing: north_clockwise
+ue_yaw: "bearing_deg - 90"
+calibration:
+  reference: refs/BJ/bj_125656430.jpg
+  full_resolution: outputs/v3/evidence/commons/bj_125656430.jpg
+  exif_focal_35mm_equiv_mm: 28
+  horizontal_estimate_deg: 63.44
+  trial_ids: [fit64, fit72]
+  image_px: [960, 720]
+  pose_source: outputs/v3/a1.json
+  trial_only: true
+  seeds:
+    - {id: fit64, position_en_m: [115.84527, 19.80653, 0.16], height_above_surface_m: 1.6, bearing_deg: 173.75151, pitch_deg: -0.10310, hfov_deg: 64}
+    - {id: fit72, position_en_m: [115.38605, 17.99979, 0.16], height_above_surface_m: 1.6, bearing_deg: 170.68477, pitch_deg: -0.26492, hfov_deg: 72}
+  max_fit_median_image_width: 0.02
+  max_independent_median_image_width: 0.03
+  min_independent_anchors: 6
+  independent_capture: pending
+route:
+  path_length_m: [60, 100]
+  eye_height_m: 1.6
+  lateral_m: 2
+  drive_by_if_road_available: true
+  shots: [approach, facade, entrance, lateral, reverse]
+review:
+  location: {local_viewers: 5, min_correct: 4, first_look_s: 3, min_non_text_clues: 2}
+  appearance: {score_out_of: 5, min_median_each: 4, benchmark: pending_user_review}
+  real_time:
+    target: RTX_5090
+    preset: High
+    output_px: [1920, 1080]
+    screen_percentage: 100
+    frame_generation: false
+    vsync: false
+    min_recorded_s_per_pass: 30
+    warm_passes: 3
+    max_frame_p95_ms: 16.7
+    max_frame_p99_ms: 25
+    max_warm_frame_ms: 50
+  promotion: blocked_pending_independent_evidence

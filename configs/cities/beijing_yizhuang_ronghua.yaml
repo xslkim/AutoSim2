@@ -90,7 +90,34 @@ cameras:
     pitch_deg: 7.5
     hfov_deg: 76.0
     focus_id: rongjing_station
-    description: Pedestrian close-up near Rongjingdongjie Station forecourt showing brick-red cladding seams, recessed dark ribbon windows, external covered Exit A1 staircase, concrete piers, viaduct entry portal, and signage (荣京东街站 / 荣京东街).
+    description: Pedestrian close-up near Rongjingdongjie Station forecourt showing full-height red vertical louvers, under-viaduct recessed Exit A1 granite steps, tactile blind-path, frosted transom glass, interior foyer, and signage.
+  - id: shift
+    kind: pedestrian
+    position_en_m: [70.94, 16.30, 0.0]
+    height_above_surface_m: 1.6
+    bearing_deg: 122.0
+    pitch_deg: 7.5
+    hfov_deg: 76.0
+    focus_id: rongjing_station
+    description: 2.0m lateral right shift from Camera C checking entrance foyer depth, side louver thickness, and tree root grounding parallax.
+  - id: A-near
+    kind: street
+    position_en_m: [26.0, 17.0, 0.0]
+    height_above_surface_m: 1.6
+    bearing_deg: 98.0
+    pitch_deg: 3.0
+    hfov_deg: 79.0
+    focus_id: rongjing_station
+    description: Mid-range roadside view checking Rongjingdongjie Station framing, guardrail height, forecourt drop-off zone, and Han's Plaza grey-blue tower backdrop.
+  - id: C-near
+    kind: detail
+    position_en_m: [104.3, 19.1, 0.16]
+    height_above_surface_m: 1.6
+    bearing_deg: 143.5
+    pitch_deg: 4.5
+    hfov_deg: 72.0
+    focus_id: rongjing_station
+    description: Supplementary frontal close-up (~15m NW of Exit A1, beijing.md §3) framing herringbone brick forecourt, yellow tactile blind-path, 5 granite steps, A1 totem & safety boards, frosted glass transom under box-girder soffit, and lit interior foyer (matching bj_125656430.jpg).
 
 overrides:
   - target: rongjing_station
