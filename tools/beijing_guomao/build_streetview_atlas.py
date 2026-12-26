@@ -926,21 +926,17 @@ STREETVIEW_METADATA: List[Dict[str, Any]] = [
 
 
 COMMONS_6TH_METADATA: Dict[str, Tuple[str, str, List[float], str]] = {
-    "bcia_t3_156984051.jpg": ("东北六环·首都国际机场T3", "顺义区", [13.40, 16.05], "首都国际机场 T3 航站楼夜间金铜色双曲屋顶吊顶与出发大厅实拍"),
-    "bcia_t3_181389889.jpg": ("东北六环·首都国际机场T3", "顺义区", [13.45, 16.30], "首都机场 T3 航站楼捷运 APM 轨道站台与双曲天窗钢网结构（2026 实拍）"),
-    "bcia_t3_62633945.jpg": ("东北六环·首都国际机场T3", "顺义区", [13.60, 16.20], "首都国际机场 T3 机坪宽体客机、登机廊桥与跑道滑行实拍"),
-    "lugou_bridge_86766511.jpg": ("西南五六环·卢沟桥与宛平城", "丰台区", [-20.15, -6.80], "卢沟桥十一孔联拱石桥、汉白玉望柱石狮与桥头历史影像（Public Domain）"),
-    "lugou_bridge_86766444.jpg": ("西南五六环·卢沟桥与宛平城", "丰台区", [-20.02, -6.78], "卢沟桥东桥头乾隆御笔“卢沟晓月”汉白玉碑亭历史影像（Public Domain）"),
-    "universal_bj_109330715.jpg": ("东南六环·北京环球度假区", "通州区", [19.35, -6.45], "北京环球度假区环球大道林荫干道、公交接驳与主题园区外围实拍"),
-    "universal_bj_109327952.jpg": ("东南六环·北京环球度假区", "通州区", [19.50, -6.42], "北京环球度假区环球大道交通标志、路灯与度假区天际线实拍"),
-    "tongzhou_district_78893352.jpg": ("东六环·北京城市副中心", "通州区", [18.50, 0.80], "明嘉靖《广舆图》畿辅通州北运河漕运历史舆图（Public Domain）"),
-    "tongzhou_district_78893407.jpg": ("东六环·北京城市副中心", "通州区", [18.55, 0.85], "明嘉靖《广舆图》通州与京畿水陆驿道历史文献（Public Domain）"),
-    "tongzhou_district_88717005.jpg": ("东六环·北京城市副中心", "通州区", [18.60, 0.60], "1863 年北运河（白河）至通州水系航道实测海图（Public Domain）"),
-    "tongzhou_bmc_105419510.jpg": ("东六环·北京城市副中心", "通州区", [18.48, 0.92], "1817 年通州北运河漕船锚地与燃灯塔历史铜版画（Public Domain）"),
-    "tongzhou_bmc_88899573.jpg": ("东六环·北京城市副中心", "通州区", [19.80, -0.45], "通州大运河森林公园彩绘牌坊与滨水广场实拍（CC BY-SA 4.0）"),
-    "tongzhou_bmc_116912115.jpg": ("东六环·北京城市副中心", "通州区", [21.75, -3.55], "北京大运河博物馆（首都博物馆东馆“运河之舟”）主体建设与钢构屋盖实拍"),
-    "tongzhou_randeng_11077632.jpg": ("东六环·北京城市副中心", "通州区", [18.22, 1.32], "通州大运河西岸十三层八角密檐砖塔燃灯佛舍利塔仰视实拍"),
-    "tongzhou_randeng_88899549.jpg": ("东六环·北京城市副中心", "通州区", [18.24, 1.30], "通州北运河源头燃灯塔与古建红墙琉璃瓦近景实拍（CC BY-SA 4.0）"),
+    "bcia_t3_156984051.jpg": ("东北六环·首都国际机场T3", "顺义区", [13.40, 16.05], "首都国际机场 T3 航站楼傍晚机坪与金铜双曲龙形屋盖实拍（2024）"),
+    "bcia_t3_181389889.jpg": ("东北六环·首都国际机场T3", "顺义区", [13.45, 16.30], "首都机场 T3 航站楼捷运 APM 列车与中国红钢柱玻璃幕墙实拍（2026）"),
+    "bcia_t3_62633945.jpg": ("东北六环·首都国际机场T3", "顺义区", [13.60, 16.20], "首都国际机场 T3 机坪国航宽体客机、登机廊桥与金铜色屋顶实拍（2017）"),
+    "universal_bj_109330715.jpg": ("东南六环·北京环球度假区", "通州区", [19.35, -6.45], "北京环球度假区环球大道林荫干道、纯电公交与停车楼实拍（2021）"),
+    "universal_bj_109327952.jpg": ("东南六环·北京环球度假区", "通州区", [19.50, -6.42], "北京环球度假区环球大道双层公交、斑马线与度假区天际线实拍（2021）"),
+    "tongzhou_bmc_64499069.jpg": ("东六环·北京城市副中心", "通州区", [18.35, 0.95], "通州北关北京城市副中心运河商务区超高层写字楼群实拍（2017）"),
+    "tongzhou_bmc_64306602.jpg": ("东六环·北京城市副中心", "通州区", [18.25, 1.28], "通州燃灯佛舍利塔与运河商务区现代玻璃幕墙高楼同框实拍（2017）"),
+    "tongzhou_bmc_88899573.jpg": ("东六环·北京城市副中心", "通州区", [19.80, -0.45], "通州运河文化广场彩绘牌坊与现代高层住宅天际线实拍（2020）"),
+    "tongzhou_bmc_116912115.jpg": ("东六环·北京城市副中心", "通州区", [21.75, -3.55], "北京大运河博物馆（首都博物馆东馆“运河之舟”）主体实拍（2022）"),
+    "tongzhou_randeng_88899549.jpg": ("东六环·北京城市副中心", "通州区", [18.24, 1.30], "通州北运河滨水木栈道、燃灯塔与副中心现代高层建筑群实拍（2020）"),
+    "lugou_modern_150542430.jpg": ("西南五六环·卢沟桥与宛平城", "丰台区", [-19.85, -6.78], "卢沟桥畔宛平城内“卢沟晓月邮局”现代青砖红柱传统商业街景实拍（2016）"),
 }
 
 
@@ -1026,6 +1022,8 @@ def build_all() -> None:
 
     ATLAS_REFS_DIR.mkdir(parents=True, exist_ok=True)
     (ATLAS_REFS_DIR / "sv").mkdir(parents=True, exist_ok=True)
+    if (ATLAS_REFS_DIR / "r6").is_dir():
+        shutil.rmtree(ATLAS_REFS_DIR / "r6")
     (ATLAS_REFS_DIR / "r6").mkdir(parents=True, exist_ok=True)
     (ATLAS_REFS_DIR / "bj").mkdir(parents=True, exist_ok=True)
 
@@ -1113,12 +1111,12 @@ def build_all() -> None:
         ("ring4", "三、四环路 · 奥林匹克公园鸟巢、望京 SOHO 与中关村大街科创走廊（3 站）"),
         ("ring5", "四、五环路 · 石景山首钢园、颐和园、798 艺术区、丰台总部基地与亦庄荣京东街 R46 集成区（7 站 + `refs/BJ/` 15 张实拍）"),
         ("ring5_6", "五、五环至六环新城科创与山水走廊 · 西二旗后厂村、卢沟桥宛平城、大兴黄村、亦庄南区、顺义国展、天通苑、香山（7 站）"),
-        ("ring6", "六、六环路（G4501 全长 187.6 km 东南西北主路断面）与副中心三大文化建筑、环球影城、首都机场 T3、未来科学城、良乡大学城、门头沟永定楼（15 站 + `refs/BJ_6TH_RING/` 15 张开源实景）"),
+        ("ring6", "六、六环路（G4501 全长 187.6 km 东南西北主路断面）与副中心三大文化建筑、环球影城、首都机场 T3、未来科学城、良乡大学城、门头沟永定楼（13 站 + `refs/BJ_6TH_RING/` 11 张现代开源实景）"),
     ]
     md_lines = [
-        "# 北京二环 → 六环（G4501）`2,862 km²` 全市域第一视角街景参考数据集（共 59 站全景街景 + 30 张开源授权实景）",
+        "# 北京二环 → 六环（G4501）`2,862 km²` 全市域第一视角街景参考数据集（共 59 站全景街景 + 96 张四五环专项街景 + 26 张现代开源授权实景）",
         "",
-        "本目录归档了覆盖北京 **二环、三环、四环、五环、五六环新城科创走廊及六环路（G4501 高速主路与四大门户枢纽）** 共 **59 张** 高清第一视角地面街景参考截图（全部通过完整性与 SHA-256 唯一性校验，详见同目录 [`manifest.json`](manifest.json) 与 [`manifest.csv`](manifest.csv)），协同仓库内 [`refs/BJ_6TH_RING/`](../../BJ_6TH_RING/README.md)（15 张六环开源授权实景）与 [`refs/BJ/`](../../BJ/README.md)（15 张东南五环亦庄荣京东街站 A1 开源授权实拍），构成总计 **89 张** 全北京 `53 km × 54 km`（`2,862 km²`，横跨 13 个行政区/经开区）地面人眼尺度视觉参考基准库。",
+        "本目录归档了覆盖北京 **二环、三环、四环、五环、五六环新城科创走廊及六环路（G4501 高速主路与四大门户枢纽）** 共 **59 张** 高清第一视角地面街景参考截图（全部通过完整性与 SHA-256 唯一性校验，详见同目录 [`manifest.json`](manifest.json) 与 [`manifest.csv`](manifest.csv)），协同仓库内 [`refs/BJ/baidu_streetview/`](../../BJ/baidu_streetview/README.md)（96 张四至五环 22 片区街景与特写）、[`refs/BJ_6TH_RING/`](../../BJ_6TH_RING/README.md)（11 张 2016–2026 六环现代开源授权彩色实景）与 [`refs/BJ/`](../../BJ/README.md)（15 张东南五环亦庄荣京东街站 A1 开源授权实拍），构成总计 **181 张** 全北京 `53 km × 54 km`（`2,862 km²`，横跨 13 个行政区/经开区）现代地面人眼尺度视觉参考基准库。",
         "",
         "> **合规说明**：本目录街景截图仅作城市空间布局、道路断面、护栏街具与建筑形态的目视建模参考，生成器绝不从街景截图中裁剪或提取贴图纹理，亦不用于模型训练。",
         "",
@@ -1130,9 +1128,9 @@ def build_all() -> None:
         f"| **三环国贸CBD商圈** | {len(by_ring.get('ring3', []))} | — | 朝阳区、海淀区（国贸桥、中国尊、央视、银泰、建外SOHO、世贸天阶、WFC、通惠河、三里屯、芳草地、SKP/华贸、双井、中央电视塔） |",
         f"| **四环奥园·望京·中关村** | {len(by_ring.get('ring4', []))} | — | 朝阳区、海淀区（奥林匹克公园鸟巢、望京SOHO、中关村大街天桥科创群） |",
         f"| **五环重点产业与山水片区** | {len(by_ring.get('ring5', []))} | 15 (`refs/BJ/`) | 石景山区、海淀区、朝阳区、丰台区、亦庄经开区（首钢三号高炉/大跳台/冷却塔、颐和园佛香阁、798包豪斯、丰台科技园总部基地、亦庄荣京东街R46全要素同框） |",
-        f"| **五六环新城科创与历史走廊** | {len(by_ring.get('ring5_6', []))} | 2 (`refs/BJ_6TH_RING/`) | 海淀区、丰台区、大兴区、亦庄经开区、顺义区、昌平区（西二旗后厂村软件园、卢沟桥宛平城、大兴黄村新城、亦庄同济南路、顺义新国展15号线、天通苑立汤路5号线、香山西郊线） |",
-        f"| **六环 G4501 主路与门户新城** | {len(by_ring.get('ring6', []))} | 13 (`refs/BJ_6TH_RING/`) | 通州区、顺义区、昌平区、门头沟区、房山区、大兴区（东/南/西/北六环 G4501 高速标准断面与穿山互通、副中心三大文化建筑、运河商务区、环球影城、首都机场T3全流程、昌平未来科学城、房山良乡大学城、门头沟永定楼） |",
-        f"| **合计** | **59** | **30** | **13 个行政区 / 经开区，`2,862 km²`（`53 km × 54 km`）全环线覆盖** |",
+        f"| **五六环新城科创与历史走廊** | {len(by_ring.get('ring5_6', []))} | 1 (`refs/BJ_6TH_RING/`) | 海淀区、丰台区、大兴区、亦庄经开区、顺义区、昌平区（西二旗后厂村软件园、卢沟桥宛平城、大兴黄村新城、亦庄同济南路、顺义新国展15号线、天通苑立汤路5号线、香山西郊线） |",
+        f"| **六环 G4501 主路与门户新城** | {len(by_ring.get('ring6', []))} | 10 (`refs/BJ_6TH_RING/`) | 通州区、顺义区、昌平区、门头沟区、房山区、大兴区（东/南/西/北六环 G4501 高速标准断面与穿山互通、副中心三大文化建筑、运河商务区、环球影城、首都机场T3全流程、昌平未来科学城、房山良乡大学城、门头沟永定楼） |",
+        f"| **合计（本目录 + 现代开源库）** | **59 (+ 四五环库 96)** | **26** | **13 个行政区 / 经开区，`2,862 km²`（`53 km × 54 km`）全环线现代实景覆盖** |",
         "",
     ]
 
@@ -1241,7 +1239,7 @@ def build_all() -> None:
                 "file": Path(rel_f).name,
                 "atlas_rel": f"streetview_refs/b45/{flat_name}",
                 "repo_rel": f"refs/BJ/baidu_streetview/{rel_f}",
-                "ring_code": "ring4" if "4thRing" in rel_f else "ring5",
+                "ring_code": "ring45",
                 "ring_zone": f"四五环走廊·{sec}",
                 "district": sec,
                 "title_zh": item.get("location_zh", item["id"]),
@@ -1261,11 +1259,12 @@ def build_all() -> None:
             })
 
     # Generate interactive HTML Street-View Reference Atlas
+    n_baidu = sum(i["dataset"] == "baidu_streetview" for i in atlas_items)
     html = generate_atlas_html(atlas_items)
     ATLAS_HTML.write_text(html, encoding="utf-8")
     print(
-        f"[StreetView Atlas] Indexed {len(sv_records)} Baidu Street-View PNGs + "
-        f"{len(atlas_items) - len(sv_records)} open-licensed photos = {len(atlas_items)} total references.\n"
+        f"[StreetView Atlas] Indexed {n_baidu} Baidu Street-View PNGs + "
+        f"{len(atlas_items) - n_baidu} open-licensed photos = {len(atlas_items)} total references.\n"
         f"  -> {SV_DIR / 'manifest.json'}\n"
         f"  -> {SV_DIR / 'manifest.csv'}\n"
         f"  -> {SV_DIR / 'README.md'}\n"
@@ -1274,13 +1273,17 @@ def build_all() -> None:
 
 
 def generate_atlas_html(items: List[Dict[str, Any]]) -> str:
+    n_baidu = sum(i["dataset"] == "baidu_streetview" for i in items)
+    n_open = len(items) - n_baidu
+    tour = ('<a class="nav-link" href="./viewer_360.html">打开 360° 渲染漫游 ↗</a>'
+            if (ATLAS_HTML.parent / "viewer_360.html").is_file() else "")
     data_json = json.dumps(items, ensure_ascii=False)
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AutoSim2 北京二环至六环 (2,862 km²) 全城街景与实景参考图集 (89 站)</title>
+<title>AutoSim2 北京二环至六环 (2,862 km²) 全城街景与实景参考图集 ({len(items)} 张)</title>
 <style>
   :root {{
     --bg: #0b0f17;
@@ -1614,14 +1617,14 @@ def generate_atlas_html(items: List[Dict[str, Any]]) -> str:
 <header>
   <div>
     <h1>北京二环 → 六环（G4501）全城街景与开源实景参考图集</h1>
-    <div class="sub">统一国贸桥 ENU 原点 (39.9105°N, 116.4565°E) · 覆盖 53 km × 54 km (2,862 km²) · 全部通过离线图像尺寸与 SHA-256 唯一性核验</div>
+    <div class="sub">统一国贸桥 ENU 原点 (39.9105°N, 116.4565°E) · 规划范围 53 km × 54 km (2,862 km²) · 部分点位为近似位置，样点不代表连续覆盖</div>
   </div>
   <div class="stat-row">
-    <div class="stat-pill"><div class="num" id="statTotal">185</div><div class="lbl">总实景参考图</div></div>
-    <div class="stat-pill"><div class="num" id="statSv">155</div><div class="lbl">百度第一视角街景</div></div>
-    <div class="stat-pill"><div class="num" id="statOs">30</div><div class="lbl">CC/PD 开源授权实拍</div></div>
-    <div class="stat-pill"><div class="num">22+13</div><div class="lbl">片区与行政区全覆盖</div></div>
-    <div class="stat-pill"><div class="num">二→六环</div><div class="lbl">G4501 全环闭合</div></div>
+    <div class="stat-pill"><div class="num" id="statTotal">{len(items)}</div><div class="lbl">总实景参考图</div></div>
+    <div class="stat-pill"><div class="num" id="statSv">{n_baidu}</div><div class="lbl">百度第一视角街景</div></div>
+    <div class="stat-pill"><div class="num" id="statOs">{n_open}</div><div class="lbl">CC/PD 开源授权实拍</div></div>
+    <div class="stat-pill"><div class="num">22+13</div><div class="lbl">专项片区与行政区</div></div>
+    <div class="stat-pill"><div class="num">二→六环</div><div class="lbl">G4501 沿线样点</div></div>
   </div>
 </header>
 
@@ -1638,9 +1641,9 @@ def generate_atlas_html(items: List[Dict[str, Any]]) -> str:
     <div class="search-bar">
       <input id="searchInput" type="text" placeholder="搜索道路、地标、片区、panoid 或建模特征（如：天桥、护栏、大运河博物馆、首都机场T3、G4501、荣京东街）..." />
       <select id="districtSelect">
-        <option value="all">全部行政区 / 经开区 (13)</option>
+        <option value="all">全部片区 / 行政区</option>
       </select>
-      <a class="nav-link" href="./viewer_360.html">打开 20 站 360° 渲染漫游 ↗</a>
+      {tour}
     </div>
 
     <div class="filter-group" id="ringChips">
@@ -1649,6 +1652,7 @@ def generate_atlas_html(items: List[Dict[str, Any]]) -> str:
       <button class="chip" data-ring="ring2">二环皇城·金融街</button>
       <button class="chip" data-ring="ring3">三环国贸CBD商圈</button>
       <button class="chip" data-ring="ring4">四环奥园·望京·中关村</button>
+      <button class="chip" data-ring="ring45">四五环专项走廊</button>
       <button class="chip" data-ring="ring5">五环首钢·颐和园·798·亦庄</button>
       <button class="chip" data-ring="ring5_6">五六环新城科创走廊</button>
       <button class="chip" data-ring="ring6">六环 G4501 高速与四大门户</button>
@@ -1656,9 +1660,9 @@ def generate_atlas_html(items: List[Dict[str, Any]]) -> str:
 
     <div class="filter-group" id="sourceChips">
       <span class="filter-label">图源筛选：</span>
-      <button class="chip active" data-src="all">全部图源 (89)</button>
-      <button class="chip" data-src="baidu_streetview">百度全景街景 (59)</button>
-      <button class="chip" data-src="opensource">Wikimedia / Mapillary 开源实拍 (30)</button>
+      <button class="chip active" data-src="all">全部图源 ({len(items)})</button>
+      <button class="chip" data-src="baidu_streetview">百度全景街景 ({n_baidu})</button>
+      <button class="chip" data-src="opensource">Wikimedia / Mapillary 开源实拍 ({n_open})</button>
       <span id="countSummary" style="margin-left:auto;font-size:12px;color:#93a4c3;"></span>
     </div>
   </div>
@@ -1698,6 +1702,7 @@ const RING_COLORS = {{
   ring2: "#f59e0b",
   ring3: "#38bdf8",
   ring4: "#a78bfa",
+  ring45: "#f9a8d4",
   ring5: "#34d399",
   ring5_6: "#fb7185",
   ring6: "#f97316"
@@ -1730,14 +1735,6 @@ document.querySelectorAll("#ringChips .chip").forEach(btn => {{
     document.querySelectorAll("#ringChips .chip").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeRing = r;
-    const svTotal = ITEMS.filter(i => i.dataset === "baidu_streetview").length;
-    const osTotal = ITEMS.length - svTotal;
-    document.getElementById("statTotal").textContent = ITEMS.length;
-    document.getElementById("statSv").textContent = svTotal;
-    document.getElementById("statOs").textContent = osTotal;
-    document.querySelector('[data-src="all"]').textContent = `全部图源 (${{ITEMS.length}})`;
-    document.querySelector('[data-src="baidu_streetview"]').textContent = `百度全景街景 (${{svTotal}})`;
-    document.querySelector('[data-src="opensource"]').textContent = `Wikimedia / Mapillary 开源实拍 (${{osTotal}})`;
     applyFilter();
   }});
 }});
@@ -1747,14 +1744,6 @@ document.querySelectorAll("#sourceChips .chip").forEach(btn => {{
     document.querySelectorAll("#sourceChips .chip").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeSrc = btn.dataset.src;
-    const svTotal = ITEMS.filter(i => i.dataset === "baidu_streetview").length;
-    const osTotal = ITEMS.length - svTotal;
-    document.getElementById("statTotal").textContent = ITEMS.length;
-    document.getElementById("statSv").textContent = svTotal;
-    document.getElementById("statOs").textContent = osTotal;
-    document.querySelector('[data-src="all"]').textContent = `全部图源 (${{ITEMS.length}})`;
-    document.querySelector('[data-src="baidu_streetview"]').textContent = `百度全景街景 (${{svTotal}})`;
-    document.querySelector('[data-src="opensource"]').textContent = `Wikimedia / Mapillary 开源实拍 (${{osTotal}})`;
     applyFilter();
   }});
 }});

@@ -4,7 +4,7 @@
 
 [三机任务书](docs/parallel/bj02.md) · [B 机启动提示词](docs/parallel/bj02-B.md) · [C 机启动提示词](docs/parallel/bj02-C.md) · [亦庄复用工艺卡](.agents/skills/beijing-street/craft.md)
 
-使用 `origin/bj/bj02/base` 作为同一基线，按任务分支交接。bj01 为上轮历史计划，旧计划中的网格数量和启动命令不再用于新任务。
+工作机使用 `origin/bj/bj02/base`（`c567d8e`）作为同一基线，按任务分支交接。协调分支 `origin/integrate/bj02` 已汇入最新 181 张参考图与 [A 机中关村试制包](districts/beijing/zgc/report.md)。bj01 为上轮历史计划，旧计划中的网格数量和启动命令不再用于新任务。
 
 北京亦庄样板沿宏达中路经过荣京东街站 A1 口，穿过高架桥下停车区，向西南延伸至过街天桥和大族广场。最近完成 UE 验收记录的是 R72，默认生成器已含 R73 和 R74 的离线改动。地标、站房和车流根据公开资料与实景观察制作，部分尺寸为目估值。
 

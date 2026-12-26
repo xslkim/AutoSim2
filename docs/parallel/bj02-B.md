@@ -4,8 +4,8 @@
 
 ```text
 你是北京 BJ02 第 B 台 PC 的负责人，任务 ID 为 zgc-n。现在开始本机并行程序化建模。仅负责该任务，独立完成模型、两张渲染预览、检查及任务分支交接。
-先核对 git remote -v 与 git status --short。若有他人改动，不得强制切换、清空或覆盖。执行 git fetch origin，再读取 git rev-parse origin/bj/bj02/base 作为固定 40 位基线 SHA 并记录。git switch -c bj/bj02/zgc-n origin/bj/bj02/base 。同名分支已存在时先核验并接续，不要重置或重复派工。
-先看 .agents/skills/beijing-street/SKILL.md、craft.md、r72.json 以及 docs/parallel/bj02.md。用 python -m pip install -e ".[beijing]" 准备依赖，python -B tools/beijing_dispatch.py --job zgc-n 获取工单，实际打开列出的图片，按工单核对。以用户已认可的荣京东街 R72 为质量参照，做原创城市街景，不把原照片用作贴图。
+先核对 git remote -v 与 git status --short。若有他人改动，不得强制切换、清空或覆盖。执行 git fetch origin，再读取 git rev-parse origin/bj/bj02/base 作为固定 40 位基线 SHA 并记录，应为 c567d8e8894371163c287b4b77ac5202fbe2d201。git switch -c bj/bj02/zgc-n origin/bj/bj02/base 。同名分支已存在时先核验并接续，不要重置或重复派工。
+先看 .agents/skills/beijing-street/SKILL.md、craft.md、r72.json 以及 docs/parallel/bj02.md。另用 git show origin/integrate/bj02:.agents/skills/beijing-street/craft.md 只读查看六张样片的判读细则。不要合并集成分支。用 python -m pip install -e ".[beijing]" 准备依赖，python -B tools/beijing_dispatch.py --job zgc-n 获取工单，实际打开列出的图片，按工单核对。以用户已认可的荣京东街 R72 为质量参照，做原创城市街景，不把原照片用作贴图。
 你做北四环西路辅路。子 Agent 1 用 road.py 完成快速路主辅路分隔、护栏、路缘、公交和慢行道的断面。子 Agent 2 用 blocks.py 完成理想国际大厦体量、裙房转角、幕墙与沿路背景。你负责交通、绿化、相机和接缝，主证据 ZGC_01_axis、ZGC_01_facade。南侧 Y=8000 米只认公共控制点。
 在开工前给所有子 Agent 明确统一的局部坐标、朝向、路面标高、接缝、写入范围。你在分配完后亲自做组装、剩余细节和出图，不等待别人。只允许各自编辑 districts/beijing/zgc-n/ 内唯一指定的 .py 文件。若客户端不支持子 Agent，就在当前机直接顺序完成两个模块。其他人不得写入公共入口、Git 或操作引擎。
 负责人创建 build.py，调用 tools/beijing_pack.py 中 assemble 输出独立包。用 python -B districts/beijing/zgc-n/build.py 验证。由你单独运行 Blender 后台预览，按本机程序路径执行 blender -b --factory-startup --python-exit-code 1 --python tools/beijing_pack_preview.py -- zgc-n --width 1280 --samples 16 。若 GPU 不兼容先用 --cpu --width 960 --samples 8。不要运行全城编译、整包清理或共享 UE 地图。输出在 outputs/beijing_jobs/zgc-n/。
