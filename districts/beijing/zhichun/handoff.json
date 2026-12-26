@@ -1,0 +1,102 @@
+{
+  "id": "zhichun",
+  "machine": "A",
+  "wave": "bj03",
+  "cell": [
+    -11,
+    7
+  ],
+  "bounds_xy_m": [
+    -11000,
+    7000,
+    -10000,
+    8000
+  ],
+  "edge": "east",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 12.0,
+  "references": [
+    "ZGC_04_axis",
+    "ZGC_04_facade",
+    "ZGC_detail_02",
+    "ZGC_detail_03"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "东界 X=-10000 缺少跨格实测主辅路中心线与高程控制点；东西两站位间 x in [-192,-46] 过渡段、13 号线东侧反望及北侧街区退界待补证",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -10519.5,
+          7159.9,
+          2.35
+        ],
+        "target": [
+          -10487.5,
+          7159.4,
+          5.15
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 1.89,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -10511.9,
+          7155.0,
+          1.72
+        ],
+        "target": [
+          -10485.5,
+          7162.4,
+          5.55
+        ],
+        "hfov": 78.0
+      },
+      "seconds": 1.31,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Facade",
+        "eye": [
+          -10797.9,
+          7164.299999999999,
+          2.35
+        ],
+        "target": [
+          -10767.5,
+          7135.9,
+          7.6
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 1.28,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "714f4b7a539b27eb1a5ee4b95663e07bf94b912cf79854cba452506a3c1e07db",
+    "Offset.png": "5abbdc78bbc8e570169c59c1c62de88141733f411787ea9a013093e32bb4051b"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 221598,
+    "polygons": 152411
+  }
+}
