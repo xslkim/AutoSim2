@@ -159,8 +159,9 @@ def build_materials(
     flat_orm = textures["T_GM_Flat_ORM"]
     flat_op = textures["T_GM_Flat_OP"]
 
-    # 1. M_GM_Opaque (Standard PBR for Roads, Pavers, Stone, Barks, Concrete & CC0 Opaque Props)
+    # 1. M_GM_Opaque (Standard PBR for Roads, Pavers, Stone, Barks, Concrete, Palace Glazed Roofs & CC0 Opaque Props)
     m_op = _recreate_mat(mat_pkg, "M_GM_Opaque")
+    m_op.set_editor_property("two_sided", True)
     _add_standard_pbr_chain(mel, m_op, flat_bc, flat_n, flat_orm, default_uv_scale=0.35)
     mel.recompile_material(m_op)
     unreal.EditorAssetLibrary.save_loaded_asset(m_op)
@@ -359,11 +360,12 @@ def build_materials(
 
     for mi_name, mspec in mat_manifest["materials"].items():
         mi_path = f"{mat_pkg}/{mi_name}"
-        if unreal.EditorAssetLibrary.does_asset_exist(mi_path):
-            unreal.EditorAssetLibrary.delete_asset(mi_path)
         sh = mspec["shading"]
         parent = parent_map.get(sh, m_op)
-        mi = asset_tools.create_asset(mi_name, mat_pkg, unreal.MaterialInstanceConstant, mi_factory)
+        if unreal.EditorAssetLibrary.does_asset_exist(mi_path):
+            mi = unreal.EditorAssetLibrary.load_asset(mi_path)
+        else:
+            mi = asset_tools.create_asset(mi_name, mat_pkg, unreal.MaterialInstanceConstant, mi_factory)
         mel.set_material_instance_parent(mi, parent)
 
         c_srgb = mspec["base_color_srgb"]
@@ -411,8 +413,11 @@ def build_materials(
 def batch_import_meshes(
     inst_manifest: Dict[str, Any],
     mesh_pkg: str,
+    mat_pkg: str,
     mat_instances: Dict[str, unreal.MaterialInterface],
-) -> Dict[str, unreal.StaticMesh]:
+    start_idx: int = 0,
+    end_idx: int = 999999,
+) -> int:
     unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX false")
     options = unreal.FbxImportUI()
     options.import_mesh = True
@@ -432,47 +437,78 @@ def batch_import_meshes(
     smd.generate_lightmap_u_vs = False
     smd.normal_import_method = unreal.FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS_AND_TANGENTS
 
-    tasks = []
-    for mrec in inst_manifest["meshes"]:
-        mid = mrec["mesh_id"]
-        t = unreal.AssetImportTask()
-        t.filename = str(EXPORT_DIR / mrec["fbx_relpath"])
-        t.destination_path = mesh_pkg
-        t.destination_name = mid
-        t.replace_existing = True
-        t.automated = True
-        t.save = False
-        t.options = options
-        tasks.append(t)
+    slice_recs = inst_manifest["meshes"][start_idx:end_idx]
+    chunk_size = 15
+    imported_count = 0
 
-    if tasks:
-        unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
-        if hasattr(unreal, "AssetCompilingManager"):
-            unreal.AssetCompilingManager.get().finish_all_compilation()
+    def _get_mat(mi_name: str):
+        if mi_name in mat_instances:
+            return mat_instances[mi_name]
+        p = f"{mat_pkg}/{mi_name}"
+        if unreal.EditorAssetLibrary.does_asset_exist(p):
+            m_obj = unreal.EditorAssetLibrary.load_asset(p)
+            if m_obj:
+                mat_instances[mi_name] = m_obj
+                return m_obj
+        return None
 
-    loaded: Dict[str, unreal.StaticMesh] = {}
-    for mrec in inst_manifest["meshes"]:
-        mid = mrec["mesh_id"]
-        sm = unreal.EditorAssetLibrary.load_asset(f"{mesh_pkg}/{mid}")
-        if not sm:
-            raise RuntimeError(f"Failed to import mesh {mesh_pkg}/{mid}")
-        slots = mrec.get("material_slots", [])
-        static_mats = sm.get_editor_property("static_materials")
-        for idx in range(len(static_mats)):
-            smat = static_mats[idx]
-            iname = str(smat.get_editor_property("imported_material_slot_name"))
-            sname = str(smat.get_editor_property("material_slot_name"))
-            matched = mat_instances.get(iname) or mat_instances.get(sname)
-            if matched is None and idx < len(slots):
-                matched = mat_instances.get(slots[idx])
-            if matched is not None:
-                sm.set_material(idx, matched)
-        unreal.EditorAssetLibrary.save_loaded_asset(sm)
-        loaded[mid] = sm
+    for c0 in range(0, len(slice_recs), chunk_size):
+        sub_recs = slice_recs[c0 : c0 + chunk_size]
+        tasks = []
+        for mrec in sub_recs:
+            mid = mrec["mesh_id"]
+            t = unreal.AssetImportTask()
+            t.filename = str(EXPORT_DIR / mrec["fbx_relpath"])
+            t.destination_path = mesh_pkg
+            t.destination_name = mid
+            t.replace_existing = True
+            t.automated = True
+            t.save = False
+            t.options = options
+            tasks.append(t)
+
+        if tasks:
+            unreal.AssetToolsHelpers.get_asset_tools().import_asset_tasks(tasks)
+            if hasattr(unreal, "AssetCompilingManager"):
+                unreal.AssetCompilingManager.get().finish_all_compilation()
+
+        pkgs_to_unload = []
+        for mrec in sub_recs:
+            mid = mrec["mesh_id"]
+            sm = unreal.EditorAssetLibrary.load_asset(f"{mesh_pkg}/{mid}")
+            if not sm:
+                raise RuntimeError(f"Failed to import mesh {mesh_pkg}/{mid}")
+            slots = mrec.get("material_slots", [])
+            static_mats = sm.get_editor_property("static_materials")
+            for idx in range(len(static_mats)):
+                smat = static_mats[idx]
+                iname = str(smat.get_editor_property("imported_material_slot_name"))
+                sname = str(smat.get_editor_property("material_slot_name"))
+                matched = _get_mat(iname) or _get_mat(sname)
+                if matched is None and idx < len(slots):
+                    matched = _get_mat(slots[idx])
+                if matched is not None:
+                    sm.set_material(idx, matched)
+            unreal.EditorAssetLibrary.save_loaded_asset(sm)
+            try:
+                pkgs_to_unload.append(sm.get_outermost())
+            except Exception:
+                pass
+            imported_count += 1
+            del sm
+
+        del tasks
+        try:
+            if pkgs_to_unload and hasattr(unreal, "EditorLoadingAndSavingUtils"):
+                unreal.EditorLoadingAndSavingUtils.unload_packages(pkgs_to_unload)
+        except Exception:
+            pass
+        unreal.SystemLibrary.collect_garbage()
+        unreal.log(f"[Guomao UE5 ChunkImport] Imported & saved {imported_count}/{len(slice_recs)} meshes in current pass")
 
     if hasattr(unreal, "AssetCompilingManager"):
         unreal.AssetCompilingManager.get().finish_all_compilation()
-    return loaded
+    return imported_count
 
 
 def main() -> None:
@@ -488,9 +524,95 @@ def main() -> None:
     seq_pkg = f"{base_pkg}/Sequences"
     map_pkg = f"{base_pkg}/Maps/Guomao_CBD"
 
-    textures = batch_import_textures(mat_manifest, tex_pkg)
-    mat_instances = build_materials(mat_pkg, mat_manifest, textures)
-    meshes = batch_import_meshes(inst_manifest, mesh_pkg, mat_instances)
+    _, _, cmd_params = unreal.SystemLibrary.parse_command_line(unreal.SystemLibrary.get_command_line())
+    stage = cmd_params.get("GMStage", "all").lower()
+    total_meshes = len(inst_manifest["meshes"])
+    split_1 = min(total_meshes, 80)
+    split_2 = min(total_meshes, 160)
+    split_3 = min(total_meshes, 230)
+    split_4 = min(total_meshes, 300)
+
+    if stage == "refresh_materials":
+        if unreal.EditorAssetLibrary.does_directory_exist(tex_pkg):
+            valid_tex = {Path(rel).stem for ms in mat_manifest["materials"].values() for rel in ms["textures"].values()}
+            for apath in unreal.EditorAssetLibrary.list_assets(tex_pkg, recursive=False):
+                anm = apath.split("/")[-1].split(".")[0]
+                if anm.startswith("T_GM_Auth_") and anm not in valid_tex:
+                    unreal.EditorAssetLibrary.delete_asset(apath.split(".")[0])
+        textures = batch_import_textures(mat_manifest, tex_pkg)
+        build_materials(mat_pkg, mat_manifest, textures)
+        level_subsys = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+        actor_subsys = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+        if unreal.EditorAssetLibrary.does_asset_exist(map_pkg):
+            level_subsys.load_level(map_pkg)
+            for act in actor_subsys.get_all_level_actors():
+                if isinstance(act, unreal.SkyAtmosphere):
+                    try:
+                        act.component.set_editor_property("ground_albedo", unreal.Color(152, 148, 140, 255))
+                    except Exception:
+                        pass
+                elif isinstance(act, unreal.ExponentialHeightFog):
+                    try:
+                        act.component.set_editor_property("fog_density", 0.0009)
+                        act.component.set_editor_property("fog_height_falloff", 0.038)
+                        act.component.set_editor_property("fog_max_opacity", 0.92)
+                    except Exception:
+                        pass
+            level_subsys.save_current_level()
+        unreal.log("[Guomao UE5] Stage refresh_materials completed cleanly.")
+        return
+
+    if stage in ("all", "import_a"):
+        # Clean stale mesh assets & stale T_GM_Auth_* textures first
+        if unreal.EditorAssetLibrary.does_directory_exist(tex_pkg):
+            valid_tex = {Path(rel).stem for ms in mat_manifest["materials"].values() for rel in ms["textures"].values()}
+            for apath in unreal.EditorAssetLibrary.list_assets(tex_pkg, recursive=False):
+                anm = apath.split("/")[-1].split(".")[0]
+                if anm.startswith("T_GM_Auth_") and anm not in valid_tex:
+                    unreal.EditorAssetLibrary.delete_asset(apath.split(".")[0])
+        if unreal.EditorAssetLibrary.does_directory_exist(mesh_pkg):
+            valid_names = {m["mesh_id"] for m in inst_manifest["meshes"]}
+            for apath in unreal.EditorAssetLibrary.list_assets(mesh_pkg, recursive=False):
+                anm = apath.split("/")[-1].split(".")[0]
+                if anm not in valid_names:
+                    unreal.EditorAssetLibrary.delete_asset(apath.split(".")[0])
+        textures = batch_import_textures(mat_manifest, tex_pkg)
+        mat_instances = build_materials(mat_pkg, mat_manifest, textures)
+        del textures
+        unreal.SystemLibrary.collect_garbage()
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, mat_instances, 0, total_meshes if stage == "all" else split_1)
+        if stage == "import_a":
+            unreal.log(f"[Guomao UE5] Stage import_a (0..{split_1}) completed cleanly.")
+            return
+
+    if stage == "import_b":
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, split_1, split_2)
+        unreal.log(f"[Guomao UE5] Stage import_b ({split_1}..{split_2}) completed cleanly.")
+        return
+
+    if stage == "import_c":
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, split_2, split_3)
+        unreal.log(f"[Guomao UE5] Stage import_c ({split_2}..{split_3}) completed cleanly.")
+        return
+
+    if stage == "import_d":
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, split_3, split_4)
+        unreal.log(f"[Guomao UE5] Stage import_d ({split_3}..{split_4}) completed cleanly.")
+        return
+
+    if stage == "import_e":
+        batch_import_meshes(inst_manifest, mesh_pkg, mat_pkg, {}, split_4, total_meshes)
+        unreal.log(f"[Guomao UE5] Stage import_e ({split_4}..{total_meshes}) completed cleanly.")
+        return
+
+    # Load compact saved StaticMesh `.uasset` references (RenderData only, zero FMeshDescription decompression!)
+    meshes: Dict[str, unreal.StaticMesh] = {}
+    for mrec in inst_manifest["meshes"]:
+        mid = mrec["mesh_id"]
+        sm = unreal.EditorAssetLibrary.load_asset(f"{mesh_pkg}/{mid}")
+        if not sm:
+            raise RuntimeError(f"Missing saved StaticMesh asset {mesh_pkg}/{mid}")
+        meshes[mid] = sm
 
     level_subsys = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     actor_subsys = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -537,6 +659,10 @@ def main() -> None:
     sky_atmo = singletons.get("GM_LIGHT:sky_atmo") or actor_subsys.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0))
     sky_atmo.set_actor_label("GM_SkyAtmosphere")
     sky_atmo.tags = ["GM_GENERATED", "GM_LIGHT:sky_atmo"]
+    try:
+        sky_atmo.component.set_editor_property("ground_albedo", unreal.Color(152, 148, 140, 255))
+    except Exception:
+        pass
 
     try:
         vcloud = singletons.get("GM_LIGHT:vol_cloud") or actor_subsys.spawn_actor_from_class(unreal.VolumetricCloud, unreal.Vector(0, 0, 0))
@@ -558,8 +684,8 @@ def main() -> None:
     fog.set_actor_label("GM_BeijingAtmosphericFog")
     fog.tags = ["GM_GENERATED", "GM_LIGHT:fog"]
     fc = fog.component
-    fc.set_editor_property("fog_density", 0.0014)
-    fc.set_editor_property("fog_height_falloff", 0.05)
+    fc.set_editor_property("fog_density", 0.00085)
+    fc.set_editor_property("fog_height_falloff", 0.038)
     fc.set_editor_property("fog_inscattering_luminance", unreal.LinearColor(0.55, 0.68, 0.88, 1.0))
 
     ppv = singletons.get("GM_LIGHT:ppv") or actor_subsys.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0))
@@ -696,11 +822,11 @@ def main() -> None:
     level_subsys.save_current_level()
 
     report = {
-        "schema": "autosim2.guomao.ue_assembly.v2",
+        "schema": "autosim2.guomao.ue_assembly.v5",
         "ue_version": unreal.SystemLibrary.get_engine_version(),
         "map_package": map_pkg,
-        "textures_imported": len(textures),
-        "materials_created": len(mat_instances),
+        "textures_imported": len({rel for ms in mat_manifest["materials"].values() for rel in ms["textures"].values()}),
+        "materials_created": len(mat_manifest["materials"]),
         "unique_meshes_imported": len(meshes),
         "static_actors_spawned": static_count,
         "hism_groups_spawned": len(inst_manifest["hism_groups"]),

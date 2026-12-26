@@ -245,4 +245,222 @@ def ensure_commercial_graphic_textures() -> Dict[str, str]:
         im.save(p_skp)
     out["gfx_skp_luxury"] = str(p_skp)
 
+    # 10. National Aquatics Center "Water Cube" Seamless Voronoi ETFE Pneumatic Bubble Facade (`gfx_water_cube_etfe`)
+    p_wc = CUSTOM_TEX_DIR / "T_GM_gfx_water_cube_etfe_BC.png"
+    if not p_wc.exists():
+        S = 1024
+        rng_wc = random.Random(200808)
+        pts = [(rng_wc.uniform(0.0, 1.0), rng_wc.uniform(0.0, 1.0)) for _ in range(54)]
+        yy, xx = np.mgrid[0:S, 0:S].astype(np.float32) / float(S)
+        d1 = np.full((S, S), 99.0, dtype=np.float32)
+        d2 = np.full((S, S), 99.0, dtype=np.float32)
+        for px, py in pts:
+            # Periodic toroidal distance so the 24m x 24m Voronoi ETFE pattern tiles seamlessly!
+            dx = np.abs(xx - px)
+            dx = np.minimum(dx, 1.0 - dx)
+            dy = np.abs(yy - py)
+            dy = np.minimum(dy, 1.0 - dy)
+            dist = np.sqrt(dx * dx + dy * dy)
+            swap1 = dist < d1
+            d2 = np.where(swap1, d1, np.minimum(d2, dist))
+            d1 = np.where(swap1, dist, d1)
+        edge = np.clip((d2 - d1) / 0.095, 0.0, 1.0)
+        pillow = np.power(edge, 0.45)
+        seam = (edge < 0.085).astype(np.float32)
+        r = np.clip(28.0 + 78.0 * pillow - 18.0 * seam, 14, 255)
+        g = np.clip(126.0 + 102.0 * pillow - 64.0 * seam, 45, 255)
+        b = np.clip(214.0 + 40.0 * pillow - 95.0 * seam, 75, 255)
+        Image.fromarray(np.stack([r, g, b], axis=-1).astype(np.uint8), mode="RGB").save(p_wc)
+    out["gfx_water_cube_etfe"] = str(p_wc)
+
+    # 11. Tiananmen Rostrum Red-Wall White Placards (`gfx_tiananmen_placard_L` & `gfx_tiananmen_placard_R`, 1:1 from `sv_25`)
+    for key_pl, txt_pl in (
+        ("gfx_tiananmen_placard_L", "中华人民共和国万岁"),
+        ("gfx_tiananmen_placard_R", "世界人民大团结万岁"),
+    ):
+        p_pl = CUSTOM_TEX_DIR / f"T_GM_{key_pl}_BC.png"
+        if not p_pl.exists():
+            im = Image.new("RGB", (1536, 256), (168, 28, 30))
+            dr = ImageDraw.Draw(im)
+            dr.rectangle((8, 8, 1528, 248), outline=(232, 194, 108), width=6)
+            dr.text((92, 54), txt_pl, fill=(252, 250, 244), font=_get_pil_font(128))
+            im.save(p_pl)
+        out[key_pl] = str(p_pl)
+
+    # 12. Seamless Cylindrical Barrel-Tile Roof PBR Packs (`黄琉璃瓦` / `蓝琉璃瓦` / `老北京胡同青灰瓦`)
+    roof_specs = [
+        ("gfx_roof_imperial_yellow", (216, 152, 28), (168, 108, 14), 46),  # Glossy golden glazed tile
+        ("gfx_roof_imperial_blue", (28, 72, 158), (16, 44, 108), 48),      # Glossy Temple of Heaven cobalt tile
+        ("gfx_roof_hutong_grey", (88, 92, 96), (58, 61, 65), 176),         # Matte Old Beijing Siheyuan grey clay tile
+    ]
+    for rkey, hi_rgb, lo_rgb, rough_u8 in roof_specs:
+        p_rbc = CUSTOM_TEX_DIR / f"T_GM_{rkey}_BC.png"
+        p_rn = CUSTOM_TEX_DIR / f"T_GM_{rkey}_N.png"
+        p_rorm = CUSTOM_TEX_DIR / f"T_GM_{rkey}_ORM.png"
+        if not (p_rbc.exists() and p_rn.exists() and p_rorm.exists()):
+            S = 512
+            yy, xx = np.mgrid[0:S, 0:S].astype(np.float32) / float(S)
+            # 8 longitudinal barrel-tile ribs + 10 horizontal overlapping tile joints per 1.8m tile
+            phase = xx * 8.0 * (2.0 * math.pi)
+            rib = 0.5 + 0.5 * np.cos(phase)
+            joint = ((yy * 10.0) % 1.0 < 0.08).astype(np.float32)
+            shade = np.clip(rib * (1.0 - 0.28 * joint), 0.0, 1.0)[:, :, None]
+            c_hi = np.array(hi_rgb, dtype=np.float32)[None, None, :]
+            c_lo = np.array(lo_rgb, dtype=np.float32)[None, None, :]
+            bc_arr = np.clip(c_lo + (c_hi - c_lo) * shade, 0, 255).astype(np.uint8)
+            Image.fromarray(bc_arr, mode="RGB").save(p_rbc)
+
+            nx = -0.52 * np.sin(phase)
+            ny = -0.35 * joint
+            nz = np.sqrt(np.maximum(0.1, 1.0 - nx * nx - ny * ny))
+            n_arr = np.stack([(nx * 0.5 + 0.5) * 255.0, (ny * 0.5 + 0.5) * 255.0, (nz * 0.5 + 0.5) * 255.0], axis=-1).astype(np.uint8)
+            Image.fromarray(n_arr, mode="RGB").save(p_rn)
+
+            ao = np.clip(175.0 + 80.0 * rib * (1.0 - 0.35 * joint), 80, 255).astype(np.uint8)
+            ro = np.clip(rough_u8 + 34.0 * joint, 25, 245).astype(np.uint8)
+            met = np.full((S, S), 18, dtype=np.uint8)
+            Image.fromarray(np.stack([ao, ro, met], axis=-1), mode="RGB").save(p_rorm)
+        out[f"{rkey}_bc"] = str(p_rbc)
+        out[f"{rkey}_n"] = str(p_rn)
+        out[f"{rkey}_orm"] = str(p_rorm)
+
+    # 13. 4 Seamless Architectural Window-Grid PBR Facades for 46,000+ Tiled Beijing Buildings (`12.2m x 12.2m`)
+    facade_specs = [
+        # (key, wall_rgb, glass_hi_rgb, glass_lo_rgb, cols, rows, win_w_frac, win_h_frac, wall_rough, glass_rough, glass_metal)
+        ("gfx_facade_office_glass", (158, 166, 174), (74, 106, 134), (36, 56, 76), 4, 3, 0.84, 0.76, 115, 24, 135),
+        ("gfx_facade_office_stone", (196, 188, 174), (58, 76, 92), (32, 44, 56), 4, 3, 0.62, 0.64, 168, 28, 108),
+        ("gfx_facade_res_warm", (202, 191, 175), (62, 78, 92), (34, 45, 56), 4, 4, 0.56, 0.54, 192, 34, 82),
+        ("gfx_facade_res_brick", (164, 112, 92), (58, 72, 86), (30, 40, 50), 4, 4, 0.54, 0.52, 204, 36, 78),
+    ]
+    for fkey, w_rgb, g_hi, g_lo, ncols, nrows, wf, hf, w_ro, g_ro, g_met in facade_specs:
+        p_fbc = CUSTOM_TEX_DIR / f"T_GM_{fkey}_BC.png"
+        p_fn = CUSTOM_TEX_DIR / f"T_GM_{fkey}_N.png"
+        p_form = CUSTOM_TEX_DIR / f"T_GM_{fkey}_ORM.png"
+        if not (p_fbc.exists() and p_fn.exists() and p_form.exists()):
+            S = 512
+            bc = np.broadcast_to(np.array(w_rgb, dtype=np.uint8)[None, None, :], (S, S, 3)).copy()
+            ao = np.full((S, S), 242, dtype=np.uint8)
+            ro = np.full((S, S), w_ro, dtype=np.uint8)
+            met = np.full((S, S), 14, dtype=np.uint8)
+            hmap = np.full((S, S), 0.75, dtype=np.float32)
+
+            rng_f = random.Random(fkey)
+            cw, ch = S // ncols, S // nrows
+            for ri in range(nrows):
+                y_sp = ri * ch
+                bc[y_sp : y_sp + 4, :] = np.clip(np.array(w_rgb) * 0.78, 0, 255).astype(np.uint8)
+                hmap[y_sp : y_sp + 5, :] = 1.0
+                for ci in range(ncols):
+                    x0 = ci * cw + int(cw * (1.0 - wf) * 0.5)
+                    x1 = (ci + 1) * cw - int(cw * (1.0 - wf) * 0.5)
+                    y0 = ri * ch + int(ch * (1.0 - hf) * 0.52)
+                    y1 = (ri + 1) * ch - int(ch * (1.0 - hf) * 0.48)
+                    # Outer window frame sill
+                    bc[max(0, y0 - 4) : min(S, y1 + 4), max(0, x0 - 4) : min(S, x1 + 4)] = (82, 86, 90)
+                    ao[max(0, y0 - 4) : min(S, y1 + 4), max(0, x0 - 4) : min(S, x1 + 4)] = 195
+                    hmap[max(0, y0 - 4) : min(S, y1 + 4), max(0, x0 - 4) : min(S, x1 + 4)] = 0.55
+                    # Recessed reflective glass pane with subtle per-room curtain/blind variation
+                    v_var = rng_f.uniform(0.84, 1.22)
+                    t_grad = np.linspace(0.0, 1.0, max(1, y1 - y0), dtype=np.float32)[:, None, None]
+                    pane = (np.array(g_hi, dtype=np.float32)[None, None, :] * (1.0 - t_grad) + np.array(g_lo, dtype=np.float32)[None, None, :] * t_grad) * v_var
+                    if rng_f.random() < 0.22:
+                        # Subtle warm interior daylight curtain/glow behind glass
+                        pane = pane * 0.65 + np.array([188.0, 168.0, 132.0])[None, None, :] * 0.35
+                    bc[y0:y1, x0:x1] = np.clip(pane, 0, 255).astype(np.uint8)
+                    ao[y0:y1, x0:x1] = 225
+                    ro[y0:y1, x0:x1] = g_ro
+                    met[y0:y1, x0:x1] = g_met
+                    hmap[y0:y1, x0:x1] = 0.15
+                    # Center vertical window mullion bar
+                    xm = (x0 + x1) // 2
+                    bc[y0:y1, xm - 1 : xm + 2] = (118, 122, 126)
+                    ro[y0:y1, xm - 1 : xm + 2] = 95
+                    hmap[y0:y1, xm - 1 : xm + 2] = 0.50
+
+            gx = np.roll(hmap, -1, axis=1) - np.roll(hmap, 1, axis=1)
+            gy = np.roll(hmap, -1, axis=0) - np.roll(hmap, 1, axis=0)
+            nx = -gx * 1.4
+            ny = -gy * 1.4
+            nz = np.sqrt(np.maximum(0.1, 1.0 - np.clip(nx * nx + ny * ny, 0.0, 0.9)))
+            n_arr = np.stack([(nx * 0.5 + 0.5) * 255.0, (ny * 0.5 + 0.5) * 255.0, (nz * 0.5 + 0.5) * 255.0], axis=-1).astype(np.uint8)
+
+            Image.fromarray(bc, mode="RGB").save(p_fbc)
+            Image.fromarray(n_arr, mode="RGB").save(p_fn)
+            Image.fromarray(np.stack([ao, ro, met], axis=-1), mode="RGB").save(p_form)
+        out[f"{fkey}_bc"] = str(p_fbc)
+        out[f"{fkey}_n"] = str(p_fn)
+        out[f"{fkey}_orm"] = str(p_form)
+
+    # 14. v6.0 5th-Ring Bespoke Signage & Big Air "Flying Apsaras" Iridescent Ribbon Cladding (`sv_32`, `sv_34`, `bj_92237740`)
+    p_rj = CUSTOM_TEX_DIR / "T_GM_gfx_sign_rongjing_station_BC.png"
+    if not p_rj.exists():
+        im = Image.new("RGB", (1024, 256), (22, 26, 34))
+        dr = ImageDraw.Draw(im)
+        dr.rounded_rectangle([12, 12, 1012, 244], radius=18, fill=(28, 34, 46), outline=(186, 62, 48), width=6)
+        dr.rounded_rectangle([38, 46, 198, 210], radius=24, fill=(198, 28, 92), outline=(245, 245, 250), width=4)
+        dr.text((64, 62), "亦庄线", font=_get_pil_font(38), fill=(255, 255, 255))
+        dr.text((70, 118), "YZ LINE", font=_get_pil_font(28), fill=(255, 232, 242))
+        dr.text((238, 38), "荣京东街站", font=_get_pil_font(104), fill=(76, 168, 255))
+        dr.text((244, 164), "Rongjingdongjie Station", font=_get_pil_font(42), fill=(220, 234, 252))
+        im.save(p_rj)
+    out["gfx_sign_rongjing_station_bc"] = str(p_rj)
+
+    p_hd = CUSTOM_TEX_DIR / "T_GM_gfx_sign_hongda_rd_BC.png"
+    if not p_hd.exists():
+        im = Image.new("RGB", (1024, 512), (16, 78, 156))
+        dr = ImageDraw.Draw(im)
+        dr.rounded_rectangle([14, 14, 1010, 498], radius=22, fill=(16, 78, 156), outline=(246, 248, 250), width=12)
+        dr.text((190, 66), "宏 达 中 路", font=_get_pil_font(118), fill=(250, 252, 255))
+        dr.line([(72, 242), (952, 242)], fill=(246, 248, 250), width=7)
+        dr.text((198, 272), "HONGDA  ZHONGLU", font=_get_pil_font(64), fill=(245, 248, 252))
+        dr.text((255, 378), "← 荣华中路      荣京东街 →", font=_get_pil_font(48), fill=(255, 224, 110))
+        im.save(p_hd)
+    out["gfx_sign_hongda_rd_bc"] = str(p_hd)
+
+    p_798 = CUSTOM_TEX_DIR / "T_GM_gfx_sign_798_gallery_BC.png"
+    if not p_798.exists():
+        im = Image.new("RGB", (1024, 256), (34, 32, 32))
+        dr = ImageDraw.Draw(im)
+        dr.rectangle([8, 8, 1016, 248], fill=(38, 35, 34), outline=(188, 64, 44), width=8)
+        dr.rectangle([28, 36, 248, 220], fill=(196, 46, 36))
+        dr.text((48, 62), "798", font=_get_pil_font(96), fill=(252, 248, 242))
+        dr.text((284, 44), "北京798当代艺术中心", font=_get_pil_font(64), fill=(246, 242, 234))
+        dr.text((288, 142), "798 BAUHAUS ART FACTORY · DASHANZI", font=_get_pil_font(34), fill=(214, 168, 128))
+        im.save(p_798)
+    out["gfx_sign_798_gallery_bc"] = str(p_798)
+
+    p_rib_bc = CUSTOM_TEX_DIR / "T_GM_gfx_bigair_ribbon_BC.png"
+    p_rib_n = CUSTOM_TEX_DIR / "T_GM_gfx_bigair_ribbon_N.png"
+    p_rib_orm = CUSTOM_TEX_DIR / "T_GM_gfx_bigair_ribbon_ORM.png"
+    if not (p_rib_bc.exists() and p_rib_n.exists() and p_rib_orm.exists()):
+        W_r, H_r = 1024, 256
+        u = np.linspace(0.0, 1.0, W_r, dtype=np.float32)[None, :]
+        v = np.linspace(0.0, 1.0, H_r, dtype=np.float32)[:, None]
+        # Smooth Dunhuang Flying-Ribbon gradient (`sv_32`: jade emerald -> spring lime -> warm golden amber -> coral orange)
+        c0 = np.array([76.0, 172.0, 134.0])[None, None, :]
+        c1 = np.array([154.0, 204.0, 112.0])[None, None, :]
+        c2 = np.array([238.0, 192.0, 74.0])[None, None, :]
+        c3 = np.array([232.0, 112.0, 62.0])[None, None, :]
+        wave = np.clip(u + 0.12 * np.sin(v * math.pi * 2.0), 0.0, 1.0)[..., None]
+        col = np.where(
+            wave < 0.42,
+            c0 + (c1 - c0) * (wave / 0.42),
+            np.where(wave < 0.76, c1 + (c2 - c1) * ((wave - 0.42) / 0.34), c2 + (c3 - c2) * ((wave - 0.76) / 0.24)),
+        )
+        seam = (np.abs(np.sin(u * math.pi * 32.0)) > 0.985) | (np.abs(np.sin(v * math.pi * 6.0)) > 0.982)
+        col = col * np.where(seam[..., None], 0.80, 1.0)
+        Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), mode="RGB").save(p_rib_bc)
+        n_rib = np.zeros((H_r, W_r, 3), dtype=np.uint8)
+        n_rib[:, :] = [128, 128, 255]
+        n_rib[seam] = [110, 116, 246]
+        Image.fromarray(n_rib, mode="RGB").save(p_rib_n)
+        orm_rib = np.zeros((H_r, W_r, 3), dtype=np.uint8)
+        orm_rib[:, :, 0] = np.where(seam, 185, 250)
+        orm_rib[:, :, 1] = np.where(seam, 125, 62)
+        orm_rib[:, :, 2] = 115
+        Image.fromarray(orm_rib, mode="RGB").save(p_rib_orm)
+    out["gfx_bigair_ribbon_bc"] = str(p_rib_bc)
+    out["gfx_bigair_ribbon_n"] = str(p_rib_n)
+    out["gfx_bigair_ribbon_orm"] = str(p_rib_orm)
+
     return out

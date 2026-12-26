@@ -134,43 +134,38 @@ def prepare_scan_pbr_triplets(ph_meta: Dict[str, Any]) -> Dict[str, Dict[str, st
 def prepare_authored_pbr_pack(idx: int, spec: Dict[str, Any], flat_pack: Dict[str, str]) -> Dict[str, str]:
     """Prepares full-color _BC, _N, _ORM, and _OP textures for authored-UV CC0 vehicles, botanical sprigs & props."""
     extra = spec.get("extra", {})
-    tag = f"T_GM_Auth_{idx:03d}_{slugify_ascii(spec['name'], 'asset')[:28]}"
-    out: Dict[str, str] = dict(flat_pack)
-
     bc_src = Path(extra.get("bc_path", "")) if extra.get("bc_path") else None
     op_src = Path(extra.get("op_path", "")) if extra.get("op_path") else None
     nor_src = Path(extra.get("nor_path", "")) if extra.get("nor_path") else None
     orm_src = Path(extra.get("orm_path", "")) if extra.get("orm_path") else None
 
+    src_hint = bc_src.stem if bc_src else spec["name"]
+    tag = f"T_GM_Auth_{idx:03d}_{slugify_ascii(src_hint, 'asset')[:28]}"
+    out: Dict[str, str] = dict(flat_pack)
+
     if bc_src and bc_src.is_file():
         bc_dst = TEX_OUT_DIR / f"{tag}_BC.png"
         im = Image.open(bc_src)
-        if not bc_dst.exists():
-            im.convert("RGB").save(bc_dst)
+        im.convert("RGB").save(bc_dst)
         out["base_color"] = f"textures/{bc_dst.name}"
-        # Extract opacity mask from RGBA baseColor if no explicit op_path was given!
         if (op_src is None or not op_src.is_file()) and im.mode == "RGBA":
             op_dst = TEX_OUT_DIR / f"{tag}_OP.png"
-            if not op_dst.exists():
-                im.getchannel("A").save(op_dst)
+            im.getchannel("A").save(op_dst)
             out["opacity"] = f"textures/{op_dst.name}"
 
     if op_src and op_src.is_file():
         op_dst = TEX_OUT_DIR / f"{tag}_OP.png"
-        if not op_dst.exists():
-            Image.open(op_src).convert("L").save(op_dst)
+        Image.open(op_src).convert("L").save(op_dst)
         out["opacity"] = f"textures/{op_dst.name}"
 
     if nor_src and nor_src.is_file():
         n_dst = TEX_OUT_DIR / f"{tag}_N.png"
-        if not n_dst.exists():
-            Image.open(nor_src).convert("RGB").save(n_dst)
+        Image.open(nor_src).convert("RGB").save(n_dst)
         out["normal"] = f"textures/{n_dst.name}"
 
     if orm_src and orm_src.is_file():
         orm_dst = TEX_OUT_DIR / f"{tag}_ORM.png"
-        if not orm_dst.exists():
-            Image.open(orm_src).convert("RGB").save(orm_dst)
+        Image.open(orm_src).convert("RGB").save(orm_dst)
         out["orm"] = f"textures/{orm_dst.name}"
 
     return out
@@ -211,11 +206,17 @@ def sun_az_el_to_ue_rotator(az_deg_cw_from_north: float, el_deg: float) -> Dict[
 
 
 def main() -> None:
+    import sys
+    mats_only = "--materials-only" in sys.argv
     t0 = time.monotonic()
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
-    if MESH_OUT_DIR.exists():
-        shutil.rmtree(MESH_OUT_DIR)
-    MESH_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    TEX_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for stale_auth in TEX_OUT_DIR.glob("T_GM_Auth_*.png"):
+        stale_auth.unlink()
+    if not mats_only:
+        if MESH_OUT_DIR.exists():
+            shutil.rmtree(MESH_OUT_DIR)
+        MESH_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     cfg = yaml.safe_load(CFG_PATH.read_text(encoding="utf-8"))
     ph_meta = json.loads((SCAN_DIR / "license.json").read_text(encoding="utf-8")) if (SCAN_DIR / "license.json").exists() else {}
@@ -243,7 +244,7 @@ def main() -> None:
         is_authored = bool(extra.get("authored_uv", False))
         if is_authored:
             tpack = prepare_authored_pbr_pack(idx, spec, tex_packs["flat"])
-            uv_scale = 1.0
+            uv_scale = round(1.0 / max(0.3, float(spec.get("tile_m", 3.0))), 5) if extra.get("world_uv_tile", False) else 1.0
             bc_srgb = [1.0, 1.0, 1.0]
             rough_val = 1.0 if extra.get("orm_path") else float(spec["rough"])
             metal_val = 1.0 if extra.get("orm_path") else float(spec["metal"])
@@ -303,6 +304,8 @@ def main() -> None:
         sec_bl_mats = [register_ue_mat(ms) for ms in sec_data["materials"]]
 
         for rec in sec_data["batches"]:
+            if mats_only:
+                continue
             npz_path = sec_dir / rec["file"]
             with np.load(npz_path) as data:
                 verts = np.array(data["verts"], dtype=np.float32, copy=True)
@@ -435,6 +438,9 @@ def main() -> None:
         json.dumps({"schema": "autosim2.guomao.materials.v2", "materials": materials_manifest}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
+    if mats_only:
+        print(f"[Route B Export] Refreshed {len(materials_manifest)} materials & authored textures in {time.monotonic() - t0:.2f}s", flush=True)
+        return
     (EXPORT_DIR / "instances.json").write_text(
         json.dumps({
             "schema": "autosim2.guomao.instances.v2",

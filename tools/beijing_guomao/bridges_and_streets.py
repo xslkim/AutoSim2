@@ -30,6 +30,7 @@ from siteplan_osm import (
     AX_TONGHUI_NORTH,
     AX_ZHAOFENG_ST,
     AX_ZHENZHI_RD,
+    CITY_BOX,
     GuomaoSitePlan,
     MID_BOX,
     PRIMARY_AXES,
@@ -137,9 +138,12 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
     ir.category = "01_Ground_And_Streets"
     rng = random.Random(202605)
 
-    # 1. Datum slabs (expanded to 22km x 22km for 36 km² tiled city + 150 km² horizon, with Tonghui River canal cut out!)
+    # 1. Datum slabs (expanded to 56km x 50km for 1,080 km² Ring 2/3/4/5 city + Western Hills horizon, cutting Tonghui River, Forbidden City Moat & Yongding River!)
     datum = ir.batch("城市基底面_Datum")
-    outer_datum = box(-11000.0, -11000.0, 11000.0, 11000.0).difference(sp.tonghui_canal_cut)
+    moat_cut = box(-6046.0, 122.0, -5174.0, 1208.0).difference(box(-5994.0, 174.0, -5226.0, 1156.0))
+    yongding_cut = box(-26960.0, -2200.0, -26450.0, 1450.0).difference(box(-27080.0, -522.0, -26280.0, -432.0))
+    water_recess_cut = shapely.union_all([sp.tonghui_canal_cut, moat_cut, yongding_cut])
+    outer_datum = box(-36000.0, -25000.0, 20000.0, 25000.0).difference(water_recess_cut)
     inner_datum = box(-3400.0, -3400.0, 3400.0, 3400.0).difference(sp.tonghui_canal_cut)
     datum.paint_shapely(outer_datum, -0.045, m.ground_base)
     datum.paint_shapely(inner_datum, -0.024, m.ground_base)
@@ -160,7 +164,7 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
                 pa_r = ax.point_at(sa, -wa)[:2]
                 pb_l = ax.point_at(sb, wb)[:2]
                 pb_r = ax.point_at(sb, -wb)[:2]
-                sector = Polygon([pa_r, pb_r, pb_l, pa_l]).buffer(0).difference(claimed).intersection(MID_BOX)
+                sector = Polygon([pa_r, pb_r, pb_l, pa_l]).buffer(0).difference(claimed).intersection(CITY_BOX)
                 if sector.is_empty or sector.area < 0.1:
                     continue
                 v_before = rb.buf.num_verts
@@ -189,6 +193,20 @@ def build_ground_and_avenues(ir: DistrictIR, sp: GuomaoSitePlan, m: SimpleNamesp
     sw_batch.paint_shapely(sp.sidewalk_surface, 0.145, m.sidewalk, skirt_z=-0.025, skirt_mat=m.curb)
     curb_cap = sp.sidewalk_surface.intersection(sp.drive_surface.buffer(0.24, quad_segs=2))
     ir.batch("花岗岩路缘压顶_CurbTops").paint_shapely(curb_cap, 0.150, m.curb)
+
+    # 3B. City-Wide 3km-Sector OSM Roads, Imperial/Modern Lakes & Parks across Outer 2nd/3rd/4th Ring Sectors (399 km²)
+    if getattr(sp, "outer_sector_roads", None):
+        b_osr = ir.batch("全城环线次干道网_OuterRingRoads")
+        for geom_r in sp.outer_sector_roads.values():
+            b_osr.paint_shapely(geom_r, -0.004, m.asphalt_sub)
+    if getattr(sp, "outer_sector_greens", None):
+        b_osg = ir.batch("全城环线公园绿地_OuterRingParks")
+        for geom_g in sp.outer_sector_greens.values():
+            b_osg.paint_shapely(geom_g, -0.012, m.grass)
+    if getattr(sp, "outer_sector_waters", None):
+        b_osw = ir.batch("全城环线皇家湖泊河系_OuterRingLakes")
+        for geom_w in sp.outer_sector_waters.values():
+            b_osw.paint_shapely(geom_w, -0.008, m.water)
 
     # 4. Road Markings, "Dirty-Clean" Tar Crack-Seal Ribbons, Utility Patches, Storm Drains & 3D Yellow Tactile Blind Paths!
     mk = ir.batch("道路热熔标线_Markings")
@@ -841,11 +859,16 @@ def build_municipal_and_streetlife(
             is_3rd = ax is AX_EAST_3RD_RING
             is_jg = ax is AX_JIANGUO_AVE
             is_gh = ax is AX_GUANGHUA_RD
+            mid_pt = ax.point_at(0.5 * (sa + sb))
+            near_cam_span = (not ax.is_outer_ring) or any(math.hypot(mid_pt[0] - cx, mid_pt[1] - cy) < 1250.0 for cx, cy in camera_eyes_xy)
+            guard_step = 3.2 if near_cam_span else 9.6
+            lamp_step = 34.0 if near_cam_span else 76.0
+            tree_step = 12.5 if not ax.is_outer_ring else (18.0 if near_cam_span else 38.0)
 
             # Center Beijing white arched guardrail (DOUBLE row on Guanghua Rd ochre median island per `sv_07`!)
             if ax.has_center_guardrail and not is_3rd:
                 s_cur = sa + 4.0
-                if not (is_jg and -500.0 < ax.point_at(s_cur)[0] < 360.0):
+                if near_cam_span and not (is_jg and -500.0 < ax.point_at(s_cur)[0] < 360.0):
                     ir.add_instance("bj_endbollard", ax.point_at(s_cur - 0.5, 0.0, 0.12 if is_gh else 0.0), ax.angle_at(s_cur), 1.0)
                 while s_cur + 3.2 <= sb - 4.0:
                     px0, py0, _ = ax.point_at(s_cur, 0.0)
@@ -856,10 +879,10 @@ def build_municipal_and_streetlife(
                                 ir.add_instance("bj_guardrail", pg, ax.angle_at(s_cur), 1.0)
                         else:
                             ir.add_instance("bj_guardrail", (px0, py0, 0.0), ax.angle_at(s_cur), 1.0)
-                    s_cur += 3.2
+                    s_cur += guard_step
 
             # Bike-lane separator Beijing white guardrails
-            if ax.has_bike_guardrail:
+            if ax.has_bike_guardrail and near_cam_span:
                 for sgn in (-1.0, 1.0):
                     s_cur = sa + 5.0
                     while s_cur + 3.2 <= sb - 5.0:
@@ -867,7 +890,7 @@ def build_municipal_and_streetlife(
                         if w_here - e_here >= 2.5:
                             px, py, _ = ax.point_at(s_cur, sgn * (e_here + 0.12))
                             ir.add_instance("bj_guardrail", (px, py, 0.0), ax.angle_at(s_cur), 1.0)
-                        s_cur += 3.2
+                        s_cur += 3.2 if not ax.is_outer_ring else 6.4
 
             for sgn in (-1.0, 1.0):
                 # Signal gantry + Electronic Police Camera Gantry + Crosswalk Bollards at corners!
@@ -909,29 +932,38 @@ def build_municipal_and_streetlife(
                             fc.box((d_sgn * 0.86, 0.005, 0.0), (0.24, 0.01, 0.44), m.sign_white)
                             fc.text_3d(d_char, (d_sgn * 0.86, -0.01, 0.02), 0.16, m.sign_blue, depth=0.015)
 
-                # Avenue Streetlamps every 34m
+                # Avenue Streetlamps
                 wl_mid, _ = ax.kerbs_at(0.5 * (sa + sb))
-                for t_lamp in np.arange(sa + 14.0, sb - 10.0, 34.0):
+                for t_lamp in np.arange(sa + 14.0, sb - 10.0, lamp_step):
                     wl, _ = ax.kerbs_at(t_lamp)
                     lx, ly, _ = ax.point_at(t_lamp, sgn * (wl + 0.85))
+                    if ax.axis_id == "changan_ave" and -6420.0 < lx < -4720.0:
+                        continue  # Tiananmen frontage uses 9-globe Magnolia Boulevard lamps!
                     if sp.can_place_pole(lx, ly, 2.2) and _safe_from_cams(lx, ly, 4.5):
                         sp.reserve(lx, ly, 2.0)
                         lyaw = ax.angle_at(t_lamp) + (math.pi if sgn > 0 else 0.0)
                         lproto = "bj_lamp_double" if wl >= 20.0 else "bj_lamp_single"
-                        ir.add_instance(lproto, (lx, ly, 0.145), lyaw, 1.0)
+                        lz_base = sp.surface_z(lx, ly)
+                        ir.add_instance(lproto, (lx, ly, lz_base), lyaw, 1.0)
 
                 # 5-Order Botanical Street Trees + Cast-Iron Slotted Tree Pits (`st_03_dabeiyao.jpg` 1:1!)
                 is_ginkgo_ave = ax in (AX_JINGHUI_ST, AX_JINHE_EAST)
                 species_list = tree_groups["ginkgo"] if is_ginkgo_ave else (tree_groups["sophora"] if ax in (AX_JIANGUO_AVE, AX_EAST_3RD_RING) else tree_groups["ash"] + tree_groups["sophora"])
                 pit_proto = "bj_tree_pit_ginkgo" if is_ginkgo_ave else "bj_tree_pit_sophora"
 
-                for t_tr in np.arange(sa + 9.5, sb - 9.5, 12.5):
+                for t_tr in np.arange(sa + 9.5, sb - 9.5, tree_step):
                     wt, _ = ax.kerbs_at(t_tr)
                     tx, ty, _ = ax.point_at(t_tr, sgn * (wt + 1.85))
-                    if sp.can_place_pole(tx, ty, 3.2) and shapely.contains_xy(sp.sidewalk_surface, tx, ty) and _safe_from_cams(tx, ty, 4.2):
+                    if ax.axis_id == "changan_ave" and -6050.0 < tx < -5080.0:
+                        continue  # Keep Tiananmen Rostrum & Square open monumental frontage!
+                    if ax.axis_id == "hongda_middle_rd" and -13275.0 < ty < -13120.0:
+                        continue  # Keep Yizhuang Rongjingdongjie red-louver station portal unobstructed (`bj_92237740.jpg`!)
+                    on_sw = shapely.contains_xy(sp.sidewalk_surface, tx, ty)
+                    if sp.can_place_pole(tx, ty, 3.2) and (on_sw or ax.is_outer_ring) and _safe_from_cams(tx, ty, 4.5):
                         sp.reserve(tx, ty, 3.0)
-                        ir.add_instance(rng.choice(species_list), (tx, ty, 0.145), rng.uniform(0, math.tau), rng.uniform(0.88, 1.15))
-                        if -2650.0 < tx < 2650.0 and -2650.0 < ty < 2750.0:
+                        tz_base = 0.145 if on_sw else 0.0
+                        ir.add_instance(rng.choice(species_list), (tx, ty, tz_base), rng.uniform(0, math.tau), rng.uniform(0.88, 1.15))
+                        if on_sw and -2650.0 < tx < 2650.0 and -2650.0 < ty < 2750.0:
                             ir.add_instance(pit_proto, (tx, ty, 0.145), ax.angle_at(t_tr), 1.0)
 
                 # Poly Haven CC0 Sidewalk Municipal Clutter (Utility Boxes, Fire Hydrants, Trash Cans, Benches, Bike Corrals!)
@@ -981,10 +1013,11 @@ def build_municipal_and_streetlife(
                             if shapely.contains_xy(sp.sidewalk_surface, bkx, bky) and _safe_from_cams(bkx, bky, 3.5):
                                 ir.add_instance(rng.choice(bike_fleet), (bkx, bky, 0.145), byaw + math.pi * 0.5 + rng.uniform(-0.12, 0.12), 1.0)
 
-                # Ground Motor Traffic along Carriageway Lanes (`z = 0.000 m`)
+                # Ground Motor Traffic along Carriageway Lanes (`z = 0.000 m` across all 399 km² Ring Roads!)
+                car_step_lo, car_step_hi = (19.0, 38.0) if near_cam_span else (68.0, 125.0)
                 for lane in range(ax.lanes_per_side):
-                    t_car = sa + rng.uniform(8.0, 22.0)
-                    while t_car < sb - 10.0:
+                    t_car = sa + rng.uniform(10.0, 26.0)
+                    while t_car < sb - 12.0:
                         _, ec = ax.kerbs_at(t_car)
                         lat_c = sgn * ec * ((lane + 0.5) / ax.lanes_per_side)
                         cx, cy, _ = ax.point_at(t_car, lat_c)
@@ -996,8 +1029,34 @@ def build_municipal_and_streetlife(
                             or (abs(cx - (-80.0)) < 13.5 and (2090.0 < cy < 2245.0 or 2600.0 < cy < 2760.0))
                             or (abs(cx - (-2395.0)) < 14.0 and (660.0 < cy < 815.0 or 1140.0 < cy < 1300.0))
                             or (abs(cx - (-2305.0)) < 14.0 and (-690.0 < cy < -535.0 or -215.0 < cy < -60.0))
+                            or (abs(cx - (-9300.0)) < 15.0 and -920.0 < cy < -120.0)
+                            or (abs(cx - (-9270.0)) < 65.0 and 3400.0 < cy < 4140.0)
+                            or (abs(cx - (-2480.0)) < 35.0 and 2930.0 < cy < 3740.0)
+                            or (abs(cx - (-92.0)) < 16.0 and 5200.0 < cy < 6000.0)
+                            or (abs(cy - 6345.0) < 16.0 and (-6870.0 < cx < -6030.0 or -11470.0 < cx < -10630.0))
+                            or (abs(cx - (-12840.0)) < 25.0 and (1230.0 < cy < 2040.0 or -910.0 < cy < -110.0))
+                            or (abs(cx - (-12680.0)) < 18.0 and -5380.0 < cy < -4560.0)
+                            or (abs(cx - 2410.0) < 16.0 and -800.0 < cy < 10.0)
+                            or (1900.0 < cx < 2240.0 and 7900.0 < cy < 8640.0)
+                            or (abs(cy - 8395.0) < 16.0 and -6300.0 < cx < -5460.0)
+                            or (abs(cy - 8340.0) < 16.0 and -12970.0 < cx < -12130.0)
+                            or (abs(cx - (-15420.0)) < 16.0 and -910.0 < cy < -110.0)
+                            or (abs(cx - 7210.0) < 22.0 and -840.0 < cy < 0.0)
+                            or (6750.0 < cx < 6880.0 and 1430.0 < cy < 2270.0)
+                            or (2790.0 < cx < 3350.0 and 9490.0 < cy < 10210.0)
+                            or (abs(cy - 12310.0) < 22.0 and -6300.0 < cx < -5460.0)
+                            or (abs(cy - 12270.0) < 28.0 and -9670.0 < cx < -8830.0)
+                            or (-18970.0 < cx < -18330.0 and 9630.0 < cy < 10170.0)
+                            or (abs(cx - (-21390.0)) < 22.0 and 1300.0 < cy < 2140.0)
+                            or (abs(cx - (-21460.0)) < 22.0 and -900.0 < cy < -60.0)
+                            or (-20470.0 < cx < -20130.0 and -7700.0 < cy < -7000.0)
+                            or (abs(cy - (-14880.0)) < 22.0 and -10170.0 < cx < -9330.0)
+                            or (1300.0 < cx < 2060.0 and -11500.0 < cy < -10900.0)
+                            or (cx < -26330.0 and abs(cy - (-477.0)) < 35.0)
+                            or (4290.0 < cx < 4425.0 and -13245.0 < cy < -13090.0)
                         )
-                        if not on_ramp_footprint and -2880 < cx < 2880 and -2880 < cy < 2880 and _safe_from_cams(cx, cy, 8.5):
+                        in_city_road = -26950.0 < cx < 8950.0 and -14950.0 < cy < 14950.0
+                        if not on_ramp_footprint and in_city_road and _safe_from_cams(cx, cy, 8.5):
                             cyaw = ax.angle_at(t_car) + (math.pi if sgn > 0 else 0.0)
                             if lane == ax.lanes_per_side - 1 and rng.random() < 0.15:
                                 cproto = rng.choice(bus_fleet)
@@ -1006,7 +1065,7 @@ def build_municipal_and_streetlife(
                                 cproto = rng.choice(car_fleet)
                             ir.add_instance(cproto, (cx, cy, 0.0), cyaw, 1.0, tag="ground_traffic")
                             ground_car_records.append([round(cx, 3), round(cy, 3), 0.0, round(cyaw, 4)])
-                        t_car += rng.uniform(19.0, 38.0)
+                        t_car += rng.uniform(car_step_lo, car_step_hi)
 
     # 3. Curated Hero Foreground Street-View Vehicles (1:1 matching our Baidu Street-View & 4K DSLR shots!)
     hero_vehicles = [
