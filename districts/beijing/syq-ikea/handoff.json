@@ -1,0 +1,78 @@
+{
+  "id": "syq-ikea",
+  "machine": "C",
+  "wave": "bj03",
+  "cell": [
+    -1,
+    7
+  ],
+  "bounds_xy_m": [
+    -1000,
+    7000,
+    0,
+    8000
+  ],
+  "edge": "east",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 14.0,
+  "references": [
+    "SYQ_01_facade"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "缺少东界 X=0m 与 jingmi 共享边界的四元桥互通主线与匝道实测三维控制点，本格仅单站位广角且未经 UE 实机运行核验",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -135.0,
+          7191.0,
+          2.48
+        ],
+        "target": [
+          -79.86464399013593,
+          7214.423759682543,
+          3.3
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 3.73,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -122.49886277101005,
+          7186.202962582805,
+          1.8
+        ],
+        "target": [
+          -73.45199475215318,
+          7205.554829095906,
+          4.2
+        ],
+        "hfov": 80.0
+      },
+      "seconds": 2.96,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "3085fdb039af990591715ffd4bb136f234e7a8991c7fe7e171d3f49aeb714fc3",
+    "Offset.png": "f870ccacc2a230aa9457f56141a3301407f59e133f362ecf80f585eabcb06e1b"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 88904,
+    "polygons": 64831
+  }
+}
