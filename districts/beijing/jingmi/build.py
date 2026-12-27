@@ -11,7 +11,7 @@ from street import build_street
 
 VIEWS = [
     dict(id="Main", eye=[0.0, 4.0, 2.48], target=[0.0, 64.0, 3.35], hfov=86.0),
-    dict(id="Offset", eye=[5.6, 26.2, 1.82], target=[15.4, 43.5, 5.85], hfov=60.0),
+    dict(id="Offset", eye=[5.4, 24.8, 1.80], target=[16.2, 43.2, 5.65], hfov=62.0),
 ]
 
 if __name__ == "__main__":

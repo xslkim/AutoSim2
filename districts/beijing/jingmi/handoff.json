@@ -14,14 +14,14 @@
   ],
   "edge": "east",
   "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
-  "minutes": 14.0,
+  "minutes": 40.0,
   "references": [
     "SYQ_01_axis",
     "SYQ_01_closeup"
   ],
   "status": "needs-input",
   "boundary": [],
-  "reason": "缺少东界 X=1000m 京密路与机场线高架延伸控制点、南界 Y=7000m 及西界 X=0m 与 syq-ikea 衔接的同源实测端点，本格仅单站位且未经 UE 实机核验",
+  "reason": "Missing surveyed cross-tile road and viaduct elevation control points along east boundary X=1000m, south boundary Y=7000m, and west boundary X=0m shared with syq-ikea; single bound station without UE runtime replay verification",
   "ue_verified": false,
   "preview": [
     {
@@ -39,41 +39,41 @@
         ],
         "hfov": 86.0
       },
-      "seconds": 3.75,
+      "seconds": 9.41,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     },
     {
       "camera": {
         "id": "Offset",
         "eye": [
-          880.3968316669354,
-          7051.985796510504,
-          1.82
+          879.339939543666,
+          7051.046126866548,
+          1.8
         ],
         "target": [
-          899.0520548340235,
-          7058.8642155575035,
-          5.85
+          899.4690639479319,
+          7058.118492151061,
+          5.65
         ],
-        "hfov": 60.0
+        "hfov": 62.0
       },
-      "seconds": 2.97,
+      "seconds": 9.02,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     }
   ],
   "preview_file_sha256": {
-    "Main.png": "a42958a64244b8756f4701bfc4a09d894a2e8d75a13c9a25fd65d9911d5b294d",
-    "Offset.png": "d7214e8fcf43396c325f3e6e08fb09ef1f4c2224c24464dff77fb0ef50aeb000"
+    "Main.png": "9b092b11de462c3349c75db250010782da2db2ed090c04744b0005eb042e7d92",
+    "Offset.png": "4ddbf7fa76e30c2bf6f5c2d4db0d87a5ebfbfdc588cfa638ada97d7b22257a4c"
   },
   "geometry": {
     "batches": 4,
-    "vertices": 86185,
-    "polygons": 56574
+    "vertices": 616829,
+    "polygons": 445465
   }
 }
