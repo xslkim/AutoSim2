@@ -1,0 +1,79 @@
+{
+  "id": "zgc-n",
+  "machine": "B",
+  "wave": "bj03",
+  "cell": [
+    -13,
+    8
+  ],
+  "bounds_xy_m": [
+    -13000,
+    8000,
+    -12000,
+    9000
+  ],
+  "edge": "south",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 23.0,
+  "references": [
+    "ZGC_01_axis",
+    "ZGC_01_facade"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "South boundary Y=8000m borders A-machine zgc without shared surveyed road or curb control points; boundary=[] pending integration survey.",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -12912.2,
+          8139.2,
+          2.45
+        ],
+        "target": [
+          -12802.0,
+          8141.6,
+          4.1
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 2.83,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -12913.5,
+          8143.0,
+          2.45
+        ],
+        "target": [
+          -12957.5,
+          8094.5,
+          25.8
+        ],
+        "hfov": 88.0
+      },
+      "seconds": 2.16,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "fc0f49127fce310a57d89f3deef6f80424bd7c065f144dcda5427987130aae7a",
+    "Offset.png": "9acc961785a65049e8f31637969581bf856effd79d9314af7f68d5626fa19d79"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 391218,
+    "polygons": 267418
+  }
+}

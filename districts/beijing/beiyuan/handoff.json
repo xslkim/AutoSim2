@@ -1,0 +1,79 @@
+{
+  "id": "beiyuan",
+  "machine": "B",
+  "wave": "bj03",
+  "cell": [
+    -4,
+    9
+  ],
+  "bounds_xy_m": [
+    -4000,
+    9000,
+    -3000,
+    10000
+  ],
+  "edge": "north",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 15.0,
+  "references": [
+    "TYG_01_axis",
+    "TYG_01_facade"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "Missing shared cross-tile surveyed control points at Y=10000 north boundary (Gujiazhuang Bridge) of tile [-4, 9]; boundary left empty per BJ03 spec.",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -3875.3,
+          9714.699999999999,
+          2.45
+        ],
+        "target": [
+          -3876.8,
+          9807.3,
+          9.2
+        ],
+        "hfov": 90.0
+      },
+      "seconds": 2.84,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -3870.1000000000004,
+          9706.099999999999,
+          2.38
+        ],
+        "target": [
+          -3911.8,
+          9724.8,
+          16.0
+        ],
+        "hfov": 95.0
+      },
+      "seconds": 2.16,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "6ac8ce99e8663c653148d77657123fb0c7a7d481828328dfa0fd34d1cb933081",
+    "Offset.png": "19d3e630f90bcea2f4681d0f125eb039b8976a91bb043a2d649fdc94905c9539"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 682663,
+    "polygons": 305483
+  }
+}

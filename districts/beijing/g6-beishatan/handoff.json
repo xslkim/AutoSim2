@@ -1,0 +1,78 @@
+{
+  "id": "g6-beishatan",
+  "machine": "B",
+  "wave": "bj03",
+  "cell": [
+    -8,
+    9
+  ],
+  "bounds_xy_m": [
+    -8000,
+    9000,
+    -7000,
+    10000
+  ],
+  "edge": "north",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 16.0,
+  "references": [
+    "QH_02_axis"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "North boundary Y=10000m lacks surveyed cross-tile highway embankment and retaining-wall control points with g6-east; boundary=[] pending surveyed alignment.",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -7812.030236199101,
+          9752.275913079982,
+          2.42
+        ],
+        "target": [
+          -7864.6747557307335,
+          9831.420050975872,
+          4.55
+        ],
+        "hfov": 87.5
+      },
+      "seconds": 2.74,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -7822.867006236718,
+          9758.66531173336,
+          2.35
+        ],
+        "target": [
+          -7844.390880353134,
+          9834.85725909672,
+          12.6
+        ],
+        "hfov": 82.0
+      },
+      "seconds": 2.09,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "afd53b3733a0a203a56bb9c0a6e8a5b80162a18a09969cda691a7e49a91032ce",
+    "Offset.png": "e450fc5e07ce4a7ba6c649a1a4514f1a48a970793522339e7be3886600eaecee"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 210969,
+    "polygons": 153061
+  }
+}

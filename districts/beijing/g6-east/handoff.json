@@ -1,0 +1,78 @@
+{
+  "id": "g6-east",
+  "machine": "B",
+  "wave": "bj03",
+  "cell": [
+    -8,
+    10
+  ],
+  "bounds_xy_m": [
+    -8000,
+    10000,
+    -7000,
+    11000
+  ],
+  "edge": "south",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 17.0,
+  "references": [
+    "QH_02_facade"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "South boundary Y=10000m and West boundary X=-8000m lack shared surveyed control points with g6-beishatan and western neighbor; diagonal corridor clipped cleanly inside tile with boundary=[].",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -7937.8,
+          10025.5,
+          2.45
+        ],
+        "target": [
+          -7931.2,
+          10104.0,
+          9.6
+        ],
+        "hfov": 94.0
+      },
+      "seconds": 3.11,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -7936.2,
+          10040.5,
+          2.22
+        ],
+        "target": [
+          -7950.5,
+          10110.0,
+          6.2
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 3.02,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "4b360cbc955ab4af73fadacd6a0cde51ed56751eae981f1a5d67d194b0c7966c",
+    "Offset.png": "9ba30a4811bb518d8bb2bec88447d4c9a0b531f28714993f16cff10a30423ce2"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 91877,
+    "polygons": 62197
+  }
+}

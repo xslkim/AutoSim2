@@ -1,0 +1,101 @@
+{
+  "id": "oly",
+  "machine": "B",
+  "wave": "bj03",
+  "cell": [
+    -7,
+    8
+  ],
+  "bounds_xy_m": [
+    -7000,
+    8000,
+    -6000,
+    9000
+  ],
+  "edge": "north",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 22.0,
+  "references": [
+    "OLY_02_facade",
+    "OLY_02_axis",
+    "OLY_03_WaterCube"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "Missing shared cross-tile surveyed control points at Y=9000 north boundary of tile [-7, 8]; boundary left empty per BJ03 spec.",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -6438.8,
+          8874.5,
+          2.45
+        ],
+        "target": [
+          -6490.0,
+          8891.5,
+          32.2
+        ],
+        "hfov": 95.0
+      },
+      "seconds": 2.83,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -6451.4,
+          8830.0,
+          2.4
+        ],
+        "target": [
+          -6450.8,
+          8938.0,
+          7.2
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 2.08,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    },
+    {
+      "camera": {
+        "id": "WaterCube",
+        "eye": [
+          -6168.0,
+          8885.5,
+          1.95
+        ],
+        "target": [
+          -6220.0,
+          8885.0,
+          10.6
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 2.0,
+      "device": "OPTIX (NVIDIA GeForce RTX 3090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.9 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "24a71c369170b02ad6ad4832f6647f1fd070042fae4782b62aec43af97abc681",
+    "Offset.png": "cf642b2e47ed1681561aa5013ca33629b8e42c8664103f19fa989393ab4cf86d"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 200469,
+    "polygons": 145229
+  }
+}
