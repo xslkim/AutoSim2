@@ -5,11 +5,11 @@ Authored in local metric ENU coordinates relative to `origin = (-14298.1, 6932.9
 
 Strictly separated into two disjoint urban zones (leaving `y in [-195, -100]` open):
   1. Zone 1 — Bagou Road & West BHG Context (`WL_01_axis` & `WL_01_facade`):
-     - North-left Bagou Bus Hub dark-stone dispatch gatehouse (`x in [+10.8, +24.4]`,
-       `y in [+10.9, +18.0]`) with crimson-red fascia signboard, blue traffic plaque,
-       stone gate pillars, octagonal white shade parasol (`(9.8, 10.6)`), 3 parked
+     - North-left Bagou Bus Hub dark-stone dispatch gatehouse (`x in [+16.3, +29.7]`,
+       `y in [+10.8, +17.6]`) with crimson-red fascia signboard, blue traffic plaque,
+       stone gate pillars, octagonal white shade parasol, 3 parked
        yellow-and-white Beijing city buses inside the depot yard, cream terminal
-       building (`y <= +53.0`), lattice tower, and distant eastern skyline towers.
+       building (`y <= +53.0`), lattice tower, and low service wings.
      - West of BHG Mall (`x in [-118.0, -79.0], y in [-86.0, -30.0]`): two 6-story
        warm brown-brick pitched-roof residential buildings (`WL_01_facade` far right).
   2. Zone 2 — Wanliu Middle Road (`WL_02_axis` & `WL_02_facade`, child scope `wl2` at
@@ -28,6 +28,9 @@ Strictly separated into two disjoint urban zones (leaving `y in [-195, -100]` op
 
 from math import cos, pi, radians, sin
 from random import Random
+
+from beijing_assets import traffic
+from beijing_assets.foliage import evergreen_cypress, hedge_fringe, winter_street_tree
 
 
 def _palette(ir):
@@ -93,6 +96,11 @@ def _palette(ir):
             make(f"{key}_{i}", c, "facade_glass", 0.15 + 0.02 * i, 0.33)
             for i, c in enumerate(tones)
         ]
+    p["summer"] = [make(f"hedge_{i}", c, "leaf", .72)
+                   for i,c in enumerate(("#293e1d","#3c5823","#537832","#739745"))]
+    p["winter"] = [make(f"yew_{i}",c,"leaf",.78)
+                   for i,c in enumerate(("#172d21","#233a23","#354729","#43572e"))]
+    p["fleet"] = traffic.palette(ir, "WL_T_")
     return p
 
 
@@ -102,24 +110,81 @@ def _pane(scope, x, y, z, width, height, mat):
     scope.quad((a, y, z), (b, y, z), (b, y, z + height), (a, y, z + height), mat)
 
 
-def _depot_bus(scope, p):
-    """Grounded 11.6 m yellow-and-white Beijing city transit bus parked in Bagou depot."""
-    # Grounded tires (Z_bottom = 0.15 m depot pad -> center at local z = 0.48 m, r = 0.48 m)
-    for ax in (-3.45, 3.35):
-        for sy in (-1.16, 1.16):
-            scope.cylinder((ax, sy - 0.12, 0.48), (ax, sy + 0.12, 0.48), 0.48, p["tire_dark"], 16)
-            scope.cylinder((ax, sy - 0.13, 0.48), (ax, sy + 0.13, 0.48), 0.28, p["alloy"], 12)
-    # Lower yellow skirt, white belt, dark window ribbon & white roof + AC pod
-    scope.box((0.0, 0.0, 0.82), (11.50, 2.48, 0.92), p["bus_yellow"])
-    scope.box((0.0, 0.0, 1.40), (11.52, 2.50, 0.26), p["bus_white"])
-    scope.box((0.0, 0.0, 2.08), (11.36, 2.42, 1.12), p["bus_glass"])
-    scope.box((0.0, 0.0, 2.78), (11.44, 2.46, 0.30), p["bus_yellow"])
-    scope.box((0.0, 0.0, 2.98), (11.10, 2.34, 0.12), p["bus_white"])
-    scope.box((-0.4, 0.0, 3.12), (3.80, 1.68, 0.20), p["bus_white"])
-    # Vertical window mullions
-    for k in range(7):
-        xk = -4.8 + k * 1.6
-        scope.box((xk, 0.0, 2.08), (0.09, 2.46, 1.12), p["iron_black"])
+def _privet(road, p):
+    """Clipped privet with rounded, uneven ends and gaps in the hedge line."""
+    rng = Random(927)
+    for start,end,h in ((17.42,21.03,.44),(22.13,29.03,.56),(30.49,37.85,.48),
+                        (39.02,47.43,.62),(48.56,58.78,.53),(60.1,63.6,.47)):
+        b = road.child((start,8.29,.18))
+        span = end-start
+        points, faces = [], []
+        # Rounded cross section, drawn in the YZ plane from bottom to crown.
+        profile = ((-.36,0.),(.36,0.),(.47,.31),(.45,.74),(.28,1.),
+                   (-.26,1.),(-.45,.84),(-.48,.37))
+        n = len(profile)
+        m = round(span/.6)
+        sections = [(0.,.46),(.13,.85)]
+        sections.extend((.32+(span-.64)*i/m, rng.uniform(.93,1.07)) for i in range(m+1))
+        sections.extend(((span-.15,.83),(span,.42)))
+        for j,(x,s) in enumerate(sections):
+            k = len(points)
+            points.extend((x, y*s, z*h*(.65+.35*s)) for y,z in profile)
+            if j:
+                for i in range(n):
+                    a, c = k+i,k+(i+1)%n
+                    faces.append((a-n,c-n,c,a))
+        faces.extend((tuple(reversed(range(n))),tuple(range(k,k+n))))
+        b.mesh(points,faces,p["hedge_green"])
+        hedge_fringe(b,rng,p["planter_dark"],p["summer"],span,.93,h)
+
+
+def _depot_edge(root, p):
+    """A clipped verge, inner dispatch fence and open parking lanes."""
+    road = root.child((0., 0., 0.), radians(-2.43))
+    _privet(road,p)
+    # Two broken planting pockets behind the frontage, clear of the dispatch exit.
+    for x, width in ((36.8,10.3), (51.7,14.1)):
+        root.box((x,10.86,.117), (width,1.03,.314), p["planter_dark"])
+        root.box((x,10.86,.392), (width-.10,.88,.29), p["hedge_green"])
+        hedge_fringe(root.child((x-width*.5+.05,10.86,.247)), Random(int(10*x)),
+                     p["planter_dark"], p["summer"], width-.10,.88,.29)
+    # Pale entrance markings, low sliding gate folded to the eastern stone pier.
+    for x in (10.68, 15.52):
+        root.box((x,14.15,.153), (.09,6.4,.006), p["bay_white"])
+    for i in range(9):
+        x = 14.25+.148*i
+        root.box((x,10.49,.745),(.045,.045,1.19),p["alloy"])
+        root.beam((x,10.47,.28),(x+.148,10.47,1.32),.024,.023,p["alloy"])
+        root.beam((x,10.51,1.32),(x+.148,10.51,.28),.024,.023,p["alloy"])
+    for k in range(3):
+        root.box((38.,12.75+k*3.68,.153),(12.7,.095,.006),p["bay_white"])
+    # The last forecourt tree stands beyond the edge of the raised plaza.
+    road.box((64.5,-31.,.06),(1.92,2.24,.20),p["planter_dark"])
+    for u,v in ((62.,-8.5),(78.,-8.5),(96.,-8.5),(114.,-8.4),
+                (132.,-8.2),(148.,-8.45),(150.,8.2)):
+        road.box((u,v,.154),(1.30,1.22,.012),p["planter_dark"])
+    # Cut a service lane between the depot perimeter and the tree row.
+    for i in range(13):
+        x = 48.2 + i*3.84
+        root.box((x,13.2,.70),(.132,.16,1.48),p["iron_black"])
+        if i<12:
+            for z in (.32,1.37):
+                root.box((x+1.92,13.2,z),(3.84,.08,.066),p["iron_black"])
+            for k in range(1,13):
+                root.box((x+k*.295,13.2,.845),(.043,.043,1.05),p["iron_black"])
+    # Low workshop wings take the place of the former towers immediately
+    # behind the gate. The skyline is part of the independent preview.
+    for x,y,w,d,h in ((68.,30.,35.,13.,6.4),(100.,31.,21.,22.,8.4),
+                      (129.,28.,29.,16.,6.1)):
+        b = root.child((x,y,-.04))
+        b.box((0.,0.,h/2),(w,d,h),p["depot_cream"])
+        b.box((0.,0.,h+.13),(w+.38,d+.38,.26),p["plant_blue_dk"])
+        for a, side, depth in ((0,w,d),(-pi/2,d,w)):
+            wall = b.child((0.,0.,0.),a)
+            for j in range(int(side/3.6)):
+                u = j*3.6 - (int(side/3.6)-1)*1.8
+                _pane(wall,u,-depth/2-.024,h-2.36,2.72,1.42,p["win_res"][j%4])
+                wall.box((u,-depth/2-.045,h-1.7),(.065,.092,1.52),p["alloy"])
 
 
 def _build_zone1_bagou(root, p):
@@ -132,8 +197,11 @@ def _build_zone1_bagou(root, p):
     # -------------------------------------------------------------------------
     # 1. Bagou Bus Hub Dispatch/Security Gatehouse (`x in [+16.4, +29.6], y in [+10.8, +17.6]`)
     # -------------------------------------------------------------------------
-    # Concrete depot yard apron (`x in [-6.0, +48.0], y in [+9.4, +53.5], Z_top = +0.15 m`)
-    root.box((21.0, 31.45, 0.075), (54.0, 44.1, 0.15), p["granite_lt"])
+    # Meet the rotated back of the footway without a coplanar overlap.
+    a = radians(-2.43)
+    root.prism([(x,(11.+x*sin(a))/cos(a)) for x in (-6.,48.)]+
+               [(48.,53.5),(-6.,53.5)],-.04,.15,p["granite_lt"])
+    _depot_edge(root,p)
 
     gh = root.child((23.0, 14.2, 0.15), 0.0)
     # Recessed dark interior dispatch room + dark-grey stone exterior walls
@@ -151,8 +219,7 @@ def _build_zone1_bagou(root, p):
 
     # Bold Crimson-Red Fascia Signboard (`Z = 3.30..4.22 m` above Z=0.15) with white border!
     gh.box((0.0, 0.0, 3.68), (13.36, 6.66, 0.92), p["gate_charcoal"])
-    gh.box((0.0, -3.35, 3.68), (13.20, 0.08, 0.84), p["hub_red"])
-    gh.box((-6.70, 0.0, 3.68), (0.08, 6.50, 0.84), p["hub_red"])
+    gh.box((0.0, -3.35, 3.68), (8.62, 0.08, 0.84), p["hub_red"])
     for z_tr in (3.24, 4.12):
         gh.box((0.0, -3.36, z_tr), (13.44, 0.14, 0.07), p["sign_white"])
         gh.box((-6.71, 0.0, z_tr), (0.14, 6.72, 0.07), p["sign_white"])
@@ -170,24 +237,26 @@ def _build_zone1_bagou(root, p):
     for gx in (10.2, 16.0):
         root.box((gx, 10.85, 1.05), (0.68, 0.68, 1.80), p["granite_lt"])
         root.box((gx, 10.85, 2.00), (0.80, 0.80, 0.12), p["bay_white"])
-    root.box((14.4, 10.45, 0.62), (1.95, 0.72, 0.94), p["west_tan"])
+    root.box((14.8, 10.92, 0.62), (1.43, 0.60, 0.94), p["west_tan"])
 
-    # Octagonal White Shade Parasol Umbrella at `(15.2, 10.85)` (`WL_01_axis` left foreground!)
-    px_u, py_u = 15.2, 10.85
+    # Keep the shade and folded gate clear of the first bus windscreen.
+    px_u, py_u = 15.2, 10.56
     root.cylinder((px_u, py_u, 0.15), (px_u, py_u, 2.72), 0.04, p["alloy"], 10)
     n_seg = 8
-    r_um = 1.55
+    r_um = 1.21
     apex = (px_u, py_u, 2.78)
     for k in range(n_seg):
         a0, a1 = k * 2.0 * pi / n_seg, (k + 1) * 2.0 * pi / n_seg
         p0 = (px_u + r_um * cos(a0), py_u + r_um * sin(a0), 2.18)
         p1 = (px_u + r_um * cos(a1), py_u + r_um * sin(a1), 2.18)
         root.poly3d((apex, p0, p1), p["parasol_white"])
-        root.poly3d((apex, p1, p0), p["parasol_white"])
+        root.beam(apex,p0,.023,.023,p["alloy"])
+        root.quad(p1,p0,(p0[0],p0[1],2.024),(p1[0],p1[1],2.024),p["parasol_white"])
 
     # 3 Parked Yellow-and-White Beijing City Buses inside Depot Yard (visible at left of `Main`!)
-    for bx, by, byaw in ((13.5, 15.6, -pi * 0.48), (10.3, 15.3, -pi * 0.48), (18.8, 24.5, -pi * 0.48)):
-        _depot_bus(root.child((bx, by, 0.15), byaw), p)
+    for bx, by, byaw in ((13.46,18.02,-pi*.497),(37.8,14.59,pi),(38.3,18.27,pi)):
+        traffic.bus(root.child((bx,by,.15),byaw), p["fleet"],
+                    p["bus_yellow"],p["bus_white"],p["bus_yellow"],length=11.64)
 
     # Cream 2-Story Bus Terminal Building (`y in [+28.5, +45.5]`, strictly `<= +58.0`!) & perimeter wall
     tb = root.child((25.0, 37.0, 0.15), 0.0)
@@ -207,31 +276,14 @@ def _build_zone1_bagou(root, p):
         w_hz = 2.7 - 1.8 * (hz / 22.0)
         root.box((lt_x, lt_y, hz), (w_hz, w_hz, 0.10), p["alloy"])
 
-    # Distant East Bagou Road Skyline Blocks (`x in [+106, +152], y in [+15, +54]`, `y <= +55 < +60`!)
-    for dx, dy, dw, dd, fls, wmat, gkey in (
-        (114.0, 25.0, 22.0, 18.0, 11, "dist_pink", "win_res"),
-        (138.0, 34.0, 24.0, 20.0, 14, None, "sky_glass"),
-        (124.0, 44.0, 26.0, 18.0, 8, "dist_ivory", "win_res"),
-    ):
-        bh = fls * 3.4
-        eb = root.child((dx, dy, 0.15))
-        eb.box((0.0, 0.0, bh * 0.5), (dw, dd, bh), p[wmat] if wmat else p[" sky_glass" if False else "iron_black"])
-        w_side = eb.child((-dw * 0.5, 0.0, 0.0), -pi * 0.5)
-        s_side = eb.child((0.0, -dd * 0.5, 0.0), 0.0)
-        for sd, sp in ((w_side, dd), (s_side, dw)):
-            nc = max(3, int(sp // 3.8))
-            for c_i in range(nc):
-                uc = (c_i + 0.5) * (sp / nc) - 0.5 * sp
-                for f_i in range(fls):
-                    _pane(sd, uc, -0.05, 0.8 + f_i * 3.4, (sp / nc) * (0.62 if wmat else 0.90), 2.1, p[gkey][(c_i + f_i) % 4])
 
     # -------------------------------------------------------------------------
     # 2. West of BHG Mall: Two 6F Warm Brown-Brick Pitched-Roof Residential Blocks
     #    (`x in [-118.0, -79.0], y in [-86.0, -30.0]`, visible on far right of `WL_01_facade`!)
     # -------------------------------------------------------------------------
     for idx_w, (wx, wy, ww, wd, wyaw) in enumerate((
-        (-91.5, -74.0, 22.0, 15.5, 0.08),
-        (-96.0, -45.5, 24.0, 15.5, -0.10),
+        (-99.0, -74.0, 22.0, 15.5, 0.08),
+        (-100.0, -45.5, 24.0, 15.5, -0.10),
     )):
         wb = root.child((wx, wy, 0.15), wyaw)
         bh = 6 * 3.15  # 18.90 m
@@ -402,6 +454,19 @@ def _build_zone2_wanliu_ave(root, p):
     _wanquan_dormer_slab(wl2, p, 42.0, 88.5, 45.0, 14.4, 6, seed=303)
     _wanquan_dormer_slab(wl2, p, 41.0, 131.0, 43.0, 14.4, 6, seed=304)
 
+    # Deep winter planting inside the courtyard, behind the roadside rail.
+    # Leave a continuous driveway from the barrier (y=17.5..23.2).
+    rng = Random(581)
+    wl2.box((27.6,6.15,.166),(17.6,16.2,.032),p["planter_dark"])
+    for x,y,h,w in ((19.4,.1,5.7,1.82),(20.2,3.7,7.4,2.02),
+                    (19.1,8.1,6.9,1.86),(22.9,10.2,8.4,2.21),
+                    (25.6,2.9,6.2,2.17),(26.1,6.1,9.8,2.03),
+                    (29.3,10.8,5.7,2.4),(32.3,2.1,7.6,2.22)):
+        evergreen_cypress(wl2.child((x,y,.15)),rng,p["west_brown"],p["winter"],h,w)
+    for x,y,s in ((21.6,13.4,1.19),(24.7,.2,1.11),(34.4,8.1,1.23),
+                  (42.7,3.2,1.03),(48.3,7.4,1.12),(54.6,12.8,1.0)):
+        winter_street_tree(wl2.child((x,y,.15)),rng,p["west_brown"],p["gate_charcoal"],s)
+
     # Classical Grey-Brick Pitched-Roof Community Gatehouse (`x_wl2 = +16.1, y_wl2 = +13.4`)
     # Gable pediment faces `-X_wl2` toward Wanliu Middle Road (`WL_02_axis` right & `WL_02_facade` center!)
     cgh = wl2.child((16.1, 13.4, 0.15), -pi * 0.5)  # local -Y faces -X_wl2 (West toward road!)
@@ -411,9 +476,12 @@ def _build_zone2_wanliu_ave(root, p):
         for sy in (-1.78, 1.78):
             cgh.box((sx, sy, 1.48), (0.32, 0.32, 2.94), p["bay_white"])
     # Wide white-framed guardhouse sliding windows facing road (`local y = -1.91`) & driveway (`local x = +1.96`)
-    _pane(cgh, 0.0, -1.86, 0.85, 2.55, 1.75, p["shop_glass"])
-    cgh.box((0.0, -1.89, 1.72), (0.08, 0.10, 1.75), p["bay_white"])
-    cgh.box((0.0, -1.89, 0.82), (2.75, 0.18, 0.10), p["bay_white"])
+    cgh.box((0.,-1.928,1.725),(2.61,.052,1.78),p["interior_dark"])
+    _pane(cgh, 0.0, -1.976, 0.85, 2.55, 1.75, p["shop_glass"])
+    for u in (-1.30,0.,1.30):
+        cgh.box((u,-1.987,1.72),(.079,.096,1.79),p["bay_white"])
+    for z in (.82,2.64):
+        cgh.box((0.,-1.98,z),(2.75,.18,.10),p["bay_white"])
     # Double-pitched dark-slate roof with crisp white triangular gable pediment facing the avenue!
     e_z, r_z = 2.94, 3.98
     cgh.poly3d(((2.10, -2.12, e_z), (-2.10, -2.12, e_z), (0.0, -2.12, r_z)), p["grey_brick"])
@@ -445,6 +513,8 @@ def _build_zone2_wanliu_ave(root, p):
     # Low Dark Planter Retaining Wall (`y_wl2 in [-25.0, +8.8]`) & Wrought-Iron Perimeter Fence
     wl2.box((14.35, -8.1, 0.52), (0.68, 33.8, 0.74), p["planter_dark"])
     wl2.box((14.35, -8.1, 0.94), (0.58, 33.4, 0.14), p["hedge_green"])
+    hedge_fringe(wl2.child((14.35,8.58,.87),-pi/2),rng,p["planter_dark"],
+                 p["winter"],33.36,.58,.14)
     for fy_a, fy_b in ((-25.0, 10.5), (24.5, 95.0)):
         n_f = int((fy_b - fy_a) / 2.2)
         for k in range(n_f):

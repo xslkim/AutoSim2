@@ -2,12 +2,18 @@
 
 Local ENU coordinate contract (`origin = (-14298.1, 6932.9, 0.0)`, `rotation_deg = 0.0`):
   +X = East, +Y = North, +Z = Up.
-  CRITICAL NORTH BOUND: All geometry in this module stays strictly inside
-  x in [-76.0, +64.0], y in [-98.0, -13.5] (well south of y_local = +67.1m north tile edge).
+  The shopping centre setback is estimated from the angular width of the rotunda.
 """
 
 from math import atan2, cos, hypot, pi, radians, sin
 from random import Random
+
+from beijing_assets.storefront import display
+
+# WL_01_facade has the drum near the left third and the whole roof in frame.
+# Keep the street, reference camera and pavilion fixed. Only the shop frontage
+# and its radial paving move together, with an unbroken deck at their feet.
+MALL_OFFSET = (-9., -21.5, 0.)
 
 
 def _plaza_lamp(root, x, y, pole_mat, led_mat):
@@ -20,9 +26,9 @@ def _plaza_lamp(root, x, y, pole_mat, led_mat):
 
 
 def _build_plaza(root, mats):
-    """Open patterned granite forecourt plaza (x in [-75, +62], y in [-50, -13.6], Z_top=+0.16m)."""
-    px0, px1 = -75.0, 62.0
-    py0, py1 = -50.0, -13.60
+    """Open granite forecourt with an apron underneath the recessed shops."""
+    px0, px1 = -85.0, 62.0
+    py0, py1 = -88.0, -13.60
     pcx, pcy = 0.5 * (px0 + px1), 0.5 * (py0 + py1)
     pdx, pdy = px1 - px0, py1 - py0
     # Main pale-grey granite deck slab (Z = -0.04..+0.16m)
@@ -32,11 +38,11 @@ def _build_plaza(root, mats):
     # Darker bush-hammered granite grid & radial paving inlay bands (+3mm proud, zero Z-fighting)
     for xb in (-66.0, -56.0, -46.0, -36.0, -28.0, -18.0, -8.5, 1.0, 10.5, 20.0, 30.0, 41.0, 52.0):
         root.box((xb, pcy, 0.1615), (1.15, pdy - 0.4, 0.003), mats["plaza_dark"])
-    for yb in (-18.5, -26.5, -34.5, -42.2):
+    for yb in (-18.5, -26.5, -34.5, -42.2, -50.3, -58.3, -66.3):
         root.box((pcx, yb, 0.162), (pdx - 0.6, 1.05, 0.0035), mats["plaza_dark"])
 
     # Concentric curved dark-stone apron band sweeping around the BHG Mall drum rotunda
-    cx, cy = 6.5, -66.5
+    cx, cy = 6.5+MALL_OFFSET[0], -66.5+MALL_OFFSET[1]
     rx_p, ry_p = 24.4, 24.9
     n_seg = 22
     for i in range(n_seg):
@@ -95,7 +101,9 @@ def _build_drum_rotunda(root, mats):
         ring_glass.append((cx + (rx - 1.15) * ca, cy + (ry - 1.15) * sa, a))
 
     # Solid dark interior drum backing core & south closure mass (y in [-92.0, -66.5])
-    core_pts = [(x, y) for x, y, _ in ring_glass] + [(-15.5, -91.5), (27.8, -91.5)]
+    # Keep the interior clear for lit displays. The backing used to bisect the windows.
+    core_pts = [(cx+(rx-3.1)*cos(a), cy+(ry-3.1)*sin(a)) for _, _, a in ring_glass]
+    core_pts += [(-15.5, -91.5), (27.8, -91.5)]
     root.prism(core_pts, z_base, z_top - 0.25, mats["interior_dark"])
     # Upper drum recessed dark reveal shell (Z = 5.18..27.30m) behind pale-grey panels
     upper_core_pts = [(x, y) for x, y, _ in ring_in] + [(-15.5, -91.6), (28.3, -91.6)]
@@ -168,9 +176,10 @@ def _build_drum_rotunda(root, mats):
         g_scope.box((0.0, 0.0, 2.60), (g_w - 0.08, 0.04, 4.82), mats["clear_glass"])
         g_scope.box((0.0, 0.03, 0.30), (g_w, 0.10, 0.28), mats["charcoal"])
         g_scope.box((-0.5 * g_w + 0.03, -0.02, 2.60), (0.06, 0.08, 4.84), mats["charcoal"])
-        if 6 <= k <= 21 and k % 3 == 1:
-            # Interior illuminated merchandise wall & teal C&A graphic panel in storefront
-            g_scope.box((0.0, 0.72, 2.45), (g_w * 0.82, 0.12, 3.60), mats["poster_ice"])
+        if 4 <= k <= 23:
+            display(g_scope.child((0, 0, .23)), g_w, k, mats["charcoal"], mats["warm_led"],
+                    mats["silver_trim"], (mats["sign_red"], mats["ca_teal"],
+                                          mats["poster_lav"], mats["poster_ice"]))
         if k in (11, 16, 19):
             g_scope.box((0.0, -0.03, 2.48), (g_w * 0.86, 0.03, 3.40), mats["ca_teal"])
             g_scope.cylinder((0.0, -0.035, 2.48), (0.0, -0.055, 2.48), 0.62, mats["sign_white"], 18)
@@ -400,7 +409,8 @@ def _build_west_wing(root, mats):
     wcy, wdy = 0.5 * (wy0 + wy1), wy1 - wy0
 
     # Main anthracite-black stone commercial volume (Z = 0.16..24.5m) + recessed joint grid
-    root.box((wcx, wcy, 12.33), (wdx - 0.06, wdy - 0.06, 24.34), mats["drum_seam"])
+    root.box((wcx, wcy, 14.75), (wdx - .06, wdy - .06, 19.5), mats["drum_seam"])
+    root.box((wcx, wcy - 1.17, 2.58), (wdx - .06, wdy - 2.4, 4.84), mats["interior_dark"])
     cols = 10
     rows = 8
     cw = wdx / cols
@@ -477,6 +487,13 @@ def _build_west_wing(root, mats):
 
     # 1F West storefront glazing, projecting dark porte-cochere canopy & pale-green stone totem
     root.box((wcx, wy1 - 0.15, 2.58), (wdx - 1.2, 0.25, 4.80), mats["clear_glass"])
+    for k in range(10):
+        bay = root.child((wcx+(k-4.5)*2.59, wy1-.28, .16), pi)
+        bay.box((-1.26, -.26, 2.42), (.085, .17, 4.84), mats["charcoal"])
+        bay.box((0, -.28, 3.5), (2.59, .15, .07), mats["silver_trim"])
+        if not 2 <= k <= 4:
+            display(bay, 2.55, k, mats["charcoal"], mats["warm_led"], mats["silver_trim"],
+                    (mats["ca_teal"], mats["sign_navy"], mats["poster_ice"], mats["sign_red"]))
     pc_x = -49.2
     root.box((pc_x, -44.6, 4.72), (10.6, 4.5, 0.86), mats["black_stone"])
     root.box((pc_x, -42.32, 4.72), (10.7, 0.12, 0.92), mats["charcoal"])
@@ -657,7 +674,8 @@ def build_landmark(ir, root):
     }
 
     _build_plaza(root, mats)
-    _build_drum_rotunda(root, mats)
-    _build_central_atrium(root, mats)
-    _build_west_wing(root, mats)
+    mall = root.child(MALL_OFFSET)
+    _build_drum_rotunda(mall, mats)
+    _build_central_atrium(mall, mats)
+    _build_west_wing(mall, mats)
     _build_ne_pavilion(root, mats)

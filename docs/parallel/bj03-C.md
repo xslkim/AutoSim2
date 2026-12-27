@@ -1,5 +1,7 @@
 # C 机 · 798、751、四元桥与望京 · BJ03 连续建模
 
+> **历史任务已暂停。** 当前仅在本机 `main` 按[本机验证流程](beijing-local.md)操作。下列分支、批量启动和推送指令留作历史记录。
+
 每台只开一个负责人会话，复制下方整段。若上一轮仍在运行，把它发给同一负责人排队。若本机尚未克隆，用 `git clone -b bj/bj03/c https://github.com/xslkim/AutoSim2.git AutoSim2` 在本机创建一份独立克隆。
 
 ```text

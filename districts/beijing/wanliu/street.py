@@ -8,6 +8,7 @@ Strict coordinate & tile-edge compliance (origin = (-14298.1, 6932.9, 0.0)):
     rotated -7.43 deg so +Y_wl2 aligns with heading 7.43 deg NNE.
 """
 from math import cos, pi, radians, sin
+from beijing_assets.road import worn_tracks
 
 
 def _double_arch_bike_fence(scope, u0, u1, v, z0, rail_mat, post_mat, step=2.85):
@@ -165,7 +166,6 @@ def build_street(ir, root):
     panel_alu = mat("SignAlu", "#828990", "metal", .42, .52)
     iron_dark = mat("IronDark", "#2b3036", "metal", .44, .52)
     plinth_dark = mat("PlinthDark", "#3a3e44", "metal", .52, .35)
-    hedge_green = mat("HedgeGreen", "#355829", "leaf", .74)
     grass_green = mat("GrassGreen", "#4a6f35", "leaf", .78)
     banner_sky = mat("BannerSky", "#3478b2", "paint", .42, .06)
     banner_navy = mat("BannerNavy", "#1f497d", "paint", .42, .08)
@@ -187,9 +187,7 @@ def build_street(ir, root):
 
     # 14m weathered light-grey asphalt road (u in [-95, +155], v in [-7.0, +7.0], Z_top = 0.00m)
     wl1.box((30.0, 0.0, -0.08), (250.0, 14.0, 0.16), bagou_asphalt)
-    for lv in (-1.85, 1.85):
-        for dv in (-0.74, 0.74):
-            wl1.box((30.0, lv + dv, 0.0018), (244.0, 0.36, 0.002), bagou_wear)
+    worn_tracks(wl1, -92., 152., (-1.85, 1.85), bagou_wear, seed=81)
 
     # Dashed yellow centerline & continuous white bike-lane lines
     for k in range(28):
@@ -208,7 +206,7 @@ def build_street(ir, root):
     wl1.box((30.0, 7.12, 0.08), (250.0, 0.24, 0.16), curb_stone)
     # Clipped green boxwood hedge & lawn verge east of the bus-depot entrance (u in [+17.0, +64.0])
     wl1.box((40.5, 8.15, 0.16), (47.0, 1.55, 0.04), grass_green)
-    wl1.box((40.5, 8.35, 0.50), (46.4, 1.05, 0.68), hedge_green)
+    # Build the irregular hedge and its foliage together in blocks.py.
     # Wooden/concrete utility pole on north verge (u = +24.8, v = +8.4, WL_01_axis left!)
     wl1.cylinder((24.8, 8.4, 0.15), (24.8, 8.4, 10.6), 0.14, curb_stone, 10, r2=0.095)
     wl1.box((24.8, 8.4, 9.85), (0.08, 1.65, 0.09), steel)
@@ -237,7 +235,7 @@ def build_street(ir, root):
                         banner_sky, white_fence, banner_red, "绿色出行", white_line)
 
     # Signature silver cantilevered traffic-sign gantry pole & panel (WL_01_facade upper-right!)
-    _cantilever_sign_gantry(wl1, -5.6, -7.18, 0.15, steel, panel_alu, iron_dark)
+    _cantilever_sign_gantry(wl1, -7.45, -7.18, 0.15, steel, panel_alu, iron_dark)
 
     # =========================================================================
     # 2. ZONE 2 — WANLIU MIDDLE ROAD (WL_02_axis & WL_02_facade)
@@ -246,9 +244,8 @@ def build_street(ir, root):
 
     # 22m clean dark winter asphalt avenue (x_wl2 in [-10.5, +11.5], y_wl2 in [-45, +152], Z_top = 0.0m)
     wl2.box((0.5, 53.5, -0.08), (22.0, 197.0, 0.16), wanliu_asphalt)
-    for lx in (-4.8, -1.3, 4.2, 7.6):
-        for dx in (-0.72, 0.72):
-            wl2.box((lx + dx, 53.5, 0.0018), (0.34, 190.0, 0.002), wanliu_wear)
+    worn_tracks(wl2.child((0, 0, 0), pi/2), -41., 148.,
+                (4.8, 1.3, -4.2, -7.6), wanliu_wear, seed=82)
 
     # Median centerline at x_wl2 = +1.35m (so WanliuAve camera at x_wl2=0 sits in the left lane,
     # capturing the white round-arched hairpin median sweeping from bottom-right as in WL_02_axis!)

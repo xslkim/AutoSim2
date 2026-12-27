@@ -1,18 +1,21 @@
 # AutoSim2 · 城市程序化建模
 
-## BJ03 · 每台 PC 连续执行八个街段
+## 北京街段 · 本机验证
 
-[三机长任务书](docs/parallel/bj03.md) · [A 机海淀](docs/parallel/bj03-A.md) · [B 机北四环和亚奥](docs/parallel/bj03-B.md) · [C 机酒仙桥和望京](docs/parallel/bj03-C.md) · [亦庄工艺卡](.agents/skills/beijing-street/craft.md)
+**当前只使用 `main`，只在本机做五道口和万柳。** 24 段历史工单的代码已汇总，A、B、C 代表原始来源。旧分支、派单命令和三机启动词暂停使用。其他机器等本轮视觉评审后再安排。
 
-独立采集 Agent 可直接使用 [百度街景补拍提示词](docs/parallel/bj03-capture/START.md) 和 [66 个机位方案](docs/parallel/bj03-capture/PLAN.md)。从集成分支单独导出任务包，不在建模分支内写入截图。
+[验证流程及现场记录](docs/parallel/beijing-local.md) · [亦庄工艺卡](.agents/skills/beijing-street/craft.md)
 
-每台独立克隆，只开一个负责人。基线 `origin/bj/bj03/base`，工作分支 `bj/bj03/a`、`bj/bj03/b`、`bj/bj03/c`。每段提交后直接做下一段。协调机先 `git fetch origin`，再 `python -B tools/beijing_routes.py --board` 查看已推送进度。BJ02 [中关村首版](districts/beijing/zgc/report.md) 已保留，新分支不覆盖原任务。
+```powershell
+python -B tools/beijing_local.py
+Start-Process .\outputs\beijing_local\index.html
+```
+
+对照页展示 6 个原相机和 5 个按街景登记参数重建的相机。估算补景与主地块分开，所有本轮图像留在本机。原始 BJ03 交接记录和渲染保留供复核。
 
 北京亦庄样板沿宏达中路经过荣京东街站 A1 口，穿过高架桥下停车区，向西南延伸至过街天桥和大族广场。最近完成 UE 验收记录的是 R72，默认生成器已含 R73 和 R74 的离线改动。地标、站房和车流根据公开资料与实景观察制作，部分尺寸为目估值。
 
-**北京多机入口**　[派工配置](configs/beijing_routes.json) · [上一轮试制](docs/parallel/bj02.md) · [历史成本与缺口](docs/parallel/beijing-status.md)
-
-当前队列用 `python -B tools/beijing_routes.py --plan` 查看。旧工具 `python -B tools/beijing_dispatch.py --verify` 仍可离线核查图库，其中打印的 BJ02 工单仅供历史对照。
+**历史资料**　[BJ03 三机队列](docs/parallel/bj03.md) · [66 个补拍机位](docs/parallel/bj03-capture/PLAN.md) · [BJ02 试制](docs/parallel/bj02.md) · [历史成本与缺口](docs/parallel/beijing-status.md)
 
 | 项目 | 入口 | 环境 |
 |---|---|---|

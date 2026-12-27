@@ -72,12 +72,44 @@ def _assignment(job, branch):
     return cfg["wave"], dispatch.order(work, cfg, refs)
 
 
-def assemble(job, parts, views, *, origin, rotation_deg=0.):
+def _validate(ir, bounds):
+    for batch in ir.buffers:
+        batch.flush_texts()
+        v = np.frombuffer(batch.verts, dtype=np.float32).reshape((-1, 3))
+        if not np.isfinite(v).all() or not len(v):
+            raise ValueError("Invalid positions "+batch.name)
+        lo, hi = v.min(axis=0), v.max(axis=0)
+        a, b, c, d = bounds
+        if lo[0]<a-.02 or lo[1]<b-.02 or hi[0]>c+.02 or hi[1]>d+.02:
+            raise ValueError(f"{batch.name} extends outside the tile: {lo} to {hi}")
+        faces = np.frombuffer(batch.loops, dtype=np.int32)
+        if (not faces.size or faces.min()<0 or faces.max()>=len(v)
+                or not 0<=min(batch.mat_indices)<=max(batch.mat_indices)<len(ir.materials)):
+            raise ValueError("Bad vertex/material index")
+    if ir.instances or ir.lights:
+        raise ValueError("Beijing packages use only static baked geometry")
+
+
+def reference_cameras(ticket, height):
+    """Survey metadata is ENU with clockwise yaw from north. Camera height is estimated."""
+    for ref in ticket["reference_views"]:
+        if ref.get("is_closeup"):
+            continue
+        x, y = ref["enu_from_guomao_v6_m"]
+        yaw, pitch = map(math.radians, (ref["heading_deg"], ref["pitch_deg"]))
+        yield dict(id="Ref_"+ref["id"], eye=[x, y, height],
+                   target=[x+50*math.sin(yaw), y+50*math.cos(yaw), height+50*math.tan(pitch)],
+                   hfov=ref["est_hfov_deg"], reference=ref["id"])
+
+
+def assemble(job, parts, views, *, origin, rotation_deg=0., context=None):
     """Use a local metric XY frame. Angles here are CCW from east, in degrees."""
     wave, ticket = _assignment(job, _current_branch())
-    dest = dispatch.ROOT/"outputs"/"beijing_jobs"/job
+    local = "--local-review" in sys.argv[1:]
+    folder = "beijing_local" if local else "beijing_jobs"
+    dest = dispatch.ROOT/"outputs"/folder/job
     if (ticket["local_out"] != f"outputs/beijing_jobs/{job}"
-            or dest.resolve() != (dispatch.ROOT/"outputs").resolve()/"beijing_jobs"/job):
+            or dest.resolve() != (dispatch.ROOT/"outputs").resolve()/folder/job):
         raise ValueError("Unexpected output path")
     if len(views) < 2 or len({v['id'] for v in views}) != len(views):
         raise ValueError("Provide distinct main and offset views")
@@ -89,22 +121,26 @@ def assemble(job, parts, views, *, origin, rotation_deg=0.):
         build(ir, root)
         if not root.buf.num_faces:
             raise ValueError("No geometry in "+key)
-    for batch in ir.buffers:
-        batch.flush_texts()
-        v = np.frombuffer(batch.verts, dtype=np.float32).reshape((-1, 3))
-        if not np.isfinite(v).all() or not len(v):
-            raise ValueError("Invalid positions "+batch.name)
-        lo, hi = v.min(axis=0), v.max(axis=0)
-        a, b, c, d = ticket["bounds_xy_m"]
-        if lo[0]<a-.02 or lo[1]<b-.02 or hi[0]>c+.02 or hi[1]>d+.02:
-            raise ValueError(f"{batch.name} extends outside the tile: {lo} to {hi}")
-        faces = np.frombuffer(batch.loops, dtype=np.int32)
-        if min(faces)<0 or max(faces)>=len(v) or not 0<=min(batch.mat_indices)<=max(batch.mat_indices)<len(ir.materials):
-            raise ValueError("Bad vertex/material index")
-    if ir.instances or ir.lights:
-        raise ValueError("Beijing packages use only static baked geometry")
+    bounds = ticket["bounds_xy_m"]
+    _validate(ir, bounds)
     shots = [dict(v, eye=root.to_world(v["eye"]), target=root.to_world(v["target"])) for v in views]
-    stats = ir.write_section(dest)
+    stats = ir.write_section(dest/"core" if local else dest)
+    if local:
+        if not context:
+            raise ValueError("Local review requires an explicit context builder")
+        # Start a fresh IR. Share only the material definitions, never mutable mesh data.
+        side = DistrictIR("preview_only_"+job)
+        for m in ir.materials:
+            side.mat(m["name"], m["color"], m["kind"], m["rough"], m["metal"],
+                     m["emit"], m["tile_m"], **m["extra"])
+        outer = side.batch(job+"_surroundings", category="preview_only")
+        context(side, outer.child(tuple(origin), math.radians(rotation_deg)))
+        a, b, c, d = bounds
+        margin = ticket["read_margin_m"]
+        _validate(side, [a-margin, b-margin, c+margin, d+margin])
+        side.stats["preview_only"] = True
+        print("Preview context", side.write_section(dest/"context"))
+        shots.extend(reference_cameras(ticket, shots[0]["eye"][2]))
     for name, data in [("views", shots), ("assignment", ticket)]:
         (dest/(name+".json")).write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False), "utf8")
     print(dest, stats)

@@ -98,6 +98,34 @@ class RouteAssemblyTest(unittest.TestCase):
             self.build("bj/bj03/a", "zgc", origin=(-12500, 7500, 0))
         self.assertFalse((self.root/"outputs").exists())
 
+    def test_preview_has_separate_mesh_and_metadata(self):
+        ticket = dict(_ticket("A", "sample"), read_margin_m=80,
+                      reference_views=[dict(id="east", enu_from_guomao_v6_m=[12, 7],
+                                            heading_deg=90, pitch_deg=0, est_hfov_deg=86)])
+        def preview(ir, root):
+            root.box((0, 24, 2), (2, 2, 4), ir.mat("extra", "#eeeedd"))
+
+        with patch.object(pack, "_assignment", return_value=("bj03", ticket)), \
+             patch.object(sys, "argv", ["build.py", "--local-review"]), redirect_stdout(StringIO()):
+            pack.assemble("sample", {"road": _box}, self.views, origin=(100, 990, 0), context=preview)
+            folder = self.root/"outputs/beijing_local/sample"
+            core = pack.dispatch.read(folder/"core/section.json")
+            side = pack.dispatch.read(folder/"context/section.json")
+            self.assertEqual(len(core["batches"]), 1)
+            self.assertEqual(len(core["materials"]), 1)
+            self.assertTrue(side["stats"]["preview_only"])
+            self.assertEqual(side["batches"][0]["category"], "preview_only")
+            self.assertFalse((self.root/"outputs/beijing_jobs").exists())
+            camera = pack.dispatch.read(folder/"views.json")[-1]
+            self.assertEqual(camera["id"], "Ref_east")
+            self.assertAlmostEqual(camera["target"][0], 62.)
+            self.assertAlmostEqual(camera["target"][1], 7.)
+            with self.assertRaisesRegex(ValueError, "outside the tile"):
+                pack.assemble("sample", {"bad": preview}, self.views, origin=(100, 990, 0), context=preview)
+            ticket["read_margin_m"] = 5
+            with self.assertRaisesRegex(ValueError, "outside the tile"):
+                pack.assemble("sample", {"road": _box}, self.views, origin=(100, 990, 0), context=preview)
+
 
 if __name__ == "__main__":
     unittest.main()

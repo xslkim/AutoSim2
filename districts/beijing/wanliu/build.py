@@ -8,6 +8,7 @@ from blocks import build_blocks
 from corridor import build_corridor
 from landmark import build_landmark
 from street import build_street
+from context import build_context
 
 if __name__ == "__main__":
     assemble(
@@ -25,4 +26,5 @@ if __name__ == "__main__":
             dict(id="WanliuAve", eye=[111.7, -358.5, 2.30], target=[118.2, -308.5, 4.8], hfov=86.0),
         ],
         origin=(-14298.1, 6932.9, 0.0),
+        context=build_context,
     )

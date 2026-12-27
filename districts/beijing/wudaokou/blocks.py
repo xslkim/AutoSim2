@@ -16,6 +16,7 @@ Strict spatial & exclusion invariants:
 
 from math import pi
 from random import Random
+from beijing_assets.storefront import display
 
 
 def _palette(ir):
@@ -150,11 +151,36 @@ def _build_ucenter_complex(root, p):
     #    (`x in [+52.5, +84.7], y in [-52.0, -17.2]`, curving smoothly behind the police kiosk!)
     # -------------------------------------------------------------------------
     pod_h = 8.60
-    root.box((71.2, -35.0, 0.15 + pod_h * 0.5), (26.8, 33.6, pod_h), p["podium_grey"])
+    # Back the ground-floor glazing away from the solid mass on the north and west.
+    root.box((72.7, -36.5, 2.63), (23.8, 30.6, 4.96), p["interior_dark"])
+    root.box((71.2, -35.0, 6.93), (26.8, 33.6, 3.64), p["podium_grey"])
+    west = root.child((57.8, -42., 0.), -pi/2)
+    for k, tone in enumerate(("uc_bronze", "sign_teal", "uc_charcoal", "sign_burgundy")):
+        bay = west.child(((k-1.5)*4.75, 0, 0))
+        _storefront_bay(bay, p, 4.75, k, "", tone)
+        _pane(bay, 0., -.035, 5.37, 4.23, 2.98, p["uc_sky"][k])
+        bay.box((0, -.56, 4.98), (4.745, 1.20, .14), p["uc_bronze"])
+        for side in (-1., 1.):
+            display(bay.child((side*1.59, .13, .3)), 1.22, k+int(side),
+                    p["granite_dark"], p["cove_lamp"], p["wood_counter"],
+                    (p["sign_burgundy"], p["sign_teal"], p["sign_gold"], p["blind_cool"]))
     # Chamfered NW corner commercial pavilion (`x in [+53.2, +68.0], y in [-36.0, -20.5]`)
     cham = root.child((60.2, -26.5, 0.15), -0.46)
-    cham.box((0.0, 0.0, pod_h * 0.5), (13.6, 10.8, pod_h), p["podium_lt"])
+    cham.box((1.02, 0.0, 2.40), (11.56, 10.8, 4.8), p["interior_dark"])
+    cham.box((0.0, 0.0, 6.70), (13.6, 10.8, 3.80), p["podium_lt"])
     cham.box((0.0, 0.0, pod_h + 0.16), (14.2, 11.4, 0.30), p["cap_bright"])
+    shops = cham.child((-6.82, 0, 0), -pi/2)
+    shops.box((0, -.34, 4.41), (10.9, 1.02, .28), p["uc_bronze"])
+    shops.box((0, -.842, 4.38), (10.53, .036, .048), p["cove_lamp"])
+    shops.box((0, -.06, 8.06), (10.8, .16, .25), p["uc_charcoal"])
+    for k in range(5):
+        shops.box(((k-2)*2.67, -.075, 4.05), (.15, .25, 8.1), p["uc_charcoal"])
+    for k in range(4):
+        bay = shops.child(((k-1.5)*2.67, 0., 0.))
+        _pane(bay, 0., 0., .18, 2.54, 4.08, p["shop_glass"])
+        display(bay, 2.54, k, p["uc_charcoal"], p["cove_lamp"], p["wood_counter"],
+                (p["sign_teal"], p["sign_gold"], p["sign_burgundy"], p["warm_sand"]))
+        bay.box((0, -.035, 3.38), (2.6, .08, .07), p["alloy"])
     for c_i in range(4):
         uc = -4.8 + c_i * 3.2
         _pane(cham.child((0.0, 5.42, 0.0), pi), uc, -0.03, 0.65, 2.75, 3.25, p["shop_glass"])
@@ -170,34 +196,40 @@ def _build_ucenter_complex(root, p):
     pn.box((0.0, -0.10, 8.75), (20.2, 0.36, 0.28), p["cap_bright"])
 
     # -------------------------------------------------------------------------
-    # 3. U-CENTER (`优盛大厦`) Structural-Grid Glass Tower (`Z = 8.75..31.65 m`)
+    # 3. U-CENTER. Approximate silhouette from WDK_01_axis, not surveyed.
     #    Calibrated in 3D perspective so:
     #      - Foreshortened North Billboard Wing (`y = -18.8, x in [+67.8, +84.7]`) recedes
     #        toward the wavy metro bridge with the tall white vertical billboard!
-    #      - Wide 3-Bay West Structural-Grid Facade (`x = +67.8, y in [-52.2, -18.8]`) faces
+    #      - Wide 3-Bay West Structural-Grid Facade (`x = +70.8, y in [-52.2, -18.8]`) faces
     #        `-X` West directly toward `Main` & `Offset`, crowned by `U-CENTER / 优盛大厦`
     #        at the NW corner and the open rectangular-frame parapet crown (`镂空方框顶冠`)!
     # -------------------------------------------------------------------------
-    tx0, tx1 = 67.8, 84.70   # strictly < +85.0 (`landmark.py` boundary!)
+    tx0, tx1 = 70.8, 84.70
     ty0, ty1 = -52.2, -18.8  # width along Y = 33.4 m
-    txm, tw = 0.5 * (tx0 + tx1), tx1 - tx0   # 76.25, 16.9 m
+    txm, tw = 0.5 * (tx0 + tx1), tx1 - tx0
     tym, td = 0.5 * (ty0 + ty1), ty1 - ty0   # -35.5, 33.4 m
     z_bot = 8.75
-    n_fl = 9
+    n_fl = 7
     fl_h = 2.30
-    z_eave = z_bot + n_fl * fl_h  # 29.45 m
-    crown_h = 2.15                # open crown top at Z = 31.60 m (unclipped in Main & Offset!)
+    z_eave = z_bot + n_fl * fl_h
+    crown_h = 2.15
 
     # Recessed dark interior core & floor plates (zero coplanar glass overlap!)
     body_h = z_eave - z_bot
     root.box((txm, tym, z_bot + body_h * 0.5), (tw - 0.70, td - 0.70, body_h - 0.08), p["interior_dark"])
     # Rear South-East extension south of y = -54.5 (`x in [+68.0, +90.0], y in [-68.0, -54.5]`)
-    root.box((79.0, -61.2, 0.15 + z_eave * 0.5), (21.6, 13.2, z_eave - 0.15), p["uc_charcoal"])
+    root.box((79.0, -61.2, (z_eave+.15)*.5), (21.6, 13.2, z_eave - .15), p["uc_charcoal"])
+    rear = root.child((68.2, -61.2, 0.), -pi*.5)
+    for row in range(7):
+        for col in range(5):
+            _pane(rear, (col-2)*2.48, -.04, 5.3+row*2.75, 2.12, 2.05,
+                  p["slot_dark" if col == 2 else "uc_sky"][(col*3+row)%4])
+    rear.box((0, -.18, 4.52), (13.16, .42, .35), p["alloy"])
     for fl in range(n_fl):
         zf = z_bot + fl * fl_h + 0.10
         root.box((txm, tym, zf), (tw - 0.32, td - 0.32, 0.18), p["floor_slab"])
 
-    # ---- A. Wide 3-Bay West Main Facade (`x = +67.8`, facing `-X` West toward camera, yaw = -pi/2) ----
+    # ---- A. Wide 3-Bay West Main Facade (`x = +70.8`, facing `-X` West toward camera, yaw = -pi/2) ----
     # Note: in `wf` (`yaw = -pi/2`), local `-X` is `+Y` North (LEFT on screen = NW corner!),
     #       local `+X` is `-Y` South (RIGHT on screen!), local `-Y` is `-X` West (OUTWARD!).
     wf = root.child((tx0, tym, 0.0), -pi * 0.5)
@@ -217,7 +249,7 @@ def _build_ucenter_complex(root, p):
             wf.box((bc, -0.04, zf + 0.24), (bay_span - 0.10, 0.22, 0.46), p["uc_bronze"])
             for c_i in range(4):
                 uc = bc - 0.5 * bay_span + (c_i + 0.5) * col_w
-                _pane(wf, uc, 0.02, zf + 0.48, col_w - 0.16, fl_h - 0.52, p["uc_sky"][(b_idx + c_i + fl) % 4])
+                _pane(wf, uc, 0.02, zf + 0.48, col_w - 0.16, fl_h - 0.52, p["uc_sky"][rng.randrange(4)])
                 # Center thin vertical sub-mullion inside each double-window module
                 wf.box((uc, -0.01, zf + 0.48 + 0.5 * (fl_h - 0.52)), (0.045, 0.06, fl_h - 0.52), p["alloy"])
                 if rng.random() < 0.20:
@@ -266,8 +298,8 @@ def _build_ucenter_complex(root, p):
     for c_i in (-0.48, 0.0, 0.48):
         nf.box((c_i * tw, -0.10, z_eave + crown_h * 0.5), (0.44, 0.34, crown_h), p["uc_charcoal"])
 
-    # Tall Vertical White-Framed Commercial Billboard on North-West Flank (`Z = 12.2..26.8 m`)!
-    bb_u, bb_w, bb_z, bb_h = 1.6, 8.6, 19.6, 14.4
+    # Vertical white-framed billboard within the revised roofline.
+    bb_u, bb_w, bb_z, bb_h = 1.6, 8.6, 17.1, 12.4
     nf.box((bb_u, -0.22, bb_z), (bb_w + 0.55, 0.18, bb_h + 0.55), p["cap_bright"])
     nf.box((bb_u, -0.33, bb_z), (bb_w, 0.06, bb_h), p["billboard_bg"])
     nf.box((bb_u, -0.37, bb_z - 3.2), (bb_w * 0.78, 0.04, 4.2), p["billboard_accent"])
@@ -309,9 +341,9 @@ def _midrise_box(root, p, xc, yc, w, d, floors, wall_key, glass_key, *, base=0.1
 
 def _build_east_and_southwest_context(root, p):
     """Far-right pale twin-wing residential tower, post-bridge east blocks & SW approach walls."""
-    # 1. Far-Right 18F Pale Off-White Twin-Wing Residential Tower (`WDK_01_axis` 86%..96% X!)
-    _midrise_box(root, p, 128.0, -88.0, 18.0, 22.0, 18, "res_offwhite", "res_win", step=3.05, seed=601)
-    _midrise_box(root, p, 144.0, -91.0, 18.0, 22.0, 18, "res_offwhite", "res_win", step=3.05, seed=602)
+    # 1. Far-Right 13F Pale Off-White Twin-Wing Residential Tower (`WDK_01_axis` 86%..96% X!)
+    _midrise_box(root, p, 128.0, -88.0, 18.0, 22.0, 13, "res_offwhite", "res_win", step=3.05, seed=601)
+    _midrise_box(root, p, 146.2, -91.0, 18.0, 22.0, 13, "res_offwhite", "res_win", step=3.05, seed=602)
     # Grey 8F mid-rise block standing in front of the pale residential tower (`WDK_01_axis` far-right!)
     _midrise_box(root, p, 126.0, -64.0, 15.0, 16.0, 8, "res_grey", "slot_dark", step=3.15, seed=603)
     _midrise_box(root, p, 156.0, -96.0, 22.0, 15.0, 11, "warm_sand", "res_win", step=3.10, seed=604)

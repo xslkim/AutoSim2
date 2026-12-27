@@ -78,8 +78,8 @@ def _no_uturn_sign(root, x, y, post_mat, board_mat, border_mat, red_mat, black_m
     # Lower time-restriction sub-plate ("06:00-23:00")
     root.box((x - 0.055, y, 1.83), (0.008, 0.48, 0.15), border_mat)
     root.box((x - 0.058, y, 1.83), (0.006, 0.45, 0.12), board_mat)
-    root.text_3d("06:00-23:00", (x - 0.060, y, 1.83), 0.068, black_mat,
-                 local_yaw=-pi * 0.5, max_width=0.41, depth=0.008)
+    root.text_3d("06:00-23:00", (x - 0.060, y, 1.83), 0.069, black_mat,
+                 local_yaw=-pi * 0.5, max_width=0.401, depth=0.008)
 
 
 def _road_arrow(root, x, y, kind, paint_mat):
@@ -87,14 +87,14 @@ def _road_arrow(root, x, y, kind, paint_mat):
     z = 0.004
     if kind in ("straight", "left_straight"):
         root.box((x - 0.35, y, z), (2.50, 0.28, 0.004), paint_mat)
-        root.poly3d(((x + 0.85, y - 0.52, z), (x + 0.85, y + 0.52, z), (x + 1.95, y, z)), paint_mat)
+        root.poly3d(((x + 0.85, y - 0.52, z), (x + 1.95, y, z), (x + 0.85, y + 0.52, z)), paint_mat)
     if kind == "left_straight":
         root.beam((x - 0.15, y + 0.10, z), (x + 0.55, y + 0.72, z), 0.24, 0.004, paint_mat)
         root.poly3d(((x + 0.38, y + 0.96, z), (x + 0.76, y + 0.48, z), (x + 0.95, y + 1.06, z)), paint_mat)
     if kind == "right":
         root.box((x - 0.55, y, z), (2.00, 0.28, 0.004), paint_mat)
         root.beam((x + 0.35, y, z), (x + 1.05, y - 0.68, z), 0.26, 0.004, paint_mat)
-        root.poly3d(((x + 0.85, y - 0.95, z), (x + 1.26, y - 0.45, z), (x + 1.48, y - 1.05, z)), paint_mat)
+        root.poly3d(((x + 0.85, y - 0.95, z), (x + 1.48, y - 1.05, z), (x + 1.26, y - 0.45, z)), paint_mat)
 
 
 def _signal_head_3(root, x, y, z, dark_mat, red_emit, amber_mat, green_mat, active="green"):
@@ -128,6 +128,8 @@ def _curved_streetlight(root, x, y, z0, arm_dy, height, pole_mat, dark_mat, lens
 
 
 def build_street(ir, root):
+    from beijing_assets.road import worn_tracks
+
     def mat(name, color, kind="plain", rough=.75, metal=0., emit=0.):
         return ir.mat("WDK_S_" + name, color, kind=kind, rough=rough, metal=metal, emit=emit)
 
@@ -160,11 +162,7 @@ def build_street(ir, root):
     # Heqing Road South Branch Asphalt Deck (x in [+13.6, +48.8], y in [-86.0, -11.20], Z_top = 0.00m)
     root.box((31.2, -48.6, -0.09), (35.2, 74.8, 0.18), asphalt)
 
-    # Subtle weathered longitudinal tire-track polish ribbons along Chengfu Rd lanes
-    for ly in (4.90, 1.55, -1.58, -4.72, -7.85):
-        for dy in (-0.72, 0.72):
-            if ly + dy + 0.18 <= 6.52:
-                root.box((59.5, ly + dy, 0.0018), (284.0, 0.34, 0.002), asphalt_wear)
+    worn_tracks(root, -82., 201., (4.90, 1.55, -1.58, -4.72, -7.85), asphalt_wear, seed=58)
 
     # 2. South Sidewalks & Urban Plot Ground Pads (Z_top = +0.15m, strictly y <= -11.20m)
     # West-South block pad & sidewalk (x in [-86.0, +13.6], y in [-103.0, -11.20])
@@ -195,6 +193,18 @@ def build_street(ir, root):
     _no_uturn_sign(root, 11.68, 3.25, white_fence, white_line, iron_dark, sign_red, iron_dark)
     # Post-intersection eastern white median barrier resuming at x in [+52.0, +196.0], y = +3.25
     _hairpin_median_fence(root, 52.0, 196.0, 3.25, white_fence, plinth_dark, amber_line, detailed_max_x=78.0)
+
+    # The existing northern piers stand immediately beside the median.
+    # Carry their raised apron back to the rail so the narrow gap between
+    # them is not read as another lane. Start the taper after the queued car.
+    apron = [(83.4, 3.65), (119.4, 3.65), (119.4, 4.04),
+             (113.87, 6.53), (91.54, 6.53), (83.4, 4.03)]
+    root.prism(apron, .001, .147, curb_stone)
+    for a, b in zip(apron[1:], apron[2:]):
+        root.beam((*a, .146), (*b, .146), .038, .038, white_fence)
+    for x in (86.37, 88.42, 90.53, 115.34, 117.02):
+        root.cylinder((x, 4.62, .147), (x, 4.62, .951), .065, white_fence, 10)
+        root.cylinder((x, 4.62, .74), (x, 4.62, .831), .069, sign_red, 10)
 
     # 4. Lane Dividers, Stop Line, Pavement Directional Arrows & Zebra Crosswalks!
     # Approach solid lane lines (x in [-16.0, +12.2]) & dashed lane lines (x < -16 and x > +52)
@@ -242,39 +252,22 @@ def build_street(ir, root):
             root.box((lx_hq, -18.0 - k * 8.2, 0.003), (0.12, 3.6, 0.003), white_line)
 
     # 5. Traffic Signal Gantries (WDK_01_axis upper-left & center-right!)
-    # (A) Left/North Cantilevered Signal Mast at (x = +13.8, y = +6.20, max y <= +6.42m < +6.60m!)
-    root.cylinder((13.8, 6.20, 0.0), (13.8, 6.20, 0.10), 0.21, iron_dark, 10)
-    root.cylinder((13.8, 6.20, 0.10), (13.8, 6.20, 6.25), 0.145, pole_galv, 10, r2=0.115)
-    # Auxiliary lower 3-lamp signal head on left mast shaft (Z = 4.05m)
-    _signal_head_3(root, 13.65, 6.08, 4.05, iron_dark, sig_red, sig_off, sig_green, active="green")
-    # Twin-chord cantilevered truss arm projecting SOUTHWARD (y from +6.20 to +0.55, Z = 5.65..6.02m)
-    for az in (5.66, 6.00):
-        root.cylinder((13.8, 6.20, az), (13.8, 0.55, az), 0.055, pole_galv, 10)
-    for k in range(6):
-        ya = 5.8 - k * 0.92
-        root.beam((13.8, ya, 5.68), (13.8, ya - 0.46, 5.98), 0.028, 0.028, pole_galv)
-        root.beam((13.8, ya - 0.46, 5.98), (13.8, ya - 0.92, 5.68), 0.028, 0.028, pole_galv)
-    # White backplate panel & two 3-lamp signal heads hanging over eastbound lanes!
-    root.box((13.72, 4.15, 5.45), (0.03, 1.85, 0.52), white_fence)
-    _signal_head_3(root, 13.68, 2.15, 5.82, iron_dark, sig_red, sig_off, sig_green, active="green")
-    _signal_head_3(root, 13.68, 0.82, 5.82, iron_dark, sig_red, sig_off, sig_green, active="green")
+    # The northern cantilever and lamp posts belong to the far kerb outside
+    # this tile. Do not use the parcel cut through the traffic lanes as a kerb.
 
-    # (B) Right/SE Corner Traffic Signal Mast & Blue "荷清路" Street Plaque at (x = +46.8, y = -12.4)
-    root.cylinder((46.8, -12.4, 0.15), (46.8, -12.4, 5.95), 0.135, iron_dark, 10, r2=0.105)
-    root.cylinder((46.8, -12.4, 5.65), (46.8, -7.2, 5.65), 0.058, iron_dark, 10)
-    _signal_head_3(root, 46.68, -12.25, 4.10, iron_dark, sig_red, sig_off, sig_green, active="red")
-    _signal_head_3(root, 46.68, -9.80, 5.65, iron_dark, sig_red, sig_off, sig_green, active="green")
-    _signal_head_3(root, 46.68, -7.55, 5.65, iron_dark, sig_red, sig_off, sig_green, active="green")
+    # (B) Right/SE Corner Traffic Signal Mast & Blue "荷清路" Street Plaque at (x = +49.21, y = -12.4)
+    root.cylinder((49.21, -12.4, 0.15), (49.21, -12.4, 5.95), 0.135, iron_dark, 10, r2=0.105)
+    root.cylinder((49.21, -12.4, 5.65), (49.21, -7.2, 5.65), 0.058, iron_dark, 10)
+    _signal_head_3(root, 49.09, -12.25, 4.10, iron_dark, sig_red, sig_off, sig_green, active="red")
+    _signal_head_3(root, 49.09, -9.80, 5.65, iron_dark, sig_red, sig_off, sig_green, active="green")
+    _signal_head_3(root, 49.09, -7.55, 5.65, iron_dark, sig_red, sig_off, sig_green, active="green")
     # Blue "荷清路" street-name sign plate facing -X (West, local_yaw = -pi * 0.5!)
-    root.box((46.68, -8.70, 5.55), (0.04, 1.24, 0.44), white_fence)
-    root.box((46.65, -8.70, 5.55), (0.02, 1.18, 0.38), sign_blue)
-    root.text_3d("荷清路", (46.64, -8.70, 5.55), 0.20, white_line,
+    root.box((49.09, -8.70, 5.55), (0.04, 1.24, 0.44), white_fence)
+    root.box((49.06, -8.70, 5.55), (0.02, 1.18, 0.38), sign_blue)
+    root.text_3d("荷清路", (49.05, -8.70, 5.55), 0.20, white_line,
                  local_yaw=-pi * 0.5, max_width=1.02, depth=0.015)
 
-    # 6. Curved Galvanized Streetlights (prominent right foreground (+16.6, -11.4) + avenue pairs!)
-    _curved_streetlight(root, 16.6, -11.45, 0.15, 2.25, 10.55, pole_galv, iron_dark, lamp_lens)
+    # 6. Curved Galvanized Streetlights (prominent right foreground (+11.68, -11.66) + avenue pairs!)
+    _curved_streetlight(root, 11.68, -11.66, 0.15, 2.25, 10.55, pole_galv, iron_dark, lamp_lens)
     for sx_e in (-22.0, 58.0, 84.0, 128.0, 164.0):
         _curved_streetlight(root, sx_e, -11.50, 0.15, 2.10, 9.85, pole_galv, iron_dark, lamp_lens)
-    for nx_e in (60.0, 86.0, 130.0, 166.0):
-        # North poles sit at y = +6.30 (<= +6.47m) and curve SOUTHWARD (arm_dy = -1.95) inside tile!
-        _curved_streetlight(root, nx_e, 6.30, 0.0, -1.95, 9.85, pole_galv, iron_dark, lamp_lens)

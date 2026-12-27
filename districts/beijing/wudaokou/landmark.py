@@ -49,14 +49,14 @@ def _cbox(root, x0, x1, y0, y1, z0, z1, mat):
     )
 
 
-def _build_wavy_roof_canopy(root, mats):
+def _build_wavy_roof_canopy(root, mats, *, start=-48., end=_Y_MAX,
+                            profile=_z_wave, ny=44, continue_from_cut=False):
     """Watertight 3D doubly-curved wavy silver-aluminum station roof canopy (x in [93.6, 113.4])."""
     x0, x1 = 93.60, 113.40
     xc = 0.5 * (x0 + x1)
     hx = 0.5 * (x1 - x0)
-    y0, y1 = -48.00, _Y_MAX
+    y0, y1 = start, end
     nx = 12
-    ny = 44
     thick = 0.58
 
     xs = [x0 + (x1 - x0) * i / nx for i in range(nx + 1)]
@@ -75,7 +75,7 @@ def _build_wavy_roof_canopy(root, mats):
         for xv in xs:
             za = z_arch_x(xv)
             for yv in ys:
-                verts.append((xv, yv, _z_wave(yv) + za + dz))
+                verts.append((xv, yv, profile(yv) + za + dz))
 
     def idx(layer, ix, iy):
         return layer * n_grid + ix * stride_y + iy
@@ -102,11 +102,13 @@ def _build_wavy_roof_canopy(root, mats):
         f_mats.append(mats["fascia_silver"])
         smooth.append(True)
 
-    # South (-Y) eave cap and watertight North (+Y at y=+6.55m) boundary section cap
+    # The south package owns its entire cap. The preview continuation joins
+    # at the same section without placing a second, coplanar face there.
     for ix in range(nx):
-        faces.append((idx(0, ix, 0), idx(0, ix + 1, 0), idx(1, ix + 1, 0), idx(1, ix, 0)))
-        f_mats.append(mats["fascia_silver"])
-        smooth.append(False)
+        if not continue_from_cut:
+            faces.append((idx(0, ix, 0), idx(0, ix + 1, 0), idx(1, ix + 1, 0), idx(1, ix, 0)))
+            f_mats.append(mats["fascia_silver"])
+            smooth.append(False)
         faces.append((idx(0, ix, ny), idx(1, ix, ny), idx(1, ix + 1, ny), idx(0, ix + 1, ny)))
         f_mats.append(mats["steel_dark"])
         smooth.append(False)
@@ -116,15 +118,15 @@ def _build_wavy_roof_canopy(root, mats):
     # Continuous dark recessed reveal trim ribbon following the flowing West & East fascia curves
     for iy in range(ny):
         ya, yb = ys[iy], ys[iy + 1]
-        za = _z_wave(ya) + 0.29
-        zb = _z_wave(yb) + 0.29
+        za = profile(ya) + 0.29
+        zb = profile(yb) + 0.29
         root.beam((x0 - 0.02, ya, za), (x0 - 0.02, yb, zb), 0.05, 0.11, mats["steel_dark"])
         root.beam((x1 + 0.02, ya, za), (x1 + 0.02, yb, zb), 0.05, 0.11, mats["steel_dark"])
 
     # Transverse dark-steel curved roof rafters under soffit every 2 stations (~2.48 m)
-    for iy in range(0, ny + 1, 2):
-        yv = min(_Y_MAX - 0.08, ys[iy])
-        zw = _z_wave(yv)
+    for iy in range(2 if continue_from_cut else 0, ny + 1, 2):
+        yv = min(y1 - 0.08, ys[iy])
+        zw = profile(yv)
         for ix in range(nx):
             xa, xb = xs[ix], xs[ix + 1]
             root.beam(
@@ -263,7 +265,7 @@ def _build_box_girder_and_portal_piers(root, mats):
     root.text_3d(
         "WUDAOKOU Station",
         (xf - 0.06, -2.18, 5.71),
-        0.085,
+        0.129,
         mats["sign_white"],
         local_yaw=-pi * 0.5,
         max_width=1.80,
@@ -279,7 +281,7 @@ def _build_box_girder_and_portal_piers(root, mats):
     root.text_3d(
         "中关村东路  学院路",
         (xf - 0.068, -7.10, 5.88),
-        0.22,
+        0.227,
         mats["sign_white"],
         local_yaw=-pi * 0.5,
         max_width=2.55,
@@ -290,7 +292,7 @@ def _build_box_girder_and_portal_piers(root, mats):
     # 3. Left-center clearance height limit 4.5m circular badge (y = +2.15, Z = 5.86m)
     root.cylinder((xf + 0.01, 2.15, 5.86), (xf - 0.06, 2.15, 5.86), 0.38, mats["limit_red"], 20)
     root.cylinder((xf - 0.04, 2.15, 5.86), (xf - 0.07, 2.15, 5.86), 0.29, mats["sign_white"], 18)
-    root.text_3d("4.5m", (xf - 0.078, 2.15, 5.86), 0.17, mats["haz_black"], local_yaw=-pi * 0.5, bold=True, depth=0.018)
+    root.text_3d("4.5m", (xf - 0.078, 2.15, 5.86), 0.172, mats["haz_black"], local_yaw=-pi * 0.5, bold=True, depth=0.018)
 
     # Heavy rectangular concrete portal piers grounded at Z = 0.0m (leaving y in [-12.45, +5.15] 100% clear!)
     for yp, dy_pier, has_haz in ((-38.0, 1.35, False), (-25.5, 1.35, False), (-13.20, 1.30, True), (5.78, 1.15, True)):
@@ -345,9 +347,8 @@ def _build_south_concourse_podium(root, mats):
     _cbox(root, 111.70, 115.45, -51.40, -15.00, 4.75, 5.25, mats["steel_dark"])
 
 
-def build_landmark(ir, root):
-    """Build Wudaokou Line 13 wavy silver metro viaduct station with y <= +6.55m north clip."""
-    mats = {
+def _palette(ir):
+    return {
         "roof_top": ir.mat("WDK_L_WavyRoofTop", "#b8c0c7", kind="metal", rough=0.33, metal=0.64),
         "roof_soffit": ir.mat("WDK_L_WavySoffit", "#555e67", kind="metal", rough=0.46, metal=0.44),
         "fascia_silver": ir.mat("WDK_L_FasciaSilver", "#c4cbd1", kind="metal", rough=0.30, metal=0.68),
@@ -372,6 +373,10 @@ def build_landmark(ir, root):
         "warm_led": ir.mat("WDK_L_StationLED", "#f0e4ca", kind="plain", rough=0.30, emit=0.58),
     }
 
+
+def build_landmark(ir, root):
+    """The permanent station mesh terminates inside its own parcel."""
+    mats = _palette(ir)
     _build_box_girder_and_portal_piers(root, mats)
     _build_glazed_gallery_and_interior(root, mats)
     _build_wavy_roof_canopy(root, mats)

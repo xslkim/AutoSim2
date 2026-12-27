@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北京 · 街段对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101618;color:#eaf1ef;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{width:min(1520px,94vw);margin:22px auto}header,nav,.tools,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #354045;padding-bottom:14px}
+h1{font-size:24px;margin:0;letter-spacing:1px}small,footer{font-size:13px;color:#aabbbd}
+button,a{color:#dfebe7;background:#212c30;border:1px solid #334248;padding:7px 14px;border-radius:6px;cursor:pointer;font:inherit;text-decoration:none}
+button:hover,a:hover{background:#344449}button.on{color:#0a1d1a;background:#97e3c7;border-color:#97e3c7;font-weight:bold}
+nav{margin:16px 0 10px}nav button{padding:5px 11px;font-size:14px}#refs button{font-size:13px}
+#refs{margin:8px 0 16px}nav b{font-size:13px;letter-spacing:1px;color:#9fb2b8}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;min-width:0}
+img{display:block;width:100%;height:auto;border-radius:6px}figcaption{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#cbd7db}
+figcaption a{font-size:12px;padding:3px 10px}section.overlay{position:relative;display:block;width:min(100%,130vh);margin:auto}
+.overlay figure:first-child{position:absolute;inset:0;z-index:2;clip-path:inset(0 calc(100% - var(--cut)) 0 0);pointer-events:none}
+.overlay figure:nth-child(2):after{content:"";position:absolute;top:0;bottom:0;left:var(--cut);border-left:2px solid white;z-index:3}
+.overlay figcaption{display:none}.tools{margin:12px 0;color:#c8d7d8;font-size:14px}.tools button{font-size:13px}
+input{flex:1;accent-color:#97e3c7;cursor:ew-resize}footer{margin-top:15px;border-top:1px solid #344247;padding-top:13px;justify-content:space-between}
+#measure{font-variant-numeric:tabular-nums;color:#9ae0c8}#measure.bad{color:#ffc77a}#detail{margin-left:auto}
+[hidden]{display:none!important}@media(max-width:880px){section{grid-template-columns:1fr}nav{gap:5px}#detail{margin-left:0}}
+</style>
+<main>
+<header><h1>北京街段对照 <small>　海淀 / 本机验证</small></h1><small>Blender Cycles　·　估算补景仅供预览　·　未验收 UE</small></header>
+<nav id="sites"></nav><nav id="views"><b>同机位</b></nav><nav id="refs"><b>对街景</b></nav>
+<section id="pair">
+<figure id="left"><figcaption><span id="first"></span><a id="old" target="_blank">打开原图 ↗</a></figcaption><img alt="原图" id="before"></figure>
+<figure><figcaption><span id="second"></span><a id="new" target="_blank">打开原图 ↗</a></figcaption><img alt="本轮预览" id="after"></figure>
+</section>
+<div class="tools"><button id="toggle">滑动对照</button><span id="hint"></span><input type="range" id="slider" aria-label="原图占比" min="0" max="100" value="45" hidden><small id="detail"></small></div>
+<footer><span id="measure"></span><span>向下抽样仅检查 75 米内有无几何遮挡，不判断道路是否可行驶。方向键可切图。</span></footer>
+</main>
+<script>
+const rows=__REVIEWS__, el=id=>document.getElementById(id);
+let current=0, sliding=false;
+function button(parent,title,active,fn){
+ let b=document.createElement('button');b.textContent=title;b.onclick=fn;
+ b.classList.toggle('on',active);el(parent).append(b)
+}
+function choose(i){
+ current=i;
+ const v=rows[i]; location.hash=v.job+'-'+v.key;
+ el('sites').replaceChildren();
+ for(const j of new Set(rows.map(x=>x.job))){
+   let k=rows.findIndex(x=>x.job===j);
+   button('sites',rows[k].title,j===v.job,()=>choose(k))
+ }
+ for(const n of ['views','refs'])el(n).replaceChildren(el(n).firstElementChild);
+ rows.forEach((r,k)=>{if(r.job===v.job)button(r.photo?'refs':'views',r.label,k===i,()=>choose(k))});
+ el('left').hidden=!v.left;
+ if(v.left)el('before').src=el('old').href=v.left;
+ el('after').src=el('new').href=v.src;
+ el('first').textContent=v.leftLabel;
+ el('second').textContent='本轮预览　·　'+v.width+' px / '+v.samples+' 采样';
+ el('toggle').hidden=v.photo||!v.left;
+ el('detail').textContent='镜头高度 '+v.height+' m　水平视场 '+v.hfov+'°';
+ el('measure').textContent='抽样未命中　主地块 '+v.core.misses+'　→　带补景 '+v.combined.misses+'　共 '+v.combined.tested+' 条';
+ el('measure').classList.toggle('bad',!!v.combined.misses);
+ layout()
+}
+function layout(){
+ const v=rows[current], on=sliding&&!v.photo&&v.left;
+ el('pair').classList.toggle('overlay',!!on);el('slider').hidden=!on;
+ el('toggle').textContent=on?'并排对照':'滑动对照';
+ el('hint').textContent=!v.left?'本地缺少可信原图，仅展示本轮。':v.photo?'按登记方位、俯仰与估算视场重建，保留原图完整边缘。':on?'左侧原交付　右侧本轮':'沿用原交付的相机，分辨率与采样可能不同。'
+}
+el('toggle').onclick=()=>{sliding=!sliding;layout()};
+el('slider').oninput=()=>el('pair').style.setProperty('--cut',el('slider').value+'%');
+el('slider').oninput();
+document.onkeydown=e=>{if(e.target.type!=='range'&&['ArrowLeft','ArrowRight'].includes(e.key))choose((current+(e.key==='ArrowLeft'?-1:1)+rows.length)%rows.length)};
+const byHash=()=>rows.findIndex(x=>'#'+x.job+'-'+x.key===location.hash);
+window.onhashchange=()=>{const i=byHash();if(i>=0&&i!==current)choose(i)};
+choose(Math.max(0,byHash()));
+</script></html>
