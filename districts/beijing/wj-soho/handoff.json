@@ -14,7 +14,7 @@
   ],
   "edge": "west",
   "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
-  "minutes": 16.0,
+  "minutes": 60.0,
   "references": [
     "WJ_01_facade",
     "WJ_01_axis",
@@ -22,7 +22,7 @@
   ],
   "status": "needs-input",
   "boundary": [],
-  "reason": "缺少西界 X=1000m 与 wj、东界 X=2000m 与 wj-greenland 衔接的同源实测道路控制点，本格仅单站位且未经 UE 实机运行核验",
+  "reason": "Missing surveyed cross-tile road control points at west edge X=1000m (to wj) and east edge X=2000m (to wj-greenland); unverified west interior courtyard and UE runtime replay.",
   "ue_verified": false,
   "preview": [
     {
@@ -40,41 +40,41 @@
         ],
         "hfov": 86.0
       },
-      "seconds": 3.78,
+      "seconds": 9.67,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     },
     {
       "camera": {
         "id": "Offset",
         "eye": [
-          1779.9516471457719,
-          9382.696732953478,
-          1.92
+          1794.8986484589786,
+          9351.108172496517,
+          2.15
         ],
         "target": [
-          1734.6684426524814,
-          9376.06337853668,
-          12.4
+          1727.8413585231215,
+          9371.631570520685,
+          15.8
         ],
-        "hfov": 84.0
+        "hfov": 86.0
       },
-      "seconds": 3.07,
+      "seconds": 8.52,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     }
   ],
   "preview_file_sha256": {
-    "Main.png": "c0156ff79ed0a385fb2b7fa8195c46c3ec13acd10a425766ae077b4abe3accfe",
-    "Offset.png": "d5837df591dbaa4c54c3714ca4d19f142f9eba14393a3ecdf07fb19767105cd1"
+    "Main.png": "a0c9fe85e982d99d1c4c2d08f66dafbdf0e178d5bab00787054c623a5cb96fe3",
+    "Offset.png": "8ee528cabb9c09f14f846ace88957c3f301b3c34154f96b6a27e92194c5b2225"
   },
   "geometry": {
     "batches": 4,
-    "vertices": 204406,
-    "polygons": 131139
+    "vertices": 674894,
+    "polygons": 407027
   }
 }
