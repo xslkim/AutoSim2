@@ -67,8 +67,8 @@ def _palette(ir):
         "bn_secondary": m("bn_secondary_steel", "#b5bcc3", "metal", 0.37, 0.52),
         "bn_tertiary": m("bn_tertiary_steel", "#a8b0b8", "metal", 0.39, 0.50),
         "bn_roof_etfe": m("bn_roof_membrane", "#cfd5dc", "paint", 0.26, 0.14, 0.02),
-        "bn_red": m("bn_china_red_bowl", "#a42825", "concrete", 0.66),
-        "bn_red_deep": m("bn_china_red_deep", "#861e1c", "concrete", 0.70),
+        "bn_red": m("bn_china_red_bowl", "#79312a", "concrete", 0.66),
+        "bn_red_deep": m("bn_china_red_deep", "#562123", "concrete", 0.70),
         "bn_void": m("bn_concourse_void", "#1e2229", "plain", 0.84),
         "bn_slab": m("bn_concourse_slab", "#c2bfb6", "concrete", 0.70),
         "fence_red": m("bn_fence_red", "#c4342d", "paint", 0.34, 0.12),
@@ -152,7 +152,7 @@ def _build_linglong_tower(root, p):
     # --- Base Sloped-Roof Broadcast Podium (x in [+56,+94], y in [-84,-54], Z = +0.15..+8.2 m) ---
     pod_cx, pod_cy = 75.0, -69.0
     root.box((pod_cx, pod_cy, 0.05), (38.8, 30.8, 0.52), p["plinth_granite"])
-    root.box((pod_cx, pod_cy, Z0 + 2.30), (35.6, 27.6, 4.30), p["ll_core"])
+    root.box((pod_cx, pod_cy, Z0 + 2.30), (31.8, 23.6, 4.30), p["ll_core"])
     # Glazed ground lobby bands facing NW & SW
     for fy, fyaw, fspan in ((-55.15, math.pi, 33.0), (-82.85, 0.0, 33.0)):
         ls = root.child((pod_cx, fy, 0.0), fyaw)
@@ -162,6 +162,11 @@ def _build_linglong_tower(root, p):
     west_lob = root.child((57.15, pod_cy, 0.0), -0.5 * math.pi)
     _quad_face(west_lob, 0.0, 0.0, Z0 + 0.25, 25.0, 3.85, p["ll_glass"][1])
 
+    for j in range(-12,13,2):
+        west_lob.box((j,-.08,2.25),(.11,.19,3.98),p["ll_steel"])
+    for x in (57.15,92.85):
+        for y in (-55.15,-82.85):
+            root.box((x,y,2.3),(.45,.45,4.1),p["ll_core"])
     # Signature angular sloped silver-white broadcast podium roof (rising from Z=4.4 m at outer edge to Z=8.2 m at core!)
     p_out = [(56.0, -84.0, 4.45), (94.0, -84.0, 4.45), (94.0, -54.0, 4.45), (56.0, -54.0, 4.45)]
     p_top = [(66.5, -76.5, 8.20), (84.5, -76.5, 8.20), (84.5, -61.5, 8.20), (66.5, -61.5, 8.20)]
@@ -173,11 +178,11 @@ def _build_linglong_tower(root, p):
     root.box((pod_cx, pod_cy, 4.35), (38.2, 30.2, 0.28), p["ll_steel"])
 
     # 5 White Conical Pagoda-Peaked Event Tents on SE plaza flank of Linglong Tower (visible in OLY_01_axis!)
-    for tx in (85.0, 90.4, 95.8, 101.2, 106.6):
-        _pagoda_tent(root, p, tx, -68.5, z_base=Z0, size=5.0)
+    for tx in (77., 82.4, 87.8, 93.2, 98.6):
+        _pagoda_tent(root, p, tx, -89., z_base=Z0, size=5.0)
 
-    # Central elevator/broadcast core shaft running through all pods (Z = +0.15 .. +116.0 m)
-    root.cylinder((cx, cy, Z0), (cx, cy, 116.0), 3.15, p["ll_core"], segments=12, smooth=False)
+    # Recessed service spine leaves sky between the triangular pods.
+    root.cylinder((cx+1.9, cy-1.9, Z0), (cx+1.9, cy-1.9, 116.0), 1.38, p["ll_core"], segments=12, smooth=False)
 
     # --- Three Open-Web Steel Lattice Corner Mega-Columns (Z = +0.15 .. +120.2 m) ---
     z_col_top = 120.2
@@ -290,7 +295,7 @@ def _build_linglong_tower(root, p):
             ax, ay = pts_crown[i]
             bx, by = pts_crown[(i + 1) % 3]
             root.beam((ax, ay, zc), (bx, by, zc), 0.55, 0.65, p["ll_steel"])
-    root.cylinder((cx, cy, 114.0), (cx, cy, 126.0), 0.55, p["ll_roof"], segments=10, r2=0.12)
+    root.cylinder((cx, cy, 103.0), (cx, cy, 126.0), 0.55, p["ll_roof"], segments=10, r2=0.12)
 
 
 def _build_birds_nest(root, p):
@@ -334,6 +339,7 @@ def _build_birds_nest(root, p):
         th1 = 0.88 * math.pi + ((i + 1) / n_fence) * (0.76 * math.pi)
         fx0, fy0 = cx + rx * 1.005 * math.cos(th0), cy + ry * 1.005 * math.sin(th0)
         fx1, fy1 = cx + rx * 1.005 * math.cos(th1), cy + ry * 1.005 * math.sin(th1)
+        root.box((fx0,fy0,1.13),(.13,.13,2.0),p["canopy_white"])
         root.beam((fx0, fy0, 1.45), (fx1, fy1, 1.45), 0.16, 1.05, p["fence_red"])
         root.beam((fx0, fy0, 2.08), (fx1, fy1, 2.08), 0.20, 0.18, p["canopy_white"])
 
@@ -349,6 +355,10 @@ def _build_birds_nest(root, p):
         pav.box((0.0, -1.35, 3.15), (16.5, 0.24, 0.55), p["fence_red"])
         for ux in (-6.8, -2.3, 2.3, 6.8):
             pav.box((ux, -0.95, 1.65), (0.24, 0.24, 3.30), p["canopy_white"])
+
+        pav.box((0.,.75,-.6),(16.,5.,1.2),p["plinth_granite"])
+        for i in range(7):
+            pav.box((0.,-1.94-.34*i,-.67-.08*i),(16.,.37,1.06-.16*i),p["plinth_granite"])
 
     # --- 2) Multi-Tiered Inner Crimson-Red Concrete Spectator Bowl & Dark Concourse Galleries ---
     n_bowl = 48

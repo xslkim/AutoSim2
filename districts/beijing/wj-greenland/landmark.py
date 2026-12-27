@@ -1,32 +1,39 @@
-"""Wangjing Greenland Center (望京绿地中心) — SOM Crystalline Diagrid Skyscraper & Folded Glass Podium.
+"""Wangjing Greenland Center (望京绿地中心) — SOM Crystalline Diagrid Skyscraper, Folded Podium & Alibaba Center.
 
 Authored in the rotated local metric frame:
   origin = (2051.3, 9715.3, 0.0), rotation_deg = -43.09
-  +X = SE (133.09 deg) down Hongtai East St, +Y = NE (43.09 deg) toward Wangjing Greenland Center.
+  +X = SE (133.09 deg) down Hongtai East St (`Ref_WJ_02_axis`),
+  +Y = NE (43.09 deg) toward Wangjing Greenland Center folded podium & diagrid skyscraper.
 
-Implements:
-- Signature #1A: Wangjing Greenland Center 101 m crystalline diagrid skyscraper centered at
-  (lx=+25.0, ly=+86.0), 100% uncut in 16:9 Main.png, built with 23 tiers of real 3D 4-facet
-  pyramidal/trapezoidal glass units (+0.38 m outward fold) crossed by silver-white aluminum
-  diagrid exoskeleton struts, recessed interior core/floor slabs, and chamfered white crown.
-- Signature #1B: 4-story folded/faceted glass commercial podium (Z=0.15..18.8 m, sharp 1:5.4
-  scale contrast against the 101 m tower), frustum-calibrated across lx in [+7.8, +55.5],
-  ly in [+28.1, +63.5] (clear of NE branch street lx<=4.5 and corner plaza/hoarding ly<=28.0):
-  1F recessed silver-pilaster arcade, 2F-3F folded frosted mint-jade glass volume with vertical
-  fins, 4F clear/dark-backed gallery glass revealing interior columns & slabs, center inward-folded
-  hexagonal-diagrid structural-glass entrance atrium, and right recessed matte-black LED media
-  screen under a mint-jade upper glass crown.
-- Flanking Wangjing Skyscraper Canyon: Poly vertical-fin curved glass tower across the NE branch
-  street (lx in [-37.0, -20.2]), slender vertical-ribbed bronze-silver tower in the mid-left gap,
-  POSCO Center twin curved sky-blue glass towers with ladder vent slots on the right, and SE/SW/NE
-  canyon buildings sealing 100% of ground horizons strictly inside lx in [-38.0, +228.0],
-  ly in [-22.0, +205.0].
+Key multi-view calibrated relationships:
+  1. Multi-station Podium-to-Tower Occlusion (`C07-F` SE -> `Main`/`WJ_02_facade` -> `C07-R` & `C07-D` NW):
+     - From SE (`C07-F`), the 4-story folded glass commercial podium (`Z = 0.15..17.50 m`, front `ly ~ 34.2..34.7 m`)
+       completely occludes the lower base of the 181.5 m crystalline white diagrid skyscraper (`(34.6, 110.0)`).
+     - In `Ref_WJ_02_facade`, the slender 38-tier diagrid skyscraper crown reaches ~6.8% from the top of frame
+       with authentic shaft exposure above and left of the podium roof (separating 16:9 `Main`/`Offset` top-frame
+       cropping from physical podium occlusion).
+     - Moving NW (`C07-R` & `C07-D`), parallax shifts the diagrid tower leftward past the podium's NW
+       parapet corner, revealing the lower white 3D diagrid landing trunk down to its 1F glass lobby!
+  2. Folded Glass Commercial Podium Construction (`C07-D` & `WJ_detail_02`):
+     - NW corner dark-charcoal horizontal louver face (`深灰百叶面`) under 4F mint-jade glass & stepped terrace;
+     - SW convex folded wing with dark/silver exposed vertical mullions (`外凸竖框`) & two-tier frosted
+       mint-jade glazing + 4F clear dark-backed exhibition gallery;
+     - Center inward-folded triangular/hexagonal diagrid structural-glass entrance atrium (`内凹三角折面玻璃中庭`)
+       above a cantilevered 1F marquee canopy & recessed lobby/retail arcade with 6 `storefront.display` bays;
+     - Right recessed matte-black LED media screen under a mint-jade 4F crown.
+  3. Neighboring Skyscraper Hierarchy:
+     - West across the NE branch street: rectangular chamfered vertical-mullion glass skyscraper
+       Alibaba Center (`西侧阿里中心竖框玻璃塔楼`, `C07-F` left!) with cantilevered lobby canopy & sign wall;
+     - East/NE: POSCO Center (`浦项中心`) twin curved sky-blue glass towers with chamfered white vent-slot corners,
+       warm-bronze curved mid-gap high-rise (`C07-D`), SE horizontal-louvered pavilion & striped towers (`WJ_02_axis`).
 """
 
 from __future__ import annotations
 
 import math
 from random import Random
+
+from beijing_assets.storefront import display as storefront_display
 
 
 def _palette(ir):
@@ -42,27 +49,33 @@ def _palette(ir):
 
     p = {
         # Greenland Center diagrid aluminum struts & bright crown
-        "diagrid_alu": make("diagrid_alu", "#e8edf2", "paint", rough=0.25, metal=0.22),
-        "crown_white": make("crown_white", "#eef2f6", "paint", rough=0.27, metal=0.16),
+        "diagrid_alu": make("diagrid_alu", "#eaf0f5", "paint", rough=0.24, metal=0.22),
+        "crown_white": make("crown_white", "#eef2f6", "paint", rough=0.26, metal=0.16),
         "mullion_silver": make("mullion_silver", "#c5cdd4", "metal", rough=0.32, metal=0.62),
-        "mullion_dark": make("mullion_dark", "#242a32", "metal", rough=0.40, metal=0.52),
+        "mullion_dark": make("mullion_dark", "#222830", "metal", rough=0.40, metal=0.52),
+        "louver_charcoal": make("louver_charcoal", "#2d3238", "metal", rough=0.46, metal=0.42),
         "sign_gold": make("sign_gold", "#c7ab78", "metal", rough=0.36, metal=0.45),
+        "ali_orange": make("ali_orange", "#d94f28", "paint", rough=0.34, metal=0.08, emit=0.15),
+        "rust_stone": make("rust_stone", "#6e4736", rough=0.74),
         # Folded commercial podium: frosted mint-jade glass, clear gallery glass, LED screen
-        "glass_jade": make("glass_jade", "#89a89e", "facade_glass", rough=0.17, metal=0.36),
-        "glass_jade_lt": make("glass_jade_lt", "#9ab9af", "facade_glass", rough=0.15, metal=0.38),
-        "glass_clear": make("glass_clear", "#7e99a8", "glass", rough=0.08, metal=0.06),
-        "glass_atrium": make("glass_atrium", "#4c677c", "glass", rough=0.07, metal=0.10),
+        "glass_jade": make("glass_jade", "#87a99e", "facade_glass", rough=0.16, metal=0.36),
+        "glass_jade_lt": make("glass_jade_lt", "#99bab0", "facade_glass", rough=0.14, metal=0.38),
+        "glass_clear": make("glass_clear", "#7e9ba9", "glass", rough=0.08, metal=0.06),
+        "glass_atrium": make("glass_atrium", "#4c687d", "glass", rough=0.07, metal=0.10),
         "glass_mirror": make("glass_mirror", "#b5cad9", "facade_glass", rough=0.07, metal=0.52),
         "led_black": make("led_black", "#17191d", "plain", rough=0.52, metal=0.05),
         "podium_alu": make("podium_alu", "#cfd5db", "metal", rough=0.30, metal=0.54),
-        # Interior backing rooms & slabs (strictly zero coplanar opaque walls!)
+        # Interior backing rooms, shelves & slabs (strictly zero coplanar opaque walls!)
         "interior_dark": make("interior_dark", "#151920", rough=0.84),
-        "interior_wall": make("interior_wall", "#2f343c", rough=0.78),
+        "interior_wall": make("interior_wall", "#2e333b", rough=0.78),
         "interior_slab": make("interior_slab", "#494e54", rough=0.70),
-        "interior_glow": make("interior_glow", "#e8dac0", rough=0.42, emit=0.48),
-        # Flanking Wangjing skyscrapers (Poly curved fin tower, POSCO twin blue towers, SE canyon)
-        "poly_fin": make("poly_fin", "#d5dce2", "metal", rough=0.30, metal=0.56),
-        "rib_bronze": make("rib_bronze", "#9e968e", "metal", rough=0.36, metal=0.48),
+        "interior_glow": make("interior_glow", "#ebd9bd", rough=0.40, emit=0.50),
+        "shelf_wood": make("shelf_wood", "#bfa487", rough=0.62),
+        "merch_teal": make("merch_teal", "#2b737c", "paint", rough=0.42),
+        "merch_amber": make("merch_amber", "#cf8335", "paint", rough=0.42),
+        # Flanking Wangjing skyscrapers (Alibaba vertical-mullion tower, POSCO twin blue towers, SE canyon)
+        "ali_mullion": make("ali_mullion", "#d6dde4", "metal", rough=0.28, metal=0.64),
+        "rib_bronze": make("rib_bronze", "#a68e78", "metal", rough=0.34, metal=0.52),
         "posco_silver": make("posco_silver", "#dce3ea", "paint", rough=0.28, metal=0.24),
         "posco_vent": make("posco_vent", "#26303a", "metal", rough=0.46, metal=0.40),
         "apt_stripe_w": make("apt_stripe_w", "#dcdad3", rough=0.74),
@@ -73,11 +86,15 @@ def _palette(ir):
     }
     p["diagrid_glass"] = [
         make(f"dglass_{i}", col, "facade_glass", rough=0.07 + 0.012 * i, metal=0.48)
-        for i, col in enumerate(("#8eb3cf", "#a6c5dd", "#759cb9", "#bed6e8"))
+        for i, col in enumerate(("#8fb4d0", "#a8c7df", "#769dba", "#c0d8ea"))
     ]
     p["posco_glass"] = [
         make(f"pglass_{i}", col, "facade_glass", rough=0.09 + 0.012 * i, metal=0.46)
         for i, col in enumerate(("#6e96b3", "#82a9c4", "#587f9c", "#95b9d1"))
+    ]
+    p["ali_glass"] = [
+        make(f"aliglass_{i}", col, "facade_glass", rough=0.09 + 0.014 * i, metal=0.48)
+        for i, col in enumerate(("#5c829e", "#6d95b2", "#4c708b", "#7fa6c2"))
     ]
     p["dark_glass"] = [
         make(f"dkglass_{i}", col, "facade_glass", rough=0.12 + 0.015 * i, metal=0.42)
@@ -101,20 +118,24 @@ def _quad_y(scope, x0, x1, y, z0, z1, mat, face_south=True):
 
 
 def _build_greenland_diagrid_tower(root, p):
-    """Signature #1A: Wangjing Greenland Center Crystalline Diagrid Skyscraper at (27.0, 91.5), Z=0..82.4m.
+    """Wangjing Greenland Center Crystalline Diagrid Skyscraper at (34.6, 110.0), Z = 0.15..181.5 m.
 
-    Frustum-calibrated so all 4 corners of the chamfered white crown + '绿地中心' crest sit 100% uncut
-    inside 16:9 Main.png (~93..95% height, leaving ~5..7% blue sky above) with fine 9x25 diagrid facets!
+    Calibrated to `WJ_02_facade`, `WJ_detail_02`, `C07-F`, `C07-R`, `C07-D`, and GIS tower/podium setback:
+      - In `Ref_WJ_02_facade`, the slender tapered diagrid crown peaks at ~6.8% from the top edge (`X = 41.1%..49.5%`),
+        with crisp exposed 3D diagrid shaft above and left of the 4-story folded podium (`Z = 17.50 m`).
+      - Separates 16:9 `Main`/`Offset` camera-frame top cropping from physical podium occlusion.
+      - Lower 3D white diagrid exoskeleton extends down to the 1F glazed tower lobby (`Z = 0.15..4.15 m`)
+        so `C07-R`/`C07-D` (NW) expose the lower diagrid landing trunk while `C07-F` (SE) occludes the base behind the podium!
     """
     scope = root
-    cx, cy = 27.0, 91.5
-    z_base = 4.0
-    z_diag_top = 77.8
-    z_crown_top = 82.4
-    n_tiers = 25  # 25 fine diagrid tiers
-    n_bays = 9    # 9 fine diamond modules across each face
-    hw_base = 15.2
-    hw_top = 12.2
+    cx, cy = 34.6, 110.0
+    z_base = 4.15
+    z_diag_top = 173.2
+    z_crown_top = 181.5
+    n_tiers = 38  # 38 crisp SOM diamond diagrid tiers (~4.45 m per module)
+    n_bays = 9    # 9 diamond modules across each face
+    hw_base = 14.6
+    hw_top = 10.7
 
     def hw_at(z_val):
         s = max(0.0, min(1.0, (z_val - z_base) / (z_diag_top - z_base)))
@@ -122,11 +143,24 @@ def _build_greenland_diagrid_tower(root, p):
 
     dh = (z_diag_top - z_base) / n_tiers
 
-    # Recessed interior core & floor slabs (inset 0.75 m behind diagrid glass — zero coplanarity!)
-    scope.box((cx, cy, 0.5 * z_diag_top), (2.0 * hw_top - 1.6, 2.0 * hw_top - 1.6, z_diag_top), p["interior_wall"])
+    # 1F Tower Base Lobby (Z = 0.15..4.15 m, visible when looking from NW in `C07-R`!)
+    scope.box((cx, cy, 0.22), (2.0 * hw_base + 0.4, 2.0 * hw_base + 0.4, 0.24), p["plinth"])
+    scope.box((cx, cy, 0.5 * z_diag_top), (2.0 * hw_top - 1.8, 2.0 * hw_top - 1.8, z_diag_top - 0.2), p["interior_wall"])
+    _quad_x(scope, cx - hw_base + 0.45, cy - hw_base + 0.6, cy + hw_base - 0.6, 0.25, z_base, p["glass_clear"], face_east=False)
+    _quad_y(scope, cx - hw_base + 0.6, cx + hw_base - 0.6, cy - hw_base + 0.45, 0.25, z_base, p["glass_clear"], face_south=True)
+    # Ground-level V-brace diagrid transfer struts framing the tower base (`塔身下部斜网格落地段` in `C07-R`!)
+    for k_v in range(n_bays):
+        fa = -1.0 + 2.0 * k_v / n_bays
+        fb = -1.0 + 2.0 * (k_v + 1) / n_bays
+        fm = 0.5 * (fa + fb)
+        y_a, y_b, y_m = cy + fa * hw_base, cy + fb * hw_base, cy + fm * hw_base
+        x_w = cx - hw_base
+        scope.beam((x_w, y_m, 0.20), (x_w, y_a, z_base), 0.22, 0.24, p["diagrid_alu"])
+        scope.beam((x_w, y_m, 0.20), (x_w, y_b, z_base), 0.22, 0.24, p["diagrid_alu"])
+
     for fl in range(0, n_tiers + 1, 2):
         zf = z_base + fl * dh
-        hw_f = hw_at(zf) - 0.55
+        hw_f = hw_at(zf) - 0.58
         scope.box((cx, cy, zf), (2.0 * hw_f, 2.0 * hw_f, 0.22), p["interior_slab"])
 
     faces_def = (
@@ -135,8 +169,7 @@ def _build_greenland_diagrid_tower(root, p):
         ((-1.0, 0.0), (0.0, 1.0)),
         ((0.0, -1.0), (-1.0, 0.0)),
     )
-
-    fold_out = 0.34  # 3D crystalline pyramidal/trapezoidal outward facet projection!
+    fold_out = 0.36  # 3D crystalline pyramidal/trapezoidal outward facet projection
 
     for f_idx, ((ux, uy), (nx, ny)) in enumerate(faces_def):
         for t_j in range(n_tiers):
@@ -175,159 +208,266 @@ def _build_greenland_diagrid_tower(root, p):
                 )
 
                 if f_idx in (0, 1, 3):
-                    scope.beam(p00, pm, 0.13, 0.14, p["diagrid_alu"])
-                    scope.beam(pm, p11, 0.13, 0.14, p["diagrid_alu"])
-                    scope.beam(p10, pm, 0.13, 0.14, p["diagrid_alu"])
-                    scope.beam(pm, p01, 0.13, 0.14, p["diagrid_alu"])
+                    scope.beam(p00, pm, 0.14, 0.15, p["diagrid_alu"])
+                    scope.beam(pm, p11, 0.14, 0.15, p["diagrid_alu"])
+                    scope.beam(p10, pm, 0.14, 0.15, p["diagrid_alu"])
+                    scope.beam(pm, p01, 0.14, 0.15, p["diagrid_alu"])
             c_l = (cx + hw1 * nx - hw1 * ux, cy + hw1 * ny - hw1 * uy, z1)
             c_r = (cx + hw1 * nx + hw1 * ux, cy + hw1 * ny + hw1 * uy, z1)
             scope.beam(c_l, c_r, 0.09, 0.10, p["diagrid_alu"])
 
-        e_bot = (cx + hw_base * nx - hw_base * ux, cy + hw_base * ny - hw_base * uy, 0.0)
+        e_bot = (cx + hw_base * nx - hw_base * ux, cy + hw_base * ny - hw_base * uy, 0.15)
         e_top = (cx + hw_top * nx - hw_top * ux, cy + hw_top * ny - hw_top * uy, z_crown_top)
-        scope.beam(e_bot, e_top, 0.26, 0.26, p["diagrid_alu"])
+        scope.beam(e_bot, e_top, 0.28, 0.28, p["diagrid_alu"])
 
-    # Sleek Chamfered White Aluminum Crown Band (Z = 77.8..82.4 m) + non-mirrored '绿地中心' crest!
+    # Chamfered White Aluminum Crown Band (Z = 173.2..181.5 m) + non-mirrored '绿地中心' crest
     hw_c = hw_top - 0.15
     z_cmid = 0.5 * (z_diag_top + z_crown_top)
     ch_h = z_crown_top - z_diag_top
     scope.box((cx, cy, z_cmid), (2.0 * hw_c, 2.0 * hw_c, ch_h), p["crown_white"])
-    for cz_r in (z_diag_top + 0.15, z_cmid, z_crown_top - 0.14):
-        scope.box((cx, cy, cz_r), (2.0 * hw_top + 0.16, 2.0 * hw_top + 0.16, 0.24), p["diagrid_alu"])
+    for cz_r in (z_diag_top + 0.18, z_cmid, z_crown_top - 0.18):
+        scope.box((cx, cy, cz_r), (2.0 * hw_top + 0.18, 2.0 * hw_top + 0.18, 0.28), p["diagrid_alu"])
     for k_c in range(10):
         u_off = -hw_top + (2.0 * hw_top) * k_c / 9.0
         scope.box((cx + u_off, cy - hw_top, z_cmid), (0.16, 0.22, ch_h), p["diagrid_alu"])
         scope.box((cx - hw_top, cy + u_off, z_cmid), (0.22, 0.16, ch_h), p["diagrid_alu"])
     scope.text_3d(
         "绿地中心",
-        (cx, cy - hw_top - 0.08, z_cmid),
-        1.68,
+        (cx, cy - hw_top - 0.10, z_cmid),
+        2.10,
         p["sign_gold"],
         local_yaw=0.0,
-        max_width=13.0,
+        max_width=14.0,
         bold=True,
-        depth=0.10,
+        depth=0.12,
     )
 
 
 def _build_folded_glass_podium(root, p):
-    """Signature #1B: 4-Story Folded/Faceted Glass Commercial Podium (玻璃裙房折面, Z = 0.15..18.8 m).
-
-    Frustum-calibrated across lx in [+7.8, +55.5], ly in [+28.1, +63.5] (100% clear of NE branch
-    street lx<=4.5 and corner plaza/hoarding ly<=28.0) matching WJ_02_facade & WJ_detail_02!
-    """
+    """4-Story Folded/Faceted Glass Commercial Podium (`C07-D`, `C07-R`, `C07-F`, `WJ_02_facade`, `WJ_detail_02`)."""
     scope = root
-    z_1f = 4.25
-    z_jade_top = 13.85
-    z_top = 18.80
+    dx = 2.10
+    dy = 6.40
+    y_rear = 68.00
+    z_1f = 4.15
+    z_jade_top = 13.05
+    z_top = 17.50
 
-    # 1. Ground-Floor Recessed Silver-Pilaster Arcade & Interior Backing Core (Z = 0.0..4.25)
-    scope.box((31.65, 46.5, 0.14), (47.5, 35.5, 0.28), p["plinth"])
-    scope.box((31.65, 47.2, 0.5 * z_top), (45.2, 33.0, z_top - 0.4), p["interior_dark"])
-    # 1F recessed retail glass & silver aluminum columns along SW (ly=28.8) & NW (lx=8.4) arcades
-    _quad_y(scope, 8.6, 54.8, 28.85, 0.28, z_1f - 0.15, p["glass_clear"], face_south=True)
-    _quad_x(scope, 8.55, 28.85, 62.5, 0.28, z_1f - 0.15, p["glass_clear"], face_east=False)
-    scope.box((31.65, 28.45, z_1f), (47.6, 1.15, 0.34), p["podium_alu"])
-    scope.box((8.35, 45.8, z_1f), (1.05, 35.2, 0.34), p["podium_alu"])
-    for px_col in range(9, 56, 4):
-        scope.box((float(px_col), 28.35, 2.15), (0.38, 0.55, 4.05), p["podium_alu"])
-    for py_col in range(29, 63, 4):
-        scope.box((8.25, float(py_col), 2.15), (0.55, 0.38, 4.05), p["podium_alu"])
+    # 1. Ground-Floor Recessed Arcade, 6 `storefront.display` Bays & Upper Backing Core
+    scope.box((31.9 + dx, 51.1, 0.14), (47.8, 34.4, 0.28), p["plinth"])
+    # Upper floors (Z = 4.20..17.32) full interior backing core
+    scope.box((32.0 + dx, 51.6, 0.5 * (z_1f + z_top)), (45.2, 31.8, z_top - z_1f - 0.35), p["interior_dark"])
+    # 1F (Z = 0.15..4.15) deeply recessed solid interior core (>= 3.4 m behind 1F glass & storefront displays!)
+    scope.box((35.6, 53.0, 2.15), (42.4, 28.0, 3.95), p["interior_dark"])
+    scope.box((31.9 + dx, 51.0, z_1f - 0.07), (47.2, 33.4, 0.14), p["interior_slab"])
 
-    # 2. LEFT CORNER FOLDED FROSTED-JADE & 4F CLEAR-DARK GALLERY WING (lx in [7.8, 24.6], ly in [27.85, 63.0])
-    # Folded SW front polyline: (7.8, 28.25) -> (15.4, 27.82) [convex fold!] -> (24.6, 28.35)
-    left_fold = ((7.80, 28.25), (15.40, 27.82), (24.60, 28.35))
+    # 1F clear retail glass & silver pilasters along SW (ly = 35.25) & NW branch street (lx = 10.65)
+    _quad_y(scope, 8.60 + dx, 55.0 + dx, 28.85 + dy, 0.20, z_1f - 0.12, p["glass_clear"], face_south=True)
+    _quad_x(scope, 8.55 + dx, 28.85 + dy, y_rear - 0.50, 0.20, z_1f - 0.12, p["glass_clear"], face_east=False)
+    scope.box((31.8 + dx, 28.45 + dy, z_1f), (47.6, 1.15, 0.34), p["podium_alu"])
+    scope.box((8.35 + dx, 51.1, z_1f), (1.05, 34.2, 0.34), p["podium_alu"])
+
+    # SW arcade columns spaced so storefront bays at bx = (15.5, 22.7, 48.6) have zero ray occlusion!
+    for px_col in (9.0, 17.0, 24.4, 39.8, 43.0, 50.2, 55.0):
+        scope.box((px_col + dx, 28.35 + dy, 2.10), (0.40, 0.56, 3.95), p["podium_alu"])
+    # NW branch-street arcade columns spaced around storefront bays at by = (41.2, 51.2, 61.2)
+    for py_col in (29.5, 39.8, 49.8, 59.8):
+        scope.box((8.25 + dx, py_col + dy, 2.10), (0.56, 0.40, 3.95), p["podium_alu"])
+
+    # 3 SW-facing `beijing_assets.storefront.display` bays (`delta_yaw = 0.0` -> local +Y points +Y into podium!)
+    for idx_sw, bx_s in enumerate((13.4, 20.6, 46.5)):
+        storefront_display(
+            scope.child((bx_s + dx, 29.18 + dy, 0.20), 0.0),
+            4.6,
+            idx_sw + 1,
+            p["mullion_dark"],
+            p["interior_glow"],
+            p["shelf_wood"],
+            (p["merch_teal"], p["merch_amber"], p["crown_white"]),
+            clear_depth=1.85,
+        )
+    # 3 NW branch-street `storefront.display` bays (`delta_yaw = -pi/2` -> local +Y points +X into podium!)
+    for idx_nw, by_s in enumerate((34.8, 44.8, 54.8)):
+        storefront_display(
+            scope.child((8.88 + dx, by_s + dy, 0.20), -math.pi * 0.5),
+            4.8,
+            idx_nw + 10,
+            p["mullion_dark"],
+            p["interior_glow"],
+            p["shelf_wood"],
+            (p["merch_amber"], p["crown_white"], p["merch_teal"]),
+            clear_depth=1.85,
+        )
+
+    # 2. LEFT CONVEX FOLDED FROSTED-JADE & 4F CLEAR-DARK GALLERY WING (`C07-D` & `WJ_detail_02`)
+    # Outer convex fold at (17.50, 34.20): (10.10, 34.65) -> (17.50, 34.20) -> (26.70, 34.75)
+    left_fold = ((8.00 + dx, 28.25 + dy), (15.40 + dx, 27.80 + dy), (24.60 + dx, 28.35 + dy))
     for seg_k in range(2):
         xa, ya = left_fold[seg_k]
         xb, yb = left_fold[seg_k + 1]
-        # 2F-3F frosted mint-jade glass (Z = 4.35..13.85)
         j_mat = p["glass_jade_lt"] if seg_k == 0 else p["glass_jade"]
         scope.quad((xa, ya, z_1f + 0.12), (xb, yb, z_1f + 0.12), (xb, yb, z_jade_top), (xa, ya, z_jade_top), j_mat)
-        # Vertical silver aluminum mullions every ~1.28 m along folded plane
+
+        # Prominent dark-charcoal exposed vertical metal mullions (`外凸转角竖向深色金属明框`, `C07-D`!)
         seg_w = math.hypot(xb - xa, yb - ya)
-        n_m = max(4, int(round(seg_w / 1.28)))
+        n_m = max(5, int(round(seg_w / 1.24)))
         for m_i in range(n_m + 1):
             t = m_i / n_m
             mx = xa + (xb - xa) * t
             my = ya + (yb - ya) * t
-            scope.box((mx, my - 0.04, 0.5 * (z_1f + z_top)), (0.065, 0.12, z_top - z_1f), p["mullion_silver"])
-        for tz in (8.95, z_jade_top, z_top - 0.08):
-            scope.beam((xa, ya - 0.03, tz), (xb, yb - 0.03, tz), 0.10, 0.11, p["podium_alu"])
+            is_edge = m_i in (0, n_m)
+            scope.box(
+                (mx, my - 0.05, 0.5 * (z_1f + z_top)),
+                (0.11 if is_edge else 0.075, 0.16, z_top - z_1f),
+                p["podium_alu" if is_edge else "mullion_dark"],
+            )
+        for tz in (8.60, z_jade_top, z_top - 0.08):
+            scope.beam((xa, ya - 0.04, tz), (xb, yb - 0.04, tz), 0.11, 0.12, p["podium_alu"])
 
-        # 4F Crown Band (Z = 13.85..18.80): Left facet bright sky-mirror glass; Right facet transparent dark-backed gallery!
+        # 4F Upper Band (Z = 13.05..17.40): Left facet sky-reflective glass; Right facet clear dark-backed gallery (`C07-D`!)
         if seg_k == 0:
             scope.quad((xa, ya, z_jade_top), (xb, yb, z_jade_top), (xb, yb, z_top - 0.10), (xa, ya, z_top - 0.10), p["glass_mirror"])
         else:
-            # Deep 4F exhibition room behind clear glass (ly in [28.4, 33.8], Z = 13.85..18.7) — visible in WJ_detail_02!
-            scope.box((20.0, 31.2, 13.88), (9.0, 5.2, 0.24), p["interior_slab"])
-            scope.box((20.0, 31.2, 18.62), (9.0, 5.2, 0.24), p["interior_wall"])
-            scope.box((20.0, 33.6, 16.25), (9.0, 0.25, 4.70), p["interior_dark"])
-            for col_4f in (17.2, 20.0, 22.8):
-                scope.box((col_4f, 30.0, 16.25), (0.42, 0.42, 4.65), p["interior_wall"])
+            scope.box((20.0 + dx, 31.3 + dy, z_jade_top + 0.03), (9.0, 5.2, 0.22), p["interior_slab"])
+            scope.box((20.0 + dx, 31.3 + dy, z_top - 0.20), (9.0, 5.2, 0.22), p["interior_wall"])
+            scope.box((20.0 + dx, 33.7 + dy, 0.5 * (z_jade_top + z_top)), (9.0, 0.25, z_top - z_jade_top - 0.15), p["interior_dark"])
+            for col_4f in (17.2 + dx, 20.0 + dx, 22.8 + dx):
+                scope.box((col_4f, 30.1 + dy, 0.5 * (z_jade_top + z_top)), (0.44, 0.44, z_top - z_jade_top - 0.20), p["interior_wall"])
             scope.quad((xa, ya, z_jade_top), (xb, yb, z_jade_top), (xb, yb, z_top - 0.10), (xa, ya, z_top - 0.10), p["glass_clear"])
 
-    # NW side return along NE branch street (lx = 7.80, ly in [28.25, 63.0]): folded frosted jade & sky-reflective glass
-    _quad_x(scope, 7.80, 28.25, 63.0, z_1f + 0.12, z_jade_top, p["glass_jade_lt"], face_east=False)
-    _quad_x(scope, 7.80, 28.25, 63.0, z_jade_top, z_top - 0.10, p["glass_mirror"], face_east=False)
-    for my_nw in [28.25 + 1.45 * k for k in range(25)]:
-        if my_nw <= 63.0:
-            scope.box((7.76, my_nw, 0.5 * (z_1f + z_top)), (0.10, 0.065, z_top - z_1f), p["mullion_silver"])
+    # 3. NW BRANCH-STREET RETURN FACE (`C07-D` & `C07-R` left side of podium!):
+    #    - Front bay (ly in [34.65, 46.5]): 2F-3F DARK CHARCOAL HORIZONTAL LOUVER WALL (`深灰百叶面`!) + 4F mint-jade vertical-mullion glass!
+    #    - Mid bay (ly in [46.5, 59.0]): 2F-3F mint-jade glass + 4F recessed clerestory terrace (`C07-D` upper-left)!
+    #    - Rear bay (ly in [59.0, 68.0]): silver-grey metal flank wall meeting tower court.
+    y_l0, y_l1, y_l2 = 28.25 + dy, 46.50, 59.00
+    scope.box((8.04 + dx, 0.5 * (y_l0 + y_l1), 0.5 * (z_1f + z_jade_top)), (0.12, y_l1 - y_l0, z_jade_top - z_1f), p["interior_dark"])
+    for zl_blade in [z_1f + 0.28 + 0.35 * k for k in range(int((z_jade_top - z_1f - 0.35) / 0.35))]:
+        scope.beam((7.95 + dx, y_l0 + 0.05, zl_blade), (7.95 + dx, y_l1 - 0.05, zl_blade), 0.12, 0.10, p["louver_charcoal"])
+    _quad_x(scope, 8.00 + dx, y_l0, y_l1, z_jade_top, z_top - 0.10, p["glass_jade_lt"], face_east=False)
+    for my_l in [y_l0 + (y_l1 - y_l0) * k / 9.0 for k in range(10)]:
+        scope.box((7.95 + dx, my_l, 0.5 * (z_jade_top + z_top)), (0.12, 0.075, z_top - z_jade_top), p["mullion_dark"])
 
-    # 3. CENTER INWARD-FOLDED HEXAGONAL/DIAGRID STRUCTURAL-GLASS ATRIUM (lx in [24.6, 39.6], Z = 4.4..18.55)
-    # Inward V-fold: (24.6, 28.35) -> (32.1, 30.15) [recessed V-apex!] -> (39.6, 28.30), matching WJ_detail_02!
-    atrium_fold = ((24.60, 28.35), (32.10, 30.15), (39.60, 28.30))
-    # Deep atrium lobby slabs & dark columns visible inside
-    for az_sl in (8.95, 13.85, 18.45):
-        scope.box((32.1, 32.8, az_sl), (14.6, 5.2, 0.24), p["interior_slab"])
-    scope.box((32.1, 35.2, 11.4), (14.8, 0.30, 14.2), p["interior_dark"])
-    # Projecting dark charcoal entrance canopy at Z = 4.65 over entry doors
-    scope.box((32.1, 28.15, 4.62), (14.4, 3.20, 0.32), p["mullion_dark"])
+    # Mid bay with 4F open terrace setback (`C07-D` upper-left!)
+    _quad_x(scope, 8.05 + dx, y_l1, y_l2, z_1f + 0.12, z_jade_top, p["glass_jade"], face_east=False)
+    for my_m in [y_l1 + (y_l2 - y_l1) * k / 9.0 for k in range(10)]:
+        scope.box((8.00 + dx, my_m, 0.5 * (z_1f + z_jade_top)), (0.12, 0.07, z_jade_top - z_1f), p["mullion_dark"])
+    _quad_x(scope, 8.05 + dx, y_l1, y_l2, z_jade_top, z_jade_top + 1.10, p["glass_clear"], face_east=False)
+    _quad_x(scope, 9.85 + dx, y_l1 + 0.20, y_l2 - 0.20, z_jade_top, z_top - 0.35, p["glass_clear"], face_east=False)
+    scope.box((8.95 + dx, 0.5 * (y_l1 + y_l2), z_top - 0.22), (2.10, y_l2 - y_l1 + 0.2, 0.36), p["louver_charcoal"])
+    # Rear silver-grey metal flank (ly in [59.00, 68.00])
+    scope.box((8.10 + dx, 0.5 * (y_l2 + y_rear), 0.5 * (z_1f + z_top)), (0.24, y_rear - y_l2, z_top - z_1f), p["podium_alu"])
+
+    # 4. CENTER INWARD-FOLDED TRIANGULAR / HEXAGONAL DIAGRID GLASS ENTRANCE ATRIUM (`内凹三角折面玻璃中庭`)
+    atrium_fold = ((24.60 + dx, 28.35 + dy), (32.60 + dx, 30.85 + dy), (40.20 + dx, 28.30 + dy))
+    z_atrium_top = z_top - 0.25
+    for az_sl in (8.60, z_jade_top, z_atrium_top - 0.05):
+        scope.box((32.4 + dx, 33.4 + dy, az_sl), (15.0, 5.2, 0.24), p["interior_slab"])
+    scope.box((32.4 + dx, 35.8 + dy, 0.5 * (z_1f + z_atrium_top)), (15.2, 0.30, z_atrium_top - z_1f + 0.4), p["interior_dark"])
+    # Bold cantilevered 1F office/mall entrance marquee canopy & recessed double-height lobby doors (`门厅退进空间`!)
+    scope.box((32.4 + dx, 27.55 + dy, 4.55), (15.2, 4.10, 0.36), p["louver_charcoal"])
+    scope.box((32.4 + dx, 25.48 + dy, 4.55), (15.3, 0.14, 0.40), p["podium_alu"])
+    for cx_ent in (27.2 + dx, 32.4 + dx, 37.6 + dx):
+        scope.cylinder((cx_ent, 29.8 + dy, 0.15), (cx_ent, 29.8 + dy, z_atrium_top - 0.15), 0.30, p["interior_wall"], segments=12)
 
     for seg_k in range(2):
         xa, ya = atrium_fold[seg_k]
         xb, yb = atrium_fold[seg_k + 1]
-        scope.quad((xa, ya, 4.75), (xb, yb, 4.75), (xb, yb, 18.50), (xa, ya, 18.50), p["glass_atrium"])
-        # Elongated 3D silver hexagonal/diamond structural mullion lattice across atrium glass (WJ_detail_02!)
+        scope.quad((xa, ya, 4.72), (xb, yb, 4.72), (xb, yb, z_atrium_top), (xa, ya, z_atrium_top), p["glass_atrium"])
         n_cols = 4
         n_rows = 3
         for r_i in range(n_rows):
-            za = 4.75 + (18.50 - 4.75) * r_i / n_rows
-            zb = 4.75 + (18.50 - 4.75) * (r_i + 1) / n_rows
+            za = 4.72 + (z_atrium_top - 4.72) * r_i / n_rows
+            zb = 4.72 + (z_atrium_top - 4.72) * (r_i + 1) / n_rows
             z_mid = 0.5 * (za + zb)
-            scope.beam((xa, ya - 0.04, zb), (xb, yb - 0.04, zb), 0.08, 0.08, p["mullion_silver"])
+            scope.beam((xa, ya - 0.04, zb), (xb, yb - 0.04, zb), 0.085, 0.085, p["mullion_silver"])
             for c_i in range(n_cols):
-                ta = c_i / n_cols
-                tb = (c_i + 1) / n_cols
+                ta, tb = c_i / n_cols, (c_i + 1) / n_cols
                 tm = 0.5 * (ta + tb)
                 pa_x, pa_y = xa + (xb - xa) * ta, ya + (yb - ya) * ta - 0.04
                 pb_x, pb_y = xa + (xb - xa) * tb, ya + (yb - ya) * tb - 0.04
                 pm_x, pm_y = xa + (xb - xa) * tm, ya + (yb - ya) * tm - 0.05
-                # Diamond/hexagonal X-ribs
-                scope.beam((pa_x, pa_y, z_mid), (pm_x, pm_y, zb), 0.075, 0.08, p["mullion_silver"])
-                scope.beam((pm_x, pm_y, zb), (pb_x, pb_y, z_mid), 0.075, 0.08, p["mullion_silver"])
-                scope.beam((pa_x, pa_y, z_mid), (pm_x, pm_y, za), 0.075, 0.08, p["mullion_silver"])
-                scope.beam((pm_x, pm_y, za), (pb_x, pb_y, z_mid), 0.075, 0.08, p["mullion_silver"])
+                # Triangulated vertical + diagonal structural glass ribs (`C07-D`!)
+                scope.beam((pa_x, pa_y, za), (pa_x, pa_y, zb), 0.06, 0.07, p["mullion_silver"])
+                scope.beam((pa_x, pa_y, z_mid), (pm_x, pm_y, zb), 0.08, 0.085, p["mullion_silver"])
+                scope.beam((pm_x, pm_y, zb), (pb_x, pb_y, z_mid), 0.08, 0.085, p["mullion_silver"])
+                scope.beam((pa_x, pa_y, z_mid), (pm_x, pm_y, za), 0.08, 0.085, p["mullion_silver"])
+                scope.beam((pm_x, pm_y, za), (pb_x, pb_y, z_mid), 0.08, 0.085, p["mullion_silver"])
 
-    # 4. RIGHT MATTE-BLACK LED MEDIA SCREEN & MINT-JADE CROWN WING (lx in [39.6, 55.5], ly = 28.30, Z = 4.25..18.80)
-    rx0, rx1 = 39.60, 55.50
+    # 5. RIGHT MATTE-BLACK LED MEDIA SCREEN & MINT-JADE CROWN WING (lx in [42.3, 57.9], ly = 34.70)
+    rx0, rx1 = 40.20 + dx, 55.80 + dx
     rcx = 0.5 * (rx0 + rx1)
-    ry_f = 28.30
-    # Silver aluminum outer frame around matte-black recessed LED screen (Z = 4.65..13.85)
+    ry_f = 28.30 + dy
     scope.box((rcx, ry_f + 0.16, 0.5 * (z_1f + z_jade_top)), (rx1 - rx0, 0.36, z_jade_top - z_1f), p["podium_alu"])
-    scope.box((rcx, ry_f - 0.02, 9.25), (rx1 - rx0 - 1.4, 0.08, 8.20), p["led_black"])
-    # Upper 4F frosted mint-jade glass crown band above LED screen (Z = 13.85..18.80, matching WJ_02_facade right!)
+    scope.box((rcx, ry_f - 0.03, 0.5 * (z_1f + z_jade_top) + 0.15), (rx1 - rx0 - 1.3, 0.08, z_jade_top - z_1f - 1.15), p["led_black"])
     _quad_y(scope, rx0, rx1, ry_f, z_jade_top, z_top - 0.10, p["glass_jade"], face_south=True)
-    for mx_r in [rx0 + 1.325 * k for k in range(13)]:
+    for mx_r in [rx0 + 1.30 * k for k in range(13)]:
         if mx_r <= rx1 + 0.05:
-            scope.box((mx_r, ry_f - 0.04, 0.5 * (z_jade_top + z_top)), (0.065, 0.10, z_top - z_jade_top), p["mullion_silver"])
-    # SE return wall of podium (lx = 55.50, ly in [28.30, 63.0])
-    _quad_x(scope, rx1, ry_f, 63.0, z_1f + 0.12, z_top - 0.10, p["glass_jade"], face_east=True)
-    # Podium roof cap & recessed mechanical screen
-    scope.box((31.65, 45.8, z_top - 0.04), (47.8, 35.0, 0.16), p["podium_alu"])
+            scope.box((mx_r, ry_f - 0.04, 0.5 * (z_jade_top + z_top)), (0.075, 0.12, z_top - z_jade_top), p["mullion_dark"])
+    _quad_x(scope, rx1, ry_f, y_rear, z_1f + 0.12, z_top - 0.10, p["glass_jade"], face_east=True)
+
+    # Podium Roof Parapet Coping (`裙房女儿墙`, Z = 17.50..17.74 m) & low mechanical skylight curbs (`C07-D`!)
+    scope.box((31.9 + dx, 51.1, z_top + 0.04), (48.0, 34.2, 0.22), p["podium_alu"])
+    scope.box((18.5 + dx, 31.5 + dy, z_top + 0.36), (3.4, 2.2, 0.46), p["louver_charcoal"])
+    scope.box((44.5 + dx, 31.5 + dy, z_top + 0.32), (3.0, 2.0, 0.40), p["louver_charcoal"])
+
+
+def _build_alibaba_vertical_mullion_block(
+    scope, p, *, x0, x1, y0, y1, h, dark_tone=False, red_logo=True, coarse=False
+):
+    """Alibaba Center (`西侧阿里中心竖框玻璃塔楼`, `C07-F.png` left!) rectangular vertical-mullion glass skyscraper."""
+    cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+    w, d = x1 - x0, y1 - y0
+    glass_bank = p["dark_glass"] if dark_tone else p["ali_glass"]
+    mull_mat = p["mullion_silver"] if dark_tone else p["ali_mullion"]
+
+    # Recessed dark interior core & floor slab bands (zero coplanar glass!)
+    scope.box((cx, cy, 0.5 * h), (w - 0.7, d - 0.7, h - 0.2), p["interior_dark"])
+    scope.box((cx, cy, 0.22), (w + 0.24, d + 0.24, 0.44), p["plinth"])
+    fl_h = 4.05
+    n_fl = max(4, int((h - 4.8) // fl_h))
+    for fl in range(n_fl):
+        zf0 = 4.50 + fl * fl_h
+        zf1 = min(h - 0.35, zf0 + fl_h - 0.22)
+        if not coarse or fl % 2 == 0:
+            scope.box((cx, cy, zf0 - 0.10), (w - 0.25, d - 0.25, 0.20), p["interior_slab"])
+        gmat = glass_bank[fl % 4]
+        _quad_y(scope, x0, x1, y0, zf0, zf1, gmat, face_south=True)
+        _quad_y(scope, x0, x1, y1, zf0, zf1, gmat, face_south=False)
+        _quad_x(scope, x0, y0, y1, zf0, zf1, gmat, face_east=False)
+        _quad_x(scope, x1, y0, y1, zf0, zf1, gmat, face_east=True)
+
+    # Signature dense vertical silver aluminum curtain-wall fins (`竖框玻璃塔楼`!)
+    step_m = 2.20 if coarse else 1.25
+    n_mx = max(4, int(round(w / step_m)))
+    for k in range(n_mx + 1):
+        mx = x0 + w * k / n_mx
+        scope.box((mx, y0 - 0.08, 0.5 * (h + 4.4)), (0.11, 0.22, h - 4.4), mull_mat)
+        if not coarse:
+            scope.box((mx, y1 + 0.08, 0.5 * (h + 4.4)), (0.11, 0.22, h - 4.4), mull_mat)
+    n_my = max(5, int(round(d / step_m)))
+    for k in range(n_my + 1):
+        my = y0 + d * k / n_my
+        scope.box((x1 + 0.08, my, 0.5 * (h + 4.4)), (0.22, 0.11, h - 4.4), mull_mat)
+        scope.box((x0 - 0.08, my, 0.5 * (h + 4.4)), (0.22, 0.11, h - 4.4), mull_mat)
+
+    # 1F Recessed Lobby Colonnade & Cantilevered Glass/Metal Entrance Canopy (`C07-F.png` bottom-left!)
+    _quad_y(scope, x0 + 0.6, x1 - 0.6, y0 + 0.8, 0.22, 4.40, p["glass_clear"], face_south=True)
+    _quad_x(scope, x1 - 0.8, y0 + 0.6, y1 - 0.6, 0.22, 4.40, p["glass_clear"], face_east=True)
+    for kx in range(4):
+        px_c = x0 + 1.4 + kx * ((w - 2.8) / 3.0)
+        scope.box((px_c, y0 + 0.35, 2.25), (0.46, 0.46, 4.30), p["podium_alu"])
+    scope.box((cx, y0 - 0.85, 4.55), (w + 2.8, 2.60, 0.28), p["louver_charcoal"])
+    scope.box((x1 + 0.85, cy, 4.55), (2.20, d + 1.6, 0.28), p["louver_charcoal"])
+
+    # Crisp silver crown frieze + subtle warm orange-red rooftop brand bar (`C07-F.png` top of Alibaba tower!)
+    scope.box((cx, cy, h + 0.20), (w + 0.32, d + 0.32, 0.40), mull_mat)
+    if red_logo:
+        scope.box((cx, y0 - 0.16, h - 3.6), (w * 0.52, 0.12, 0.68), p["ali_orange"])
+        scope.box((x1 + 0.16, cy - d * 0.12, h - 3.6), (0.12, d * 0.38, 0.68), p["ali_orange"])
 
 
 def _build_posco_curved_tower(scope, p, x0, x1, y0, y1, h, seed=0):
-    """POSCO Center (浦项中心) curved sky-blue glass tower with chamfered white vent-slot corner bands!"""
+    """POSCO Center (浦项中心) curved sky-blue glass tower with chamfered white vent-slot corner bands."""
     rng = Random(seed)
     cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
     w, d = x1 - x0, y1 - y0
@@ -335,7 +475,6 @@ def _build_posco_curved_tower(scope, p, x0, x1, y0, y1, h, seed=0):
     scope.box((cx, cy, 0.22), (w + 0.2, d + 0.2, 0.44), p["plinth"])
     scope.box((cx, cy, h + 0.22), (w + 0.1, d + 0.1, 0.44), p["posco_silver"])
 
-    # Chamfered/curved bright white-silver corner bands with horizontal dark mechanical vent slots (WJ_02_facade right!)
     ch = 3.2
     corners = (
         ((x0, y0 + ch), (x0 + ch, y0)),
@@ -348,12 +487,11 @@ def _build_posco_curved_tower(scope, p, x0, x1, y0, y1, h, seed=0):
         mx, my = 0.5 * (ax + bx), 0.5 * (ay + by)
         dx, dy = bx - ax, by - ay
         seg_l = math.hypot(dx, dy)
-        nx, ny = dy / seg_l, -dx / seg_l  # outward normal
+        nx, ny = dy / seg_l, -dx / seg_l
         yaw = math.atan2(dy, dx)
         for z_slot in [3.2 + 2.65 * k for k in range(int((h - 4.0) // 2.65))]:
             scope.box((mx + 0.04 * nx, my + 0.04 * ny, z_slot), (seg_l * 0.66, 0.08, 0.58), p["posco_vent"], local_yaw=yaw)
 
-    # Sky-blue curtain-wall glass faces between chamfered white corners
     fl_h = 3.65
     n_fl = int((h - 0.8) // fl_h)
     for fl in range(n_fl):
@@ -366,14 +504,14 @@ def _build_posco_curved_tower(scope, p, x0, x1, y0, y1, h, seed=0):
         _quad_x(scope, x1, y0 + ch, y1 - ch, zf0, zf1, gmat, face_east=True)
         scope.box((cx, cy, zf1 + 0.09), (w - 0.2, d - 0.2, 0.16), p["mullion_silver"])
 
-    for mx in [x0 + ch + 1.8 * k for k in range(int((w - 2 * ch) // 1.8) + 1)]:
+    for mx in [x0 + ch + 2.0 * k for k in range(int((w - 2 * ch) // 2.0) + 1)]:
         scope.box((mx, y0 - 0.03, 0.5 * h), (0.07, 0.08, h), p["mullion_silver"])
-    for my in [y0 + ch + 1.8 * k for k in range(int((d - 2 * ch) // 1.8) + 1)]:
+    for my in [y0 + ch + 2.0 * k for k in range(int((d - 2 * ch) // 2.0) + 1)]:
         scope.box((x0 - 0.03, my, 0.5 * h), (0.08, 0.07, h), p["mullion_silver"])
 
 
-def _build_vertical_fin_elliptical_tower(scope, p, cx, cy, rx, ry, yaw_deg, h, fin_mat, glass_list, n_seg=36):
-    """Curved elliptical vertical-ribbed skyscraper (Poly International left & mid-left slender tower!)."""
+def _build_vertical_fin_elliptical_tower(scope, p, cx, cy, rx, ry, yaw_deg, h, fin_mat, glass_list, n_seg=28):
+    """Curved elliptical vertical-ribbed tower (background mid-gap bronze-ribbed towers in `WJ_02_facade` & `C07-D`)."""
     c_y, s_y = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
     pts = []
     for k in range(n_seg):
@@ -381,7 +519,6 @@ def _build_vertical_fin_elliptical_tower(scope, p, cx, cy, rx, ry, yaw_deg, h, f
         u, v = rx * math.cos(th), ry * math.sin(th)
         pts.append((cx + c_y * u - s_y * v, cy + s_y * u + c_y * v))
 
-    # Smooth curved glass skin + vertical exterior aluminum fins every vertex
     verts = [(x, y, 0.3) for x, y in pts] + [(x, y, h) for x, y in pts]
     faces = [(k, (k + 1) % n_seg, n_seg + (k + 1) % n_seg, n_seg + k) for k in range(n_seg)]
     mats = [glass_list[k % len(glass_list)] for k in range(n_seg)]
@@ -397,101 +534,95 @@ def _build_vertical_fin_elliptical_tower(scope, p, cx, cy, rx, ry, yaw_deg, h, f
 
 
 def _build_wangjing_skyscraper_canyon(root, p):
-    """Flanking Poly, POSCO & Hongtai East St canyon towers strictly within [-38, +228] x [-22, +205]."""
+    """Flanking Alibaba Center, POSCO twin towers & Hongtai East St canyon strictly inside tile bounds."""
     scope = root
 
-    # 1. Left Across NE Cross-Street Branch (lx in [-37.0, -20.0]): Giant Curved Vertical-Fin Poly Skyscraper!
-    # Footprint strictly >= -37.2 (> -38.0 safe bound!) and <= -20.0 (clear of lx=-18.5 branch street!)
+    # 1. West Across NE Branch Street (`西侧阿里中心竖框玻璃塔楼`, lx in [-36.6, -19.8], `C07-F.png` left!):
+    _build_alibaba_vertical_mullion_block(
+        scope, p, x0=-36.6, x1=-19.8, y0=22.5, y1=64.0, h=88.5, dark_tone=False, red_logo=True
+    )
+    # Alibaba Center North Annex Block (lx in [-36.6, -20.2], ly in [72.0, 114.0]) + street-level rust-stone sign wall (`C07-F`!)
+    _build_alibaba_vertical_mullion_block(
+        scope, p, x0=-36.6, x1=-20.2, y0=72.0, y1=114.0, h=46.0, dark_tone=True, red_logo=False, coarse=True
+    )
+    scope.box((-28.5, 16.2, 1.15), (9.6, 0.85, 2.00), p["rust_stone"])
+    scope.text_3d("阿里中心", (-28.5, 15.72, 1.25), 0.58, p["ali_orange"], local_yaw=0.0, max_width=5.4, depth=0.04)
+
+    # 2. Mid-Left & Mid-Gap Slender Vertical-Ribbed Bronze/Silver Towers (`WJ_02_facade`, `WJ_detail_02` & `C07-D`!)
     _build_vertical_fin_elliptical_tower(
-        scope, p, cx=-28.6, cy=58.0, rx=8.2, ry=24.0, yaw_deg=6.0, h=91.0, fin_mat=p["poly_fin"], glass_list=p["posco_glass"], n_seg=40
+        scope, p, cx=13.4, cy=152.0, rx=5.2, ry=11.8, yaw_deg=4.0, h=86.0, fin_mat=p["rib_bronze"], glass_list=p["dark_glass"], n_seg=28
+    )
+    _build_vertical_fin_elliptical_tower(
+        scope, p, cx=13.0, cy=184.0, rx=4.8, ry=9.2, yaw_deg=0.0, h=66.0, fin_mat=p["rib_bronze"], glass_list=p["dark_glass"], n_seg=24
+    )
+    _build_vertical_fin_elliptical_tower(
+        scope, p, cx=73.0, cy=136.0, rx=6.2, ry=10.0, yaw_deg=-10.0, h=84.0, fin_mat=p["rib_bronze"], glass_list=p["dark_glass"], n_seg=26
     )
 
-    # 2. Mid-Left Slender Vertical-Ribbed Tower + Companion Block (x_pixel ~ 0.18..0.30 in WJ_02_facade!)
-    _build_vertical_fin_elliptical_tower(
-        scope, p, cx=11.5, cy=124.0, rx=5.8, ry=13.5, yaw_deg=4.0, h=66.5, fin_mat=p["rib_bronze"], glass_list=p["dark_glass"], n_seg=32
-    )
-    _build_vertical_fin_elliptical_tower(
-        scope, p, cx=9.8, cy=158.0, rx=5.2, ry=11.0, yaw_deg=0.0, h=48.0, fin_mat=p["rib_bronze"], glass_list=p["dark_glass"], n_seg=28
-    )
+    # 3. Right Side: POSCO Center (`浦项中心`) Twin Curved Sky-Blue Glass Towers with Horizontal Vent-Slot Corners!
+    _build_posco_curved_tower(scope, p, 60.0, 84.0, 70.0, 98.0, 68.5, seed=801)
+    _build_posco_curved_tower(scope, p, 78.0, 104.0, 36.0, 64.0, 59.5, seed=802)
 
-    # 3. Mid-Gap Slender Curved Ribbed Tower peeking visibly between Greenland Diagrid & POSCO Tower 1!
-    _build_vertical_fin_elliptical_tower(
-        scope, p, cx=44.5, cy=122.0, rx=6.2, ry=10.2, yaw_deg=-12.0, h=52.0, fin_mat=p["poly_fin"], glass_list=p["dark_glass"], n_seg=28
-    )
-
-    # 4. Right Side: POSCO Center Twin Curved Sky-Blue Glass Towers with Horizontal Vent-Slot Corner Bands!
-    # POSCO Tower 1 (center-right behind podium, lx in [56.0, 80.0], ly in [68.0, 96.0], Z = 0..63.5 m)
-    _build_posco_curved_tower(scope, p, 56.0, 80.0, 68.0, 96.0, 63.5, seed=801)
-    # POSCO Tower 2 (right of podium, lx in [76.0, 102.0], ly in [35.0, 63.0], Z = 0..57.5 m)
-    _build_posco_curved_tower(scope, p, 76.0, 102.0, 35.0, 63.0, 57.5, seed=802)
-
-    # 5. SE Hongtai East St Canyon (WJ_02_axis vista for Offset & SE horizon closure, lx in [108.0, 224.5])
-    # Outward-leaning horizontal-louvered glass commercial pavilion (lx in [108.0, 144.0], ly in [24.0, 44.0], Z=0..16.8 m)
+    # 4. SE Hongtai East St Canyon (`WJ_02_axis` & `C07-R` midground: outward-leaning louvered glass pavilion + striped high-rises)
     scope.box((126.0, 34.0, 8.40), (36.0, 20.0, 16.80), p["interior_dark"])
     _quad_y(scope, 108.0, 144.0, 23.85, 0.4, 16.7, p["glass_atrium"], face_south=True)
     _quad_x(scope, 107.85, 24.0, 44.0, 0.4, 16.7, p["glass_atrium"], face_east=False)
-    for lz in [1.2 + 0.85 * k for k in range(19)]:
+    for lz in [1.2 + 0.90 * k for k in range(18)]:
         scope.box((126.0, 23.75, lz), (36.2, 0.22, 0.14), p["mullion_silver"])
         scope.box((107.75, 34.0, lz), (0.22, 20.2, 0.14), p["mullion_silver"])
 
-    # Modern Grey-and-White Vertical-Striped High-Rise Residential Towers (center of WJ_02_axis, lx in [154, 216])
-    for idx, (ax0, ax1, ay0, ay1, ah) in enumerate((
-        (154.0, 182.0, 24.0, 52.0, 49.0),
-        (188.0, 216.0, 22.0, 50.0, 46.0),
+    for ax0, ax1, ay0, ay1, ah in (
+        (154.0, 182.0, 24.0, 52.0, 50.0),
+        (188.0, 216.0, 24.0, 52.0, 47.0),
         (160.0, 194.0, 58.0, 88.0, 44.0),
-    )):
+    ):
         acx, acy = 0.5 * (ax0 + ax1), 0.5 * (ay0 + ay1)
         scope.box((acx, acy, 0.5 * ah), (ax1 - ax0, ay1 - ay0, ah), p["apt_stripe_g"])
         scope.box((acx, acy, ah + 0.3), (ax1 - ax0 + 0.4, ay1 - ay0 + 0.4, 0.6), p["apt_stripe_w"])
-        for sx_p in [ax0 + 3.5 * k for k in range(int((ax1 - ax0) // 3.5) + 1)]:
+        for sx_p in [ax0 + 3.8 * k for k in range(int((ax1 - ax0) // 3.8) + 1)]:
             scope.box((sx_p, ay0 - 0.12, 0.5 * ah), (0.95, 0.24, ah), p["apt_stripe_w"])
-        for sy_p in [ay0 + 3.5 * k for k in range(int((ay1 - ay0) // 3.5) + 1)]:
+        for sy_p in [ay0 + 3.8 * k for k in range(int((ay1 - ay0) // 3.8) + 1)]:
             scope.box((ax0 - 0.12, sy_p, 0.5 * ah), (0.24, 0.95, ah), p["apt_stripe_w"])
 
-    # SW Side of Hongtai East St (ly in [-20.6, -14.8], strictly >= -21.0 > -22.0 safe bound!): dark-brown towers
-    for bx0, bx1, bh in ((46.0, 88.0, 46.0), (98.0, 142.0, 42.0), (152.0, 198.0, 38.0)):
-        scope.box((0.5 * (bx0 + bx1), -17.7, 0.5 * bh), (bx1 - bx0, 5.8, bh), p["apt_brown"])
-        scope.box((0.5 * (bx0 + bx1), -17.7, bh + 0.2), (bx1 - bx0 + 0.2, 6.0, 0.4), p["apt_stripe_w"])
+    # 5. SW Side of Hongtai East St (`WJ_02_axis` & `C07-R` right: brown & white-crown high-rise residential towers!)
+    # Core front face sits at ly in [-20.2, -13.8] (strictly inside X >= 2000 m!); `context.py` deepens them to ly = -45 m!
+    for bx0, bx1, bh in ((32.0, 78.0, 52.0), (92.0, 138.0, 48.0), (150.0, 196.0, 44.0)):
+        bcx = 0.5 * (bx0 + bx1)
+        bw = bx1 - bx0
+        scope.box((bcx, -17.0, 0.5 * bh), (bw, 6.2, bh), p["apt_brown"])
+        # Distinctive white upper crown floors seen at top-right of `C07-R.png`!
+        scope.box((bcx, -17.0, bh + 3.2), (bw - 0.4, 6.1, 6.4), p["apt_stripe_w"])
+        scope.box((bcx, -17.0, bh + 6.5), (bw + 0.2, 6.4, 0.36), p["apt_stripe_w"])
+        n_cols = int(bw // 4.2)
+        for kc in range(n_cols):
+            wx = bx0 + (kc + 0.5) * (bw / n_cols)
+            scope.box((wx, -13.84, 0.5 * (bh + 6.0)), (1.55, 0.10, bh + 4.4), p["dark_glass"][kc % 4])
+            scope.box((wx - 0.95, -13.82, 0.5 * (bh + 6.2)), (0.28, 0.16, bh + 6.2), p["apt_stripe_w"])
 
-    # Road-end horizon seals & articulated fenestrated NE branch-street blocks (WJ_02_facade bottom-left!)
-    scope.box((223.8, 8.0, 4.2), (2.4, 54.0, 8.4), p["apt_stripe_g"])
-    # Low Z=0..3.4m cross-street horizon/hedgerow seal across the NE branch road (lx in [-22, +8], ly=200.2)
-    # Seals 100% of ground horizon while opening sky down the branch street axis!
-    scope.box((-7.0, 200.2, 1.70), (30.0, 2.6, 3.40), p["apt_stripe_g"])
-    scope.box((-7.0, 200.2, 3.48), (30.4, 2.9, 0.18), p["apt_stripe_w"])
-
-    # Articulated fenestrated mid/high-rise residential blocks flanking far NE branch street (lx in [-37.0, -20.0])
+    # 6. Articulated fenestrated residential/office blocks flanking NE branch street (road ends left open for `context.py`!)
     ne_branch_blocks = (
-        (-37.0, -20.4, 156.0, 178.0, 23.5, "apt_stripe_w", "mullion_silver"),
-        (-36.8, -20.2, 181.5, 201.2, 28.2, "apt_brown", "apt_stripe_w"),
-        (6.8, 23.5, 184.0, 201.2, 22.0, "apt_stripe_g", "apt_stripe_w"),
+        (-36.6, -20.4, 126.0, 158.0, 26.0, "apt_stripe_w", "mullion_silver"),
+        (-36.6, -20.2, 166.0, 197.5, 29.5, "apt_brown", "apt_stripe_w"),
+        (8.4, 24.5, 112.0, 134.0, 24.0, "apt_stripe_g", "apt_stripe_w"),
     )
     for bx0, bx1, by0, by1, bh, bwk, btk in ne_branch_blocks:
         bcx, bcy = 0.5 * (bx0 + bx1), 0.5 * (by0 + by1)
         bw, bd = bx1 - bx0, by1 - by0
         scope.box((bcx, bcy, 0.5 * bh), (bw, bd, bh), p[bwk])
         scope.box((bcx, bcy, bh + 0.20), (bw + 0.28, bd + 0.28, 0.40), p[btk])
-        scope.box((bcx, bcy, bh + 0.95), (bw * 0.52, bd * 0.48, 1.15), p[bwk])
-        fl_p = 2.85
+        fl_p = 3.0
         n_f = int((bh - 1.0) // fl_p)
+        face_e = bcx < 0.0
+        fx_p = bx1 + 0.06 if face_e else bx0 - 0.06
         for fl in range(n_f):
-            zf0 = 0.95 + fl * fl_p
-            scope.box((bcx, bcy, zf0 - 0.10), (bw + 0.12, bd + 0.12, 0.14), p[btk])
-            for kw in range(3):
-                wx_p = bx0 + (kw + 0.5) * (bw / 3.0)
-                _quad_y(scope, wx_p - 1.6, wx_p + 1.6, by0 - 0.06, zf0 + 0.08, zf0 + 1.78, p["dark_glass"][(fl + kw) % 4], face_south=True)
-            face_e = bcx < 0.0
-            fx_p = bx1 + 0.06 if face_e else bx0 - 0.06
+            zf0 = 1.0 + fl * fl_p
             for ky in range(4):
                 wy_p = by0 + (ky + 0.5) * (bd / 4.0)
-                _quad_x(scope, fx_p, wy_p - 1.5, wy_p + 1.5, zf0 + 0.08, zf0 + 1.78, p["dark_glass"][(fl + ky) % 4], face_east=face_e)
-
-    # NW rear street closure behind cameras (lx in [-36.5, -24.0], ly in [-20.5, +10.0])
-    scope.box((-30.5, -5.0, 9.0), (11.5, 30.0, 18.0), p["apt_stripe_g"])
+                _quad_x(scope, fx_p, wy_p - 1.6, wy_p + 1.6, zf0 + 0.08, zf0 + 1.82, p["dark_glass"][(fl + ky) % 4], face_east=face_e)
 
 
 def build_landmark(ir, root):
-    """Build all C07 wj-greenland Wangjing Greenland Center diagrid tower, folded podium & CBD canyon."""
+    """Build C07 `wj-greenland` Greenland Center diagrid tower, folded podium, Alibaba Center & CBD canyon."""
     p = _palette(ir)
     _build_greenland_diagrid_tower(root, p)
     _build_folded_glass_podium(root, p)

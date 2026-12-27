@@ -71,6 +71,9 @@ def _palette(ir):
         "cove_lamp": make("cove_lamp", "#f7e5ba", "plain", 0.34, 0.0, emit=0.92),
         "poster_cool": make("poster_cool", "#7c93a6", "plain", 0.40, 0.0, emit=0.16),
         "poster_warm": make("poster_warm", "#c4a892", "plain", 0.40, 0.0, emit=0.15),
+        "poster_rose": make("poster_rose", "#d798a6", "plain", 0.40, 0.0, emit=0.16),
+        "terracotta_mull": make("terracotta_mull", "#7a4a36", "paint", 0.46, 0.18),
+        "hoard_green": make("hoard_green", "#1e593d", "paint", 0.52, 0.08),
         # Semi-transparent architectural glass (backed by recessed dark cavities)
         "shop_glass": make("shop_glass", "#8db0b8", "glass", 0.10, 0.06),
         "atrium_glass": make("atrium_glass", "#729a9e", "glass", 0.09, 0.08),
@@ -895,6 +898,10 @@ def _east_frontage(root, p):
         _storefront_bay(ne.child((u, 0.0, 0.0)), p, ne_pitch, i + 5, label, f_key)
         for w_i in (-1.0, 1.0):
             _pane(ne, u + w_i * ne_pitch * 0.23, -0.04, 5.75, ne_pitch * 0.34, 2.50, p["slate"][(i + 1) % 4])
+    # Colorful commercial graphic billboard behind east bridge stair (`ZGC_detail_01` far-left!)
+    ne.box((6.5, -0.36, 4.35), (8.2, 0.12, 3.65), p["sign_white"])
+    ne.box((8.8, -0.42, 4.35), (2.8, 0.06, 3.45), p["banner_red"])
+    ne.cylinder((4.6, -0.40, 4.95), (4.6, -0.45, 4.95), 0.92, p["sign_navy"], 16)
 
     # -------------------------------------------------------------------------
     # 2. Mid-Ground 10F Warm Sand/Beige Punched-Window Slab Building (y in [-112.5, -62.0])
@@ -959,20 +966,22 @@ def _south_horizon_blocks(root, p):
     """
     masses = (
         # Mid-south corridor (y in [-380, -258], north of y = -385)
-        (-44.0, -280.0, 36.0, 38.0, 14, "jade", None),
+        (-44.0, -280.0, 36.0, 38.0, 10, "jade", None),
         (50.0, -282.0, 38.0, 42.0, 11, "slate", "sand_warm"),
         (-96.0, -294.0, 34.0, 34.0, 16, "ocean", None),
         (102.0, -290.0, 36.0, 40.0, 13, "ocean", "ivory_stone"),
-        (-45.0, -338.0, 36.0, 42.0, 10, "slate", "ivory_stone"),
+        (-45.0, -338.0, 36.0, 42.0, 7, "jade", None),
         (54.0, -338.0, 42.0, 44.0, 9, "cyan", None),
         # Far-south avenue corridor (y in [-552, -395], strictly x in [-56.0, +116.0])
-        # Leaves y in [-506, -470] open on the west side for the Danleng St T-junction!
-        (-39.5, -428.0, 32.0, 44.0, 11, "slate", "sand_warm"),
-        (52.0, -418.0, 40.0, 42.0, 8, "jade", "concrete_cast"),
-        (50.0, -478.0, 38.0, 44.0, 15, "cyan", None),
-        (96.0, -484.0, 36.0, 44.0, 12, "slate", "ivory_stone"),
+        # Leaves y in [-506, -420] open on west for Danleng St 11F residential slab, and
+        # y in [-496, -460] open on east for Danleng centerline sky notch + 14F cream/brown tower!
+        (-39.5, -384.0, 32.0, 28.0, 5, "slate", "sand_warm"),
+        (52.0, -412.0, 40.0, 36.0, 8, "jade", "concrete_cast"),
+        (48.0, -482.0, 24.0, 16.0, 2, "ocean", None),
+        (45.0, -505.0, 20.0, 21.0, 14, "slate", "sand_warm"),
+        (98.0, -426.0, 36.0, 34.0, 11, "slate", "ivory_stone"),
         (-39.5, -530.0, 32.0, 36.0, 14, "ocean", None),
-        (51.0, -532.0, 38.0, 36.0, 10, "ocean", "ivory_stone"),
+        (54.0, -536.0, 38.0, 34.0, 10, "ocean", "ivory_stone"),
         # Horizon closure blocks south of y = -555 (y in [-662, -568], x in [-55.5, +74.0])
         (-37.0, -588.0, 35.0, 36.0, 11, "ocean", "ivory_stone"),
         (4.0, -605.0, 42.0, 32.0, 5, "slate", "sand_warm"),
@@ -980,6 +989,8 @@ def _south_horizon_blocks(root, p):
         (-34.0, -640.0, 36.0, 36.0, 15, "cyan", None),
         (4.0, -644.0, 28.0, 32.0, 8, "jade", "concrete_cast"),
         (44.0, -642.0, 36.0, 36.0, 11, "ocean", "ivory_stone"),
+        # Inferred warm mid-rise at the far left of the Danleng T junction.
+        (57.0, -453.0, 36.0, 28.0, 9, "slate", "sand_warm"),
     )
     for idx, (mx, my, mw, md, fls, skin, stone) in enumerate(masses):
         _office_tower(
@@ -998,10 +1009,201 @@ def _south_horizon_blocks(root, p):
         )
 
 
+def _haidian_west_dinghao_dh3(root, p):
+    """Georeferenced Haidian Street NW Dinghao Plaza DH3 sector (`Ref_ZGC_02_facade`).
+
+    Served camera: `eye_local = (-108.3, -75.1, 2.5)`, `heading = 318.41 deg` (NW),
+    `pitch = +6.49 deg`, `hfov = 86 deg`. All geometry stays strictly inside
+    `x in [-242.0, -83.0], y in [-59.5, +46.0]` (inside core `y <= +73.4` and hidden
+    behind `_west_kemao_complex` from `Main` & `Offset`).
+    """
+    # -------------------------------------------------------------------------
+    # 1. Foreground-Right NE Corner Terracotta-Mullioned Curtain-Wall Office Building
+    #    (`x in [-111.2, -84.0], y in [-56.5, -16.5], Z = 0.15..38.8 m`, `ZGC_02_facade` right!)
+    # -------------------------------------------------------------------------
+    rx0, rx1 = -111.2, -84.0
+    ry0, ry1 = -56.5, -16.5
+    rxm, rw = 0.5 * (rx0 + rx1), rx1 - rx0
+    rym, rd = 0.5 * (ry0 + ry1), ry1 - ry0
+    rh = 38.4
+    root.box((rxm, rym, 0.15 + rh * 0.5), (rw - 0.6, rd - 0.6, rh - 0.1), p["warm_interior"])
+    root.box((rxm, rym, 0.72), (rw, rd, 1.14), p["granite_dark"])
+    for fl in range(10):
+        zf = 1.30 + fl * 3.70
+        root.box((rxm, rym, zf + 0.12), (rw - 0.3, rd - 0.3, 0.22), p["floor_slab"])
+    # South & West curtain-wall faces with prominent terracotta-brown pilasters (`ZGC_02_facade` right!)
+    for fx, fy, fsp, fyaw in ((rxm, ry0, rw, 0.0), (rx0, rym, rd, -pi * 0.5)):
+        fs = root.child((fx, fy, 0.0), fyaw)
+        n_m = max(6, round(fsp / 2.25))
+        dm = fsp / n_m
+        for k in range(n_m + 1):
+            uk = -0.5 * fsp + k * dm
+            mw = 0.62 if k in (0, n_m) else (0.42 if k % 3 == 0 else 0.12)
+            mm = p["terracotta_mull"] if (k in (0, n_m) or k % 3 == 0) else p["iron"]
+            fs.box((uk, -0.08, 0.15 + rh * 0.5), (mw, 0.28, rh), mm)
+        for k in range(n_m):
+            uc = (k + 0.5) * dm - 0.5 * fsp
+            for fl in range(10):
+                zb = 1.30 + fl * 3.70
+                _pane(fs, uc, 0.02, zb, dm - 0.14, 3.44, p["cyan"][(k + fl) % 4])
+                fs.box((uc, -0.03, zb + 3.54), (dm - 0.04, 0.16, 0.20), p["iron"])
+
+    # -------------------------------------------------------------------------
+    # 2. Hero Center Landmark: Dinghao Plaza DH3 (`鼎好大厦 DH3`, NW Corner across Intersection)
+    #    SE Bowed Dark-Charcoal Louvered Corner at `(-141.5, -51.0)`, Left Cantilevered
+    #    Triangular Roof Hood & 24.6m Atrium (`x in [-180, -151]`), Right Framed Grid/Ad Wall
+    #    & Sweeping S-Wave Canopy (`x = -136.5, y in [-47, +4]`).
+    # -------------------------------------------------------------------------
+    root.box((-156.5, -24.5, 14.3), (38.0, 52.0, 28.2), p["atrium_core"])
+
+    # 2A. Left Wing (`x in [-177.5, -151.0], y in [-53.8, -36.5]`): 24.6m Green-Tinted Glass Atrium!
+    ax0, ax1 = -177.5, -151.0
+    ay0 = -53.8
+    at_h = 24.55
+    for fl in range(1, 6):
+        zf = 0.15 + fl * 4.05
+        root.box((-164.2, -45.5, zf), (24.5, 15.0, 0.28), p["floor_slab"])
+    for cx_a in (-155.0, -161.5, -168.0, -174.0):
+        root.cylinder((cx_a, -50.8, 0.15), (cx_a, -50.8, at_h), 0.36, p["concrete_lt"], 14)
+
+    # South & West glazed atrium curtain walls
+    at_s = root.child((-164.25, ay0, 0.0), 0.0)
+    aw_s = ax1 - ax0
+    nm_s = 12
+    dm_s = aw_s / nm_s
+    for c in range(nm_s):
+        uc = (c + 0.5) * dm_s - 0.5 * aw_s
+        for r in range(6):
+            _pane(at_s, uc, 0.0, 0.25 + r * 4.02, dm_s - 0.08, 3.92, p["atrium_glass"])
+        at_s.box((uc - 0.5 * dm_s, -0.05, at_h * 0.5), (0.08, 0.18, at_h), p["charcoal_louver"])
+    at_w = root.child((ax0, -45.2, 0.0), -pi * 0.5)
+    for c in range(8):
+        uc = (c - 3.5) * 2.15
+        for r in range(6):
+            _pane(at_w, uc, 0.0, 0.25 + r * 4.02, 2.06, 3.92, p["atrium_glass"])
+        at_w.box((uc - 1.07, -0.05, at_h * 0.5), (0.08, 0.18, at_h), p["charcoal_louver"])
+    root.box((ax1 + 0.24, ay0 - 0.15, at_h * 0.5 + 0.15), (0.58, 0.85, at_h), p["alloy"])
+
+    # Dramatic Cantilevered South-West Triangular Roof Hood overhanging to `(-182.5, -61.2, 25.4)`!
+    hood_nw = [
+        (-150.6, -54.4),
+        (-182.5, -61.2),   # Sharp cantilevered triangular apex (`ZGC_02_facade` upper-left!)
+        (-179.0, -35.8),
+        (-150.6, -38.5),
+    ]
+    root.prism(hood_nw, 24.72, 25.38, p["charcoal_louver"], cap_bottom=True, cap_top=True)
+    for (xa, ya), (xb, yb) in zip(hood_nw[:3], hood_nw[1:3]):
+        root.beam((xa, ya, 25.10), (xb, yb, 25.10), 0.30, 0.66, p["cap_bright"])
+        root.beam((xa, ya, 24.70), (xb, yb, 24.70), 0.44, 0.14, p["alloy"])
+    for tr_i in (0.22, 0.48, 0.74):
+        root.beam((-151.5, -52.0 + tr_i * 11.0, 24.68), (-181.8, -60.6 + tr_i * 16.0, 24.68), 0.18, 0.10, p["alloy"])
+
+    # 2B. Bowed Dark-Charcoal Horizontal-Louvered SE Corner & East Wing (`ZGC_02_facade` center!)
+    louver_pts = [(-150.8, -54.0), (-145.0, -53.2), (-140.4, -51.6), (-137.4, -48.6), (-136.5, -44.2)]
+    for k in range(12):
+        t = (k + 1) / 12.0
+        louver_pts.append((-136.5 - 0.35 * sin(t * pi), -44.2 + t * 47.5))
+    n_lp = len(louver_pts) - 1
+    tot_l = sum(hypot(louver_pts[i + 1][0] - louver_pts[i][0], louver_pts[i + 1][1] - louver_pts[i][1]) for i in range(n_lp))
+    acc_l = 0.0
+    for i in range(n_lp):
+        (x0, y0), (x1, y1) = louver_pts[i], louver_pts[i + 1]
+        seg = hypot(x1 - x0, y1 - y0)
+        if seg < 1e-4:
+            continue
+        # Outward normal pointing SE / East (`+dy/seg, -dx/seg` for counter-clockwise West->East->North trace!)
+        nx, ny = (y1 - y0) / seg, -(x1 - x0) / seg
+        sa, sb = acc_l / tot_l, (acc_l + seg) / tot_l
+        acc_l += seg
+        # Sweeping S-curved lower soffit wave (`Z` rises over the right arcade as in ZGC_02_facade!)
+        za = 6.35 + 1.85 * sin(max(0.0, sa - 0.25) * 2.4 * pi)
+        zb = 6.35 + 1.85 * sin(max(0.0, sb - 0.25) * 2.4 * pi)
+        # Sloped roof crown: peaks at 29.4m on the SE charcoal corner, slopes gently north to 23.2m!
+        ca = 29.35 - 6.10 * max(0.0, (sa - 0.20) / 0.80)
+        cb = 29.35 - 6.10 * max(0.0, (sb - 0.20) / 0.80)
+
+        bx0, by0 = x0 - nx * 0.16, y0 - ny * 0.16
+        bx1, by1 = x1 - nx * 0.16, y1 - ny * 0.16
+        root.quad((bx0, by0, za), (bx1, by1, zb), (bx1, by1, cb), (bx0, by0, ca), p["charcoal_deep"])
+        sx0, sy0 = x0 - nx * 2.60, y0 - ny * 2.60
+        sx1, sy1 = x1 - nx * 2.60, y1 - ny * 2.60
+        root.quad((x0, y0, za), (sx0, sy0, za - 0.22), (sx1, sy1, zb - 0.22), (x1, y1, zb), p["concrete_lt"])
+        root.beam((x0 + nx * 0.08, y0 + ny * 0.08, za + 0.14), (x1 + nx * 0.08, y1 + ny * 0.08, zb + 0.14), 0.18, 0.30, p["cap_bright"])
+        root.beam((x0, y0, ca), (x1, y1, cb), 0.30, 0.24, p["alloy"])
+
+        gx0, gy0 = x0 - nx * 2.30, y0 - ny * 2.30
+        gx1, gy1 = x1 - nx * 2.30, y1 - ny * 2.30
+        gh = min(za, zb) - 0.40
+        root.quad((gx0, gy0, 0.15), (gx1, gy1, 0.15), (gx1, gy1, gh), (gx0, gy0, gh), p["shop_glass"])
+        if i % 2 == 1:
+            cx_c, cy_c = 0.5 * (x0 + x1) - nx * 1.15, 0.5 * (y0 + y1) - ny * 1.15
+            root.cylinder((cx_c, cy_c, 0.15), (cx_c, cy_c, 0.5 * (za + zb) - 0.10), 0.32, p["alloy"], 12)
+
+        zc = max(za, zb) + 0.72
+        z_top_l = min(ca, cb) - 0.24
+        while zc < z_top_l:
+            root.beam((x0 + nx * 0.03, y0 + ny * 0.03, zc), (x1 + nx * 0.03, y1 + ny * 0.03, zc), 0.14, 0.085, p["charcoal_louver"])
+            zc += 0.38
+
+    # 2C. Recessed Beveled Silver-Framed Multi-Panel Grid & Commercial Ad Wall on East Wing
+    #     (`x = -136.4, y in [-43.5, -6.5], Z = 10.6..22.4 m`, facing +X East, yaw = +pi/2!)
+    fw = root.child((-136.35, -25.0, 0.0), pi * 0.5)
+    f_span = 36.0
+    fz0, fz1 = 10.6, 22.4
+    fzm, fh = 0.5 * (fz0 + fz1), fz1 - fz0
+    for zb_f in (fz0, fz1):
+        fw.box((0.0, -0.26, zb_f), (f_span + 1.2, 0.54, 0.72), p["alloy"])
+        fw.box((0.0, -0.52, zb_f), (f_span + 1.3, 0.10, 0.58), p["cap_bright"])
+    for sg_f in (-1.0, 1.0):
+        fw.box((sg_f * (f_span * 0.5 + 0.30), -0.26, fzm), (0.68, 0.54, fh + 0.72), p["alloy"])
+    fw.box((-2.0, -0.24, fzm), (0.44, 0.48, fh), p["alloy"])
+    # Left/South half (`u in [-17.6, -2.3]`): 6x8 metallic dark glass louver grid!
+    gw_l = 15.2
+    u_gl = -9.9
+    for c in range(6):
+        cw = gw_l / 6.0
+        uc = u_gl - 0.5 * gw_l + (c + 0.5) * cw
+        for r in range(8):
+            rh_g = (fh - 0.6) / 8.0
+            zr = fz0 + 0.3 + (r + 0.5) * rh_g
+            _pane(fw, uc, -0.10, zr - 0.46 * rh_g, cw - 0.07, rh_g * 0.92, p["slate"][(c + r) % 4])
+        fw.box((uc - 0.5 * cw, -0.16, fzm), (0.08, 0.18, fh - 0.5), p["alloy"])
+    # Right/North half (`u in [-1.7, +17.6]`): bright white & rose-pink commercial ad mural (`ZGC_02_facade`!)
+    fw.box((7.9, -0.08, fzm), (19.0, 0.16, fh - 0.5), p["ivory_stone"])
+    fw.box((13.4, -0.17, fzm), (7.4, 0.05, fh - 1.2), p["poster_rose"])
+    fw.text_3d("Z  鼎好 DH3", (3.6, -0.20, fzm + 1.5), 1.85, p["concrete_cast"], local_yaw=0.0, max_width=9.8, depth=0.08)
+    fw.text_3d("中关村科创中心", (3.6, -0.20, fzm - 1.4), 0.92, p["iron"], local_yaw=0.0, max_width=9.4, depth=0.06)
+
+    # 2D. 2023-01 Dark-Green Ground Construction Hoarding (`施工围挡`, `Z = 0.15..2.55 m`)
+    hoard_segs = ((-182.0, -59.5, -152.0, -58.8), (-152.0, -58.8, -135.8, -55.8), (-135.8, -55.8, -135.4, -32.0))
+    for hx0, hy0, hx1, hy1 in hoard_segs:
+        root.beam((hx0, hy0, 1.35), (hx1, hy1, 1.35), 0.14, 2.40, p["hoard_green"])
+        root.beam((hx0, hy0, 2.58), (hx1, hy1, 2.58), 0.18, 0.08, p["cap_bright"])
+    root.box((-144.8, -57.2, 1.45), (5.2, 0.18, 1.15), p["poster_cool"])
+
+    # Vertical terracotta-brown stairwell stripes & stepped crown on the 14F residential tower `(45, -505)` (`ZGC_03_axis`!)
+    for sy_r in (-4.8, 4.8):
+        root.box((34.92, -505.0 + sy_r, 27.1), (0.28, 2.4, 53.6), p["terracotta_mull"])
+    root.box((45.0, -505.0, 56.2), (8.4, 9.2, 3.2), p["sand_trim"])
+
+    # -------------------------------------------------------------------------
+    # 3. Sinosteel Plaza (`中钢国际大厦`) Curved/Angled Cyan-Blue Glass Tower behind DH3
+    #    (`x in [-156.0, -124.0], y in [+8.0, +42.0], Z = 0.15..52.5 m`, strictly `y <= +42 < +73.4`!)
+    # -------------------------------------------------------------------------
+    _office_tower(root.child((-141.0, 24.0, 0.0), 0.34), p, 0.0, 0.0, 34.0, 30.0, 13, "cyan", base=0.15, step=3.95, seed=412)
+
+    # -------------------------------------------------------------------------
+    # 4. Far-Left Midrise West-Zone Commercial Block (`x in [-232.0, -190.0], y in [-56.0, -24.0]`)
+    # -------------------------------------------------------------------------
+    _office_tower(root, p, -211.0, -40.0, 42.0, 32.0, 5, "slate", base=0.15, stone="ivory_stone", step=3.80, seed=415)
+    _office_tower(root, p, -230.0, -8.0, 32.0, 32.0, 11, "cyan", base=0.15, coarse=True, seed=418)
+
+
 def build_blocks(ir, root):
     """Assemble Zhongguancun Avenue urban frontages in the caller's TransformScope."""
     p = _palette(ir)
     _west_kemao_complex(root, p)
     _dinghao_dh3(root, p)
+    _haidian_west_dinghao_dh3(root, p)
     _east_frontage(root, p)
     _south_horizon_blocks(root, p)

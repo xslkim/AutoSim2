@@ -1,10 +1,13 @@
-"""Zhongguancun Avenue street deck, lane markings, guardrails and bus hub shelters."""
-from math import pi
+"""Zhongguancun Avenue & Haidian Street deck, markings, guardrails and bus shelters."""
+from math import cos, pi, sin
 from random import Random
+
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
+from beijing_assets.traffic import cycle as shared_cycle, palette as traffic_palette
 
 
 def _guardrail_run(root, x, y0, y1, post_mat, rail_mat, plinth_mat, step=2.4):
-    """Municipal white-grey arched-picket pedestrian/bus-bay fence grounded at Z=0.15m."""
+    """Municipal white-grey round-arched hairpin steel fence grounded at Z=0.15m."""
     if y1 < y0:
         y0, y1 = y1, y0
     span = y1 - y0
@@ -16,17 +19,30 @@ def _guardrail_run(root, x, y0, y1, post_mat, rail_mat, plinth_mat, step=2.4):
         yk = y0 + k * dy
         root.box((x, yk, 0.185), (0.18, 0.22, 0.07), plinth_mat)
         root.box((x, yk, 0.62), (0.062, 0.062, 0.90), post_mat)
-        root.box((x, yk, 1.085), (0.076, 0.076, 0.032), post_mat)
+        root.box((x, yk, 1.085), (0.078, 0.078, 0.032), post_mat)
     for k in range(n):
         ya = y0 + k * dy
         yb = ya + dy
         ym = 0.5 * (ya + yb)
-        for z in (0.27, 0.98):
-            root.box((x, ym, z), (0.044, dy - 0.05, 0.042), rail_mat)
-        bars = max(4, int(dy / 0.165))
-        for i in range(1, bars):
-            yi = ya + dy * i / bars
-            root.box((x, yi, 0.625), (0.020, 0.020, 0.68), rail_mat)
+        root.box((x, ym, 0.27), (0.040, dy - 0.05, 0.036), rail_mat)
+        root.box((x, ym, 0.86), (0.028, dy - 0.05, 0.024), rail_mat)
+        loops = max(5, round((dy - 0.10) / 0.19))
+        ly = (dy - 0.10) / loops
+        r_a = 0.5 * (ly - 0.028)
+        for i in range(loops):
+            yc = ya + 0.05 + (i + 0.5) * ly
+            for s in (-1, 1):
+                root.box((x, yc + s * r_a, 0.60), (0.018, 0.018, 0.68), rail_mat)
+            if -42.0 <= ym <= 28.0:
+                segs = 5
+                for si in range(segs):
+                    a0 = pi * si / segs
+                    a1 = pi * (si + 1) / segs
+                    p0 = (x, yc - r_a * cos(a0), 0.94 + r_a * 1.15 * sin(a0))
+                    p1 = (x, yc - r_a * cos(a1), 0.94 + r_a * 1.15 * sin(a1))
+                    root.beam(p0, p1, 0.018, 0.018, rail_mat)
+            else:
+                root.box((x, yc, 1.02), (0.018, 2.0 * r_a + 0.014, 0.022), rail_mat)
 
 
 def _bus_shelter(root, x, y, facing_east, mats):
@@ -75,8 +91,9 @@ def build_street(ir, root):
     tar = mat("Asphalt", "#46494e", .85, kind="asphalt")
     darker = mat("Overlay", "#3d4146", .81, kind="asphalt")
     edge = mat("Joint", "#25282c", .82)
-    white = mat("Paint", "#dcd8c8", .63)
-    yellow = mat("BusLine", "#e08d35", .58)
+    sign_white = mat("Paint", "#dcd8c8", .63)
+    white = mat("WhiteLine", "#dcd8c8", .63)
+    yellow = mat("AmberLine", "#e08d35", .58)
     blind = mat("Tactile", "#c99b2e", .68)
     cross_red = mat("BikeRed", "#7b3934", .80, kind="asphalt")
     tiles = [mat("Tile" + str(i), tone, .74) for i, tone in enumerate(("#a39f99", "#9c9b97", "#8f8e8b"))]
@@ -93,22 +110,29 @@ def build_street(ir, root):
     amber_led = mat("AmberLED", "#f39c2b", .32, emit=0.85)
 
     mats = dict(roof=roof, steel=steel, red=red, led=led, black=black,
-                glass=glass, white=white, blue=blue)
+                glass=glass, white=sign_white, blue=blue)
 
     def box(x, y, z, l, w, h, m):
         root.box((x, y, z), (l, w, h), m)
 
     # Sub-datum base slab (top at Z = -0.171 m, safely below all Z=0.0 street decks)
     box(0, -319, -.401, 410, 722, .46, tar)
+    box(-176, -18, -.401, 152, 180, .46, tar)
     # Zhongguancun Avenue carriageway (Z_top = 0.00 m, x in [-11.0, +20.0])
     box(4.5, -246, -.09, 31, 576, .18, tar)
     # Far horizon & East urban ground apron (Z_top = +0.15 m)
     box(15, -607, 0., 310, 146, .30, concrete)
     box(103, -246, 0., 134, 576, .30, concrete)
-    # West urban ground apron trimmed north of y=-395 outside x<-62 so independent
-    # Danleng Street (x in [-248, -64], y in [-560, -420]) sits cleanly at Z=0.00 m,
-    # with an open Z=0.00 m asphalt mouth at y in [-503, -473] connecting Danleng St to ZGC Ave!
-    box(-101, -176.5, 0., 138, 437, .30, concrete)
+    # West urban ground aprons trimmed cleanly around:
+    #   1) Haidian St & ZGC West Zone cross-road (y in [-88.0, -62.5], x in [-248.0, -78.0] and x in [-135.5, -117.5])
+    #   2) ZGC Ave Haidian mouth (y in [-123.0, -101.0], x in [-78.0, -11.0])
+    #   3) Independent Danleng St (x in [-248, -64], y in [-560, -420])
+    box(-55.0, -28.9, 0., 46.0, 141.8, .30, concrete)     # x in [-78, -32], y in [-99.8, +42.0]
+    box(-55.0, -259.5, 0., 46.0, 271.0, .30, concrete)    # x in [-78, -32], y in [-395.0, -124.0]
+    box(-124.0, -241.5, 0., 92.0, 307.0, .30, concrete)   # x in [-170, -78], y in [-395.0, -88.0]
+    box(-209.0, -106.0, 0., 78.0, 36.0, .30, concrete)    # x in [-248, -170], y in [-124.0, -88.0]
+    box(-97.75, 3.75, 0., 39.5, 132.5, .30, concrete)     # NE corner of West Zone x in [-117.5, -78], y in [-62.5, +70.0]
+    box(-191.75, 3.75, 0., 112.5, 132.5, .30, concrete)   # NW Dinghao DH3 plaza x in [-248, -135.5], y in [-62.5, +70.0]
     box(-47, -434.0, 0., 30, 78.0, .30, concrete)
     box(-47, -518.5, 0., 30, 31.0, .30, concrete)
     box(-21.5, -422.75, 0., 21, 100.5, .30, concrete)
@@ -119,12 +143,89 @@ def build_street(ir, root):
     for k in range(10):
         box(-15.0, -497.5 + k * 2.1, 0.012, 4.0, 0.55, 0.005, white)
 
-    # Haidian Street west T-junction asphalt mouth (y in [-123, -101], x in [-140, -11])
-    box(-75.5, -112.0, -0.07, 129.0, 22.0, 0.16, tar)
-    box(-75.5, -102.2, 0.013, 126.0, 2.2, 0.006, cross_red)
-    box(-75.5, -121.8, 0.013, 126.0, 2.2, 0.006, cross_red)
+    # Haidian Street west T-junction asphalt mouth on ZGC Ave (y in [-123, -101], x in [-78, -11])
+    box(-44.5, -112.0, -0.08, 67.0, 22.0, 0.16, tar)
+    box(-44.5, -102.2, 0.005, 65.0, 2.2, 0.004, cross_red)
+    box(-44.5, -121.8, 0.005, 65.0, 2.2, 0.004, cross_red)
     for k in range(8):
-        box(-14.5, -119.0 + k * 2.0, 0.016, 4.2, 0.55, 0.005, white)
+        box(-14.5, -119.0 + k * 2.0, 0.006, 4.2, 0.55, 0.004, white)
+
+    # =========================================================================
+    # HAIDIAN STREET & ZGC WEST ZONE INTERSECTION (`Ref_ZGC_02_facade` @ (-108.3, -75.1)!)
+    # =========================================================================
+    # East-West Haidian Street carriageway (`x in [-248, -78], y in [-88.0, -62.5], Z_top = 0.00 m`)
+    box(-163.0, -75.25, -0.08, 170.0, 25.5, 0.16, tar)
+    # North-South ZGC West Zone cross-street (`x in [-135.5, -117.5], y in [-105.0, +70.0], Z_top = 0.00 m`)
+    box(-126.5, -17.5, -0.08, 18.0, 175.0, 0.16, tar)
+    worn_tracks(root, -242.0, -80.0, (-81.2, -77.5, -72.8, -69.2), darker, seed=211)
+    crack_seals(
+        root,
+        ((-118.0, -76.2, -106.0, -74.6), (-128.0, -71.5, -113.0, -69.8), (-112.0, -79.2, -101.0, -78.4)),
+        edge,
+        seed=212,
+    )
+    for mx_h, my_h in ((-114.2, -71.6), (-104.8, -77.8), (-126.5, -60.5)):
+        iron_cover(root, mx_h, my_h, steel, black)
+
+    # Signature dark oxide-red bike lane / intersection bands (`ZGC_02_facade` foreground!)
+    box(-163.0, -64.3, 0.0028, 168.0, 3.1, 0.003, cross_red)
+    box(-163.0, -86.2, 0.0028, 168.0, 3.1, 0.003, cross_red)
+    box(-126.5, -75.25, 0.0025, 17.6, 23.0, 0.0025, cross_red)
+
+    # Double yellow centerline, dashed lane lines & yellow-painted NE no-parking curbstone
+    for ay_h in (-75.52, -74.98):
+        box(-98.0, ay_h, 0.0035, 38.0, 0.12, 0.003, yellow)
+        box(-192.0, ay_h, 0.0035, 96.0, 0.12, 0.003, yellow)
+    for ly_h in (-80.8, -69.6):
+        for k in range(8):
+            box(-114.0 + k * 4.5, ly_h, 0.0035, 2.4, 0.13, 0.003, white)
+        for k in range(18):
+            box(-236.0 + k * 5.2, ly_h, 0.0035, 2.8, 0.13, 0.003, white)
+    for wx_h in (-117.5, -135.5):
+        box(wx_h, 4.0, 0.085, 0.22, 132.0, 0.17, concrete)
+    box(-97.8, -62.42, 0.088, 39.4, 0.24, 0.175, yellow)
+    box(-191.8, -62.42, 0.085, 112.4, 0.22, 0.17, concrete)
+
+    # White zebra crosswalks across North cross-street mouth & West Haidian St mouth
+    for k in range(8):
+        box(-133.6 + k * 2.02, -59.2, 0.004, 0.55, 3.8, 0.003, white)
+    for k in range(10):
+        box(-139.6, -84.0 + k * 2.05, 0.004, 3.8, 0.55, 0.003, white)
+
+    # Foreground-Right Traffic Light Pole with Glowing Red Lamp & Red Bike Icon (`ZGC_02_facade` 88% X!)
+    sig_red = mat("SigRed", "#ff3b28", .26, emit=1.25)
+    sig_green = mat("SigGreen", "#2ce878", .26, emit=0.95)
+    tx_s, ty_s = -110.2, -62.1
+    root.cylinder((tx_s, ty_s, 0.15), (tx_s, ty_s, 3.85), 0.068, steel, 12)
+    box(tx_s + 0.04, ty_s - 0.06, 2.96, 0.28, 0.32, 1.18, black)
+    for dz_s, sm_s in ((3.34, sig_red), (2.98, edge), (2.60, sig_red)):
+        root.cylinder((tx_s + 0.06, ty_s - 0.21, dz_s), (tx_s + 0.08, ty_s - 0.25, dz_s), 0.105, sm_s, 14)
+
+    # Light-grey electrical utility cabinet & stone bollard spheres (`ZGC_02_facade`!)
+    box(-115.6, -61.0, 0.88, 0.84, 0.58, 1.46, tiles[0])
+    box(-115.6, -61.0, 1.63, 0.90, 0.64, 0.06, steel)
+    for bx_sp in (-148.5, -145.5, -142.5, -139.5, -136.8):
+        root.cylinder((bx_sp, -61.9, 0.15), (bx_sp, -61.9, 0.48), 0.22, tiles[1], 12, r2=0.14)
+
+    # Intersection Streetlights & Left Cantilevered Blue "海淀大街" Sign + Traffic Gantry (`ZGC_02_facade` left!)
+    for sl_x, sl_y, arm_dx, arm_dy in ((-120.2, -49.5, -1.6, 0.0), (-136.2, -55.0, 1.5, -0.6), (-154.0, -61.2, 0.0, -1.8)):
+        root.cylinder((sl_x, sl_y, 0.15), (sl_x, sl_y, 8.6), 0.105, steel, 10, r2=0.065)
+        root.beam((sl_x, sl_y, 8.4), (sl_x + arm_dx, sl_y + arm_dy, 9.2), 0.08, 0.08, steel)
+        box(sl_x + arm_dx, sl_y + arm_dy, 9.22, 0.52, 0.26, 0.09, black)
+
+    gx_h, gy_h = -156.5, -61.5
+    root.cylinder((gx_h, gy_h, 0.15), (gx_h, gy_h, 6.45), 0.15, steel, 12)
+    root.beam((gx_h, gy_h, 6.15), (gx_h - 11.5, gy_h - 2.2, 6.15), 0.18, 0.18, steel)
+    box(gx_h - 3.6, gy_h - 0.7, 6.45, 2.35, 0.12, 0.95, blue)
+    for gx_l in (gx_h - 6.8, gx_h - 10.2):
+        box(gx_l, gy_h - 1.5, 6.15, 0.36, 0.26, 0.88, black)
+        root.cylinder((gx_l + 0.12, gy_h - 1.62, 5.92), (gx_l + 0.16, gy_h - 1.66, 5.92), 0.095, sig_green, 12)
+    # Variable LED Traffic Guidance Board on left curb (`(-167.5, -61.2)`)
+    root.cylinder((-167.5, -61.2, 0.15), (-167.5, -61.2, 5.15), 0.14, steel, 10)
+    box(-167.5, -61.2, 3.85, 0.28, 4.40, 2.55, tiles[0])
+    box(-167.32, -61.2, 3.88, 0.06, 4.05, 2.18, blue)
+    for r_k in range(4):
+        box(-167.28, -61.2, 4.55 - r_k * 0.42, 0.03, 3.55, 0.12, sig_green if r_k == 3 else amber_led)
 
     # Longitudinal asphalt paving joints & repair patches
     for x in (-10.6, -7.0, -3.5, 0.0, 3.5, 7.0, 10.5, 14.0, 17.5):
@@ -202,20 +303,29 @@ def build_street(ir, root):
             box(foot - side * 4., y, 10.92, 1.04, .39, .119, black)
             box(foot - side * 4., y, 10.854, .92, .34, .026, led)
 
-    # Center-east steel hairpin picket median fence (x = +3.5, left of southbound lanes in ZGC_02_axis)
+    # Center-east steel round-arched hairpin median fence (x = +3.5, left of southbound lanes in ZGC_02_axis)
     for k in range(118):
         y = 39. - k * 2.8
         box(3.5, y, .052, .34, .28, .104, edge)
         box(3.5, y, .118, .22, .20, .032, steel)
         box(3.5, y, .585, .068, .068, .96, white_rail)
         box(3.5, y, 1.078, .082, .082, .028, steel)
-        for z in (.215, .985):
-            box(3.5, y - 1.4, z, .050, 2.76, .044, white_rail)
+        box(3.5, y - 1.4, .215, .044, 2.76, .038, white_rail)
+        box(3.5, y - 1.4, .825, .030, 2.76, .026, white_rail)
         for i in range(1, 16):
             yi = y - i * .175
-            box(3.5, yi, .60, .022, .020, .76, white_rail)
+            box(3.5, yi, .56, .020, .020, .70, white_rail)
             if i % 2 == 1 and i < 15:
-                box(3.5, yi - .0875, 1.035, .022, .155, .024, white_rail)
+                yc_a = yi - .0875
+                if -32.0 <= y <= 39.0:
+                    for si in range(5):
+                        a0 = pi * si / 5
+                        a1 = pi * (si + 1) / 5
+                        root.beam((3.5, yc_a - .078 * cos(a0), .91 + .095 * sin(a0)),
+                                  (3.5, yc_a - .078 * cos(a1), .91 + .095 * sin(a1)),
+                                  .020, .018, white_rail)
+                else:
+                    box(3.5, yc_a, 1.00, .020, .155, .024, white_rail)
 
     # West curbside pedestrian/bus-station guardrail (x = -11.32):
     # Starts at y = -7.8 just south of the bridge pier & pink-umbrella walker (leaving the pier base
@@ -236,7 +346,7 @@ def build_street(ir, root):
     box(-12.15, -28.8, 0.24, 0.44, 0.88, 0.18, concrete)
     box(-12.15, -28.8, 1.62, 0.18, 0.78, 2.58, black)
     box(-12.04, -28.8, 2.58, 0.03, 0.68, 0.34, green_sign)
-    root.text_3d("公交实时到站", (-12.025, -28.8, 2.58), 0.09, white,
+    root.text_3d("公交实时到站", (-12.025, -28.8, 2.58), 0.09, sign_white,
                  local_yaw=pi * 0.5, max_width=0.60, depth=0.012)
     for r_i in range(5):
         box(-12.04, -28.8, 2.15 - r_i * 0.21, 0.025, 0.64, 0.13, edge)
@@ -249,25 +359,15 @@ def build_street(ir, root):
         box(-14.58, y + 0.20, 0.64, 0.39, 0.34, 0.62, green_sign)
         box(-14.6, y, 1.08, 0.44, 0.92, 0.05, steel)
 
-    bike_rng = Random(203)
-    bike_cols = [blue, yellow, red, green_sign]
-    bike_stations = [*( -2.6 - k * 0.82 for k in range(10) ),
-                     *( -67.5 - k * 0.85 for k in range(14) )]
+    tp = traffic_palette(ir, "ZGC_SB_")
+    bike_cols = [tp["blue"], tp["sun"], tp["red"], green_sign]
+    bike_stations = [*(-2.6 - k * 0.86 for k in range(10)),
+                     *(-67.5 - k * 0.88 for k in range(14))]
     for k, by in enumerate(bike_stations):
         if abs(by + 81.0) < 1.3:
             continue
-        bc = bike_cols[k % 4]
         bx = -17.6 if by > -20.0 else -18.6
-        for wx in (-0.48, 0.48):
-            root.cylinder((bx + wx, by - 0.025, 0.46), (bx + wx, by + 0.025, 0.46),
-                          0.31, edge, 14, caps=True)
-            root.cylinder((bx + wx, by - 0.03, 0.46), (bx + wx, by + 0.03, 0.46),
-                          0.23, steel, 12, caps=True)
-        root.beam((bx - 0.48, by, 0.46), (bx - 0.05, by, 0.84), 0.035, 0.04, bc)
-        root.beam((bx - 0.05, by, 0.84), (bx + 0.42, by, 0.50), 0.035, 0.04, bc)
-        root.beam((bx + 0.36, by, 0.48), (bx + 0.44, by, 1.05), 0.03, 0.03, steel)
-        box(bx + 0.44, by, 1.06, 0.06, 0.46, 0.03, black)
-        box(bx - 0.12, by + bike_rng.uniform(-0.02, 0.02), 0.91, 0.22, 0.13, 0.05, black)
+        shared_cycle(root.child((bx, by, 0.15), 0.0), tp, bike_cols[k % 4], electric=(k % 4 == 2))
 
     # Two northbound bus shelters on East sidewalk (clear of east stair and east tree pits)
     for y in (-37.5, -54.5):
@@ -275,5 +375,4 @@ def build_street(ir, root):
 
     # Cast-iron manhole covers on carriageway
     for y in (-19, -71, -129, -184):
-        for r, m, z in ((.41, black, .002), (.365, darker, .005), (.226, black, .007)):
-            root.cylinder((1.54, y, z), (1.54, y, z + .003), r, m, 28)
+        iron_cover(root, 1.54, float(y), steel, black)

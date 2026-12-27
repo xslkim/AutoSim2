@@ -53,7 +53,7 @@ def _emit_xz_band(root, y_plane, normal_sign, poly_2d, mat):
 
 def _chevron_pier(root, cx, cy, dx, dy, z_bot, z_top_shaft, z_girder, mats, has_downpipe=True):
     """Grounded rectangular concrete pier with diagonal black/yellow chevron hazard jacket."""
-    z_haz_top = 1.86
+    z_haz_top = 1.60
     z_haz_bot = max(z_bot, -0.56)
     # Main concrete shaft above hazard sleeve (and recessed core below so zero Z-fighting)
     root.box((cx, cy, 0.5 * (z_bot + z_haz_top)), (dx - 0.016, dy - 0.016, z_haz_top - z_bot), mats["pier_dark"])
@@ -82,23 +82,23 @@ def _chevron_pier(root, cx, cy, dx, dy, z_bot, z_top_shaft, z_girder, mats, has_
     band_pitch = 0.27
     slope = 0.58
 
-    # West (-X) and East (+X) faces: symmetrical V-chevron meeting at vertical centerline cy
+    # West (-X) and East (+X) faces: single-direction diagonal hazard bands (matching ZGC_04_axis & detail_02!)
+    z_haz_top = 1.60
+    rect_front = sbox(cy - hy, z_haz_bot, cy + hy, z_haz_top)
     for x_face, n_sign in ((cx - hx, -1), (cx + hx, 1)):
-        for half_idx, (ya, yb, sl) in enumerate(((cy - hy, cy, -slope), (cy, cy + hy, slope))):
-            rect = sbox(ya, z_haz_bot, yb, z_haz_top)
-            for k in range(-8, 14):
-                c0 = z_haz_bot + k * band_pitch
-                c1 = c0 + band_pitch
-                u0, u1 = ya - 0.1, yb + 0.1
-                # Offset relative to cy so left and right halves meet seamlessly at cy!
-                z00 = c0 + sl * (u0 - cy)
-                z01 = c0 + sl * (u1 - cy)
-                z11 = c1 + sl * (u1 - cy)
-                z10 = c1 + sl * (u0 - cy)
-                stripe = rect.intersection(Polygon([(u0, z00), (u1, z01), (u1, z11), (u0, z10)]))
-                if not stripe.is_empty:
-                    mat_c = mats["haz_yellow"] if (k % 2 == 0) else mats["haz_black"]
-                    _emit_yz_band(root, x_face, n_sign, stripe, mat_c)
+        sl = -0.52 if n_sign < 0 else 0.52
+        for k in range(-8, 12):
+            c0 = z_haz_bot + k * band_pitch
+            c1 = c0 + band_pitch
+            u0, u1 = cy - hy - 0.1, cy + hy + 0.1
+            z00 = c0 + sl * (u0 - cy)
+            z01 = c0 + sl * (u1 - cy)
+            z11 = c1 + sl * (u1 - cy)
+            z10 = c1 + sl * (u0 - cy)
+            stripe = rect_front.intersection(Polygon([(u0, z00), (u1, z01), (u1, z11), (u0, z10)]))
+            if not stripe.is_empty:
+                mat_c = mats["haz_yellow"] if (k % 2 == 0) else mats["haz_black"]
+                _emit_yz_band(root, x_face, n_sign, stripe, mat_c)
 
     # South (-Y) and North (+Y) side faces: continuous diagonal hazard stripes
     rect_side = sbox(cx - hx, z_haz_bot, cx + hx, z_haz_top)
@@ -341,7 +341,7 @@ def _barrel_vault_bay(root, ya, yb, mats):
                 zc + (rad + 0.28) * uz,
             ))
         for a, b in zip(brow_pts, brow_pts[1:]):
-            root.cylinder(a, b, 0.056, mats["steel_dark"], 8)
+            root.cylinder(a, b, 0.056, mats["alu_panel"], 8)
         for pts_p in (mid1_pts, mid2_pts):
             for a, b in zip(pts_p, pts_p[1:]):
                 root.cylinder(a, b, 0.024, mats["silver_col"], 6)
@@ -362,7 +362,7 @@ def build_landmark(ir, root):
         "lunette_base": ir.mat("ZC_L_LunetteShade", "#b8c0c7", kind="metal", rough=0.44, metal=0.32),
         "roof_silver": ir.mat("ZC_L_VaultRoof", "#b3bbc2", kind="metal", rough=0.35, metal=0.62),
         "soffit_dark": ir.mat("ZC_L_VaultSoffit", "#515860", kind="metal", rough=0.48, metal=0.40),
-        "louver_rib": ir.mat("ZC_L_LouverRib", "#4b535c", kind="metal", rough=0.44, metal=0.48),
+        "louver_rib": ir.mat("ZC_L_LouverRib", "#7c848d", kind="metal", rough=0.38, metal=0.56),
         "steel_dark": ir.mat("ZC_L_SteelDark", "#363c43", kind="metal", rough=0.46, metal=0.46),
         "glass": ir.mat("ZC_L_GalleryGlass", "#829da8", kind="glass", rough=0.08, metal=0.08),
         "psd_white": ir.mat("ZC_L_PSDWhite", "#d8dad7", kind="paint", rough=0.34, metal=0.12),
@@ -426,7 +426,7 @@ def build_landmark(ir, root):
         root.box((x_long, span_cy, 4.59), (0.14, span_len, 0.10), mats["girder_soffit"])
 
     # Two small square grey louver vents on the right span upper fascia (ZGC_detail_02!)
-    for y_vent in (-5.12, -2.85):
+    for y_vent in (-3.35, -1.85):
         root.box((gx0 - 0.012, y_vent, 6.22), (0.04, 0.44, 0.42), mats["alu_seam"])
         for sl_i in range(5):
             root.box((gx0 - 0.026, y_vent, 6.08 + sl_i * 0.07), (0.018, 0.39, 0.035), mats["alu_panel"])
@@ -443,6 +443,19 @@ def build_landmark(ir, root):
     root.box((rcx, span_cy, 5.16), (rdx, span_len, 1.16), mats["rail_conc"])
     root.box((rcx, span_cy, 4.55), (rdx - 0.25, span_len, 0.08), mats["rail_soffit"])
     root.box((rcx, span_cy, 5.77), (rdx + 0.24, span_len + 0.06, 0.10), mats["pier_cap"])
+    # A02-F looking west. Only the outward eastern fascia is observed
+    # blue. Leave the west-facing concrete and underpass clearance intact.
+    # Its southern end falls behind the abutment near the station stairs.
+    blue = ir.mat("ZC_L_EastFascia", "#436698", kind="paint", rough=.54, metal=.13)
+    flange = ir.mat("ZC_L_EastCap", "#587baa", kind="paint", rough=.48, metal=.18)
+    for ya, yb, bays in ((-5.38, 3.68, 4), (3.68, 13.2, 4), (13.2, 22.4, 4), (22.4, 24.42, 1)):
+        step = (yb - ya) / bays
+        for i in range(bays):
+            y = ya + (i + .5) * step
+            root.box((rx1 + .022, y, 5.16), (.052, step - .024, 1.08), blue)
+            root.box((rx1 + .055, y - step * .5, 5.16), (.11, .049, 1.03), flange)
+        for z in (4.63, 5.68):
+            root.box((rx1 + .07, (ya + yb) * .5, z), (.16, yb - ya, .068), flange)
     # Recessed fascia bays & dark soffit floorbeams every 2.8m
     n_rbays = 25
     r_dy = span_len / n_rbays
@@ -511,22 +524,16 @@ def build_landmark(ir, root):
     gal_cy, gal_len = 0.5 * (gal_y0 + gal_y1), gal_y1 - gal_y0
     root.box((gcx, gal_cy, 6.75), (gdx - 0.16, gal_len, 0.14), mats["pier_cap"])
     root.box((gcx, gal_cy, 9.28), (gdx - 0.24, gal_len, 0.08), mats["soffit_dark"])
-    # Half-height white Platform Screen Door (PSD) headers & cabinets visible behind gallery glass
-    for x_psd in (29.96, 32.64):
-        root.box((x_psd, gal_cy, 7.42), (0.10, gal_len - 1.2, 1.20), mats["psd_white"])
+    # Half-height white Platform Screen Door (PSD) cabinets & lightboxes visible behind lower glass,
+    # leaving the upper gallery glass open so real daylight & opposite mullions transmit through!
+    for x_psd in (30.08, 32.52):
+        root.box((x_psd, gal_cy, 7.22), (0.12, gal_len - 1.2, 0.86), mats["psd_white"])
         for m_i in range(28):
             ym_d = gal_y0 + 0.85 + m_i * 1.68
             if ym_d < gal_y1 - 0.6:
-                root.box((x_psd, ym_d, 7.55), (0.13, 0.34, 1.46), mats["alu_panel"])
-    # Beijing Subway Line 13 train body silhouette inside station gallery (x in [30.45, 32.15])
-    train_y0, train_y1 = -12.5, 23.5
-    t_cy, t_len = 0.5 * (train_y0 + train_y1), train_y1 - train_y0
-    root.box((gcx, t_cy, 8.22), (1.72, t_len, 2.28), mats["train_silver"])
-    root.box((gcx, t_cy, 7.64), (1.75, t_len - 0.2, 0.24), mats["girder_hi"])
-    for w_i in range(18):
-        yw = train_y0 + 1.0 + w_i * 1.98
-        if yw < train_y1 - 0.8:
-            root.box((gcx, yw, 8.42), (1.76, 1.26, 0.86), mats["train_window"])
+                root.box((x_psd, ym_d, 7.30), (0.15, 0.28, 1.04), mats["alu_panel"])
+    # Subtle interior overhead signage & lighting beam along station centerline (Z = 8.92m)
+    root.box((gcx, gal_cy, 8.92), (0.42, gal_len - 2.0, 0.16), mats["steel_dark"])
 
     # Framed clear-glass gallery curtain walls between columns (Z = 6.70..9.25m)
     for b_i in range(7):

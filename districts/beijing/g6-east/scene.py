@@ -1,204 +1,110 @@
-"""Winter street trees, forecourt parked cars, police SUV, and bikes for BJ03 B03 g6-east.
-
-Unified frame: `origin = (-7940.0, 10032.0, 0.0)`, `rotation_deg = 0.0`.
-Diagonal G6 East Service Road sub-frame rotated +24.0 deg CCW from North (+Y_c = NNW,
-+X_c = ENE into Red Star Macalline forecourt). All vertices stay strictly inside
-local `x in [-58.5, +205.0], y in [-30.5, +255.0]`.
-"""
-
+"""East G6 frontage, winter vehicles, passengers, and clipped boxwood."""
 from math import cos, pi, radians, sin, tau
 from random import Random
 
-
-def _shell_y(scope, mat, rows, corners=4):
-    """Lofted rounded-rectangle cross-sections along scope +Y (front=+Y, rear=-Y)."""
-    points, faces, smooth = [], [], []
-    n = (corners + 1) * 4
-    for i, (z, hw, rear, front, r) in enumerate(rows):
-        centers = (
-            (hw - r, front - r, 0.0),
-            (-hw + r, front - r, 0.5 * pi),
-            (-hw + r, rear + r, pi),
-            (hw - r, rear + r, 1.5 * pi),
-        )
-        for cx, cy, a0 in centers:
-            for k in range(corners + 1):
-                phi = a0 + (k / corners) * 0.5 * pi
-                points.append((cx + r * cos(phi), cy + r * sin(phi), z))
-        if i:
-            for j in range(n):
-                a = (i - 1) * n + j
-                c = (i - 1) * n + (j + 1) % n
-                faces.append((a, c, c + n, a + n))
-                smooth.append(True)
-    faces.append(tuple(reversed(range(n))))
-    faces.append(tuple(range(len(points) - n, len(points))))
-    scope.mesh(points, faces, mat, smooth=smooth + [False, False])
+from beijing_assets import traffic
+from beijing_assets.foliage import evergreen_cypress, hedge_fringe, winter_street_tree
 
 
-def _winter_scholar_tree(scope, rng, bark, twig, lime, soil, kerb, scale=1.0):
-    """Spreading winter Sophora/scholar street tree with fine lacy bare branches."""
-    scope.box((0.0, 0.0, 0.01), (1.26, 1.26, 0.02), soil)
-    for s in (-1, 1):
-        scope.box((s * 0.67, 0.0, 0.03), (0.08, 1.40, 0.05), kerb)
-        scope.box((0.0, s * 0.67, 0.03), (1.26, 0.08, 0.05), kerb)
-
-    h_trunk = rng.uniform(2.6, 3.3) * scale
-    r0 = rng.uniform(0.15, 0.20) * scale
-    lx, ly = rng.uniform(-0.16, 0.16), rng.uniform(-0.16, 0.16)
-    scope.cylinder((0.0, 0.0, 0.02), (lx * 0.38, ly * 0.38, 1.25), r0, lime, 8, r2=r0 * 0.85)
-    scope.cylinder((lx * 0.38, ly * 0.38, 1.23), (lx, ly, h_trunk), r0 * 0.85, bark, 8, r2=r0 * 0.65)
-
-    crotch = (lx, ly, h_trunk)
-    az0 = rng.random() * tau
-    for i in range(6):
-        az = az0 + i * (tau / 6.0) + rng.uniform(-0.24, 0.24)
-        sp1 = rng.uniform(1.35, 2.25) * scale
-        rs1 = rng.uniform(2.05, 2.95) * scale
-        p1 = (crotch[0] + sp1 * cos(az), crotch[1] + sp1 * sin(az), crotch[2] + rs1)
-        scope.cylinder(crotch, p1, r0 * 0.48, bark, 6, r2=r0 * 0.25)
-        for sub in (-1, 1):
-            az2 = az + sub * rng.uniform(0.32, 0.65)
-            sp2 = rng.uniform(1.05, 1.75) * scale
-            rs2 = rng.uniform(1.35, 2.15) * scale
-            p2 = (p1[0] + sp2 * cos(az2), p1[1] + sp2 * sin(az2), p1[2] + rs2)
-            scope.cylinder(p1, p2, r0 * 0.24, twig, 5, r2=r0 * 0.09)
-            for k in range(4):
-                az3 = az2 + (k - 1.5) * 0.40
-                p3 = (
-                    p2[0] + 0.82 * scale * cos(az3),
-                    p2[1] + 0.82 * scale * sin(az3),
-                    p2[2] + rng.uniform(0.65, 1.25) * scale,
-                )
-                scope.beam(p2, p3, 0.022, 0.020, twig)
-                for tip in (-1, 1):
-                    az4 = az3 + tip * 0.44
-                    p4 = (p3[0] + 0.45 * scale * cos(az4), p3[1] + 0.45 * scale * sin(az4), p3[2] + 0.48 * scale)
-                    scope.beam(p3, p4, 0.012, 0.011, twig)
+def _boxwood(scope, rng, shades, width, height, fine):
+    # Low dense skirt, irregular dome, grouped outer sprays over the sunward half.
+    verts, faces, tones = [], [], []
+    n = 10 if fine else 7
+    for z, r in ((.0,.63),(.42,1.),(.78,.82),(.97,.45),(.995,.05)):
+        for i in range(n):
+            a = tau*i/n
+            rad = width*r*rng.uniform(.94,1.08)
+            j = len(verts)
+            verts.append((rad*cos(a),rad*sin(a),height*z))
+            if j >= n:
+                k = j+1 if i<n-1 else j-n+1
+                faces.append((j-n,k-n,k,j))
+                tones.append(rng.choice(shades[:2]))
+    faces.append(tuple(range(len(verts)-n,len(verts))))
+    tones.append(shades[1])
+    scope.mesh(verts,faces,tones,smooth=True)
+    if fine:
+        sprays, leaves, colors = [], [], []
+        for i in range(145):
+            a = rng.uniform(-1.88,1.88)
+            z = rng.uniform(.12,.99)
+            r = width*(1.07-max(0.,z-.5)**2*2.27)
+            x,y = cos(a)*r,sin(a)*r
+            for sign in (-1,1):
+                b = a + sign*.57
+                k = len(sprays)
+                sprays.extend(((x-.15*cos(a),y-.15*sin(a),z*height-.09),
+                               (x-.055*sin(b),y+.055*cos(b),z*height),
+                               (x+.08*cos(b),y+.08*sin(b),z*height+.042),
+                               (x+.055*sin(b),y-.055*cos(b),z*height)))
+                leaves.append((k,k+1,k+2,k+3))
+                colors.append(rng.choice(shades))
+        scope.mesh(sprays,leaves,colors)
 
 
-def build_greenery(ir, root):
-    """Roadside winter scholar-tree row & evergreens in front of Red Star Macalline."""
-    cor = root.child((0.0, 0.0, 0.0), radians(24.0))
-    bark = ir.mat("G6E_G_Bark", "#554a3f", rough=0.90)
-    twig = ir.mat("G6E_G_Twig", "#756754", rough=0.86)
-    lime = ir.mat("G6E_G_Lime", "#dfddd4", rough=0.84)
-    soil = ir.mat("G6E_G_Soil", "#473e33", rough=0.95)
-    kerb = ir.mat("G6E_G_Kerb", "#8e8e88", rough=0.76)
-    pine = ir.mat("G6E_G_Pine", "#2d402d", kind="leaf", rough=0.78)
-    hedge = ir.mat("G6E_G_Hedge", "#3a4d35", kind="leaf", rough=0.80)
-
-    rng = Random(202603)
-    # Roadside winter scholar trees along u = +7.4 (skipping driveway throat s in [9..29] and bus shelter s in [44..53])
-    tree_ss = [32.0, 41.0, 56.5, 67.5, 79.0, 91.0, 103.0, 115.0, 127.0, 139.0]
-    for idx, s in enumerate(tree_ss):
-        sc = 1.24 if s < 50.0 else rng.uniform(0.96, 1.16)
-        _winter_scholar_tree(cor.child((7.4, s, 0.14)), Random(6100 + idx), bark, twig, lime, soil, kerb, scale=sc)
-
-    # Evergreen cypresses & low hedge islands near mall north corner (s ~ 58..84, u ~ 21.5)
-    for px, ps in ((21.0, 56.0), (21.5, 68.0), (21.0, 80.0)):
-        cor.cylinder((px, ps, 0.14), (px, ps, 2.2), 0.12, bark, 7, r2=0.07)
-        for k in range(4):
-            z0 = 1.3 + k * 0.75
-            rad = 1.35 - k * 0.25
-            cor.cylinder((px, ps, z0), (px, ps, z0 + 0.85), rad, pine, 9, r2=rad * 0.30)
-    cor.box((22.5, 70.0, 0.44), (1.4, 24.0, 0.56), hedge)
-
-
-def _car_y(scope, mats, body_mat, suv=False, police=False):
-    """Smooth lofted sedan / SUV facing +Y in scope."""
-    half = 2.34 if suv else 2.26
-    hw = 0.93 if suv else 0.89
-    r = 0.35 if suv else 0.32
-    hb = 0.96 if suv else 0.84
-    ht = 1.68 if suv else 1.44
-    rcab = -1.78 if suv else -1.02
-    for ay in (-1.38, 1.38):
-        for s in (-1, 1):
-            x0, x1 = s * (hw - 0.21), s * (hw - 0.01)
-            scope.cylinder((x0, ay, r - 0.004), (x1, ay, r - 0.004), r, mats["tire"], 20)
-            scope.cylinder((x0 - s * 0.004, ay, r - 0.004), (x1 + s * 0.004, ay, r - 0.004), r * 0.58, mats["rim"], 12)
-    _shell_y(scope, body_mat, (
-        (0.19, hw - 0.04, -half + 0.08, half - 0.10, 0.18),
-        (0.46, hw, -half, half, 0.21),
-        (hb - 0.03, hw - 0.01, -half + 0.04, half - 0.06, 0.21),
-        (hb + 0.04, hw - 0.06, -half + 0.18, half - 0.26, 0.19),
-    ))
-    if police:
-        # Blue-black police side swoosh & roof red-blue lightbar (QH_02_facade center signature!)
-        for s in (-1, 1):
-            scope.box((s * (hw + 0.006), -0.15, 0.62), (0.015, 2.85, 0.24), mats["police_navy"])
-        scope.box((0.0, -0.25, ht + 0.06), (1.06, 0.24, 0.10), mats["rim"])
-        scope.box((-0.28, -0.25, ht + 0.07), (0.44, 0.22, 0.09), mats["tail"])
-        scope.box((0.28, -0.25, ht + 0.07), (0.44, 0.22, 0.09), mats["police_blue"])
-    _shell_y(scope, mats["glass"], (
-        (hb + 0.03, hw - 0.075, -1.80, 1.18, 0.17),
-        (ht - 0.15, hw - 0.135, rcab - 0.12, 0.58, 0.18),
-        (ht - 0.04, hw - 0.185, rcab, 0.34, 0.16),
-    ))
-    _shell_y(scope, body_mat, (
-        (ht - 0.05, hw - 0.18, rcab - 0.02, 0.36, 0.16),
-        (ht, hw - 0.25, rcab + 0.08, 0.24, 0.14),
-    ))
-    for s in (-1, 1):
-        scope.box((s * (hw + 0.06), 0.74, hb + 0.10), (0.14, 0.15, 0.10), body_mat)
-        scope.box((s * (hw - 0.25), half - 0.03, hb - 0.16), (0.30, 0.09, 0.12), mats["head"])
-        scope.box((s * (hw - 0.25), -half + 0.02, hb - 0.12), (0.32, 0.08, 0.13), mats["tail"])
-    scope.box((0.0, half - 0.01, 0.47), (0.82, 0.05, 0.22), mats["dark"])
-    scope.box((0.0, half + 0.015, 0.41), (0.44, 0.03, 0.13), mats["plate"])
-    scope.box((0.0, -half - 0.015, 0.48), (0.44, 0.03, 0.13), mats["plate"])
+def build_greenery(ir,root):
+    g=root.child((0.,0.,0.),radians(24.))
+    rng=Random(6301)
+    bark=ir.mat("G6E_G_Bark","#514337",rough=.9)
+    twig=ir.mat("G6E_G_Twig","#695b4a",rough=.91)
+    soil=ir.mat("G6E_G_Pit","#40372d",rough=.89)
+    lip=ir.mat("G6E_G_Kerb","#938e87",rough=.78)
+    shades=[ir.mat(f"G6E_G_Winter{i}",color,kind="leaf",rough=.79)
+            for i,color in enumerate(("#273524","#354629","#455730","#525e34"))]
+    for s in (32.,41.,56.5,67.5,79.,91.,103.,116.,127.,136.):
+        t=g.child((7.53,s,.14))
+        t.box((0.,0.,.009),(1.23,1.23,.018),soil)
+        for sign in (-1,1):
+            t.box((sign*.64,0.,.022),(.07,1.34,.044),lip)
+            t.box((0.,sign*.64,.022),(1.20,.07,.044),lip)
+        winter_street_tree(t.child((0.,0.,.016),rng.uniform(-2.,2.)),rng,bark,twig,
+                           scale=rng.uniform(1.06,1.29),fine_branches=s<72,trunk_sides=13)
+    for s in (56.,68.,80.):
+        evergreen_cypress(g.child((21.,s,.14)),rng,bark,shades,height=rng.uniform(4.,5.2),radius=1.29)
+    hedge_fringe(g.child((22.5,82.,.14),-pi*.5),rng,twig,shades,24.,1.28,.56)
+    # Wall toe lies outside the traffic path. Individual bushes, not a continuous wall.
+    g.box((-9.75,49.,.06),(1.10,124.,.12),soil)
+    g.box((-9.18,49.,.105),(.096,124.,.21),lip)
+    for i in range(84):
+        s=-12.15+i*1.47
+        _boxwood(g.child((-9.74,s,.12)),rng,shades,rng.uniform(.60,.73),
+                 rng.uniform(1.14,1.51),-3.<s<66.)
 
 
-def _shared_bike(scope, mats, frame_mat):
-    """Parked light-blue shared bicycle on forecourt rack (+Y forward)."""
-    for ay in (-0.52, 0.52):
-        scope.cylinder((-0.03, ay, 0.29), (0.03, ay, 0.29), 0.29, mats["tire"], 14)
-        scope.cylinder((-0.035, ay, 0.29), (0.035, ay, 0.29), 0.21, mats["rim"], 12)
-    scope.beam((0.0, -0.52, 0.29), (0.0, -0.05, 0.62), 0.04, 0.05, frame_mat)
-    scope.beam((0.0, -0.05, 0.52), (0.0, 0.44, 0.88), 0.04, 0.05, frame_mat)
-    scope.beam((-0.24, 0.44, 0.96), (0.24, 0.44, 0.96), 0.03, 0.03, mats["rim"])
-    scope.box((0.0, 0.52, 0.82), (0.28, 0.22, 0.16), frame_mat)
-
-
-def build_traffic(ir, root):
-    """Police SUV, service-road traffic, forecourt parked SUVs & shared bikes."""
-    cor = root.child((0.0, 0.0, 0.0), radians(24.0))
-    mats = {
-        "tire": ir.mat("G6E_V_Tire", "#1e2023", rough=0.78),
-        "rim": ir.mat("G6E_V_Rim", "#a8b0b6", kind="metal", rough=0.30, metal=0.72),
-        "dark": ir.mat("G6E_V_Dark", "#23272e", rough=0.50, metal=0.20),
-        "white": ir.mat("G6E_V_White", "#efeee9", kind="paint", rough=0.24, metal=0.14),
-        "silver": ir.mat("G6E_V_Silver", "#a9afb5", kind="paint", rough=0.26, metal=0.48),
-        "black": ir.mat("G6E_V_Black", "#21252c", kind="paint", rough=0.22, metal=0.36),
-        "red": ir.mat("G6E_V_Red", "#b83530", kind="paint", rough=0.25, metal=0.22),
-        "police_navy": ir.mat("G6E_V_PoliceNavy", "#1c2d4a", kind="paint", rough=0.26, metal=0.28),
-        "police_blue": ir.mat("G6E_V_PoliceBlue", "#1f6fe5", rough=0.20, emit=0.35),
-        "cyan_bike": ir.mat("G6E_V_CyanBike", "#4eb3d3", kind="paint", rough=0.32, metal=0.25),
-        "glass": ir.mat("G6E_V_Glass", "#22343f", kind="glass", rough=0.085, metal=0.12),
-        "head": ir.mat("G6E_V_Head", "#edf2f6", rough=0.15, emit=0.35),
-        "tail": ir.mat("G6E_V_Tail", "#be2620", rough=0.20, emit=0.28),
-        "plate": ir.mat("G6E_V_Plate", "#234b88", rough=0.36),
-    }
-
-    # 1. White Beijing Police SUV turning into Red Star Macalline driveway apron (QH_02_facade center!)
-    _car_y(cor.child((6.6, 17.5, 0.04), -0.45), mats, mats["white"], suv=True, police=True)
-
-    # 2. Forecourt parked cars in front of Red Star Macalline (Z = +0.14 m, facing ENE +X_c = -pi/2)
-    _car_y(cor.child((15.8, 16.2, 0.14), -0.5 * pi), mats, mats["white"], suv=True)
-    _car_y(cor.child((15.8, 12.6, 0.14), -0.5 * pi), mats, mats["red"], suv=False)
-    _car_y(cor.child((15.8, 9.0, 0.14), -0.5 * pi), mats, mats["white"], suv=True)
-    _car_y(cor.child((15.8, 4.8, 0.14), -0.5 * pi), mats, mats["silver"], suv=True)
-    # Second inner parking row near showroom windows (u = 22.0)
-    _car_y(cor.child((21.2, 34.0, 0.14), -0.5 * pi), mats, mats["black"], suv=False)
-    _car_y(cor.child((21.2, 38.5, 0.14), -0.5 * pi), mats, mats["silver"], suv=True)
-    _car_y(cor.child((21.2, 43.0, 0.14), -0.5 * pi), mats, mats["white"], suv=False)
-
-    # 3. Shared light-blue bicycles racked on the right forecourt (QH_02_facade lower-right!)
-    for idx in range(6):
-        _shared_bike(cor.child((10.8, 0.6 + idx * 0.95, 0.14), -0.42 * pi), mats, mats["cyan_bike"])
-
-    # 4. Northbound traffic down G6 East Service Road (QH_02_facade mid-left!)
-    _car_y(cor.child((-1.5, 42.0, 0.0), 0.0), mats, mats["black"], suv=False)
-    _car_y(cor.child((-4.8, 56.0, 0.0), 0.0), mats, mats["red"], suv=False)
-    _car_y(cor.child((-1.5, 78.0, 0.0), 0.0), mats, mats["white"], suv=True)
-    _car_y(cor.child((-4.8, 104.0, 0.0), 0.0), mats, mats["silver"], suv=False)
+def build_traffic(ir,root):
+    g=root.child((0.,0.,0.),radians(24.))
+    m=traffic.palette(ir,"G6E_T_")
+    rng=Random(603)
+    # Turn-in vehicle still on the flat asphalt before the ramp at u=5.55.
+    unit=g.child((3.76,16.72,0.),1.28)
+    traffic.car(unit,m,m["pearl"],tall=True)
+    for side in (-1,1):
+        unit.box((-.06,side*.34,1.685),(.14,.079,.051),m["liner"])
+    unit.box((-.06,0.,1.745),(.25,1.07,.095),m["alloy"])
+    for sign,mat in ((-1,"tail"),(1,"blue")):
+        unit.box((-.06,sign*.32,1.812),(.205,.405,.066),m[mat])
+    for i,(x,s,tone,tall) in enumerate((
+        (15.57,-1.78,"silver_warm",False),(15.64,1.85,"bone",True),
+        (15.62,5.27,"pearl",True),(15.45,8.98,"silver_warm",False),
+        (15.51,12.76,"red",False),(15.46,16.25,"pearl",True),
+        (21.26,34.06,"charcoal_car",False),(21.40,38.66,"champagne",True),
+        (21.33,43.06,"pearl",False),(21.28,51.89,"slate",False),
+        (14.85,53.26,"silver_warm",True),(15.1,61.49,"pearl",False))):
+        angle = (pi if i in (0,3,7,10) else 0.) + rng.uniform(-.034,.034)
+        traffic.car(g.child((x,s,.14),angle),m,m[tone],tall=tall)
+    for x,s,tone in ((-4.55,9.8,"slate"),(-1.28,26.1,"charcoal_car"),
+                     (-7.9,28.8,"pearl"),(-4.8,47.5,"red"),(-1.45,63.8,"bone"),
+                     (-7.86,76.1,"slate"),(-4.62,90.,"pearl"),(-1.24,99.,"silver_warm")):
+        traffic.car(g.child((x,s,0.),pi*.5),m,m[tone])
+    for i,s in enumerate((-.95,.04,.98,1.92,2.78,4.13,5.08,6.23)):
+        traffic.cycle(g.child((10.85,s,.14),rng.uniform(-.22,.23)),m,
+                      m[("blue","sun","slate","ink")[i%4]],electric=i in (2,4,5))
+    for x,s,color in ((2.26,33.8,"ink"),(4.15,58.3,"slate")):
+        traffic.cycle(g.child((x,s,0.),pi*.5),m,m["blue"],electric=True,rider=m[color])
+    for i,(x,s,az) in enumerate(((10.16,18.74,-1.2),(13.86,23.24,.94),
+        (14.61,23.95,.41),(21.85,26.88,-.4),(22.31,28.12,-.38),
+        (24.02,37.07,-1.4),(10.08,39.6,1.3),(7.39,45.52,3.2),
+        (7.44,46.29,2.8),(7.28,49.21,-2.7),(9.94,53.45,1.7),
+        (11.57,32.6,1.87),(10.02,9.6,-1.27))):
+        traffic.pedestrian(g.child((x,s,.14),az),m,m[("slate","ink","clay","bone")[i%4]],
+                           m["denim" if i%3==1 else "ink"],index=i,winter=True)

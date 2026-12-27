@@ -7,6 +7,8 @@ origin = (-9389.3, 9417.2, 0.0):
 """
 from math import pi, radians
 
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
+
 
 def _curved_streetlight(scope, x, y, z0, arm_dx, arm_dy, height, pole_mat, dark_mat, lens_mat):
     """Curved galvanized boulevard streetlight with directional overhang (arm_dx, arm_dy)."""
@@ -84,10 +86,15 @@ def build_street(ir, root):
 
     # West Auxiliary Road asphalt (x_xy in [-5.3, +3.2], y_xy in [-72.0, +178.0], Z_top = 0.00m)
     xy.box((-1.05, 53.0, -0.08), (8.5, 250.0, 0.16), asphalt)
-    # Glossy dark winter meltwater tire-track streaks in foreground auxiliary lane (WDK_02_axis!)
-    for tx_w, y0_w, y1_w in ((-1.85, -18.0, 56.0), (-0.45, -18.0, 56.0),
-                             (0.65, -12.0, 48.0), (1.75, -12.0, 48.0)):
-        xy.box((tx_w, 0.5 * (y0_w + y1_w), 0.002), (0.24, y1_w - y0_w, 0.002), asphalt_wet)
+    # Interrupted tire-polish wear tracks & irregular winter crack sealant along +Y_xy
+    worn_tracks(xy.child((0.0, 0.0, 0.0), pi * 0.5), -62.0, 168.0, (1.15, -1.10), asphalt_wet, seed=601)
+    crack_seals(
+        xy,
+        ((-1.6, -8.5, -1.1, 14.0), (0.8, -3.0, 1.2, 22.5), (-3.2, -1.2, 1.6, -0.4)),
+        asphalt_wet,
+        seed=602,
+    )
+    iron_cover(xy, 1.35, 7.6, steel_grate, iron_dark)
 
     # Twin rectangular cast-iron storm drain grates on auxiliary asphalt (WDK_02_facade bottom!)
     for dy_g in (-0.46, 0.46):
@@ -101,28 +108,28 @@ def build_street(ir, root):
         yk = -13.2 + k * 1.15
         xy.box((-4.20, yk, 0.004), (1.85, 0.50, 0.004), white_line)
 
-    # West Campus Sidewalk & Plot Pads (interrupted at CUMT gate mouth y_xy in [-15.2, +7.2])
+    # West Campus Sidewalk & Plot Pads (interrupted at CUMT gate mouth y_xy in [-15.2, +11.4])
     xy.box((-6.75, -43.6, 0.0), (3.1, 56.8, 0.30), paver_grey)
-    xy.box((-6.75, 92.6, 0.0), (3.1, 170.8, 0.30), paver_grey)
+    xy.box((-6.75, 95.2, 0.0), (3.1, 166.8, 0.30), paver_grey)
     xy.box((-5.30, -43.6, 0.08), (0.22, 56.8, 0.16), curb_granite)
-    xy.box((-5.30, 92.6, 0.08), (0.22, 170.8, 0.16), curb_granite)
-    xy.box((-6.65, 92.6, 0.154), (0.34, 168.0, 0.005), tactile)
-    # West campus building plot ground pads outside landmark.py [-32..-5.2, -18.2..+9.4]
+    xy.box((-5.30, 95.2, 0.08), (0.22, 166.8, 0.16), curb_granite)
+    xy.box((-6.65, 95.2, 0.154), (0.34, 164.0, 0.005), tactile)
+    # West campus building plot ground pads outside landmark.py [-34..-5.2, -18.2..+11.4]
     xy.box((-42.0, -45.5, 0.0), (68.0, 53.5, 0.30), paver_warm)
-    xy.box((-42.0, 93.5, 0.0), (68.0, 167.5, 0.30), paver_warm)
-    xy.box((-54.5, -4.4, 0.0), (44.0, 32.0, 0.30), paver_warm)
+    xy.box((-42.0, 95.5, 0.0), (68.0, 164.0, 0.30), paver_warm)
+    xy.box((-56.5, -4.4, 0.0), (44.0, 32.0, 0.30), paver_warm)
 
     # Short cylindrical stone/yellow-top bollards flanking CUMT gate driveway curbs!
-    for by in (4.5, 5.9, 7.3, 9.2, 11.2, 13.4):
+    for by in (6.4, 7.9, 9.4, 11.4, 13.4, 15.4):
         xy.cylinder((-5.05, by, 0.02), (-5.05, by, 0.56), 0.11, bollard_stone, 12)
     for by in (-14.8, -13.1, -11.4):
         xy.cylinder((-5.05, by, 0.02), (-5.05, by, 0.50), 0.09, amber_line, 10)
 
     # Concrete utility power poles on west campus edge (WDK_02_facade far-left!)
-    for py_u in (-17.4, 21.5, 62.0):
-        xy.cylinder((-6.35, py_u, 0.15), (-6.35, py_u, 10.8), 0.16, curb_granite, 10, r2=0.11)
+    for py_u in (-16.8, 26.5, 64.0):
+        xy.cylinder((-7.65, py_u, 0.15), (-7.65, py_u, 10.8), 0.16, curb_granite, 10, r2=0.11)
         for cz in (9.4, 10.3):
-            xy.box((-6.35, py_u, cz), (1.55, 0.08, 0.08), iron_dark)
+            xy.box((-7.65, py_u, cz), (1.55, 0.08, 0.08), iron_dark)
 
     # Main-Auxiliary Landscaped Divider Island (x_xy in [+3.20, +6.20], Z_top = +0.15m)
     xy.box((4.70, 53.0, 0.07), (2.76, 250.0, 0.14), winter_turf)
@@ -134,7 +141,19 @@ def build_street(ir, root):
         yc = -28.0 + k * 2.95
         if 34.0 < yc < 43.5:
             continue
-        xy.box((3.44, yc, 0.43), (0.04, 2.55, 0.54), salt_canvas)
+        # Fabric sags between the steel uprights; keep the two end heights tied
+        # to the rail rather than extruding an uninterrupted green slab.
+        dip = (.053, .085, .11, .067)[k % 4]
+        for dz in (-.019,.019):
+            verts=[]
+            for a in range(7):
+                t = a/6.
+                sag = 4*t*(1.-t)
+                for z in (.16,.69-dip*sag):
+                    verts.append((3.44+dz+.055*sag, yc-1.27+t*2.54,z))
+            faces = [(i,i+1,i+3,i+2) for i in range(0,12,2)]
+            xy.mesh(verts, faces if dz < 0 else [f[::-1] for f in faces], salt_canvas)
+
         xy.box((3.44, yc, 0.71), (0.055, 2.60, 0.03), iron_dark)
         for sy_p in (-1.27, 1.27):
             xy.box((3.44, yc + sy_p, 0.43), (0.055, 0.04, 0.56), iron_dark)
@@ -144,9 +163,14 @@ def build_street(ir, root):
 
     # 6-Lane Xueyuan Road Main Carriageway (x_xy in [+6.20, +28.60], Z_top = 0.00m)
     xy.box((17.40, 53.0, -0.08), (22.40, 250.0, 0.16), asphalt)
-    for lx_m in (8.0, 11.6, 15.2, 19.6, 23.2, 26.8):
-        for dx_w in (-0.70, 0.70):
-            xy.box((lx_m + dx_w, 53.0, 0.0018), (0.32, 244.0, 0.002), asphalt_wear)
+    worn_tracks(
+        xy.child((0.0, 0.0, 0.0), pi * 0.5),
+        -66.0,
+        172.0,
+        (-8.0, -11.6, -15.2, -19.6, -23.2, -26.8),
+        asphalt_wear,
+        seed=603,
+    )
     for lx_dash in (9.8, 13.4, 21.4, 25.0):
         for k in range(28):
             xy.box((lx_dash, -66.0 + k * 8.6, 0.003), (0.13, 3.8, 0.003), white_line)
@@ -174,9 +198,14 @@ def build_street(ir, root):
 
     # Full carriageway + outer bike-lane asphalt deck (u_qh in [-70, +150], v_qh in [-13.0, +13.0])
     qh.box((40.0, 0.0, -0.08), (220.0, 26.0, 0.16), asphalt)
-    for lv_q in (-4.8, -1.6, 1.6, 4.8):
-        for dv_w in (-0.70, 0.70):
-            qh.box((40.0, lv_q + dv_w, 0.0018), (216.0, 0.32, 0.002), asphalt_wear)
+    worn_tracks(qh, -64.0, 146.0, (-4.8, -1.6, 1.6, 4.8), asphalt_wear, seed=605)
+    crack_seals(
+        qh,
+        ((4.0, -1.9, 28.0, -2.2), (8.5, 1.7, 34.0, 1.35), (12.0, -3.6, 13.5, 0.8)),
+        asphalt_wet,
+        seed=606,
+    )
+    iron_cover(qh, 10.5, -4.15, steel_grate, iron_dark)
 
     # Lane markings: dashed white center/lane lines & yellow-amber outer curb stripes
     for lv_dash in (-3.25, 0.0, 3.25):

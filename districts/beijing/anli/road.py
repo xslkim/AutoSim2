@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.road import worn_tracks,iron_cover
 
 
 def _dashed_y(
@@ -77,7 +78,7 @@ def _round_u_arch_divider(
         root.box((x_c, ym, z_base + 0.94), (0.052, step, 0.046), white_mat)
         root.box((x_c, ym, z_base + 0.17), (0.048, step, 0.044), white_mat)
         # 9 dense vertical white round-top U-arch loops per bay rising to Z = +1.07 m
-        n_loops = 9
+        n_loops = 9 if -68.<ym<98. else 5
         pitch = (step - 0.18) / n_loops
         for k in range(n_loops):
             ya = py + 0.12 + k * pitch
@@ -85,6 +86,8 @@ def _round_u_arch_divider(
             yc = 0.5 * (ya + yb)
             root.box((x_c, ya, z_base + 0.58), (0.028, 0.024, 0.80), white_mat)
             root.box((x_c, yb, z_base + 0.58), (0.028, 0.024, 0.80), white_mat)
+            if not -68.<ym<98.:
+                continue
             # Chamfered round-arch crown protruding above the 0.94 m upper rail
             root.beam((x_c, ya, z_base + 0.98), (x_c, yc - 0.025, z_base + 1.06), 0.028, 0.024, white_mat)
             root.beam((x_c, yc - 0.025, z_base + 1.06), (x_c, yc + 0.025, z_base + 1.06), 0.028, 0.024, white_mat)
@@ -109,11 +112,18 @@ def _brt_screen_wall_run(
         yc_cab = ya + 0.58
         root.box((x_edge, yc_cab, z_deck + 0.56), (0.25, 1.16, 1.12), mats["brt_blue"])
         root.box((x_edge, yc_cab, z_deck + 1.14), (0.27, 1.18, 0.05), mats["brt_light_blue"])
-        root.box((x_edge, yc_cab, z_deck + 0.58), (0.262, 1.14, 0.055), mats["hazard_yellow"])
+        for k in (-1,1):
+            root.box((x_edge,yc_cab+.44*k,z_deck+.97),(.267,.035,.035),mats["charcoal"])
+            root.box((x_edge,yc_cab+.55*k,z_deck+.56),(.263,.028,1.08),mats["brt_col_blue"])
 
         # 2. Paired dark-charcoal-framed sliding screen-door panels (1.36 m opening)
         for leaf_off in (1.51, 2.17):
-            root.box((x_edge, ya + leaf_off, z_deck + 0.55), (0.08, 0.64, 1.10), mats["charcoal"])
+            # Clear aperture and grating. The former glazing was buried in a solid leaf.
+            for k in (-1,1):
+                root.box((x_edge,ya+leaf_off+.299*k,z_deck+.55),(.10,.043,1.1),mats["charcoal"])
+                root.box((x_edge,ya+leaf_off,z_deck+.76+k*.30),(.10,.61,.063),mats["charcoal"])
+            for k in range(-2,3):
+                root.box((x_edge,ya+leaf_off+.09*k,z_deck+.76),(.06,.021,.58),mats["soffit_grey"])
             root.box((x_edge, ya + leaf_off, z_deck + 0.24), (0.095, 0.56, 0.42), mats["brt_light_blue"])
             root.box((x_edge, ya + leaf_off, z_deck + 0.76), (0.045, 0.54, 0.56), mats["door_glass"])
 
@@ -123,7 +133,7 @@ def _brt_screen_wall_run(
         yr_m = 0.5 * (yr_0 + yr_1)
         r_span = max(0.3, yr_1 - yr_0)
         root.box((x_edge, yr_m, z_deck + 1.10), (0.065, r_span, 0.052), mats["brt_blue"])
-        root.box((x_edge, yr_m, z_deck + 0.58), (0.058, r_span, 0.048), mats["hazard_yellow"])
+        root.box((x_edge, yr_m, z_deck + 0.58), (0.058, r_span, 0.033), mats["brt_col_blue"])
         root.box((x_edge, yr_m, z_deck + 0.14), (0.055, r_span, 0.045), mats["brt_blue"])
         root.box((x_edge, yr_1 - 0.04, z_deck + 0.57), (0.085, 0.085, 1.14), mats["brt_blue"])
         for p in range(1, 7):
@@ -163,10 +173,15 @@ def _brt_canopy_shelter(
 
     # Suspended red/navy BRT route map & timetable lightbox panels underneath canopy
     for ly_lb in (y0 + 0.28 * span_y, y0 + 0.72 * span_y):
+        for dy in (-.8,.8):
+            root.box((-7.9,ly_lb+dy,2.945),(.052,.065,.30),mats["soffit_grey"])
         root.box((-7.90, ly_lb, 2.38), (0.14, 2.45, 0.92), mats["charcoal"])
         root.box((-7.90, ly_lb, 2.32), (0.16, 2.32, 0.72), mats["lightbox"])
         root.box((-7.90, ly_lb, 2.74), (0.165, 2.32, 0.14), mats["crimson_ad"])
         root.box((-7.90, ly_lb, 1.90), (0.165, 2.32, 0.10), mats["brt_col_blue"])
+        for step in range(-6,7):
+            root.box((-7.9,ly_lb+.15*step,2.26),(.174,.032,.18+.045*(step%3)),mats["soffit_grey"])
+        root.box((-7.9,ly_lb,2.52),(.175,2.04,.028),mats["crimson_ad"])
 
 
 def _municipal_dual_streetlight(
@@ -196,15 +211,14 @@ def _municipal_dual_streetlight(
 
 def build_road(ir, root) -> None:
     """Build Anli Rd BRT corridor, Huizhong Beili sky-blue island station, and trolleybus wires."""
-    rng = Random(20260801)
     wear = Random(20260802)
 
     # --- Materials ---
     sub_base = ir.mat("AN_R_SubBase", "#585752", kind="concrete", rough=0.90)
     asphalt_main = ir.mat("AN_R_AsphaltMain", "#43474d", kind="asphalt", rough=0.82)
-    asphalt_dark = ir.mat("AN_R_AsphaltDark", "#393d43", kind="asphalt", rough=0.85)
-    asphalt_light = ir.mat("AN_R_AsphaltLight", "#50545b", kind="asphalt", rough=0.85)
-    asphalt_polish = ir.mat("AN_R_AsphaltPolish", "#3c4046", kind="asphalt", rough=0.68)
+    asphalt_dark = ir.mat("AN_R_AsphaltDark", "#404247", kind="asphalt", rough=0.85)
+    asphalt_light = ir.mat("AN_R_AsphaltLight", "#494d52", kind="asphalt", rough=0.85)
+    asphalt_polish = ir.mat("AN_R_AsphaltPolish", "#3e4248", kind="asphalt", rough=0.68)
     asphalt_sanded = ir.mat("AN_R_AsphaltSanded", "#4d5158", kind="asphalt", rough=0.76)
     tar_seam = ir.mat("AN_R_TarSeam", "#23262a", kind="asphalt", rough=0.62)
 
@@ -230,11 +244,11 @@ def build_road(ir, root) -> None:
     cabin_rib = ir.mat("AN_R_CabinRib", "#c8c5bc", kind="paint", rough=0.42, metal=0.12)
     charcoal = ir.mat("AN_R_CharcoalSteel", "#2d3239", kind="metal", rough=0.38, metal=0.58)
     soffit_grey = ir.mat("AN_R_SoffitGrey", "#4a5058", kind="metal", rough=0.42, metal=0.48)
-    amber_trim = ir.mat("AN_R_AmberTrim", "#e0a538", kind="paint", rough=0.30, metal=0.22)
+    amber_trim = ir.mat("AN_R_AmberTrim", "#95805b", kind="paint", rough=0.30, metal=0.22)
     hazard_yellow = ir.mat("AN_R_HazardYellow", "#e5b52b", kind="paint", rough=0.32)
     door_glass = ir.mat("AN_R_ScreenGlass", "#21323d", kind="glass", rough=0.09, metal=0.12)
 
-    fence_white = ir.mat("AN_R_FenceWhite", "#eceae4", kind="paint", rough=0.30, metal=0.18)
+    fence_white = ir.mat("AN_R_FenceWhite", "#d4d2ce", kind="paint", rough=0.30, metal=0.18)
     pole_silver = ir.mat("AN_R_PoleSilver", "#a9b0b7", kind="metal", rough=0.36, metal=0.66)
     wire_dark = ir.mat("AN_R_TrolleyWire", "#22252a", kind="metal", rough=0.48, metal=0.55)
     lamp_lens = ir.mat("AN_R_LampLens", "#ebf1f5", kind="glass", rough=0.14, emit=0.16)
@@ -285,20 +299,8 @@ def build_road(ir, root) -> None:
     ):
         root.box((px, py, 0.0007), (pw, pl, 0.0014), pmat)
 
-    for xc in (-15.8, -3.5, 0.0, 3.6, 8.0, 11.5, 14.5):
-        for dx_r in (-0.82, 0.82):
-            for y_s in (-68.0, -4.0, 48.0, 110.0, 175.0):
-                xx = xc + dx_r + wear.uniform(-0.045, 0.045)
-                verts = []
-                n_pts = 12
-                for j in range(n_pts):
-                    hw = wear.uniform(0.08, 0.18) if 0 < j < n_pts - 1 else 0.02
-                    xx += wear.uniform(-0.024, 0.024)
-                    yy = y_s + j * 3.3 + wear.uniform(-0.38, 0.38)
-                    verts.extend(((xx - hw, yy, 0.0018), (xx + hw, yy, 0.0018)))
-                faces = [(k, k + 2, k + 3, k + 1) for k in range(0, 2 * (n_pts - 1), 2)]
-                rmats = [wear.choice((asphalt_polish, asphalt_polish, asphalt_sanded)) for _ in faces]
-                root.mesh(verts, faces, rmats)
+    worn_tracks(root.child((0.,0.,.0007),math.pi/2),-90.,203.,
+                (15.8,3.56,0.,-3.6,-8.,-11.5,-14.4),asphalt_polish,seed=306)
 
     for px, py, dx, dy, steps in (
         (-1.4, 4.0, 0.020, 0.52, 30),
@@ -313,8 +315,7 @@ def build_road(ir, root) -> None:
             px, py = qx, qy
 
     for mx, my in ((-1.2, 8.5), (2.1, 37.0), (-2.4, 78.0), (9.8, 34.0), (-14.2, 16.0)):
-        root.cylinder((mx, my, 0.001), (mx, my, 0.004), 0.40, asphalt_dark, 16)
-        root.cylinder((mx, my, 0.004), (mx, my, 0.007), 0.34, cast_iron, 16)
+        iron_cover(root,mx,my,cast_iron,asphalt_dark)
 
     # =========================================================================
     # 1. WEST SIDEWALK & PODIUM APRON (x in [-28.5, -20.5], Z = +0.15 m)
@@ -352,17 +353,22 @@ def build_road(ir, root) -> None:
     root.box((-9.56, 24.0, z_brt + 0.0025), (0.36, 106.0, 0.003), tactile_yellow)
 
     # Sloped pedestrian entry ramps at North (y in [+79.0, +84.0]) & South (y in [-36.0, -31.0]) ends
-    root.prism(((-10.2, 79.0), (-5.6, 79.0), (-5.6, 84.0), (-10.2, 84.0)), 0.00, 0.04, kerb_b)
+    for y,ramp_end in ((79.,84.),(-31.,-36.)):
+        for x in (-10.2,-5.6):
+            root.quad((x,y,.001),(x,ramp_end,.001),(x,ramp_end,.02),(x,y,z_brt),kerb_b)
     root.quad((-10.2, 79.0, z_brt), (-5.6, 79.0, z_brt), (-5.6, 84.0, 0.02), (-10.2, 84.0, 0.02), platform_deck)
     root.quad((-5.6, -31.0, z_brt), (-10.2, -31.0, z_brt), (-10.2, -36.0, 0.02), (-5.6, -36.0, 0.02), platform_deck)
     for rx_r in (-10.05, -5.75):
+        for y in (-35.8,-31.,79.,83.8):
+            h=1.31 if y in (-31.,79.) else .97
+            root.box((rx_r,y,h-.49),(.068,.068,.99),brt_blue)
         root.beam((rx_r, 79.0, z_brt + 0.95), (rx_r, 83.8, 0.97), 0.05, 0.05, brt_blue)
         root.beam((rx_r, -31.0, z_brt + 0.95), (rx_r, -35.8, 0.97), 0.05, 0.05, brt_blue)
 
     # Transverse zebra crosswalks connecting BRT north/south ramps across carriageways
     for y_xw in (-38.2, 86.2):
         for zx_i in range(-19, 21, 2):
-            if zx_i == 5 or zx_i == 6:
+            if zx_i == 5 or (y_xw<0 and zx_i>=15):
                 continue
             root.box((float(zx_i), y_xw, 0.0044), (0.55, 3.60, 0.0020), paint_white)
 
@@ -370,6 +376,36 @@ def build_road(ir, root) -> None:
     for ym_c, len_c in ((211.9, 246.2), (-92.9, 104.2)):
         root.box((-7.90, ym_c, 0.08), (4.20, len_c, 0.16), kerb_a)
         _round_u_arch_divider(root, -7.90, ym_c - 0.5 * len_c + 0.8, ym_c + 0.5 * len_c - 0.8, 0.16, fence_white, charcoal)
+
+    # Southern cantilever seen between the west BRT rail and the bank in B06-R.
+    # Back is ribbed bare metal, blue lane indication faces southbound traffic.
+    arm=root.child((-8.97,-46.,.16))
+    arm.cylinder((0.,0.,0.),(0.,0.,7.85),.186,pole_silver,14,r2=.116)
+    arm.box((0.,0.,.064),(.62,.61,.13),charcoal)
+    arm.box((4.39,.18,6.74),(4.29,.12,2.19),pole_silver)
+    arm.box((4.39,.258,6.74),(4.25,.042,2.16),sign_blue)
+    for i in range(9):
+        arm.box((2.32+i*.51,.084,6.74),(.053,.086,2.12),soffit_grey)
+    for z in (6.05,7.33):
+        arm.cylinder((-.08,0.,z),(6.52,0.,z),.081,soffit_grey,10)
+        arm.cylinder((0.,0.,z-.107),(0.,0.,z+.107),.192,pole_silver,10)
+    for x in (2.86,3.89,4.91,5.92):
+        arm.box((x,.30,6.59),(.13,.06,1.21),sign_white)
+        for k in (-1,1):
+            arm.beam((x,.3,7.41),(x+.23*k,.3,7.1),.086,.076,sign_white)
+
+    # Separate east stop only south of the main photo. Its full extent is an
+    # estimate from B06-R. Keep the central white separator and taxi lanes open.
+    root.box((17.44,-47.,.16),(3.14,55.,.32),platform_deck)
+    _brt_screen_wall_run(root,16.09,-73.,-20.,.32,brt_mats)
+    for y in range(-70,-25,6):
+        root.box((17.86,y,1.70),(.19,.18,2.76),brt_col_blue)
+        root.box((17.44,y,3.055),(3.21,.16,.11),soffit_grey)
+    root.box((17.44,-49.,3.17),(3.22,44.8,.16),charcoal)
+    for z in (.65,1.4):
+        root.box((18.9,-47.,z),(.066,54.6,.062),brt_blue)
+    for y in range(-74,-19,2):
+        root.box((18.90,y,.87),(.065,.075,1.10),brt_blue)
 
     # Modular Sky-Blue Steel Waist Enclosures & Paired Sliding Screen Doors along BOTH x = -5.68 & x = -10.12
     for x_sw in (-5.68, -10.12):

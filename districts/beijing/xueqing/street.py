@@ -18,6 +18,9 @@ Implements the two street-level structural signatures of A07 `xueqing`:
        streetlights framing Shengxi 8 Shopping Mall.
 """
 from math import cos, pi, sin
+from random import Random
+
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
 
 
 def _hairpin_arch_fence_y(root, x, y0, y1, rail_mat, plinth_mat, reflector_mat, detail_range=(-14.0, 68.0)):
@@ -230,15 +233,16 @@ def build_street(ir, root):
     asphalt_base = mat("AsphaltBase", "#34383e", "asphalt", .88)
     crack = mat("Crack", "#272a2f", "plain", .85)
     white_line = mat("WhiteLine", "#dcd8cc", "plain", .62)
+    faded_arrow = mat("FadedArrow", "#c8c4b8", "plain", .68)
     amber_line = mat("AmberLine", "#d89432", "plain", .58)
     curb_granite = mat("CurbGranite", "#9c9d97", "plain", .74)
     curb_joint = mat("CurbJoint", "#6c6e6a", "plain", .78)
     paver_east = mat("PaverEast", "#94958f", "plain", .74)
     paver_lot = mat("PaverLot", "#8d8e88", "plain", .76)
     tactile = mat("Tactile", "#c49c38", "plain", .68)
-    turf_main = mat("TurfMain", "#5c7338", "leaf", .82)
-    turf_light = mat("TurfLight", "#76874e", "leaf", .80)
-    turf_deep = mat("TurfDeep", "#4a5f2d", "leaf", .84)
+    turf_main = mat("TurfMain", "#62753a", "leaf", .84)
+    turf_light = mat("TurfLight", "#878652", "leaf", .86)
+    turf_deep = mat("TurfDeep", "#4f6430", "leaf", .86)
     soil = mat("Soil", "#473d31", "plain", .92)
     white_fence = mat("WhiteFence", "#dee3e7", "paint", .32, .22)
     plinth_grey = mat("PlinthGrey", "#83878c", "metal", .54, .24)
@@ -274,24 +278,26 @@ def build_street(ir, root):
     # Continuous asphalt deck covering west bike lane, 6 motor lanes, and east bike lane (x in [-18.6, +13.2])
     root.box((-2.70, 101.0, -0.08), (31.80, 378.0, 0.16), asphalt)
 
-    # Longitudinal tire-track sheen ribbons across 6 motor lanes & bike lanes
-    for lx in (-11.90, -8.55, -5.25, -1.95, 1.38, 4.75):
-        for dx in (-0.72, 0.72):
-            root.box((lx + dx, 101.0, 0.0018), (0.34, 374.0, 0.002), asphalt_wear)
-    for bx in (-17.20, 11.30):
-        root.box((bx, 101.0, 0.0016), (0.76, 374.0, 0.002), asphalt_wear)
+    # Interrupted rubber-polish wear tracks, irregular crack seals & cast manhole covers!
+    worn_tracks(
+        root.child((0.0, 0.0, 0.0), pi * 0.5),
+        -82.0,
+        280.0,
+        (11.90, 8.55, 5.25, 1.95, -1.38, -4.75),
+        asphalt_wear,
+        seed=701,
+    )
+    root.box((2.35, 9.2, 0.0010), (2.40, 5.60, 0.0015), asphalt_patch)
+    crack_seals(
+        root,
+        ((0.4, 2.8, 3.9, 4.3), (-2.5, 6.4, 0.6, 7.6), (2.7, 10.8, 3.2, 19.4)),
+        crack,
+        seed=702,
+    )
 
-    # Subtle foreground asphalt repair patches & tar crack-sealant threads (QH_01_axis foreground!)
-    root.box((2.35, 9.2, 0.0012), (2.40, 5.60, 0.0018), asphalt_patch)
-    root.box((-1.40, 21.5, 0.0012), (2.10, 6.40, 0.0018), asphalt_patch)
-    for px, py, qx, qy in ((0.6, 3.4, 3.8, 4.1), (-2.4, 6.8, 0.4, 7.3), (2.8, 11.5, 3.1, 18.2)):
-        root.beam((px, py, 0.0024), (qx, qy, 0.0024), 0.022, 0.0015, crack)
-
-    # Foreground Cast-Iron Manhole Cover at (+4.6, +5.4) (QH_01_axis bottom-right!) + corridor covers
+    # Foreground Cast-Iron Manhole Cover at (+4.60, +5.40) (QH_01_axis bottom-right!) + corridor covers
     for mx, my in ((4.60, 5.40), (4.55, 29.5), (-8.45, 17.5), (10.8, 15.0)):
-        root.cylinder((mx, my, 0.002), (mx, my, 0.007), 0.42, iron_dark, 24)
-        root.cylinder((mx, my, 0.007), (mx, my, 0.011), 0.36, steel_grate, 24)
-        root.cylinder((mx, my, 0.011), (mx, my, 0.013), 0.17, iron_dark, 18)
+        iron_cover(root, mx, my, steel_grate, iron_dark)
 
     # Road Markings on Xueqing Rd (north segment y in [-38.5, +288.0], south segment y in [-86.0, -56.5])
     for y_lo, y_hi in ((-38.5, 288.0), (-86.0, -56.5)):
@@ -307,10 +313,10 @@ def build_street(ir, root):
                 yd = y_lo + 3.0 + k * 8.5
                 root.box((dx_lane, yd, 0.003), (0.13, 3.80, 0.003), white_line)
 
-    # Painted white northbound left-turn arrow at (-1.85, +14.8) (QH_01_axis!) + repeat arrows
-    _painted_left_turn_arrow(root, -1.85, 14.8, white_line)
-    _painted_left_turn_arrow(root, -1.85, 48.0, white_line)
-    _painted_straight_arrow(root, 1.38, 48.0, white_line)
+    # Painted weathered white northbound left-turn arrow at (-1.85, +14.8) (QH_01_axis!) + repeat arrows
+    _painted_left_turn_arrow(root, -1.85, 14.8, faded_arrow)
+    _painted_left_turn_arrow(root, -1.85, 48.0, faded_arrow)
+    _painted_straight_arrow(root, 1.38, 48.0, faded_arrow)
 
     # Signature 1A: Left Continuous White Round-Arched Steel Hairpin Median Guardrail (x = -3.60)
     _hairpin_arch_fence_y(root, -3.60, -40.0, 282.0, white_fence, plinth_grey, amber_line,
@@ -326,19 +332,38 @@ def build_street(ir, root):
         for cx_curb in (6.69, 9.31):
             root.box((cx_curb, yc, 0.08), (0.18, yspan, 0.16), curb_granite)
 
-    # Individual bevelled granite curbstone joints & mottled grass patches in camera corridor y in [-14, +78]
+    # Individual bevelled granite curbstone joints & natural patchy early-spring grass verge (zero thick hex pucks!)
+    turf_rng = Random(707)
+    g_verts, g_faces, g_mats = [], [], []
+    turf_palette = (turf_main, turf_light, turf_deep)
     for k in range(92):
         yj = -14.0 + k * 1.0
         root.box((6.69, yj, 0.082), (0.19, 0.022, 0.162), curb_joint)
         root.box((9.31, yj, 0.082), (0.19, 0.022, 0.162), curb_joint)
-        if k % 2 == 0:
-            root.box((7.65 + (k % 3) * 0.32, yj + 0.35, 0.152), (0.95, 1.45, 0.006),
-                     turf_light if k % 4 == 0 else turf_deep)
+        # Vary turf by rooted blades, not bright quadrilateral patches.
+        if k < 68:
+            for _ in range(76 if k < 42 else 28):
+                bx_g = 8.00 + turf_rng.uniform(-1.06, 1.06)
+                by_g = yj + turf_rng.uniform(0.02, 0.98)
+                ang_g = turf_rng.uniform(0.0, 2.0 * pi)
+                dx_g, dy_g = 0.013 * cos(ang_g), 0.013 * sin(ang_g)
+                lean_g = turf_rng.uniform(0.02, 0.05)
+                hg_g = turf_rng.uniform(0.035, 0.070)
+                idx0 = len(g_verts)
+                g_verts.extend((
+                    (bx_g - dy_g, by_g + dx_g, 0.150),
+                    (bx_g + dy_g, by_g - dx_g, 0.150),
+                    (bx_g + lean_g * cos(ang_g), by_g + lean_g * sin(ang_g), 0.150 + hg_g),
+                ))
+                g_faces.append((idx0, idx0 + 1, idx0 + 2))
+                g_mats.append(turf_palette[turf_rng.randrange(3)])
+    if g_faces:
+        root.mesh(g_verts, g_faces, g_mats, smooth=False)
 
     # Soil collars around right divider tree pits (x = +8.00, spaced 8.6m from y = -31.6 to +174.8)
     for k in range(25):
         ty = -31.6 + k * 8.6
-        root.box((8.00, ty, 0.148), (1.05, 1.08, 0.014), soil)
+        root.cylinder((8.00, ty, .14), (8.00, ty, .156), .52, soil, 15)
 
     # Storm-drain grates along right divider curb & east sidewalk curb
     for k in range(14):
@@ -405,18 +430,16 @@ def build_street(ir, root):
     # =========================================================================
     root.box((102.3, -47.40, -0.08), (191.4, 15.20, 0.16), asphalt)
 
-    # Longitudinal tire-track wear ribbons along 4 east-west lanes
-    for ly_ew in (-53.10, -49.50, -45.50, -41.80):
-        for dy in (-0.68, 0.68):
-            root.box((105.0, ly_ew + dy, 0.0018), (185.0, 0.32, 0.002), asphalt_wear)
-
-    # Foreground asphalt patch & tar cracks in front of `Facade` camera (x in [98..118], y in [-52..-46])
-    root.box((105.2, -49.2, 0.0012), (5.80, 2.10, 0.0018), asphalt_patch)
-    for px, py, qx, qy in ((101.5, -49.6, 108.4, -49.1), (107.8, -50.1, 113.6, -48.6)):
-        root.beam((px, py, 0.0024), (qx, qy, 0.0024), 0.022, 0.0015, crack)
+    # Interrupted tire-polish wear ribbons, crack seals & cast covers along Shibanfang South Rd
+    worn_tracks(root, 20.0, 192.0, (-53.10, -49.50, -45.50, -41.80), asphalt_wear, seed=705)
+    crack_seals(
+        root,
+        ((100.5, -49.8, 109.2, -49.0), (107.4, -50.3, 114.8, -48.5), (96.0, -45.2, 105.0, -44.8)),
+        crack,
+        seed=706,
+    )
     for mx, my in ((99.6, -50.0), (114.2, -49.4)):
-        root.cylinder((mx, my, 0.002), (mx, my, 0.007), 0.40, iron_dark, 22)
-        root.cylinder((mx, my, 0.007), (mx, my, 0.011), 0.34, steel_grate, 22)
+        iron_cover(root, mx, my, steel_grate, iron_dark)
 
     # Shibanfang South Rd Lane Markings: double amber median stripes, dashed lane lines & curb edge lines
     for ay_ew in (-47.86, -47.34):
@@ -438,6 +461,7 @@ def build_street(ir, root):
 
     # North Sidewalk Curb Apron (y in [-39.80, -38.42], Z_top = +0.16m — stays south of landmark y=-38.40!)
     root.box((110.0, -39.11, 0.0), (176.0, 1.38, 0.32), paver_east)
+    root.box((96.5, -38.31, .075), (147., .23, .164), curb_granite)
     root.box((110.0, -39.71, 0.085), (176.0, 0.18, 0.17), curb_granite)
     for k in range(44):
         xj = 86.0 + k * 1.0

@@ -1,326 +1,476 @@
 """Independent Danleng Street commercial canyon (ZGC_03_axis & ZGC_03_facade).
 
-Georeferenced at ENU (-12608.6, 7433.6), i.e. local (-129.8, -493.0, 0.0) relative
-to the Zhongguancun bridge origin (-12478.8, 7926.6, 0.0), rotated +3.98 deg CCW
-from East to match heading 86.02 deg. Kept physically separate from Zhongguancun Ave
-frontages (x_local in [-240, -63.7], y_local in [-561, -426]) with zero facade gluing.
+The two registered 2019 views share one camera. The BD_002 reverse views
+constrain occlusion order only. The right lane offset, mall setbacks, planters
+and residential massing are visual estimates, not surveyed measurements.
 """
-from math import cos, pi, radians, sin, tau
+from math import pi, radians, tau
 from random import Random
 
+from beijing_assets.foliage import evergreen_cypress, hedge_fringe, winter_street_tree
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
+from beijing_assets.storefront import display as storefront_display
+from beijing_assets.traffic import (
+    car as shared_car,
+    cycle as shared_cycle,
+    palette as traffic_palette,
+    pedestrian as shared_pedestrian,
+)
 
-def _winter_tree(scope, rng, bark, twig):
-    """Deciduous winter sophora/ash street tree matching Feb 2019 Danleng St photos."""
-    h_trunk = rng.uniform(2.6, 3.3)
-    lean_x = rng.uniform(-0.14, 0.14)
-    lean_y = rng.uniform(-0.14, 0.14)
-    scope.cylinder((0, 0, 0.15), (lean_x * 0.4, lean_y * 0.4, 1.35), 0.16, bark, 8, r2=0.13)
-    crotch = (lean_x, lean_y, h_trunk)
-    scope.cylinder((lean_x * 0.4, lean_y * 0.4, 1.35), crotch, 0.13, bark, 8, r2=0.105)
-    n_limbs = 5
-    base_a = rng.random() * tau
-    for i in range(n_limbs):
-        a = base_a + i * tau / n_limbs + rng.uniform(-0.22, 0.22)
-        r1 = rng.uniform(1.15, 1.75)
-        z1 = h_trunk + rng.uniform(1.55, 2.35)
-        p1 = (crotch[0] + r1 * cos(a), crotch[1] + r1 * sin(a), z1)
-        scope.cylinder(crotch, p1, 0.072, bark, 6, r2=0.042)
-        for s in (-1, 1):
-            b = a + s * rng.uniform(0.35, 0.78)
-            r2 = rng.uniform(0.85, 1.45)
-            p2 = (p1[0] + r2 * cos(b), p1[1] + r2 * sin(b), z1 + rng.uniform(0.95, 1.65))
-            scope.cylinder(p1, p2, 0.038, twig, 5, r2=0.016)
-            c_ang = b + rng.uniform(-0.4, 0.4)
-            p3 = (p2[0] + 0.65 * cos(c_ang), p2[1] + 0.65 * sin(c_ang), p2[2] + 0.72)
-            scope.cylinder(p2, p3, 0.016, twig, 4, r2=0.007)
+
+def _curved_streetlight(dl, u, v, dir_v, pole_mat, head_mat, lens_mat):
+    """Tall curved single-arm galvanized streetlight arching over Danleng St (`ZGC_03_axis` left!)."""
+    dl.cylinder((u, v, 0.15), (u, v, 0.30), 0.17, head_mat, 10)
+    dl.cylinder((u, v, 0.30), (u, v, 8.20), 0.115, pole_mat, 12, r2=0.070)
+    pts = (
+        (u, v, 8.15),
+        (u, v + dir_v * 0.32, 8.95),
+        (u, v + dir_v * 0.96, 9.58),
+        (u, v + dir_v * 1.82, 9.98),
+        (u, v + dir_v * 2.68, 10.16),
+    )
+    rads = (0.068, 0.058, 0.048, 0.040, 0.034)
+    for i in range(len(pts) - 1):
+        dl.cylinder(pts[i], pts[i + 1], rads[i], pole_mat, 10, r2=rads[i + 1])
+    lv = v + dir_v * 2.94
+    dl.box((u, lv, 10.18), (0.28, 0.62, 0.10), head_mat)
+    dl.box((u, lv, 10.13), (0.22, 0.48, 0.02), lens_mat)
 
 
 def _planter_strip(dl, u0, u1, v_sign, mats, seed):
-    """Signature Danleng St bike-lane divider planters: dark-green shrub wraps & red flower troughs."""
+    """Signature Danleng St bike-lane divider planters: dark-green winter wraps & red floral troughs."""
     rng = Random(seed)
     v = v_sign * 7.55
     face_v = v - v_sign * 0.385
     u = u0
     idx = 0
-    while u + 3.4 < u1:
+    while u + (2.72, 1.06, 3.26)[idx % 3] <= u1:
         kind = idx % 3
         if kind == 0:
             # Dark-green winter canvas-wrapped hedge box (2.55m) on embossed charcoal plinth
             dl.box((u + 1.28, v, 0.14), (2.52, 0.76, 0.28), mats["slate_pot"])
             for m_k in (-0.75, 0.0, 0.75):
-                dl.box((u + 1.28 + m_k, face_v, 0.14), (0.16, 0.015, 0.12), mats["pale_pot"])
+                dl.box((u + 1.28 + m_k, face_v, 0.14), (0.16, 0.018, 0.12), mats["pale_pot"])
             dl.box((u + 1.28, v, 0.59), (2.46, 0.72, 0.62), mats["wrap_green"])
-            dl.box((u + 1.28, v, 0.91), (2.50, 0.75, 0.035), mats["iron"])
+            # Folded winter covers with an irregular stitched diagonal.
+            for j in range(6):
+                x = u + 0.08 + j * .40
+                bottom = (x, v - v_sign*.363, .305)
+                tip = (x + .29, v - v_sign*rng.uniform(.388, .408), .79)
+                top = (x + .39, v - v_sign*.363, .895)
+                p = (bottom, tip, top, (x+.395, v-v_sign*.363, .31))
+                dl.quad(*(p[::-1] if v_sign > 0 else p), mats["wrap_fold"])
+            dl.box((u + 1.28, v, 0.91), (2.50, 0.75, 0.035), mats["wrap_green"])
             u += 2.72
         elif kind == 1:
-            # Pale grey cube planter with winter foliage (0.92m)
+            # Pale grey cube planter with winter foliage sprigs (0.92m)
             dl.box((u + 0.46, v, 0.30), (0.88, 0.70, 0.60), mats["pale_pot"])
-            for k in range(5):
-                du = (k - 2) * 0.15
-                dv = rng.uniform(-0.14, 0.14)
-                dl.box((u + 0.46 + du, v + dv, 0.66), (0.24, 0.28, 0.18), mats["sage_leaf"])
+            dl.box((u + 0.46, v, 0.63), (0.74, 0.56, 0.14), mats["sage_leaf"])
+            hedge_fringe(
+                dl.child((u + 0.08, v, 0.58), 0.0),
+                rng,
+                mats["twig"],
+                (mats["sage_leaf"], mats["dark_leaf"]),
+                0.76,
+                0.54,
+                0.18,
+            )
             u += 1.06
         else:
             # Long charcoal planter trough filled with crimson-red winter flowers (3.10m)
             dl.box((u + 1.55, v, 0.25), (3.06, 0.74, 0.50), mats["slate_pot"])
             for m_k in (-0.95, 0.0, 0.95):
-                dl.box((u + 1.55 + m_k, face_v, 0.24), (0.18, 0.015, 0.14), mats["pale_pot"])
+                dl.box((u + 1.55 + m_k, face_v, 0.24), (0.18, 0.018, 0.14), mats["pale_pot"])
             dl.box((u + 1.55, v, 0.51), (2.92, 0.62, 0.08), mats["dark_leaf"])
-            for k in range(11):
-                fu = u + 0.24 + k * 0.26 + rng.uniform(-0.04, 0.04)
-                for sv in (-0.15, 0.14):
-                    col = mats["red_flower"] if (k + idx) % 3 else mats["crimson_flower"]
-                    dl.box((fu, v + sv + rng.uniform(-0.04, 0.04), 0.60 + rng.uniform(-0.02, 0.04)),
-                           (0.24, 0.25, 0.15), col)
+            hedge_fringe(
+                dl.child((u + 0.12, v, 0.48), 0.0),
+                rng,
+                mats["twig"],
+                (mats["red_flower"], mats["crimson_flower"], mats["dark_leaf"]),
+                2.86,
+                0.58,
+                0.20,
+            )
             u += 3.26
+            for j in range(24):
+                x = u - 3.14 + j*.123
+                for side in (-1, 1):
+                    y = v + side*rng.uniform(.07, .246)
+                    h = rng.uniform(.605, .74)
+                    dl.cylinder((x, y, .545), (x, y, h), .075,
+                                mats[rng.choice(("red_flower", "crimson_flower"))], 6, r2=.048)
+        width = (2.52, .88, 3.06)[kind]
+        cx = u - (1.44, .60, 1.71)[kind]
+        dl.box((cx, v, (.275, .58, .49)[kind]), (width+.035, .77, .048), mats["granite"])
         idx += 1
 
 
-def _sedan_greenhouse(scope, len_b, len_t, wid_b, wid_t, z0, z1, body_mat, glass_mat, inner_mat):
-    """Tapered sedan cabin greenhouse with sloped windshield/backlight, pillars and dark interior."""
-    hb, ht = len_b * 0.5, len_t * 0.5
-    wb, wt = wid_b * 0.5, wid_t * 0.5
-    # Recessed opaque dark cabin interior core
-    ib, it, iwb, iwt = hb - 0.16, ht - 0.14, wb - 0.13, wt - 0.13
-    iv = ((-ib, -iwb, z0), (ib, -iwb, z0), (ib, iwb, z0), (-ib, iwb, z0),
-          (-it, -iwt, z1 - 0.05), (it, -iwt, z1 - 0.05), (it, iwt, z1 - 0.05), (-it, iwt, z1 - 0.05))
-    scope.mesh(iv, ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)), inner_mat)
-    # Sloped glass windshield, rear window & side window panes
-    gv = ((-hb, -wb, z0), (hb, -wb, z0), (hb, wb, z0), (-hb, wb, z0),
-          (-ht, -wt, z1), (ht, -wt, z1), (ht, wt, z1), (-ht, wt, z1))
-    scope.mesh(gv, ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)), glass_mat)
-    # Roof panel & A/B/C pillars
-    scope.box((-0.04, 0.0, z1 + 0.025), (len_t + 0.04, wid_t + 0.04, 0.055), body_mat)
-    for sv in (-1, 1):
-        scope.beam((hb, sv * wb, z0), (ht, sv * wt, z1), 0.075, 0.075, body_mat)
-        scope.beam((-hb, sv * wb, z0), (-ht, sv * wt, z1), 0.085, 0.075, body_mat)
-        scope.beam((-0.05, sv * (wb - 0.02), z0), (-0.05, sv * (wt - 0.01), z1), 0.08, 0.05, body_mat)
+def _taxi(dl, u, v, yaw, tp, upper_mat, decal_mat):
+    """Beijing dual-tone Hyundai taxi using shared `beijing_assets.traffic.car` + glowing roof dome."""
+    sc = dl.child((u, v, 0.0), yaw)
+    shared_car(sc, tp, upper_mat, taxi_gold=tp["sun"])
+    for sv in (-0.885, 0.885):
+        sc.box((0.10, sv, 0.54), (0.58, 0.015, 0.15), decal_mat)
 
 
-def _beijing_taxi(scope, mats, upper_mat):
-    """Iconic Beijing dual-tone (dark green/navy top + golden yellow belt) Hyundai taxi."""
-    # Lower golden-yellow body + dark underbody chassis + upper dark green/navy hood/trunk belt
-    scope.box((0.0, 0.0, 0.22), (4.36, 1.66, 0.12), mats["iron"])
-    scope.box((0.0, 0.0, 0.45), (4.52, 1.78, 0.44), mats["taxi_gold"])
-    scope.box((0.0, 0.0, 0.73), (4.44, 1.74, 0.15), upper_mat)
-    # Slightly raised sculpted hood & rear decklid in dark upper livery
-    scope.box((1.48, 0.0, 0.81), (1.36, 1.56, 0.06), upper_mat)
-    scope.box((-1.68, 0.0, 0.82), (0.96, 1.54, 0.07), upper_mat)
-    # White side taxi door emblem decals
-    for sv in (-0.896, 0.896):
-        scope.box((0.12, sv, 0.52), (0.64, 0.014, 0.17), mats["white_line"])
-    # Tapered sedan greenhouse with sloped windshield & pillars
-    _sedan_greenhouse(scope, 2.48, 1.56, 1.58, 1.36, 0.80, 1.41,
-                      upper_mat, mats["car_glass"], mats["soffit_dark"])
-    # Side mirrors
-    for sv in (-0.95, 0.95):
-        scope.box((0.78, sv, 0.88), (0.16, 0.15, 0.10), upper_mat)
-    # Iconic Beijing blue-and-white roof taxi dome light
-    scope.box((-0.02, 0.0, 1.51), (0.28, 0.76, 0.12), mats["white_emit"])
-    scope.box((-0.02, 0.0, 1.515), (0.30, 0.26, 0.13), mats["blue_sign"])
-    # Bumpers, chrome grille slats, blue license plate, headlamps & tail lamps
-    scope.box((2.26, 0.0, 0.35), (0.09, 1.68, 0.26), mats["taxi_gold"])
-    scope.box((-2.26, 0.0, 0.41), (0.09, 1.68, 0.30), mats["taxi_gold"])
-    scope.box((2.28, 0.0, 0.55), (0.05, 0.82, 0.20), mats["iron"])
-    scope.box((2.30, 0.0, 0.59), (0.03, 0.76, 0.035), mats["alloy"])
-    scope.box((2.30, 0.0, 0.34), (0.03, 0.44, 0.13), mats["blue_sign"])
-    for sv in (-0.64, 0.64):
-        scope.box((2.26, sv, 0.59), (0.08, 0.36, 0.14), mats["white_emit"])
-        scope.box((-2.26, sv, 0.64), (0.08, 0.38, 0.16), mats["red_tail"])
-    # Tires grounded cleanly at Z = 0.00m (center Z = 0.33, radius = 0.33)
-    for ux in (-1.34, 1.36):
-        for sv in (-0.86, 0.86):
-            scope.cylinder((ux, sv - 0.10, 0.33), (ux, sv + 0.10, 0.33), 0.33, mats["tire"], 18)
-            scope.cylinder((ux, sv - 0.11, 0.33), (ux, sv + 0.11, 0.33), 0.20, mats["alloy"], 14)
-
-
-def _covered_tricycle(scope, mats):
-    """Maroon covered 3-wheel electric scooter along south planter strip (ZGC_03_axis right!)."""
-    scope.box((0.0, 0.0, 0.48), (2.25, 1.06, 0.44), mats["crimson_flower"])
-    scope.box((-0.15, 0.0, 0.98), (1.58, 0.98, 0.58), mats["car_glass"])
-    scope.box((-0.12, 0.0, 1.30), (1.72, 1.04, 0.08), mats["crimson_flower"])
-    scope.box((-1.13, 0.0, 0.56), (0.04, 0.72, 0.14), mats["red_tail"])
-    scope.cylinder((0.86, -0.05, 0.23), (0.86, 0.05, 0.23), 0.23, mats["tire"], 14)
-    for sv in (-0.48, 0.48):
-        scope.cylinder((-0.78, sv - 0.05, 0.23), (-0.78, sv + 0.05, 0.23), 0.23, mats["tire"], 14)
-
-
-def _winter_pedestrian(scope, coat_mat, trouser_mat, hair_mat, skin_mat, shoe_mat):
-    """Grounded winter pedestrian with shoes planted on datum Z=0.0 of local scope."""
-    for sv in (-0.09, 0.09):
-        scope.box((0.02, sv, 0.035), (0.24, 0.10, 0.07), shoe_mat)
-        scope.cylinder((0.0, sv, 0.07), (0.0, sv, 0.82), 0.068, trouser_mat, 8)
-    scope.box((0.0, 0.0, 1.12), (0.26, 0.42, 0.64), coat_mat)
-    for sv in (-0.24, 0.24):
-        scope.cylinder((0.0, sv, 1.36), (0.03, sv * 1.05, 0.86), 0.052, coat_mat, 7)
-    scope.cylinder((0.0, 0.0, 1.45), (0.0, 0.0, 1.65), 0.095, skin_mat, 10)
-    scope.cylinder((0.0, 0.0, 1.56), (0.0, 0.0, 1.68), 0.102, hair_mat, 10)
-
-
-def _link_plaza_north(dl, mats):
-    """Link Plaza Zhongguancun / ECMall (ZGC_03_facade): canted beige stone & 5 projecting fins.
-
-    Positioned at u in [-6.0, +48.5] so the Danleng camera captures the full ECMall canted
-    terracotta facade, diamond emblem, LED screen, 5 horizontal fins, and 1F storefronts
-    on the left half of the canyon while remaining strictly inside x_local <= -63.7m.
-    """
-    # Landscaped winter green berm along north sidewalk (u in [-12, +52], v in [13.4, 17.4])
-    dl.box((20.0, 15.4, 0.46), (64.0, 3.9, 0.62), mats["granite"])
-    dl.box((20.0, 15.4, 0.84), (63.2, 3.5, 0.22), mats["dark_leaf"])
-    for k in range(20):
-        dl.box((-9.5 + k * 3.1, 14.05, 0.88), (2.35, 0.72, 0.36), mats["sage_leaf"])
-
-    # Main mall podium backing hull (u in [-6.0, +48.5], v in [18.9, 48.5], Z = 0.15..27.4m)
-    dl.box((21.25, 33.7, 13.75), (54.5, 29.6, 27.2), mats["iron"])
-
-    # Ground floor (1F, Z = 0.15..5.15m) distinct branded storefronts facing south (-V, yaw=0.0)
-    shops = (
-        (-0.5, 10.2, "steel_dark", "时尚精品", "gold"),
-        (10.0, 10.2, "bronze_dark", "GODIVA", "gold"),
-        (19.8, 9.0, "iron", "TSL 谢瑞麟", "white_emit"),
-        (29.4, 9.8, "pink_awning", "ETUDE", "white_emit"),
-        (41.2, 13.0, "bronze_dark", "领展购物广场", "gold"),
+def _covered_tricycle(scope, tp, body_mat, glass_mat):
+    """Sculpted maroon covered 3-wheel electric scooter along south bike lane (`ZGC_03_axis` right!)."""
+    r_w = 0.22
+    scope.cylinder((0.86, -0.05, r_w), (0.86, 0.05, r_w), r_w, tp["rubber"], 16)
+    scope.cylinder((0.86, -0.055, r_w), (0.86, 0.055, r_w), r_w * 0.55, tp["alloy"], 12)
+    for sv in (-0.47, 0.47):
+        scope.cylinder((-0.78, sv - 0.05, r_w), (-0.78, sv + 0.05, r_w), r_w, tp["rubber"], 16)
+        scope.cylinder((-0.78, sv - 0.055, r_w), (-0.78, sv + 0.055, r_w), r_w * 0.55, tp["alloy"], 12)
+    scope.box((-0.06, 0.0, 0.48), (2.06, 1.02, 0.40), body_mat)
+    scope.box((-0.18, 0.0, 0.86), (1.28, 0.84, 0.34), tp["cabin"])
+    gv = (
+        (-0.98, -0.49, 0.68), (0.58, -0.46, 0.68), (0.58, 0.46, 0.68), (-0.98, 0.49, 0.68),
+        (-0.92, -0.46, 1.32), (0.36, -0.43, 1.32), (0.36, 0.43, 1.32), (-0.92, 0.46, 1.32),
     )
-    for uc, w, fascia_key, title, txt_key in shops:
-        dl.box((uc, 19.45, 2.65), (w - 0.35, 1.10, 4.95), mats["deep_glass"])
-        dl.box((uc, 19.95, 2.25), (w - 1.5, 0.16, 3.25), mats["shop_glow"])
-        dl.box((uc, 19.55, 0.85), (w * 0.45, 0.55, 1.10), mats["bronze_dark"])
-        dl.box((uc, 18.78, 4.35), (w - 0.20, 0.55, 1.15), mats[fascia_key])
-        # Flush-mounted on south fascia face (v = 18.78 - 0.275 = 18.505)
-        dl.text_3d(title, (uc, 18.505, 4.32), 0.44, mats[txt_key],
-                   local_yaw=0.0, max_width=w * 0.78, depth=0.035)
+    scope.mesh(gv, ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)), glass_mat)
+    scope.box((-0.24, 0.0, 1.35), (1.58, 1.00, 0.07), body_mat)
+    scope.box((-0.24, 0.0, 1.40), (1.42, 0.92, 0.04), tp["bone"])
+    for sv in (-1.0, 1.0):
+        scope.beam((0.58, sv * 0.46, 0.68), (0.36, sv * 0.43, 1.32), 0.05, 0.05, body_mat)
+        scope.beam((-0.98, sv * 0.49, 0.68), (-0.92, sv * 0.46, 1.32), 0.06, 0.05, body_mat)
+        scope.box((-1.08, sv * 0.34, 0.56), (0.05, 0.18, 0.12), tp["tail"])
+    scope.box((-1.09, 0.0, 0.40), (0.03, 0.28, 0.12), tp["sun"])
+
+
+def _stepped_residential_slab(dl, mats):
+    """Shift the estimated flats downstreet to clear sky east of the mall."""
+    sections = (66.5, 80.8, 95.1, 109.4)
+    st = 2.95
+    for s_i, uc in enumerate(sections):
+        fls = (5, 6, 7, 8)[s_i]
+        h = fls * st
+        vc = 25.1 + (3 - s_i)*3.7
+        w_s, d_s = 14.3, 12.6
+        dl.box((uc, vc, 0.15 + h * 0.5), (w_s, d_s, h), mats["res_cream"])
+        dl.box((uc, vc, 0.15 + h + 0.25), (w_s + 0.4, d_s + 0.4, 0.45), mats["res_brown"])
+        dl.box((uc - 1.5, vc + 0.4, 0.15 + h + 1.55), (5.8, 6.4, 2.35), mats["res_cream"])
+        dl.box((uc - 1.5, vc + 0.4, 0.15 + h + 2.82), (6.2, 6.8, 0.24), mats["res_brown"])
+        v_front = vc - d_s * 0.5
+        for bx_off in (-3.9, 1.8):
+            dl.box((uc + bx_off, v_front - 0.08, 0.15 + h * 0.5), (2.2, 0.28, h - 0.4), mats["res_brown"])
+        # Projecting enclosed balconies break the west gable. Their piers
+        # alternate across sections, avoiding rows of identical square holes.
+        xw = uc - w_s*.5
+        bay_y = vc + (-2.55 if s_i % 2 else 2.55)
+        dl.box((xw-.51, bay_y, .15+h*.5), (1.04, 5.44, h), mats["res_brown"])
+        for side in (-1, 1):
+            dl.box((xw-.66, bay_y + 2.62*side, .15+h*.5), (1.44, .32, h), mats["res_trim"])
+        for fl in range(fls):
+            zf = 1.85 + fl * st
+            dl.box((xw-1.10, bay_y, zf-1.06), (.45, 5.3, .41), mats["res_cream"])
+            for k in range(3):
+                dl.box((xw-1.11, bay_y+1.59*(k-1), zf), (.18, 1.48, 1.62),
+                       mats["tower_glass_a" if (fl+2*k+s_i)%5 else "poster_warm"])
+            dl.box((uc, v_front - 0.06, zf - 1.05), (w_s - 0.4, 0.18, 0.22), mats["res_trim"])
+            for wx_off in (-5.85, -2.0, 5.0):
+                dl.box((uc + wx_off, v_front - 0.04, zf), (2.3, 0.14, 1.56), mats["facade_dark"])
+                dl.box((uc + wx_off, v_front - 0.10, zf), (0.08, 0.16, 1.56), mats["res_cream"])
+            for wv_off in (-4.8, -1.6, 1.6, 4.8):
+                if abs(vc+wv_off-bay_y) < 3.0:
+                    continue
+                dl.box((uc - w_s * 0.5 - 0.04, vc + wv_off, zf), (0.14, 1.85, 1.52), mats["facade_dark"])
+
+
+def _link_plaza_north(dl, mats, rng):
+    """Georeferenced Link Plaza Zhongguancun / ECMall (`ZGC_03_facade` & `ZGC_03_axis`)."""
+    # Accessible gap between the paired beds. The two BD_002 views
+    # reverse the occlusion of the planter end, kerb, spheres and corner.
+    for a, b in ((-38., -29.), (-20., 10.8), (22., 49.), (51., 89.)):
+        c = .5*(a+b)
+        dl.box((c, 16.1, .41), (b-a, 5.2, .52), mats["granite"])
+        dl.box((c, 16.1, .67), (b-a-.1, 4.95, .12), mats["dark_leaf"])
+        for row, material in ((14.15, "sage_leaf"), (17.9, "dark_leaf")):
+            dl.box((c, row, .775), (b-a-.22, .88, .16), mats[material])
+            hedge_fringe(dl.child((a+.12, row, .77)), rng, mats["twig"],
+                         (mats[material], mats["dark_leaf"]), b-a-.24, .88, .30)
+    for i in range(7):
+        x = 11.6+i*1.57
+        dl.cylinder((x, 13.66, .15), (x, 13.66, .24), .157, mats["granite"], 12)
+        for j in range(-3, 4):
+            z = .43 + .062*j
+            ra = (.23**2 - ((j-.5)*.062)**2)**.5
+            rb = (.23**2 - ((j+.5)*.062)**2)**.5
+            dl.cylinder((x, 13.66, z-.031), (x, 13.66, z+.031), ra, mats["concrete"], 12, r2=rb)
+    for x in (-30., -18., -11., -4., 4., 9., 23., 29., 38., 46.):
+        winter_street_tree(dl.child((x, 19.4, .15), rng.random()*tau),
+                           rng, mats["bark"], mats["twig"], scale=rng.uniform(.95, 1.21),
+                           fine_branches=True)
+    _mall_shell(dl.child((-6.2, 4.8, 0.)), mats)
+    _mall_east(dl, mats, rng)
+
+
+def _mall_shell(dl, mats):
+    # Main Link Plaza / ECMall podium mass (`u in [-27.0, +20.2], v_wall = 24.6m`)
+    # CRITICAL: Recess 1F-2F backing core to `v >= v_wall + 3.2m` so clear glass & displays transmit!
+    v_wall = 24.60
+    dl.box((-3.4, 39.9, 13.8), (47.2, 24.2, 27.3), mats["iron"])
+    dl.box((-3.4, 38.3, 18.8), (47.2, 27.4, 17.3), mats["iron"])
+
+    # Ground floor (1F, Z = 0.15..5.15m) branded clear-glass storefronts facing South (`-V`, yaw=0.0)
+    shops = (
+        (-21.9, 9.8, "steel_dark", "时尚精品", "gold"),
+        (-12.1, 9.6, "bronze_dark", "GODIVA", "gold"),
+        (-2.6, 9.2, "iron", "TSL 谢瑞麟", "white_emit"),
+        (6.9, 9.6, "iron", "珠宝", "gold"),
+        (15.9, 8.4, "pink_awning", "ETUDE HOUSE", "white_emit"),
+    )
+    for idx_s, (uc, w, fascia_key, title, txt_key) in enumerate(shops):
+        # Floor, reveals and ceiling bound each display without filling it.
+        dl.box((uc, v_wall + 1.49, .166), (w-.12, 3.08, .032), mats["white_stone"])
+        dl.box((uc, v_wall + 1.49, 4.99), (w-.12, 3.08, .16), mats["concrete"])
+        for side in (-1, 1):
+            dl.box((uc + side*(w*.5-.12), v_wall+1.60, 2.57), (.23, 3.20, 4.84), mats["granite"])
+        dl.box((uc, v_wall + 2.95, 2.65), (w - 0.30, 0.30, 4.95), mats["soffit_dark"])
+        dl.box((uc, v_wall + 1.35, 4.55), (w - 0.90, 1.60, 0.08), mats["shop_glow"])
+        storefront_display(
+            dl.child((uc, v_wall + 0.42, 0.18), 0.0),
+            min(5.8, w - 1.1),
+            idx_s + 1,
+            mats["iron"],
+            mats["shop_glow"],
+            mats["beige_stone"],
+            (mats["ec_orange"], mats["pink_awning"], mats["blue_sign"], mats["white_stone"]),
+        )
+        dl.box((uc, v_wall - 0.16, 4.38), (w - 0.18, 0.48, 1.12), mats[fascia_key])
+        dl.text_3d(title, (uc, v_wall - 0.42, 4.36), 0.44, mats[txt_key],
+                   local_yaw=0.0, max_width=w * 0.80, bold=True, depth=0.035)
         for sd in (-1, 1):
-            dl.box((uc + sd * (w * 0.5 - 0.18), 18.95, 2.65), (0.34, 0.85, 5.0), mats["granite"])
-            dl.box((uc + sd * (w * 0.22), 18.86, 1.95), (w * 0.38, 0.08, 3.55), mats["shop_glass"])
+            x_edge = uc + sd*(w*.5-1.03)
+            dl.box((x_edge, v_wall+1.32, .49), (1.28, 1.0, .60), mats["white_stone"])
+            dl.box((x_edge, v_wall+1.4, 1.66), (.82, .18, 1.79),
+                   mats[("poster_warm", "poster_tint", "shop_glow")[idx_s%3]])
+            for x in (uc + sd*.94, uc + sd*2.49):
+                dl.box((x, v_wall + .045, 2.), (.062, .14, 3.7), mats["steel_dark"])
+            dl.box((uc + sd*.14, v_wall-.026, 1.46), (.04, .14, .73), mats["alloy"])
+            dl.box((uc + sd * (w * 0.5 - 0.18), v_wall + 0.35, 2.65), (0.34, 0.85, 5.0), mats["granite"])
+            dl.box((uc + sd * (w-.55) * .25, v_wall + 0.06, 1.95), ((w-.55)*.5, 0.05, 3.55), mats["shop_glass"])
 
-    # 2F continuous glass showroom ribbon (Z = 5.25..9.85m) with dark mullions & warm lit interior slabs
-    dl.box((21.25, 18.92, 7.55), (53.6, 0.36, 4.45), mats["shop_glass"])
-    for k in range(15):
-        uk = -4.8 + k * 3.72
-        dl.box((uk, 18.76, 7.55), (0.11, 0.42, 4.52), mats["alloy"])
-        if k % 2 == 0 and uk + 1.8 < 47.0:
-            dl.box((uk + 1.8, 19.95, 7.45), (2.9, 0.20, 3.25), mats["shop_glow"])
+    # 2F continuous glass showroom ribbon (`Z = 5.25..9.85m`) with dark mullions & bright lit displays
+    dl.box((-3.4, v_wall + 0.08, 7.55), (46.4, 0.06, 4.45), mats["shop_glass"])
+    dl.box((-3.4, v_wall + 2.65, 7.55), (45.6, 0.25, 4.40), mats["deep_glass"])
+    dl.box((-3.4, v_wall + 1.35, 5.30), (45.8, 2.50, 0.22), mats["concrete"])
+    dl.box((-3.4, v_wall + 1.25, 9.58), (44.0, 1.40, 0.08), mats["shop_glow"])
+    for k in range(14):
+        uk = -25.7 + k * 3.42
+        dl.box((uk, v_wall + 0.02, 7.55), (0.11, 0.32, 4.52), mats["alloy"])
+        if k % 2 == 0 and uk + 1.7 < 19.0:
+            dl.box((uk + 1.7, v_wall + 2.25, 7.45), (2.7, 0.18, 3.15), mats["poster_warm" if k % 4 else "shop_glow"])
 
-    # Bold orange-red architectural soffit return & west frame (ZGC_03_facade left!)
-    dl.box((3.6, 18.15, 10.18), (19.2, 2.05, 0.92), mats["ec_orange"])
-    dl.box((-5.45, 18.22, 18.7), (1.15, 2.10, 17.8), mats["ec_orange"])
-    dl.box((1.5, 18.38, 18.8), (12.6, 1.25, 16.9), mats["beige_stone"])
+    # Bold orange-red architectural soffit return & west frame (`u in [-27.0, -7.5]`, `ZGC_03_facade` left!)
+    dl.box((-17.2, v_wall - 0.75, 10.18), (19.6, 2.05, 0.92), mats["ec_orange"])
+    dl.box((-26.5, v_wall - 0.68, 18.7), (1.15, 2.10, 17.8), mats["ec_orange"])
+    dl.box((-17.2, v_wall - 0.42, 18.8), (18.8, 1.25, 16.9), mats["beige_stone"])
+    # Framed red-heart poster on far-left wall (`ZGC_03_facade` left!)
+    dl.box((-14.2, v_wall - 1.12, 14.4), (7.6, 0.18, 4.1), mats["white_stone"])
+    dl.box((-14.2, v_wall - 1.24, 14.4), (6.9, 0.06, 3.5), mats["poster_warm"])
+    dl.cylinder((-13.9, v_wall - 1.26, 14.4), (-13.9, v_wall - 1.30, 14.4), 1.05, mats["ec_orange"], 14)
 
-    # Recessed structural ladder slot (u in [+8.0, +12.2], Z = 10.6..27.1m)
-    dl.box((10.1, 18.85, 18.8), (4.2, 1.35, 16.5), mats["soffit_dark"])
+    # Recessed structural ladder slot (`u in [-7.6, -3.5], Z = 10.6..27.1m`, `19%` X in `ZGC_03_facade`!)
+    dl.box((-5.55, v_wall + 0.15, 18.8), (4.1, 1.35, 16.5), mats["soffit_dark"])
     for f in range(5):
         zf = 11.8 + f * 3.35
-        dl.box((10.1, 18.15, zf), (4.1, 1.15, 0.36), mats["concrete"])
+        dl.box((-5.55, v_wall - 0.55, zf), (4.0, 1.15, 0.36), mats["concrete"])
 
-    # Signature canted warm cream-beige terracotta stone wall (u in [+12.2, +37.6], Z = 10.4..27.1m)
-    # Tilts outward toward top (-0.75m in V) so full diamond emblem & top cornice sit inside Danleng frame
-    u_a, u_b = 12.2, 37.6
-    cols = 13
-    rows = 9
+    # Signature canted warm cream-beige terracotta stone wall (`u in [-3.5, +11.6], Z = 10.4..27.2m`)
+    u_a, u_b = -3.5, 11.6
+    cols, rows = 10, 9
     du = (u_b - u_a) / cols
     for r in range(rows):
-        za = 10.4 + r * 1.85
-        zb = za + 1.79
-        va = 18.35 - (r / rows) * 0.75
-        vb = 18.35 - ((r + 1) / rows) * 0.75
+        za = 10.4 + r * 1.86
+        zb = za + 1.80
+        va = (v_wall - 0.35) - (r / rows) * 0.72
+        vb = (v_wall - 0.35) - ((r + 1) / rows) * 0.72
         for c in range(cols):
             ua = u_a + c * du + 0.03
             ub = ua + du - 0.06
             tone = mats["beige_stone"] if (r + c * 2) % 5 else mats["beige_warm"]
             dl.quad((ua, va, za), (ub, va, za), (ub, vb, zb), (ua, vb, zb), tone)
-    dl.box((24.9, 18.08, 27.20), (25.8, 1.65, 0.42), mats["beige_stone"])
+    dl.box((4.05, v_wall - 0.65, 27.25), (15.5, 1.65, 0.42), mats["beige_stone"])
 
-    # Central LED poster screen (Z = 12.4..16.3m) embedded flush into canted wall (v_wall ~ 18.15)
-    dl.box((25.0, 18.15, 14.35), (9.2, 0.62, 3.90), mats["iron"])
-    dl.box((25.0, 17.82, 14.35), (8.5, 0.06, 3.45), mats["screen_dark"])
-    for k in range(5):
-        dl.box((21.8 + k * 1.6, 17.78, 14.35), (1.15, 0.04, 2.75), mats["poster_tint"])
+    # Central dark monochrome LED poster screen (`u = +4.0, Z = 12.2..16.2m`, `ZGC_03_facade`!)
+    dl.box((4.0, v_wall - 0.55, 14.20), (8.4, 0.58, 3.85), mats["iron"])
+    dl.box((4.0, v_wall - 0.88, 14.20), (7.8, 0.06, 3.40), mats["screen_dark"])
+    for k in range(4):
+        dl.box((1.6 + k * 1.6, v_wall - 0.92, 14.20), (1.05, 0.04, 2.70), mats["poster_tint"])
 
-    # Tilted red-orange & silver 3D diamond emblem (Z = 20.3..23.7m, v_wall ~ 17.80) + "ECMall 欧美汇"
-    pts_d = ((24.8, 17.72, 23.7), (26.5, 17.78, 22.0), (25.2, 17.84, 20.3), (23.4, 17.78, 22.1))
+    # Tilted red-orange & silver 3D diamond emblem (`u = +4.0, Z = 20.3..23.7m`) + "ECMall 欧美汇"
+    vd = v_wall - 0.96
+    pts_d = ((3.8, vd - 0.06, 23.7), (5.5, vd, 22.0), (4.2, vd + 0.06, 20.3), (2.4, vd, 22.1))
     for i in range(4):
         dl.beam(pts_d[i], pts_d[(i + 1) % 4], 0.32, 0.36, mats["ec_orange"] if i < 2 else mats["alloy"])
         dl.box(pts_d[i], (0.22, 0.42, 0.22), mats["iron"])
-    dl.text_3d("ECMall 欧美汇", (25.0, 17.92, 18.75), 1.20, mats["iron"],
-               local_yaw=0.0, max_width=12.2, depth=0.16)
+    dl.text_3d("ECMall 欧美汇", (4.0, vd + 0.08, 18.75), 1.18, mats["iron"],
+               local_yaw=0.0, max_width=11.6, bold=True, depth=0.16)
 
-    # Right wing (u in [+37.6, +48.5]): 5 stacked projecting horizontal fins over dark glass
-    dl.box((43.05, 18.85, 18.8), (10.9, 0.65, 16.9), mats["facade_dark"])
-    for m_i in range(5):
-        dl.box((38.0 + m_i * 2.55, 18.45, 18.8), (0.13, 0.85, 16.9), mats["alloy"])
-    for f in range(5):
-        zf = 12.6 + f * 3.35
-        dl.box((43.1, 17.62, zf), (11.4, 2.35, 0.30), mats["alloy"])
-        dl.box((43.1, 16.48, zf), (11.4, 0.12, 0.20), mats["cap"])
+    # Four inset storeys behind a pale stone column. The projecting fins
+    # extend through the stone outline and return around the corner.
+    for f in range(4):
+        z = 10.32 + 4.2*f
+        dl.box((15.9, v_wall-.27, z+2.1), (8.55, .30, 4.16), mats["facade_dark"])
+        dl.box((17.0, v_wall-.9, z+2.1), (1.48, 1.60, 4.21), mats["beige_stone"])
+        for k in range(6):
+            x = 11.72 + k*1.66
+            dl.box((x, v_wall-.47, z+2.1), (.073, .18, 4.08), mats["steel_dark"])
+            if k < 5:
+                dl.box((x+.75, v_wall-.45, z+1.23), (1.50, .13, .084), mats["alloy"])
+            if k < 5 and (k+2*f)%3:
+                dl.box((x+.80, v_wall-.44, z+.69), (1.52, .044, .96), mats["tower_glass_b"])
+        for j in range(5):
+            y = v_wall+1.05+j*2.45
+            dl.box((20.27, y, z+2.1), (.12, 2.46, 4.2), mats["facade_dark"])
+            dl.box((20.35, y-1.15, z+2.1), (.12, .08, 4.15), mats["steel_dark"])
+            dl.box((20.38, y, z+1.2), (.12, 2.45, .10), mats["alloy"])
+        if f == 3:
+            dl.box((14.4, v_wall-1.06, z+3.34), (5.97, 1.12, 1.58), mats["beige_stone"])
+        dl.box((15.75, v_wall-1.24, z), (11.7, 2.69, .25), mats["concrete"])
+        dl.box((15.75, v_wall-2.61, z), (11.75, .10, .22), mats["beige_stone"])
+        dl.box((20.88, v_wall+6.1, z), (1.54, 12., .25), mats["concrete"])
+        if f:
+            for x, w in ((-1.8, 3.55), (9.64, 4.3)):
+                dl.box((x, v_wall-.96, z), (w, 1.39, .23), mats["beige_stone"])
+    dl.box((15.9, v_wall-.36, 27.21), (8.6, 1.26, .52), mats["beige_stone"])
 
-    # East low pavilion & cream-yellow residential background block (u <= 61.5, ZGC_03_facade right!)
-    dl.box((54.8, 21.5, 2.35), (10.4, 7.2, 4.4), mats["concrete"])
-    dl.box((54.8, 21.5, 4.62), (11.0, 7.8, 0.24), mats["alloy"])
-    for w_i in range(3):
-        dl.box((51.6 + w_i * 3.2, 17.86, 2.35), (2.2, 0.10, 2.1), mats["facade_dark"])
+    # Return the glazed corner into the east elevation, facing the open court.
+    for j in range(6):
+        y = v_wall + 1.5 + j*3.0
+        dl.box((20.28, y, 5.11), (.12, 2.98, 9.9), mats["facade_dark"])
+        dl.box((20.39, y-1.48, 5.11), (.18, .10, 9.9), mats["steel_dark"])
+        for z in (3.92, 5.20, 8.94):
+            dl.box((20.39, y, z), (.18, 3., .12), mats["steel_dark"])
+    # Separate the tall pale entrance wing from the recessed orange soffit.
+    dl.box((-47.6, 37., 13.5), (40.4, 25., 26.7), mats["beige_warm"])
+    for j in range(5):
+        x = -38.7 + j*2.2
+        dl.box((x, 24.34, 11.8), (2.12, .26, 23.3), mats["tower_glass_b"])
+        dl.box((x-1.08, 24.07, 11.8), (.15, .66, 23.3), mats["white_stone"])
+    for j in range(6):
+        dl.box((-34.3, 24.02, 4.2+j*3.85), (11., .8, .24), mats["white_stone"])
 
-    # 12-storey cream-yellow residential tower peeking past Link Plaza's east corner (u in [49.5, 61.5])
-    dl.box((55.5, 39.0, 19.2), (12.0, 16.0, 38.0), mats["res_cream"])
-    dl.box((55.5, 39.0, 38.4), (12.5, 16.5, 0.45), mats["res_brown"])
-    dl.box((49.45, 39.0, 19.2), (0.18, 3.2, 38.0), mats["res_brown"])
-    for fl in range(12):
-        zfl = 2.4 + fl * 3.05
-        for col in (-3.6, 0.0, 3.6):
-            dl.box((55.5 + col, 30.94, zfl), (2.1, 0.14, 1.72), mats["facade_dark"])
-        for rv in (-4.8, 0.0, 4.8):
-            dl.box((49.44, 39.0 + rv, zfl), (0.14, 2.0, 1.72), mats["facade_dark"])
-        dl.box((55.5, 30.96, zfl - 1.08), (11.6, 0.12, 0.20), mats["res_brown"])
 
-    # Western background mall/office continuation (u in [-54, -6])
-    dl.box((-30.0, 32.0, 13.5), (47.5, 25.0, 26.7), mats["beige_warm"])
-    for k in range(8):
-        dl.box((-50.0 + k * 5.8, 19.42, 14.5), (3.8, 0.18, 18.0), mats["facade_dark"])
+def _garden_edge(dl, mats):
+    """Estimated winter planting along the sides of the open court.
+
+    The stone posts remain porous. Leave the walk from the street to
+    the east return clear of display furniture and retain both views.
+    """
+    rng = Random(7194)
+    for i in range(13):
+        x = 10.85 + 1.38*i
+        dl.box((x, 23.14, .152), (.036, 18.8, .004), mats["paving_joint"])
+    for j in range(15):
+        y = 13.81+1.27*j
+        dl.box((19.12, y, .1525), (16.6, .036 if j%4 else .17, .004), mats["paving_joint"])
+
+    # A narrow seat wall and staggered planting close the plaza at the
+    # back rather than blocking the foreground kerb with one long hedge.
+    for x, y, length, h in ((22.2, 24.65, 5.6, .63), (24.3, 27.05, 4.8, 1.04),
+                             (17.1, 34.8, 9.7, .81), (26.8, 38.6, 13.3, 1.1),
+                             (38.2, 34.05, 9.3, .79), (47.5, 32.6, 8.7, 1.24)):
+        dl.box((x+length*.5, y, .37), (length, 1.72, .44), mats["granite"])
+        dl.box((x+length*.5, y, .60), (length+.08, 1.77, .08), mats["beige_stone"])
+        dl.box((x+length*.5, y+.23, .63+.33*h), (length-.16, .88, .66*h), mats["dark_leaf"])
+        hedge_fringe(dl.child((x+.12, y+.23, .64)), rng, mats["twig"],
+                     (mats["dark_leaf"], mats["sage_leaf"]), length-.24, .97, h*.8)
+        hedge_fringe(dl.child((x+.12, y-.51, .64)), rng, mats["twig"],
+                     (mats["rust_leaf"], mats["dark_leaf"]), length-.24, .39, .23)
+    for x, y, sc in ((22.50, 31.5, 1.31), (28.9, 34.7, .98), (29.9, 43., 1.51),
+                     (35.7, 40.7, 1.17), (43.4, 38., 1.32), (48.2, 48., 1.56),
+                     (52.5, 36.8, 1.08), (55., 29.5, 1.23), (62.7, 24.9, 1.11),
+                     (69.7, 21.6, 1.36), (86., 19.8, 1.03)):
+        winter_street_tree(dl.child((x, y, .15), rng.random()*tau), rng,
+                           mats["bark"], mats["twig"], sc, fine_branches=(x<46.))
+    for x, y, h in ((24.2, 42., 6.0), (26.9, 40.8, 4.7), (31.8, 36.2, 5.4),
+                    (43.2, 33.8, 3.9), (45.8, 29.7, 5.8), (51.2, 30.3, 4.2)):
+        evergreen_cypress(dl.child((x, y, .15)), rng, mats["bark"],
+                          (mats["dark_leaf"], mats["sage_leaf"]), h, 1.47)
+
+
+def _mall_east(dl, mats, rng):
+    _garden_edge(dl, mats)
+    # Open Winter Park Courtyard & Low 1F White Service Pavilion east of Link Plaza (`u in [+24, +52]`)
+    dl.box((36.5, 25.0, 1.85), (12.4, 5.6, 3.40), mats["white_stone"])
+    dl.box((36.5, 25.0, 3.68), (13.2, 6.2, 0.24), mats["granite"])
+    for i in range(3):
+        dl.box((30.27, 23.25+1.78*i, 1.85), (.11, 1.59, 2.10), mats["facade_dark"])
+    for w_i in range(4):
+        dl.box((32.0 + w_i * 3.0, 22.16, 1.85), (2.1, 0.10, 1.85), mats["facade_dark"])
+    for pt_u, pt_v, sc_p in ((23.5, 22.5, 0.92), (29.5, 28.0, 0.88), (43.0, 27.5, 0.95), (51.5, 22.5, 0.90)):
+        winter_street_tree(dl.child((pt_u, pt_v, 0.15), rng.random() * tau),
+                           rng, mats["bark"], mats["twig"], scale=sc_p, fine_branches=True)
+
+    # Long 4-section stepped cream-yellow & brown residential slab (`ZGC_03_axis` left skyline!)
+    _stepped_residential_slab(dl, mats)
 
 
 def _south_canyon_wall(dl, mats):
-    """Metropolis Tower, HEYTEA podium & foreground dark granite annex (ZGC_03_axis right!)."""
-    # Stepped granite podium terrace along south sidewalk (u in [-26, +59], v in [-16.5, -13.6])
+    """Metropolis Tower, HEYTEA podium & foreground dark granite annex (`ZGC_03_axis` right!)."""
+    # Stepped granite podium terrace along south sidewalk (`u in [-26, +59], v in [-16.5, -13.6]`)
     for step_i in range(3):
         dl.box((16.5, -14.1 - step_i * 0.45, 0.22 + step_i * 0.13),
                (85.0, 2.6 - step_i * 0.7, 0.14), mats["granite"])
 
-    # Colorful vertical promotional sidewalk banner totems along south curb (ZGC_03_axis right!)
+    # Vertical white/colorful promotional pole banners along south terrace (`ZGC_03_axis` right!)
     banner_cols = (mats["white_emit"], mats["teal_banner"], mats["blue_sign"], mats["ec_orange"])
     for k in range(6):
-        bu = 7.5 + k * 7.2
-        dl.cylinder((bu, -13.3, 0.15), (bu, -13.3, 4.45), 0.045, mats["alloy"], 8)
-        dl.box((bu + 0.34, -13.3, 2.85), (0.62, 0.04, 2.75), banner_cols[k % 4])
+        bu = 7.2 + k * 7.2
+        dl.cylinder((bu, -13.3, 0.15), (bu, -13.3, 4.55), 0.045, mats["alloy"], 8)
+        dl.box((bu + 0.34, -13.3, 2.95), (0.64, 0.04, 2.80), banner_cols[k % 4])
 
-    # Foreground-Right Dark-Grey Granite Commercial Annex (u in [-22.0, +14.6], Z = 0.60..12.6m)
-    dl.box((-3.7, -28.0, 6.6), (36.6, 23.6, 12.4), mats["granite"])
+    # Foreground-Right Dark-Grey Granite Commercial Annex (`u in [-22.0, +14.6], Z = 0.60..12.6m`)
+    # Recess 1F backing core to `v <= -19.4` so clear 1F glass & `storefront_display` transmit!
+    dl.box((-3.7, -29.6, 6.6), (36.6, 20.4, 12.4), mats["granite"])
+    dl.box((-3.7, -28.0, 9.2), (36.6, 23.6, 7.2), mats["granite"])
     dl.box((-3.7, -16.12, 12.65), (37.0, 0.82, 0.44), mats["alloy"])
     for k in range(5):
         uk = -18.5 + k * 7.4
-        dl.box((uk, -16.25, 2.85), (5.8, 0.24, 4.4), mats["shop_glass"])
-        dl.box((uk, -17.35, 2.55), (5.2, 0.18, 3.6), mats["shop_glow"])
+        dl.box((uk - 3.65, -16.35, 2.85), (0.65, 0.65, 4.6), mats["granite"])
+        dl.box((uk, -16.25, 2.65), (5.8, 0.06, 4.1), mats["shop_glass"])
+        dl.box((uk, -17.65, 4.35), (5.2, 1.40, 0.08), mats["shop_glow"])
+        storefront_display(
+            dl.child((uk, -16.55, 0.55), pi),
+            4.8,
+            k + 10,
+            mats["iron"],
+            mats["shop_glow"],
+            mats["white_stone"],
+            (mats["ec_orange"], mats["blue_sign"], mats["teal_banner"]),
+        )
         dl.box((uk, -16.18, 8.85), (6.0, 0.20, 6.2), mats["facade_dark"])
-    # Rooftop red channel signage on foreground annex (visible in top-right corner of Danleng.png!)
+    # Rooftop red channel signage on foreground annex (`ZGC_03_axis` upper-right!)
     dl.box((11.4, -16.30, 13.65), (6.2, 0.32, 1.75), mats["iron"])
-    dl.text_3d("金隅商业", (11.4, -16.14, 13.68), 1.08, mats["red_emit"],
-               local_yaw=pi, max_width=5.6, depth=0.12)
+    dl.text_3d("金隅商业", (11.4, -16.12, 13.68), 1.08, mats["red_emit"],
+               local_yaw=pi, max_width=5.6, bold=True, depth=0.12)
 
-    # Midground-Right Podium (u in [+15.0, +60.0], v in [-45.5, -16.3]): HEYTEA 1F + 2F-3F lightboxes
-    dl.box((37.5, -30.9, 6.85), (45.0, 29.2, 13.1), mats["iron"])
-    # 1F sleek white stone storefront bays (HEYTEA & modern cafes, Z = 0.60..5.10m)
+    # Midground-Right Podium (`u in [+15.0, +60.0], v in [-45.5, -16.3]`): HEYTEA 1F + 2F-3F lightboxes
+    # Recess 1F backing core to `v <= -19.6` so clear `HEYTEA 喜茶` glass & displays transmit!
+    dl.box((37.5, -32.5, 6.85), (45.0, 26.0, 13.1), mats["iron"])
+    dl.box((37.5, -30.9, 9.30), (45.0, 29.2, 8.2), mats["iron"])
     for b_i in range(5):
         ub = 19.5 + b_i * 8.8
         dl.box((ub, -16.35, 4.72), (8.55, 0.55, 0.92), mats["white_stone"])
         dl.box((ub - 4.25, -16.35, 2.85), (0.48, 0.62, 4.55), mats["white_stone"])
-        dl.box((ub, -16.72, 2.45), (7.9, 0.12, 3.72), mats["shop_glass"])
-        dl.box((ub, -17.85, 2.35), (7.3, 0.20, 3.35), mats["shop_glow"])
-        dl.box((ub, -17.30, 0.95), (3.8, 0.55, 0.95), mats["white_stone"])
+        dl.box((ub, -16.46, 2.45), (7.9, 0.06, 3.72), mats["shop_glass"])
+        dl.box((ub, -17.85, 4.18), (7.2, 1.50, 0.08), mats["shop_glow"])
+        storefront_display(
+            dl.child((ub, -16.80, 0.55), pi),
+            6.2,
+            b_i + 20,
+            mats["iron"],
+            mats["shop_glow"],
+            mats["white_stone"],
+            (mats["ec_orange"], mats["white_stone"], mats["teal_banner"]),
+        )
         title = ("HEYTEA 喜茶", "精品咖啡", "数码旗舰", "轻食料理", "智能出行")[b_i]
-        # Flush-mounted on north fascia face (-16.35 + 0.275 = -16.075), yaw=pi faces +V cleanly
-        dl.text_3d(title, (ub, -16.075, 4.68), 0.44, mats["iron"],
-                   local_yaw=pi, max_width=6.6, depth=0.035)
+        dl.text_3d(title, (ub, -16.06, 4.68), 0.44, mats["iron"],
+                   local_yaw=pi, max_width=6.6, bold=True, depth=0.035)
     dl.box((59.4, -16.35, 2.85), (0.52, 0.62, 4.55), mats["white_stone"])
 
-    # 2F-3F recessed dark mullions with tall illuminated fashion lightbox posters (Z = 5.35..12.9m)
+    # 2F-3F recessed dark mullions with tall illuminated fashion lightbox posters (`Z = 5.35..12.9m`)
     for b_i in range(8):
         ub = 17.8 + b_i * 5.6
         dl.box((ub, -16.45, 9.15), (5.1, 0.35, 7.10), mats["facade_dark"])
@@ -330,7 +480,7 @@ def _south_canyon_wall(dl, mats):
                    mats["poster_warm" if b_i % 4 == 0 else "poster_tint"])
     dl.box((37.5, -16.18, 13.15), (45.4, 0.72, 0.42), mats["white_stone"])
 
-    # High-rise light-grey stone & narrow-window vertical-grid Office Tower (Z = 13.4..58.2m, 12 floors)
+    # High-rise light-grey stone & narrow-window vertical-grid Office Tower (`Z = 13.4..58.2m`, 12 floors)
     tower_h = 44.8
     dl.box((37.5, -30.8, 13.4 + tower_h * 0.5), (44.2, 28.4, tower_h), mats["white_stone"])
     for col in range(14):
@@ -341,7 +491,6 @@ def _south_canyon_wall(dl, mats):
             glass_m = mats["tower_glass_a"] if (col + fl) % 3 else mats["tower_glass_b"]
             dl.box((uc, -16.32, zf), (2.46, 0.10, 2.82), glass_m)
             dl.box((uc, -16.40, zf - 1.54), (2.72, 0.22, 0.28), mats["alloy"])
-    # West return wall of high-rise tower (prominently visible in Danleng & ZGC_03_axis perspective!)
     for row_v in range(7):
         vc = -18.6 - row_v * 3.7
         for fl in range(12):
@@ -353,187 +502,214 @@ def _south_canyon_wall(dl, mats):
 
 def build_danleng(ir, root):
     """Build the independent 172m Danleng Street commercial canyon around (-129.8, -493.0)."""
+    tp = traffic_palette(ir, "ZGC_DLT_")
+
     def mat(name, color, kind="plain", rough=.62, metal=0., emit=0.):
         return ir.mat("ZGC_DL_" + name, color, kind=kind, rough=rough, metal=metal, emit=emit)
 
     mats = {
         "asphalt": mat("Asphalt", "#43464b", "asphalt", .84),
-        "asphalt_wear": mat("Wear", "#3a3d42", "asphalt", .73),
+        "asphalt_wear": mat("Wear", "#4c5057", "asphalt", .76),
+        "crack": mat("Crack", "#272a2f", "plain", .85),
         "curb": mat("Curb", "#8d8d88", "plain", .77),
         "paver": mat("Paver", "#9a9791", "plain", .74),
+        "curb_gold": mat("CurbGold", "#ba883b"),
+        "paving_joint": mat("PavingJoint", "#65635f", rough=.82),
+        "rust_leaf": mat("RustLeaf", "#86422b", "leaf", .78),
         "tactile": mat("Tactile", "#c59a32", "plain", .68),
         "white_line": mat("WhiteLine", "#dedad0", "plain", .62),
-        "yellow_line": mat("YellowLine", "#d99b38", "plain", .60),
+        "faded_arrow": mat("FadedArrow", "#cfcbc0", "plain", .66),
+        "yellow_line": mat("AmberLine", "#d99b38", "plain", .60),
         "slate_pot": mat("SlatePot", "#3b3f45", "metal", .48, .22),
         "pale_pot": mat("PalePot", "#b8bab6", "plain", .66),
         "wrap_green": mat("WrapGreen", "#213c30", "plain", .82),
-        "dark_leaf": mat("DarkLeaf", "#273d26", "leaf", .74),
+        "wrap_fold": mat("WrapFold", "#294739", "plain", .78),
+        "dark_leaf": mat("DarkLeaf", "#2d442b", "leaf", .74),
         "sage_leaf": mat("SageLeaf", "#667f54", "leaf", .72),
-        "red_flower": mat("RedFlower", "#b82329", "leaf", .64),
-        "crimson_flower": mat("CrimsonFlower", "#961c22", "leaf", .66),
-        "bark": mat("Bark", "#584f44", "plain", .90),
-        "twig": mat("Twig", "#6a6155", "plain", .86),
+        "red_flower": mat("RedFlower", "#c4242b", "leaf", .62),
+        "crimson_flower": mat("CrimsonFlower", "#981c22", "leaf", .66),
+        "bark": mat("Bark", "#6a6156", "plain", .89),
+        "twig": mat("Twig", "#82786c", "plain", .85),
         "granite": mat("Granite", "#555759", "plain", .72),
         "concrete": mat("Concrete", "#95948f", "plain", .76),
         "white_stone": mat("WhiteStone", "#c8c6c0", "plain", .64),
         "beige_stone": mat("BeigeStone", "#cbb99d", "plain", .66),
         "beige_warm": mat("BeigeWarm", "#bfa98b", "plain", .68),
-        "warm_wall": mat("WarmWall", "#cfc2ab", "plain", .74),
-        "shop_glow": mat("ShopGlow", "#e6d3b3", "plain", .55, emit=.30),
+        "shop_glow": mat("ShopGlow", "#ede0c5", "plain", .42, emit=.45),
         "red_emit": mat("RedEmit", "#c7282b", "paint", .34, emit=.25),
         "ec_orange": mat("ECOrange", "#c9492c", "paint", .38, .12),
-        "pink_awning": mat("PinkAwning", "#c57a8a", "paint", .46, .05),
+        "pink_awning": mat("PinkAwning", "#c87b8c", "paint", .46, .05),
         "bronze_dark": mat("BronzeDark", "#4a382e", "metal", .38, .48),
         "steel_dark": mat("SteelDark", "#343940", "metal", .40, .50),
         "iron": mat("Iron", "#32363c", "metal", .44, .42),
         "alloy": mat("Alloy", "#a2a7aa", "metal", .34, .64),
         "cap": mat("Cap", "#c5c9cb", "metal", .28, .66),
         "soffit_dark": mat("SoffitDark", "#23262b", "plain", .78),
-        "shop_glass": mat("ShopGlass", "#88a8b0", "glass", .12, .06),
+        "shop_glass": mat("ShopGlass", "#88a8b0", "glass", .10, .06),
         "deep_glass": mat("DeepGlass", "#222d34", "plain", .72),
         "facade_dark": mat("FacadeDark", "#3a4954", "facade_glass", .16, .35),
         "tower_glass_a": mat("TowerGlassA", "#526878", "facade_glass", .15, .38),
         "tower_glass_b": mat("TowerGlassB", "#465b6a", "facade_glass", .18, .34),
         "screen_dark": mat("ScreenDark", "#282c34", "plain", .44),
         "poster_tint": mat("PosterTint", "#7e8ea2", "plain", .42, emit=.18),
-        "poster_warm": mat("PosterWarm", "#b89c8a", "plain", .42, emit=.18),
+        "poster_warm": mat("PosterWarm", "#c4a390", "plain", .42, emit=.18),
         "gold": mat("Gold", "#e5be6b", "metal", .30, .55, emit=.15),
-        "white_emit": mat("WhiteEmit", "#eceae2", "plain", .34, emit=.38),
+        "white_emit": mat("WhiteEmit", "#eceae2", "plain", .32, emit=.36),
         "blue_sign": mat("BlueSign", "#1f4f8c", "paint", .38, .12),
         "teal_banner": mat("TealBanner", "#267478", "paint", .44, .06),
-        "taxi_gold": mat("TaxiGold", "#d5921b", "paint", .31, .20),
-        "taxi_green": mat("TaxiGreen", "#1f4d3b", "paint", .30, .22),
-        "taxi_navy": mat("TaxiNavy", "#25344d", "paint", .30, .24),
-        "car_white": mat("CarWhite", "#e4e2dc", "paint", .30, .16),
-        "car_glass": mat("CarGlass", "#283c46", "glass", .09, .10),
-        "red_tail": mat("RedTail", "#b62420", "paint", .24, .12, emit=.22),
-        "tire": mat("Tire", "#222426", "plain", .80),
-        "res_cream": mat("ResCream", "#d4c8a8", "plain", .72),
+        "taxi_green": mat("TaxiGreen", "#1f4e3c", "paint", .25, .28),
+        "taxi_navy": mat("TaxiNavy", "#24324c", "paint", .25, .28),
+        "res_cream": mat("ResCream", "#d8cca9", "plain", .70),
+        "res_trim": mat("ResTrim", "#e4dcc2", "plain", .68),
         "res_brown": mat("ResBrown", "#7a5b47", "plain", .74),
-        "skin": mat("Skin", "#c9a387", "plain", .68),
-        "coat_yellow": mat("CoatYellow", "#c89b2b", "plain", .74),
+        "box_yellow": mat("BoxYellow", "#dca424", "paint", .36, .10),
     }
 
-    dl = root.child((-129.8, -493.0, 0.0), radians(3.98))
+    # Keep the registered eye fixed. All road fittings and both frontages
+    # inherit this translation, putting the eye inside the eastbound lane.
+    dl = root.child((-129.8, -493.0, 0.0), radians(3.98)).child((0., 2.70, 0.))
     rng = Random(303)
 
-    # 172m Danleng Street asphalt deck (u in [-110, +62], v in [-11.0, +11.0], Z_top = 0.0m)
-    dl.box((-24.0, 0.0, -0.08), (172.0, 22.0, 0.16), mats["asphalt"])
-    for lane_v in (-5.4, -2.0, 2.0, 5.4):
-        dl.box((-24.0, lane_v - 0.75, 0.0015), (168.0, 0.36, 0.002), mats["asphalt_wear"])
-        dl.box((-24.0, lane_v + 0.75, 0.0015), (168.0, 0.36, 0.002), mats["asphalt_wear"])
+    # 178m Danleng Street asphalt deck (`u in [-110, +68], v in [-11.0, +11.0], Z_top = 0.0m`)
+    dl.box((-21.0, 0.0, -0.08), (178.0, 22.0, 0.16), mats["asphalt"])
+    worn_tracks(dl, -96.0, 64.0, (-5.4, -2.0, 2.0, 5.4), mats["asphalt_wear"], seed=311)
+    crack_seals(
+        dl,
+        ((2.5, -3.4, 11.2, -2.6), (8.0, 1.4, 18.5, 2.3), (22.0, -1.5, 31.0, -2.1)),
+        mats["crack"],
+        seed=312,
+    )
+    for mu, mv in ((7.8, -3.6), (24.5, 3.4), (-3.8, -1.8)):
+        iron_cover(dl, mu, mv, mats["alloy"], mats["iron"])
 
-    # Raised sidewalks & urban plot pads on North and South sides (Z_top = +0.15m)
-    dl.box((-24.0, 36.5, 0.0), (172.0, 51.0, 0.30), mats["paver"])
-    dl.box((-24.0, -35.5, 0.0), (172.0, 49.0, 0.30), mats["paver"])
+    # Raised sidewalks & urban plot pads on North and South sides (`Z_top = +0.15m`, `x_local <= -12.5m`)
+    dl.box((3.5, 41.5, 0.0), (227.0, 61.0, 0.30), mats["paver"])
+    dl.box((-21.0, -35.5, 0.0), (178.0, 49.0, 0.30), mats["paver"])
     for sv in (-1, 1):
-        dl.box((-24.0, sv * 11.12, 0.08), (172.0, 0.24, 0.16), mats["curb"])
-        dl.box((-24.0, sv * 12.85, 0.153), (166.0, 0.38, 0.006), mats["tactile"])
+        dl.box((-21.0, sv * 11.12, 0.08), (178.0, 0.24, 0.16), mats["curb"])
+        dl.box((-21.0, sv * 12.85, 0.153), (172.0, 0.38, 0.006), mats["tactile"])
 
-    # Center double-yellow lines + narrow raised median curb strip (ZGC_03_axis center!)
-    dl.box((-24.0, 0.0, 0.045), (164.0, 0.20, 0.09), mats["curb"])
-    for sv in (-0.28, 0.28):
-        dl.box((-24.0, sv, 0.004), (166.0, 0.12, 0.004), mats["yellow_line"])
+    # Cover the narrow residual seam between the road-aligned north
+    # apron and the grid-aligned back plots, below both paving levels.
+    root.box((-112., -408., .007), (110., 38., .122), mats["concrete"])
+    # Center double-yellow lines + narrow raised median curb strip (`ZGC_03_axis` center!)
+    dl.box((-21.0, 0.0, 0.012), (170.0, 0.18, 0.024), mats["curb"])
+    for sv in (-0.19, 0.19):
+        dl.box((-21.0, sv, 0.0035), (172.0, 0.12, 0.0035), mats["yellow_line"])
     for sv in (-7.12, 7.12, -10.85, 10.85):
-        dl.box((-24.0, sv, 0.004), (166.0, 0.12, 0.004), mats["white_line"])
+        dl.box((-21.0, sv, 0.0035), (172.0, 0.12, 0.0035), mats["white_line"])
 
-    # Dashed white motor lane dividers (v = +-3.72)
+    # Dashed white motor lane dividers (`v = +-3.72`)
     for sv in (-3.72, 3.72):
-        for k in range(20):
-            dl.box((-102.0 + k * 8.4, sv, 0.004), (3.8, 0.14, 0.004), mats["white_line"])
+        for k in range(21):
+            dl.box((-102.0 + k * 8.4, sv, 0.0035), (3.8, 0.14, 0.0035), mats["white_line"])
 
-    # White diamond pavement deceleration/crosswalk warning symbols (prominent in ZGC_03!)
-    for u_d in (5.0, 23.5, 41.0):
-        for lv in (-5.35, -2.05, 2.05, 5.35):
-            pts = ((u_d - 1.45, lv, 0.005), (u_d, lv - 0.58, 0.005),
-                   (u_d + 1.45, lv, 0.005), (u_d, lv + 0.58, 0.005))
+    # White diamond pavement deceleration warning symbols (`ZGC_03_axis` & `ZGC_03_facade`!)
+    for u_d in (5.5, 14.5):
+        for lv in (2.05, 5.35):
+            pts = ((u_d - 1.45, lv, 0.004), (u_d, lv - 0.58, 0.004),
+                   (u_d + 1.45, lv, 0.004), (u_d, lv + 0.58, 0.004))
             for i in range(4):
-                dl.beam(pts[i], pts[(i + 1) % 4], 0.13, 0.005, mats["white_line"])
+                dl.beam(pts[i], pts[(i + 1) % 4], 0.13, 0.004, mats["faded_arrow"])
 
     # Crosswalk stripes at east & west ends of the canyon
-    for u_cw in (-68.0, 55.0):
+    for u_cw in (-68.0, 56.0):
         for k in range(11):
-            dl.box((u_cw, -9.5 + k * 1.9, 0.005), (3.6, 0.55, 0.004), mats["white_line"])
+            dl.box((u_cw, -9.5 + k * 1.9, 0.004), (3.6, 0.55, 0.0035), mats["white_line"])
 
-    # Signature North & South planter divider strips (v = +-7.55)
-    _planter_strip(dl, -66.0, 51.0, +1.0, mats, seed=81)
-    _planter_strip(dl, -66.0, 51.0, -1.0, mats, seed=82)
+    # Signature North & South planter divider strips (`v = +-7.55`)
+    # Finish at the lamp by the plaza and leave the stone bollards accessible.
+    for k, (start, end) in enumerate(((-66., -22.4), (-21.65, 11.), (21.6, 43.1), (43.9, 53.))):
+        _planter_strip(dl, start, end, +1.0, mats, seed=81+k)
+    dl.box((16.5, 11.00, .084), (10.7, .032, .135), mats["curb_gold"])
+    _planter_strip(dl, -66.0, 53.0, -1.0, mats, seed=82)
 
-    # Curved single-arm galvanized streetlights & winter deciduous trees
-    for k in range(13):
-        ut = -82.0 + k * 11.2
+    # Signature Foreground-Left Curved Galvanized Streetlight (`u = +11.4, v = +7.55`, `ZGC_03_axis`!)
+    for lu in (-22.0, 11.4, 43.5):
+        dl.box((lu, 7.55, .075), (.58, .72, .15), mats["concrete"])
+        _curved_streetlight(dl, lu, 7.55, -1.0, mats["alloy"], mats["iron"], mats["white_emit"])
+    for lu in (-6.0, 27.5):
+        _curved_streetlight(dl, lu, -11.35, 1.0, mats["alloy"], mats["iron"], mats["white_emit"])
+
+    # Fine-branched bare winter deciduous street trees (`winter_street_tree`) along both curbs
+    for k in range(15):
+        ut = -66.0 + k * 9.2
         for sv in (-1, 1):
-            vt = sv * 12.15
-            dl.box((ut, vt, 0.16), (1.25, 1.25, 0.04), mats["granite"])
-            _winter_tree(dl.child((ut, vt, 0.0)), rng, mats["bark"], mats["twig"])
-        if k % 2 == 0 and ut + 4.5 < 58.0:
-            dl.cylinder((ut + 4.5, 11.35, 0.15), (ut + 4.5, 11.35, 8.8), 0.11, mats["alloy"], 10, r2=0.065)
-            dl.beam((ut + 4.5, 11.35, 8.65), (ut + 4.5, 8.85, 9.55), 0.09, 0.10, mats["alloy"])
-            dl.box((ut + 4.5, 8.65, 9.56), (0.34, 0.78, 0.10), mats["iron"])
+            if sv > 0 and 10.0 < ut < 22.0:
+                continue
+            vt = sv * 12.25
+            dl.box((ut, vt, 0.158), (1.18, 1.18, 0.02), mats["granite"])
+            sc_t = rng.uniform(0.84, 0.98)
+            winter_street_tree(dl.child((ut, vt, 0.15), rng.random() * tau),
+                               rng, mats["bark"], mats["twig"], scale=sc_t, fine_branches=(ut > -24.0))
 
-    # Blue municipal directional road sign "中关村大街" on south curb looking East (ZGC_03_axis!)
+    # Blue municipal directional road sign "中关村大街" on south curb looking East (`ZGC_03_axis`!)
     dl.cylinder((47.5, -11.4, 0.15), (47.5, -11.4, 4.85), 0.09, mats["alloy"], 10)
     dl.cylinder((47.5, -13.1, 0.15), (47.5, -13.1, 4.85), 0.09, mats["alloy"], 10)
     dl.box((47.5, -12.25, 4.15), (0.10, 2.85, 1.55), mats["blue_sign"])
-    dl.box((47.44, -12.25, 4.15), (0.02, 2.73, 1.43), mats["white_line"])
+    dl.box((47.44, -12.25, 4.15), (0.02, 2.73, 1.43), mats["white_emit"])
     dl.box((47.42, -12.25, 4.15), (0.02, 2.63, 1.33), mats["blue_sign"])
-    dl.text_3d("中关村大街", (47.41, -12.25, 4.38), 0.35, mats["white_emit"],
-               local_yaw=-pi * 0.5, max_width=2.3, depth=0.025)
-    # White directional intersection stem graphic on lower blue sign panel
-    dl.box((47.40, -12.25, 3.76), (0.018, 1.55, 0.08), mats["white_emit"])
-    dl.box((47.40, -12.25, 3.82), (0.018, 0.10, 0.34), mats["white_emit"])
+    dl.text_3d("中关村大街", (47.40, -12.25, 4.38), 0.36, mats["white_emit"],
+               local_yaw=-pi * 0.5, max_width=2.3, bold=True, depth=0.025)
+    dl.box((47.39, -12.25, 3.76), (0.018, 1.55, 0.08), mats["white_emit"])
+    dl.box((47.39, -12.25, 3.82), (0.018, 0.10, 0.34), mats["white_emit"])
 
-    # Dense rows of parked shared bikes on North curb (ZGC_03_facade) & scooters on South curb
-    bike_mats = (mats["blue_sign"], mats["taxi_gold"], mats["teal_banner"])
+    # Dense rows of realistic parked shared bicycles on North curb (`ZGC_03_facade`) & delivery e-bikes on South curb
+    bike_paints = (tp["blue"], tp["sun"], mats["teal_banner"], tp["silver_warm"])
     for k in range(52):
-        bu = -4.0 + k * 0.92
-        bm = bike_mats[k % 3]
-        for dv in (-0.34, 0.34):
-            dl.cylinder((bu - 0.02, 11.55 + dv, 0.42), (bu + 0.02, 11.55 + dv, 0.42), 0.27, mats["tire"], 12)
-        dl.beam((bu, 11.22, 0.44), (bu, 11.62, 0.78), 0.03, 0.035, bm)
-        dl.beam((bu, 11.22, 0.46), (bu, 11.20, 0.96), 0.028, 0.028, mats["alloy"])
-    for k in range(28):
-        su = 1.5 + k * 1.45
-        sm = mats["iron"] if k % 2 else mats["blue_sign"]
-        dl.box((su, -11.75, 0.52), (0.42, 1.18, 0.42), sm)
-        dl.box((su, -11.35, 0.88), (0.34, 0.22, 0.44), mats["iron"])
-        for dv in (-0.44, 0.44):
-            dl.cylinder((su - 0.04, -11.75 + dv, 0.32), (su + 0.04, -11.75 + dv, 0.32), 0.17, mats["tire"], 10)
+        bu = -14.0 + k * 0.92
+        if 10.25 < bu < 22.1 or abs((bu + 66.0)/9.2 - round((bu + 66.0)/9.2)) < .071:
+            continue
+        shared_cycle(dl.child((bu, 11.98, 0.15), pi * 0.5 + rng.uniform(-0.07, 0.07)),
+                     tp, bike_paints[k % 4], electric=False)
+    eb_paints = (tp["charcoal_car"], tp["blue"], tp["maroon"], tp["pearl"], tp["slate"])
+    for k in range(32):
+        su = 1.5 + k * 1.42
+        if abs((su + 66.0)/9.2 - round((su + 66.0)/9.2)) < .074 or abs(su - 27.5) < .68:
+            continue
+        eb_s = dl.child((su, -12.0, 0.15), -pi * 0.5 + rng.uniform(-0.09, 0.09))
+        shared_cycle(eb_s, tp, eb_paints[k % 5], electric=True)
+        if k % 3 != 1:
+            eb_s.box((-0.56, 0.0, 0.84), (0.34, 0.36, 0.28), mats["box_yellow"] if k % 2 == 0 else mats["blue_sign"])
 
-    # Grounded winter pedestrians on south commercial terrace & north Link Plaza walkway
-    for pu, pv, pyaw, coat in (
-        (6.8, -13.5, 0.15, mats["coat_yellow"]),
-        (11.4, -15.3, pi - 0.2, mats["iron"]),
-        (12.2, -15.1, pi - 0.1, mats["steel_dark"]),
-        (23.5, -15.4, 0.05, mats["taxi_navy"]),
-        (16.5, 13.1, -0.1, mats["iron"]),
-        (28.0, 13.2, pi, mats["crimson_flower"]),
-    ):
-        pz = 0.55 if pv < -14.8 else 0.15
-        _winter_pedestrian(dl.child((pu, pv, pz), pyaw), coat, mats["iron"],
-                           mats["soffit_dark"], mats["skin"], mats["tire"])
+    # Grounded winter pedestrians & yellow-jacket delivery courier (`shared_pedestrian`)
+    for idx_p, (pu, pv, pyaw, ck, tk) in enumerate((
+        (9.2, -10.42, 0.2, "sun", "ink"),
+        (13.8, -14.6, pi - 0.2, "ink", "denim"),
+        (14.9, -14.4, pi - 0.1, "charcoal_car", "ink"),
+        (24.5, -15.2, 0.1, "slate", "denim"),
+        (32.0, -14.9, pi, "clay", "ink"),
+        (-3.5, 13.0, 0.15, "ink", "ink"),
+        (6.4, 12.9, pi - 0.1, "maroon", "ink"),
+        (19.5, 12.94, 0.05, "sand", "denim"),
+        (17.8, 18.35, 1.71, "ink", "denim"),
+        (18.85, 18.92, 1.82, "clay", "ink"),
+        (16.38, 26.30, -1.11, "slate", "ink"),
+    )):
+        pz = .55 if pv < -14.2 else (0.0 if pv < 0 else .15)
+        shared_pedestrian(dl.child((pu, pv, pz), pyaw), tp, tp[ck], tp[tk], index=idx_p + 1, winter=True)
 
-    # Iconic Beijing taxis & street vehicles matching ZGC_03_axis and ZGC_03_facade!
-    _beijing_taxi(dl.child((-2.6, 2.05, 0.0), pi), mats, mats["taxi_navy"])
-    _beijing_taxi(dl.child((8.2, 5.25, 0.0), pi), mats, mats["taxi_green"])
-    _covered_tricycle(dl.child((12.8, -5.55, 0.0), 0.0), mats)
+    # Estimated oncoming taxi positions shared by `Ref_ZGC_03_axis` & `Ref_ZGC_03_facade`!
+    _taxi(dl, 5.75, 2.12, pi, tp, mats["taxi_navy"], mats["white_emit"])
+    _taxi(dl, 3.35, 5.18, pi, tp, mats["taxi_green"], mats["white_emit"])
+    shared_car(dl.child((-5.85, 2.08, 0.), pi), tp, tp["slate"], tall=True)
+    _covered_tricycle(dl.child((14.2, -5.45, 0.0), 0.0), tp, mats["crimson_flower"], mats["shop_glass"])
 
-    # White sedan ahead heading East (ZGC_03_axis center) + distant oncoming dark sedan
-    for cu, cv, cyaw, body_m in ((30.5, -2.05, 0.0, mats["car_white"]),
-                                 (46.5, 2.05, pi, mats["steel_dark"])):
-        car = dl.child((cu, cv, 0.0), cyaw)
-        car.box((0, 0, 0.22), (4.36, 1.66, 0.12), mats["iron"])
-        car.box((0, 0, 0.48), (4.52, 1.80, 0.48), body_m)
-        _sedan_greenhouse(car, 2.42, 1.52, 1.56, 1.36, 0.72, 1.36,
-                          body_m, mats["car_glass"], mats["soffit_dark"])
-        for sv in (-0.64, 0.64):
-            car.box((-2.26, sv, 0.60), (0.06, 0.38, 0.15), mats["red_tail"])
-            car.box((2.26, sv, 0.55), (0.06, 0.34, 0.13), mats["white_emit"])
-        for ux in (-1.35, 1.35):
-            for sv in (-0.86, 0.86):
-                car.cylinder((ux, sv - 0.09, 0.33), (ux, sv + 0.09, 0.33), 0.33, mats["tire"], 16)
-                car.cylinder((ux, sv - 0.10, 0.33), (ux, sv + 0.10, 0.33), 0.19, mats["alloy"], 12)
+    # Eastbound white sedan ahead (`ZGC_03_axis` center!) & distant oncoming dark sedan
+    shared_car(dl.child((34.0, -4.66, 0.0), .025), tp, tp["pearl"], tall=True)
+    shared_car(dl.child((51.0, 2.05, 0.0), pi), tp, tp["charcoal_car"])
+
+    # Distant low traffic breaks up the long unoccupied junction approach.
+    for u, v, yaw, paint in ((41., 5.15, pi, "silver_warm"), (61., -2., 0., "slate"),
+                             (84., 2.1, pi, "pearl"), (91., -2.1, 0., "charcoal_car")):
+        shared_car(dl.child((u, v, 0.), yaw), tp, tp[paint], tall=u in (41.,91.))
+
+    # Receding light standards and verge trees frame the T-junction.
+    for x, y in ((73., 13.0), (85., 15.3), (103., 13.6), (110., 16.6)):
+        winter_street_tree(dl.child((x, y, .15)), Random(round(x*47)),
+                           mats["bark"], mats["twig"], scale=.85)
+    _curved_streetlight(dl, 88., 12.05, -1., mats["alloy"], mats["iron"], mats["white_emit"])
 
     # North & South Commercial Canyon Architecture
-    _link_plaza_north(dl, mats)
+    _link_plaza_north(dl, mats, rng)
     _south_canyon_wall(dl, mats)

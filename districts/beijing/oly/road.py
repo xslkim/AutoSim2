@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.road import worn_tracks, crack_seals
 
 
 def _dashed_y(
@@ -275,44 +276,10 @@ def build_road(ir, root) -> None:
         zx = -17.0 + z_idx * 0.78
         root.box((zx, -20.5, 0.0044), (0.42, 6.80, 0.0020), paint_white)
 
-    # Tonal asphalt repair overlays, longitudinal joints, tire polish ribbons & tar cracks
-    for px, py, pw, pl, pmat in (
-        (-6.1, -72.0, 3.4, 20.0, asphalt_dark),
-        (-2.1, -24.0, 3.5, 18.0, asphalt_light),
-        (1.7, 16.0, 3.3, 21.0, asphalt_dark),
-        (-9.6, 44.0, 3.4, 22.0, asphalt_light),
-        (-2.1, 78.0, 3.5, 19.0, asphalt_dark),
-        (13.5, -42.0, 3.4, 22.0, asphalt_light),
-        (17.2, 18.0, 3.4, 24.0, asphalt_dark),
-    ):
-        root.box((px, py, 0.0007), (pw, pl, 0.0014), pmat)
-
-    for xc in (-9.6, -5.9, -2.1, 1.7, 13.5, 17.2, 20.9):
-        for dx_t in (-0.84, 0.84):
-            for y_s in (-118.0, -58.0, -4.0, 52.0):
-                xx = xc + dx_t + wear.uniform(-0.05, 0.05)
-                verts = []
-                n_pts = 12
-                for j in range(n_pts):
-                    hw = wear.uniform(0.08, 0.19) if 0 < j < n_pts - 1 else 0.02
-                    xx += wear.uniform(-0.025, 0.025)
-                    yy = y_s + j * 3.4 + wear.uniform(-0.4, 0.4)
-                    verts.extend(((xx - hw, yy, 0.0018), (xx + hw, yy, 0.0018)))
-                faces = [(k, k + 2, k + 3, k + 1) for k in range(0, 2 * (n_pts - 1), 2)]
-                rmats = [wear.choice((asphalt_polish, asphalt_polish, asphalt_sanded)) for _ in faces]
-                root.mesh(verts, faces, rmats)
-
-    for px, py, dx, dy, steps in (
-        (-4.2, -42.0, 0.022, 0.54, 30),
-        (-1.1, -18.0, -0.020, 0.50, 28),
-        (-7.8, -8.0, 0.024, 0.48, 26),
-        (1.4, -30.0, -0.34, 0.02, 11),
-    ):
-        for _ in range(steps):
-            qx = px + dx + wear.uniform(-0.04, 0.04)
-            qy = py + dy + wear.uniform(-0.045, 0.045)
-            root.beam((px, py, 0.0022), (qx, qy, 0.0022), wear.uniform(0.014, 0.028), 0.0012, tar_seam)
-            px, py = qx, qy
+    north = root.child((0.,0.,0.), math.pi/2)
+    worn_tracks(north,-150.,117.,(9.65,5.95,2.15,-1.82,-13.45,-17.2,-21.),asphalt_polish,seed=410)
+    crack_seals(north,((-45.,2.,-23.,1.24),(-17.,5.3,4.,5.16),(15.,-1.2,29.,-1.02),
+                       (45.,2.9,47.,7.),(22.,-18.,49.,-17.78)),tar_seam,seed=411)
 
     # West Main Carriageway (x in [-11.5, +4.2], 4 lanes) & East Main Carriageway (x in [+9.8, +24.5], 4 lanes)
     for x_div in (-7.85, -4.05, -0.25, 11.75, 15.35, 19.05):
@@ -452,12 +419,12 @@ def build_road(ir, root) -> None:
             root.box((0.5 * (xa + xb), 0.5 * (ya + yb), 0.075), (xb - xa, yb - ya, 0.150), plaza_tones[(i + j) % 3])
 
     # Fine 3.6 m multi-tone ceremonial granite flagstone bands across camera foreground/midground
-    for ix in range(18):
-        fx = 233.8 + ix * 3.6
-        for iy in range(26):
-            fy = -44.0 + iy * 3.6
-            tmat = plaza_tones[(ix * 3 + iy) % 3]
-            root.box((fx, fy, 0.1508), (3.54, 3.54, 0.0016), tmat)
+    for ix in range(36):
+        fx = 234.7 + ix * 1.80
+        for iy in range(54):
+            fy = -44.0 + iy * 1.8
+            tmat = plaza_tones[rng.randrange(3)]
+            root.box((fx, fy, 0.1508), (1.782, 1.782, 0.0016), tmat)
 
     # Sweeping diagonal light-stone ceremonial inlaid bands (#bab7af) across East Gate Plaza
     for x0_b, y0_b, x1_b, y1_b, bw_b in (

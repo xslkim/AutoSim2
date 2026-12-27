@@ -1,18 +1,28 @@
-"""Pollarded winter trees, hedges, signboard, and foreground vehicles for BJ03 C06 wj-soho.
+"""Winter street trees, clipped hedges, traffic gantries, and grounded vehicles for C06 `wj-soho`.
 
-Local frame:
-  origin = (1788.0, 9372.6, 0.0), rotation_deg = 22.37
-  +Y = 337.63 deg NNW along boulevard; -Y = 157.63 deg SSE (WJ_01_axis)
-  -X = 247.63 deg WSW into Wangjing SOHO three pebble towers
-  Safe local bounds: lx in [-220.0, +115.0], ly in [-190.0, +180.0].
+Reuses `beijing_assets.foliage` (`winter_street_tree`, `evergreen_cypress`, `hedge_fringe`)
+with fixed `Random` seeds for the `2023-01` winter capture season, and `beijing_assets.traffic`
+(`palette`, `bus`, `car`, `pedestrian`, `cycle`) alongside the three foreground luxury cars
+in `WJ_01_facade` without blocking Wangjing SOHO's tower bases or set-back commercial pavilion.
 """
+
+from __future__ import annotations
 
 from math import cos, pi, sin, tau
 from random import Random
 
+from beijing_assets.foliage import evergreen_cypress, hedge_fringe, winter_street_tree
+from beijing_assets.traffic import (
+    bus as shared_bus,
+    car as shared_car,
+    cycle as shared_cycle,
+    palette as traffic_palette,
+    pedestrian as shared_pedestrian,
+)
+
 
 def _right_cantilever_sign(root, galv_mat, alum_back, dark_clamp, sign_blue, sign_white):
-    """Right-foreground cantilever directional signboard seen from behind/obliquely in WJ_01_facade."""
+    """Right-foreground cantilever directional signboard seen from behind/obliquely in `WJ_01_facade` & `C06-F`."""
     g = root.child((-12.95, 18.2, 0.15))
     g.box((0.0, 0.0, 0.04), (0.54, 0.54, 0.08), galv_mat)
     g.cylinder((0.0, 0.0, 0.08), (0.0, 0.0, 7.15), 0.175, galv_mat, 14, r2=0.145)
@@ -29,70 +39,38 @@ def _right_cantilever_sign(root, galv_mat, alum_back, dark_clamp, sign_blue, sig
     g.text_3d("阜通东大街", (3.65, 0.165, zc + 0.48), 0.32, sign_white, local_yaw=pi, max_width=2.6, depth=0.02)
 
 
-def _pollarded_winter_tree(scope, rng, bark, twig, soil, kerb, *, tall_leader=False, scale=1.0):
-    """Distinctive Beijing pruned/pollarded winter ash/sophora tree seen in WJ_01_facade & WJ_detail_01."""
-    scope.box((0.0, 0.0, 0.012), (1.14, 1.14, 0.024), soil)
-    for s in (-1.0, 1.0):
-        scope.box((s * 0.60, 0.0, 0.03), (0.08, 1.22, 0.06), kerb)
-        scope.box((0.0, s * 0.60, 0.03), (1.08, 0.08, 0.06), kerb)
-
-    sc = scale * rng.uniform(0.92, 1.08)
-    az = rng.random() * tau
-    p1 = (0.05 * cos(az), 0.05 * sin(az), 2.35 * sc)
-    scope.cylinder((0.0, 0.0, 0.02), p1, 0.18 * sc, bark, 9, r2=0.14 * sc)
-    if tall_leader:
-        # Taller unpruned central leader tree (center of WJ_01_facade & WJ_detail_01!)
-        h = 11.8 * sc
-        scope.cylinder(p1, (0.08, -0.06, h * 0.78), 0.135 * sc, bark, 8, r2=0.058 * sc)
-        scope.cylinder((0.08, -0.06, h * 0.78), (0.10, -0.08, h), 0.058 * sc, twig, 6, r2=0.014 * sc)
-        for i in range(14):
-            t = (i + 0.4) / 14.0
-            zb = h * (0.24 + 0.66 * t)
-            a = i * 2.39 + rng.uniform(-0.25, 0.25)
-            reach = (2.45 - 1.15 * t) * sc * rng.uniform(0.85, 1.15)
-            j1 = (reach * cos(a), reach * sin(a), zb + rng.uniform(1.1, 1.9) * sc)
-            scope.cylinder((0.06 * t, -0.05 * t, zb), j1, 0.045 * (1.1 - 0.5 * t) * sc, bark if t < 0.4 else twig, 6, r2=0.015 * sc)
-            for s in (-1, 1):
-                a2 = a + s * 0.48
-                r2 = reach * 0.55
-                scope.cylinder(j1, (j1[0] + r2 * cos(a2), j1[1] + r2 * sin(a2), j1[2] + 0.85 * sc), 0.014 * sc, twig, 4, r2=0.005 * sc)
-        return
-
-    # Pollarded 3-limb crown at Z ~ 2.4..3.8 m sprouting dense upright winter whips to Z ~ 6.2 m!
-    for i in range(4):
-        a = az + i * tau / 4.0 + rng.uniform(-0.28, 0.28)
-        stub = (0.52 * sc * cos(a), 0.52 * sc * sin(a), rng.uniform(3.25, 3.75) * sc)
-        scope.cylinder(p1, stub, 0.105 * sc, bark, 7, r2=0.075 * sc)
-        for w_idx in range(6):
-            wa = a + rng.uniform(-0.75, 0.75)
-            wr = rng.uniform(0.35, 1.05) * sc
-            wh = rng.uniform(1.95, 2.95) * sc
-            tip = (stub[0] + wr * cos(wa), stub[1] + wr * sin(wa), stub[2] + wh)
-            scope.cylinder(stub, tip, 0.022 * sc, twig, 5, r2=0.006 * sc)
+def _east_directional_sign(root, galv_mat, sign_blue, sign_white):
+    """East-curb blue municipal directional road sign seen on the right edge of `C06-F.png`."""
+    s = root.child((19.35, 16.5, 0.15))
+    for dx in (-1.15, 1.15):
+        s.cylinder((dx, 0.0, 0.0), (dx, 0.0, 5.10), 0.085, galv_mat, 10)
+    s.box((0.0, 0.0, 4.10), (3.10, 0.08, 1.75), sign_blue)
+    s.box((0.0, -0.045, 4.10), (2.96, 0.015, 1.62), sign_white)
+    s.box((0.0, -0.055, 4.10), (2.86, 0.015, 1.52), sign_blue)
+    s.text_3d("宏泰西街  望京北路", (0.0, -0.07, 4.42), 0.24, sign_white, local_yaw=0.0, max_width=2.55, depth=0.02)
 
 
-def _dense_cypress(scope, rng, bark, pine_mats, scale=1.0):
-    """Soft, dense overlapping rounded winter thuja/cypress bush on far right of WJ_01_facade."""
-    h = 4.95 * scale
-    scope.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, h * 0.68), 0.14 * scale, bark, 7, r2=0.045 * scale)
-    for k in range(44):
-        t = k / 44.0
-        zc = h * (0.12 + 0.82 * t) + rng.uniform(-0.08, 0.08)
-        rad = (1.42 - 1.02 * (t ** 1.18)) * scale * rng.uniform(0.75, 1.06)
-        az = k * 2.399 + rng.uniform(-0.22, 0.22)
-        cx, cy = rad * 0.58 * cos(az), rad * 0.58 * sin(az)
-        bw = rng.uniform(0.68, 1.06) * scale * (1.08 - 0.42 * t)
-        bh = rng.uniform(0.52, 0.82) * scale * (1.05 - 0.30 * t)
-        scope.box(
-            (cx, cy, zc),
-            (bw, bw * rng.uniform(0.85, 1.15), bh),
-            pine_mats[k % len(pine_mats)],
-            local_yaw=az + rng.uniform(-0.4, 0.4),
-        )
+def _telecom_monopole_and_gantry(root, galv_mat, dark_steel):
+    """38m 3-tier cellular monopole tower & signal gantry visible against open sky on the right of `WJ_01_axis`!"""
+    m = root.child((-18.5, -54.0, 0.15))
+    m.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 38.5), 0.48, galv_mat, 14, r2=0.22)
+    for z_ring in (24.5, 30.5, 36.2):
+        m.cylinder((0.0, 0.0, z_ring - 0.10), (0.0, 0.0, z_ring + 0.10), 1.05, dark_steel, 12)
+        for k in range(6):
+            ang = k * tau / 6.0
+            ax, ay = 1.18 * cos(ang), 1.18 * sin(ang)
+            m.beam((0.28 * cos(ang), 0.28 * sin(ang), z_ring), (ax, ay, z_ring), 0.06, 0.06, dark_steel)
+            m.box((ax, ay, z_ring), (0.20, 0.24, 1.85), galv_mat, local_yaw=ang)
+
+    g = root.child((-13.4, -46.0, 0.15))
+    g.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 6.85), 0.16, galv_mat, 12, r2=0.13)
+    g.cylinder((0.0, 0.0, 6.55), (16.5, 0.0, 6.55), 0.105, galv_mat, 10)
+    for cx_cam in (4.5, 8.2, 11.8, 15.2):
+        g.box((cx_cam, 0.16, 6.38), (0.24, 0.34, 0.22), dark_steel)
 
 
-def _boulevard_lamp(root, pole_mat, lamp_mat, x, y, yaw=0.0):
-    p = root.child((x, y, 0.15), yaw)
+def _boulevard_lamp(root, pole_mat, lamp_mat, x, y):
+    p = root.child((x, y, 0.15))
     p.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 11.2), 0.135, pole_mat, 10, r2=0.072)
     for s in (-1.0, 1.0):
         p.beam((0.0, 0.0, 10.8), (s * 2.15, 0.0, 11.75), 0.065, 0.065, pole_mat)
@@ -100,20 +78,8 @@ def _boulevard_lamp(root, pole_mat, lamp_mat, x, y, yaw=0.0):
         p.box((s * 2.32, 0.0, 11.70), (0.44, 0.18, 0.024), lamp_mat)
 
 
-def _shared_bike(scope, frame_mat, rubber, metal):
-    for yw in (-0.46, 0.46):
-        for i in range(12):
-            a0, a1 = i * tau / 12.0, (i + 1) * tau / 12.0
-            r = 0.27
-            scope.cylinder((0.0, yw + r * cos(a0), r + r * sin(a0)), (0.0, yw + r * cos(a1), r + r * sin(a1)), 0.022, rubber, 5)
-    scope.beam((0.0, -0.46, 0.27), (0.0, -0.30, 0.84), 0.028, 0.028, frame_mat)
-    scope.beam((0.0, -0.32, 0.72), (0.0, 0.08, 0.35), 0.032, 0.032, frame_mat)
-    scope.beam((0.0, 0.08, 0.35), (0.0, 0.46, 0.27), 0.028, 0.028, frame_mat)
-    scope.box((0.0, 0.16, 0.76), (0.14, 0.22, 0.05), rubber)
-
-
 def build_env(ir, root):
-    """Build Wangjing SOHO frontage hedge, pollarded winter trees, cantilever sign, and CBD streetlamps."""
+    """Build winter street trees, clipped hedges, cypress clusters, gantries & CBD streetlamps."""
     rng = Random(91006)
     galv = ir.mat("WS_E_Galv", "#bcc2c7", kind="metal", rough=0.32, metal=0.72)
     alum_back = ir.mat("WS_E_AlumBack", "#d6dade", kind="metal", rough=0.36, metal=0.52)
@@ -121,96 +87,148 @@ def build_env(ir, root):
     sign_blue = ir.mat("WS_E_SignBlue", "#1b55a4", kind="paint", rough=0.32)
     sign_white = ir.mat("WS_E_SignWhite", "#f2f3ef", kind="paint", rough=0.34)
     lamp_emit = ir.mat("WS_E_Lamp", "#f7efd8", rough=0.25, emit=0.75)
-    bark = ir.mat("WS_E_Bark", "#554c42", rough=0.89)
-    twig = ir.mat("WS_E_Twig", "#494138", rough=0.85)
-    soil = ir.mat("WS_E_Soil", "#433b31", rough=0.94)
+    bark = ir.mat("WS_E_Bark", "#584e43", rough=0.89)
+    twig = ir.mat("WS_E_Twig", "#6e6255", rough=0.85)
     kerb = ir.mat("WS_E_Kerb", "#8e8c86", rough=0.78)
-    hedges = [
-        ir.mat("WS_E_Hedge0", "#3a492c", kind="leaf", rough=0.78),
-        ir.mat("WS_E_Hedge1", "#4b5836", kind="leaf", rough=0.76),
-    ]
-    pines = [
-        ir.mat("WS_E_Pine0", "#2d4229", kind="leaf", rough=0.76),
-        ir.mat("WS_E_Pine1", "#3a5232", kind="leaf", rough=0.74),
-    ]
-    bike_cyan = ir.mat("WS_E_BikeCyan", "#2892b8", kind="paint", rough=0.30)
-    rubber = ir.mat("WS_E_Rubber", "#202224", rough=0.78)
-
-    # 1. Right-foreground cantilever signboard + dense winter cypress (WJ_01_facade right edge!)
-    _right_cantilever_sign(root, galv, alum_back, dark_clamp, sign_blue, sign_white)
-    _dense_cypress(root.child((-14.6, 22.8, 0.15)), Random(91015), bark, pines, scale=1.05)
-
-    # 2. Continuous organic trimmed boxwood hedge along west separator (-13.9, ly = -24..+56)
-    for k in range(96):
-        yk = -24.0 + k * 0.84 + rng.uniform(-0.10, 0.10)
-        h = rng.uniform(0.74, 0.92)
-        w = rng.uniform(0.86, 1.08)
-        root.box((-13.85 + rng.uniform(-0.06, 0.06), yk, 0.15 + 0.48 * h), (w, rng.uniform(0.88, 1.16), h), hedges[k % 2], local_yaw=rng.uniform(-0.22, 0.22))
-
-    # 3. Pollarded winter street trees + central tall leader tree matching WJ_01_facade & WJ_detail_01!
-    west_trees = (
-        (-14.2, -14.0, False, 0.98),
-        (-14.2, -5.5, False, 1.02),
-        (-14.2, 2.2, False, 1.04),
-        (-14.2, 7.6, False, 1.00),
-        (-14.2, 12.6, True, 1.04),  # Tall central unpruned winter tree in front of Tower 2!
-        (-14.2, 17.2, False, 0.96),
-        (-14.2, 27.5, False, 1.00),
-        (-14.2, 38.0, True, 0.98),
-        (-14.2, 52.0, False, 1.02),
-        (-14.2, 68.0, False, 1.00),
+    hedges = (
+        ir.mat("WS_E_Hedge0", "#3a4a2c", kind="leaf", rough=0.78),
+        ir.mat("WS_E_Hedge1", "#4c5b37", kind="leaf", rough=0.76),
     )
-    for idx, (tx, ty, is_tall, sc) in enumerate(west_trees):
-        _pollarded_winter_tree(root.child((tx, ty, 0.15)), Random(91030 + idx), bark, twig, soil, kerb, tall_leader=is_tall, scale=sc)
-    # Dense bare winter sapling grove on far-left plaza margin (WJ_01_facade left edge!) + far-right background grove
-    for idx, (gx, gy, gsc) in enumerate(
-        (
-            (-18.8, -22.5, 0.86), (-23.5, -18.0, 0.94), (-19.2, -13.5, 0.88), (-26.0, -11.0, 1.02),
-            (-21.0, -7.8, 0.85), (-31.5, -16.0, 1.06), (-36.0, -8.5, 1.08), (-28.0, -3.5, 0.92),
-            (-42.0, -20.0, 1.10), (-18.5, 76.0, 0.96), (-24.0, 88.0, 1.04), (-20.0, 102.0, 0.98),
-            (-28.0, 116.0, 1.06),
+    pines = (
+        ir.mat("WS_E_Pine0", "#263b24", kind="leaf", rough=0.76),
+        ir.mat("WS_E_Pine1", "#334b2e", kind="leaf", rough=0.74),
+        ir.mat("WS_E_Pine2", "#3f5936", kind="leaf", rough=0.73),
+    )
+
+    # 1. Right-foreground cantilever signboard, East directional sign & WJ_01_axis monopole/gantry
+    _right_cantilever_sign(root, galv, alum_back, dark_clamp, sign_blue, sign_white)
+    _east_directional_sign(root, galv, sign_blue, sign_white)
+    _telecom_monopole_and_gantry(root, galv, dark_clamp)
+
+    # 2. Evergreen winter cypress bushes (`beijing_assets.foliage.evergreen_cypress`)
+    evergreen_cypress(root.child((-14.5, 22.8, 0.15)), Random(91015), bark, pines, height=5.4, radius=1.65)
+    evergreen_cypress(root.child((-14.5, -10.2, 0.15)), Random(91016), bark, pines, height=6.4, radius=1.75)
+    evergreen_cypress(root.child((-22.0, -48.0, 0.15)), Random(91017), bark, pines, height=5.6, radius=1.55)
+
+    # 3. Clipped winter boxwood hedge beds (`hedge_fringe` + core) along West separator (lx = -13.80)
+    #    Cleanly broken at plaza entrances and the set-back pavilion garage driveway [54.0, 62.4]!
+    for idx_h, (hy0, hy1) in enumerate(((-36.0, -18.4), (-11.6, 20.0), (25.6, 53.5), (62.9, 70.6))):
+        hlen = hy1 - hy0
+        hym = 0.5 * (hy0 + hy1)
+        root.box((-13.80, hym, 0.18 + 0.36), (0.96, hlen, 0.72), hedges[idx_h % 2])
+        hedge_fringe(
+            root.child((-13.80, hy0, 0.18 + 0.56), pi * 0.5),
+            Random(91020 + idx_h),
+            twig,
+            hedges,
+            hlen,
+            0.94,
+            0.30,
         )
-    ):
-        _pollarded_winter_tree(root.child((gx, gy, 0.16)), Random(91070 + idx), bark, twig, soil, kerb, tall_leader=True, scale=gsc)
-    # East-side boulevard winter trees
-    for idx, ty in enumerate(range(-135, 145, 16)):
-        _pollarded_winter_tree(root.child((16.8, float(ty), 0.15)), Random(91100 + idx), bark, twig, soil, kerb, tall_leader=(idx % 2 == 0), scale=0.96)
 
-    # 4. Shared cyan/white bikes behind the west hedge (visible bottom-left of WJ_01_facade!) + boulevard lamps
-    for idx, by in enumerate((-0.8, 0.4, 1.6)):
-        _shared_bike(root.child((-12.95, by, 0.15), 0.18 * idx), bike_cyan, rubber, galv)
-    for yl in (-125.0, -75.0, -28.0, 46.0, 96.0, 142.0):
+    # 4. Winter deciduous street trees (`beijing_assets.foliage.winter_street_tree`)
+    west_trees = (
+        (-14.1, -15.2, 1.00, True),
+        (-14.1, -4.8, 1.04, True),
+        (-14.1, 2.4, 1.06, True),
+        (-14.1, 7.8, 1.02, True),
+        (-14.1, 13.0, 1.24, True),   # Taller central winter tree (`WJ_01_facade` & `WJ_detail_01`)
+        (-14.1, 17.4, 0.98, True),
+        (-14.1, 28.2, 1.02, True),
+        (-14.1, 40.0, 1.04, True),
+        (-14.1, 51.0, 1.00, False),
+        (-14.1, 66.8, 0.98, False),
+        (-14.1, -28.0, 1.02, False),
+        (-14.1, -42.0, 1.00, False),
+        (-14.1, -60.0, 0.98, False),
+        (-14.1, -78.0, 0.96, False),
+        (-14.1, -98.0, 0.95, False),
+    )
+    for idx, (tx, ty, sc, fine) in enumerate(west_trees):
+        root.box((tx, ty, 0.16), (1.16, 1.16, 0.03), kerb)
+        winter_street_tree(
+            root.child((tx, ty, 0.15), rng.random() * tau),
+            Random(91040 + idx),
+            bark,
+            twig,
+            scale=sc,
+            fine_branches=fine,
+            trunk_sides=14 if fine else 9,
+        )
+
+    # Bare winter sapling grove on far-left plaza margin (`WJ_01_facade`), South Park (`WJ_01_axis` right!) & north grove
+    plaza_grove = (
+        (-18.8, -22.5, 0.94, True),
+        (-23.5, -18.0, 1.02, True),
+        (-19.2, -13.5, 0.96, True),
+        (-26.0, -11.0, 1.08, True),
+        (-21.2, -7.2, 0.92, True),
+        (-31.5, -16.0, 1.12, False),
+        (-36.5, -8.5, 1.14, False),
+        # Wangjing SOHO South Park winter grove replacing the removed bulky glass block (`WJ_01_axis` right!)
+        (-22.5, -38.0, 1.02, False),
+        (-26.0, -56.0, 1.06, False),
+        (-23.0, -72.0, 1.00, False),
+        (-27.5, -90.0, 1.04, False),
+        (-24.0, -108.0, 0.98, False),
+        # North background grove
+        (-19.5, 82.0, 1.00, False),
+        (-25.0, 98.0, 1.06, False),
+        (-22.0, 118.0, 1.00, False),
+    )
+    for idx, (gx, gy, gsc, fine) in enumerate(plaza_grove):
+        winter_street_tree(
+            root.child((gx, gy, 0.16), rng.random() * tau),
+            Random(91080 + idx),
+            bark,
+            twig,
+            scale=gsc,
+            fine_branches=fine,
+        )
+
+    # East-side boulevard winter street trees (`WJ_01_axis` left & `C06-F` right)
+    for idx, ty in enumerate(range(-148, 184, 15)):
+        root.box((19.8, float(ty), 0.16), (1.14, 1.14, 0.03), kerb)
+        winter_street_tree(
+            root.child((19.8, float(ty), 0.15), rng.random() * tau),
+            Random(91120 + idx),
+            bark,
+            twig,
+            scale=rng.uniform(0.92, 1.06),
+            fine_branches=(-36 <= ty <= 36),
+        )
+
+    # 5. Double-arm boulevard streetlamps along both curbs
+    for yl in (-125.0, -76.0, -28.0, 26.0, 74.0, 128.0, 178.0):
         _boulevard_lamp(root, galv, lamp_emit, -13.8, yl)
-        _boulevard_lamp(root, galv, lamp_emit, 16.4, yl)
+        _boulevard_lamp(root, galv, lamp_emit, 19.5, yl)
 
 
 # ---------------------------------------------------------------------------
-# Foreground Luxury Vehicles (Tesla Model Y, Alphard MPV, White BMW) + Boulevard Fleet
+# Foreground Hero Vehicles (`WJ_01_facade`) + Shared `beijing_assets.traffic` Fleet
 # ---------------------------------------------------------------------------
 
-def _car_palette(ir):
+def _hero_car_palette(ir):
     p = {}
     for name, col, rough, metal, kind in (
-        ("obsidian", "#171a1f", 0.17, 0.42, "paint"),
-        ("white", "#f0efe9", 0.21, 0.14, "paint"),
-        ("silver", "#c5c9cd", 0.25, 0.50, "paint"),
-        ("bus_red", "#982628", 0.27, 0.20, "paint"),
-        ("rubber", "#1e2022", 0.78, 0.02, "plain"),
-        ("liner", "#14171b", 0.46, 0.08, "plain"),
+        ("obsidian", "#181c22", 0.18, 0.42, "paint"),
+        ("white", "#eeede7", 0.21, 0.14, "paint"),
+        ("rubber", "#1f2124", 0.78, 0.02, "plain"),
+        ("liner", "#15181d", 0.46, 0.08, "plain"),
         ("alloy", "#a4aab0", 0.26, 0.74, "metal"),
-        ("chrome", "#dce1e5", 0.14, 0.86, "metal"),
-        ("headlamp", "#eef4f8", 0.09, 0.35, "plain"),
-        ("taillamp", "#c4221e", 0.16, 0.12, "paint"),
+        ("chrome", "#dce1e5", 0.15, 0.85, "metal"),
+        ("headlamp", "#eef4f8", 0.10, 0.35, "plain"),
+        ("taillamp", "#c4221e", 0.17, 0.12, "paint"),
         ("plate", "#214b8a", 0.34, 0.12, "paint"),
         ("plate_ev", "#39a854", 0.32, 0.12, "paint"),
         ("seat", "#282e35", 0.68, 0.03, "plain"),
     ):
         p[name] = ir.mat("WS_T_" + name, col, kind=kind, rough=rough, metal=metal)
-    p["glass"] = ir.mat("WS_T_glass", "#1d2e38", kind="glass", rough=0.07, metal=0.09)
+    p["glass"] = ir.mat("WS_T_glass", "#1e2f39", kind="glass", rough=0.07, metal=0.09)
     return p
 
 
-def _shell(scope, mat, rows, corners=6):
+def _shell(scope, mat, rows, corners=5):
     points, faces, smooth = [], [], []
     n = (corners + 1) * 4
     for i, (z, w, front, rear, r) in enumerate(rows):
@@ -229,7 +247,7 @@ def _shell(scope, mat, rows, corners=6):
 
 
 def _wheel(scope, m, x_out, y_axle, radius, width=0.22, side=1):
-    n = 24
+    n = 22
     angles = sorted([tau * i / n for i in range(n)] + [1.5 * pi - 0.13, 1.5 * pi + 0.13])
     n = len(angles)
 
@@ -246,27 +264,23 @@ def _wheel(scope, m, x_out, y_axle, radius, width=0.22, side=1):
             f = (a, c, c + n, a + n)
             faces.append(f if side > 0 else f[::-1])
     scope.mesh(pts, faces, m["rubber"], smooth=True)
-    scope.cylinder(pt(0.0, 0.0, width * 0.85), pt(0.0, 0.0, 0.018), radius * 0.60, m["alloy"], 16)
-    scope.cylinder(pt(0.0, 0.0, 0.022), pt(0.0, 0.0, 0.004), radius * 0.22, m["chrome"], 12)
+    scope.cylinder(pt(0.0, 0.0, width * 0.85), pt(0.0, 0.0, 0.018), radius * 0.60, m["alloy"], 14)
+    scope.cylinder(pt(0.0, 0.0, 0.022), pt(0.0, 0.0, 0.004), radius * 0.22, m["chrome"], 10)
     for sp in range(5):
         sa = sp * tau / 5.0 + 0.25 * y_axle
         scope.beam(pt(sa, radius * 0.18, 0.014), pt(sa, radius * 0.56, 0.018), 0.038, 0.020, m["alloy"])
 
 
-def _vehicle(scope, m, paint, *, kind="sedan", ev=False):
-    """Grounded fastback crossover (Model Y), luxury chrome-grille MPV (Alphard), or executive sedan (BMW)."""
+def _hero_vehicle(scope, m, paint, *, kind="sedan", ev=False):
+    """Grounded fastback EV SUV (Model Y) or chrome-shield luxury MPV (Alphard) in `WJ_01_facade`."""
     if kind == "alphard":
         w, half, r_w, z_sill, z_belt, z_top = 0.93, 2.46, 0.35, 0.18, 1.06, 1.90
         axles, hood_y, rear_c, roof_r = (-1.48, 1.46), -1.62, 2.34, 2.22
-    elif kind == "fastback":
+    else:
         w, half, r_w, z_sill, z_belt, z_top = 0.94, 2.36, 0.36, 0.19, 0.96, 1.62
         axles, hood_y, rear_c, roof_r = (-1.42, 1.38), -1.24, 1.98, 1.32
-    else:
-        w, half, r_w, z_sill, z_belt, z_top = 0.91, 2.42, 0.335, 0.16, 0.89, 1.46
-        axles, hood_y, rear_c, roof_r = (-1.44, 1.40), -1.24, 1.64, 1.06
 
     cut = r_w + 0.06
-    # Keep internal dark chassis liner recessed below sloped hood & behind hood_y + 0.18 so zero dark rectangle pokes through white hoods!
     scope.box((0.0, 0.0, 0.5 * (z_sill + z_belt - 0.26)), (2.0 * (w - 0.23), 2.0 * half - 0.34, max(0.18, z_belt - 0.26 - z_sill)), m["liner"])
     scope.box((0.0, 0.5 * (hood_y + 0.18 + rear_c - 0.12), 0.5 * (z_sill + z_belt - 0.04)), (2.0 * (w - 0.23), max(0.6, (rear_c - 0.12) - (hood_y + 0.18)), z_belt - 0.04 - z_sill), m["liner"])
     for side in (-1, 1):
@@ -274,7 +288,7 @@ def _vehicle(scope, m, paint, *, kind="sedan", ev=False):
             _wheel(scope, m, w - 0.026, ya, r_w, side=side)
         knots = sorted(
             [-half + 0.14, axles[0] - cut - 0.03, axles[0] + cut + 0.03, axles[1] - cut - 0.03, axles[1] + cut + 0.03, half - 0.12]
-            + [ya + cut * cos(pi * j / 14.0) for ya in axles for j in range(15)]
+            + [ya + cut * cos(pi * j / 12.0) for ya in axles for j in range(13)]
         )
         verts, faces = [], []
         for idx, yy in enumerate(knots):
@@ -323,42 +337,106 @@ def _vehicle(scope, m, paint, *, kind="sedan", ev=False):
         scope.beam((side * (w - 0.08), 0.32, z_belt + 0.05), (side * (w - 0.17), 0.30, z_top - 0.05), 0.09, 0.07, m["liner"])
         scope.beam((side * (w - 0.08), rear_c - 0.06, z_belt + 0.05), (side * (w - 0.17), roof_r - 0.04, z_top - 0.05), 0.11, 0.10, paint)
         scope.beam((side * 0.42, -half + 0.06, z_belt - 0.20), (side * (w - 0.08), -half + 0.24, z_belt - 0.12), 0.09, 0.12, m["headlamp"])
-        scope.box((side * (w - 0.24), half - 0.04, z_belt - 0.08), (0.34, 0.08, 0.14 if kind == "sedan" else 0.26), m["taillamp"])
+        scope.box((side * (w - 0.24), half - 0.04, z_belt - 0.08), (0.34, 0.08, 0.24), m["taillamp"])
 
     if kind == "alphard":
-        # Signature tall chrome diamond shield grille of the black Alphard MPV in WJ_01_facade!
         scope.box((0.0, -half + 0.035, 0.56), (1.02, 0.06, 0.48), m["liner"])
         for row in range(5):
             zr = 0.38 + row * 0.09
-            bw = 0.72 + row * 0.06
-            scope.box((0.0, -half + 0.005, zr), (bw, 0.025, 0.032), m["chrome"])
-    elif kind == "sedan":
-        # Twin kidney chrome grille for white BMW sedan
-        for side in (-1, 1):
-            scope.box((side * 0.22, -half + 0.02, z_belt - 0.22), (0.34, 0.05, 0.18), m["chrome"])
-            scope.box((side * 0.22, -half + 0.008, z_belt - 0.22), (0.28, 0.03, 0.13), m["liner"])
+            scope.box((0.0, -half + 0.005, zr), (0.72 + row * 0.06, 0.025, 0.032), m["chrome"])
 
     pl = m["plate_ev" if ev else "plate"]
-    for end_s, yo in ((-1, -half + 0.010), (1, half + 0.005)):
+    for yo in (-half + 0.010, half + 0.005):
         scope.box((0.0, yo, z_sill + 0.19), (0.42, 0.03, 0.13), pl)
 
 
 def build_traffic(ir, root):
-    """Place foreground luxury cars matching WJ_01_facade without blocking Wangjing SOHO's podium or towers."""
-    m = _car_palette(ir)
-    # 1. Foreground trio in WJ_01_facade (kept low Z<=1.9m so 100% below Wangjing SOHO's towers & pavilion!):
-    # Left-foreground black Tesla Model Y fastback turning SSE (-Y, yaw ~ -0.35 so profile faces camera)
-    _vehicle(root.child((-8.4, 2.2, 0.0), -0.38), m, m["obsidian"], kind="fastback", ev=True)
-    # Center-foreground black Toyota Alphard luxury MPV with chrome shield grille facing SSE-East
-    _vehicle(root.child((-6.7, 7.8, 0.0), 0.28), m, m["obsidian"], kind="alphard")
-    # Right-foreground white BMW executive sedan in west service lane
-    _vehicle(root.child((-10.1, 17.2, 0.0), 0.12), m, m["white"], kind="sedan")
-    _vehicle(root.child((-10.2, 22.8, 0.0), 0.04), m, m["obsidian"], kind="sedan")
-    # White sedans parked behind hedge in SOHO dropoff bay (peeking above hedge in WJ_01_facade!)
-    _vehicle(root.child((-18.2, 16.5, 0.16), 0.0), m, m["silver"], kind="sedan")
-    _vehicle(root.child((-18.5, 25.0, 0.16), 0.0), m, m["white"], kind="sedan")
+    """Place grounded traffic, cycles, transit bus & winter pedestrians using `beijing_assets.traffic`."""
+    tp = traffic_palette(ir, "WS_TP_")
+    hm = _hero_car_palette(ir)
+    cyan_bike = ir.mat("WS_TP_cyan_bike", "#2b94ba", kind="paint", rough=0.30, metal=0.12)
 
-    # 2. Boulevard background traffic along Y
-    _vehicle(root.child((-4.8, -28.0, 0.0), 0.0), m, m["bus_red"], kind="alphard")
-    _vehicle(root.child((5.4, -18.0, 0.0), pi), m, m["white"], kind="fastback", ev=True)
-    _vehicle(root.child((8.8, 36.0, 0.0), pi), m, m["silver"], kind="sedan")
+    # 1. Foreground trio in `WJ_01_facade` (kept Z <= 1.90 m, 100% clear of SOHO tower bases & pavilion):
+    _hero_vehicle(root.child((-7.9, 2.2, 0.0), -0.38), hm, hm["obsidian"], kind="fastback", ev=True)
+    _hero_vehicle(root.child((-6.3, 8.0, 0.0), 0.28), hm, hm["obsidian"], kind="alphard")
+    shared_car(root.child((-10.2, 17.2, 0.0), -pi * 0.5 + 0.12), tp, tp["pearl"])
+    shared_car(root.child((-10.3, 23.4, 0.0), -pi * 0.5 + 0.04), tp, tp["charcoal_car"])
+    # White MPV & sedans parked/moving along West service lane (`C06-R` & `C06-D`, clear of [54.0, 62.4] driveway)
+    shared_car(root.child((-10.4, 44.5, 0.0), -pi * 0.5), tp, tp["pearl"], tall=True)
+    shared_car(root.child((-10.5, 51.5, 0.0), -pi * 0.5), tp, tp["slate"], tall=True)
+    # Sedans parked on SOHO drop-off apron (`Z = 0.16 m`) behind the West hedge (`WJ_01_facade`)
+    shared_car(root.child((-17.8, 16.5, 0.16), -pi * 0.5), tp, tp["silver_warm"])
+    shared_car(root.child((-18.0, 26.5, 0.16), -pi * 0.5), tp, tp["pearl"])
+
+    # 2. `WJ_01_axis` Southbound Maroon-Skirt / Silver-Waist Beijing Transit Bus in Lane 3
+    shared_bus(
+        root.child((-3.55, -25.5, 0.0), -pi * 0.5),
+        tp,
+        lower=tp["maroon"],
+        waist=tp["silver_warm"],
+        crown=tp["maroon"],
+        length=11.72,
+    )
+    shared_car(root.child((-10.4, -22.5, 0.0), -pi * 0.5 + 0.06), tp, tp["silver_warm"])
+    shared_car(root.child((-0.1, -64.0, 0.0), -pi * 0.5), tp, tp["maroon"])
+    shared_car(root.child((-3.45, -92.0, 0.0), -pi * 0.5), tp, tp["pearl"])
+    shared_car(root.child((6.95, -42.0, 0.0), pi * 0.5), tp, tp["charcoal_car"])
+    shared_car(root.child((10.25, -78.0, 0.0), pi * 0.5), tp, tp["pearl"], tall=True)
+    shared_car(root.child((6.95, 42.0, 0.0), pi * 0.5), tp, tp["bone"])
+    shared_car(root.child((10.25, 58.0, 0.0), pi * 0.5), tp, tp["silver_warm"])
+
+    # East curbside parked cars in front of 2F retail & dark-brown apartments (`WJ_01_axis` left!)
+    for idx_ec, (ey, paint_k, is_tall) in enumerate((
+        (-16.5, "pearl", False),
+        (-24.8, "silver_warm", True),
+        (-33.0, "charcoal_car", False),
+        (-41.5, "slate", False),
+        (-50.0, "charcoal_car", True),
+    )):
+        shared_car(root.child((17.1, ey, 0.0), pi * 0.5 - 0.03 * (idx_ec % 2)), tp, tp[paint_k], tall=is_tall)
+
+    # 3. Shared bicycles & parked e-bikes (`beijing_assets.traffic.cycle`)
+    for idx_b, by in enumerate((-1.2, -0.1, 1.0, 2.2)):
+        shared_cycle(
+            root.child((-12.95, by, 0.15), 0.15 + 0.12 * idx_b),
+            tp,
+            cyan_bike if idx_b % 2 == 0 else tp["sun"],
+            electric=False,
+        )
+    eb_cols = (tp["charcoal_car"], tp["pearl"], tp["blue"], tp["slate"])
+    for idx_e in range(6):
+        ey_b = 46.2 + idx_e * 1.05
+        shared_cycle(
+            root.child((-14.8, ey_b, 0.16), 0.08 * ((idx_e % 3) - 1)),
+            tp,
+            eb_cols[idx_e % 4],
+            electric=True,
+        )
+    shared_cycle(
+        root.child((16.9, -8.5, 0.0), pi * 0.5),
+        tp,
+        tp["navy_bus"],
+        electric=True,
+        rider=tp["ink"],
+        summer=False,
+    )
+
+    # 4. Grounded winter pedestrians (`beijing_assets.traffic.pedestrian`, `winter=True`)
+    peds = (
+        (-19.5, 19.2, 0.16, 2.1, "ink", "denim"),
+        (-24.5, 28.5, 0.16, -0.8, "clay", "ink"),
+        (-24.5, 9.5, 0.16, 1.4, "slate", "ink"),
+        (-27.0, 38.5, 0.16, -1.5, "charcoal_car", "denim"),
+        (-25.0, 64.5, 0.16, -1.3, "sand", "ink"),
+        (21.8, -19.5, 0.15, pi * 0.5, "ink", "ink"),
+        (22.2, -27.0, 0.15, -pi * 0.5, "olive", "denim"),
+    )
+    for idx_p, (px, py, pz, pyaw, coat_k, tr_k) in enumerate(peds):
+        shared_pedestrian(
+            root.child((px, py, pz), pyaw),
+            tp,
+            tp[coat_k],
+            tp[tr_k],
+            index=idx_p + 1,
+            winter=True,
+        )

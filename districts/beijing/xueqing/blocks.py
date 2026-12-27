@@ -13,6 +13,8 @@ Strict spatial exclusions honored:
 from math import pi
 from random import Random
 
+from beijing_assets.storefront import display as storefront_display
+
 
 def _palette(ir):
     def make(name, color, kind="plain", rough=0.64, metal=0.0, emit=0.0):
@@ -29,9 +31,9 @@ def _palette(ir):
         # High-rise crisp white ribs, classical tan sandstone & west masonry
         "tower_white": make("tower_white", "#e2e1da", rough=0.60),
         "tower_sub": make("tower_sub", "#cccdc6", rough=0.65),
-        "podium_taupe": make("podium_taupe", "#87837c", rough=0.71),
-        "west_stone": make("west_stone", "#857e76", rough=0.72),
-        "west_cornice": make("west_cornice", "#54514e", rough=0.74),
+        "podium_taupe": make("podium_taupe", "#676561", rough=0.72),
+        "west_stone": make("west_stone", "#736d66", rough=0.75),
+        "west_cornice": make("west_cornice", "#4c4946", rough=0.76),
         "pavilion_dark": make("pavilion_dark", "#3e4247", rough=0.70),
         "classic_tan": make("classic_tan", "#c5af8e", rough=0.66),
         "classic_tan_dk": make("classic_tan_dk", "#a89272", rough=0.70),
@@ -88,7 +90,15 @@ def _storefront_bay(bay, p, pitch, idx, label, fascia_key, *, z_base=0.15):
         ww = max(0.85, half - 1.14)
         bay.box((wx, 0.14, z_base + 0.22), (ww, 0.28, 0.44), p["granite_dark"])
         _pane(bay, wx, 0.10, z_base + 0.46, ww, 3.16, p["shop_glass"])
-        bay.box((wx, 1.38, z_base + 0.44), (ww * 0.74, 0.46, 0.80), p["wood_counter"])
+        storefront_display(
+            bay.child((wx, 0.16, z_base + 0.04), 0.0),
+            ww,
+            idx * 2 + (0 if sgn < 0 else 1),
+            p["iron_dark"],
+            p["cove_lamp"],
+            p["wood_counter"],
+            (p["sign_burgundy"], p["sign_teal"], p["classic_tan"]),
+        )
         _pane(bay, sgn * 0.44, 0.60, z_base + 0.04, 0.84, 2.52, p["shop_glass"])
         bay.box((sgn * 0.88, 0.34, z_base + 1.80), (0.07, 0.62, 3.60), p["iron_dark"])
 
@@ -141,21 +151,21 @@ def _midrise_slab(root, p, xc, yc, w, d, floors, wall_key, glass_key, *, base=0.
 
 def _build_west_xueqing_frontage(root, p):
     """West side of Xueqing Rd (`x <= -21.8`, `QH_01_axis` left & center-left horizon!)."""
-    # West urban ground apron (`x in [-76.0, -21.8], y in [-82.0, +232.0], Z_top = +0.15 m`)
-    root.box((-48.9, 75.0, 0.075), (54.2, 314.0, 0.15), p["granite_pad"])
+    # West urban ground apron (`x in [-76.0, -21.8], y in [-82.0, +295.0], Z_top = +0.15 m`)
+    root.box((-48.9, 106.5, 0.075), (54.2, 377.0, 0.15), p["granite_pad"])
 
     # -------------------------------------------------------------------------
-    # 1. Foreground/Midground 5F Warm Grey-Brown Stone Institutional/Commercial Block
-    #    (`x in [-52.0, -22.6], y in [-24.0, +66.0], Z = 0.15..18.2 m`, `QH_01_axis` left!)
+    # 1. Foreground/Midground 4F Weathered Grey-Brown Stone Institutional Block
+    #    (`x in [-52.0, -24.6], y in [-24.0, +66.0], Z = 0.15..14.95 m`, `QH_01_axis` left!)
     # -------------------------------------------------------------------------
     wb_y0, wb_y1 = -24.0, 66.0
     wb_ym, wb_span = 0.5 * (wb_y0 + wb_y1), wb_y1 - wb_y0  # +21.0, 90.0 m
-    wb_h = 17.65
-    root.box((-38.5, wb_ym, 0.15 + wb_h * 0.5), (26.4, wb_span - 0.4, wb_h), p["interior_dark"])
-    root.box((-44.0, wb_ym, 0.15 + wb_h * 0.5), (16.0, wb_span, wb_h), p["west_stone"])
+    wb_h = 14.50
+    root.box((-39.5, wb_ym, 0.15 + wb_h * 0.5), (24.4, wb_span - 0.4, wb_h), p["interior_dark"])
+    root.box((-44.5, wb_ym, 0.15 + wb_h * 0.5), (15.0, wb_span, wb_h), p["west_stone"])
 
-    # East-facing street wall (`x = -22.6`, facing `+X` East toward Xueqing Rd, yaw = +pi/2)
-    wf = root.child((-22.6, wb_ym, 0.0), pi * 0.5)
+    # East-facing street wall (`x = -24.6`, facing `+X` East toward Xueqing Rd, yaw = +pi/2)
+    wf = root.child((-24.6, wb_ym, 0.0), pi * 0.5)
     shops_w = (
         ("便民超市", "sign_navy"), ("药房健康", "sign_teal"), ("图文快印", "iron_dark"),
         ("清河美食城", "sign_burgundy"), ("烘焙咖啡", "west_cornice"), ("眼镜视光", "sign_navy"),
@@ -166,15 +176,22 @@ def _build_west_xueqing_frontage(root, p):
     for i, (nm, fk) in enumerate(shops_w):
         u = (i + 0.5) * w_pitch - 0.5 * wb_span
         _storefront_bay(wf.child((u, 0.0, 0.0)), p, w_pitch, i, nm, fk)
-        # Upper 4 stories (`Z = 5.15..17.8 m`) with dark recessed windows & stone piers
-        wf.box((u - 0.5 * w_pitch, 0.08, 11.45), (0.88, 0.24, 12.60), p["west_stone"])
-        for fl in range(4):
+        # Upper 3 stories (`Z = 5.15..14.60 m`) with recessed windows, floor slabs, mullions & sills
+        wf.box((u - 0.5 * w_pitch, 0.08, 9.88), (0.88, 0.24, 9.45), p["west_stone"])
+        for fl in range(3):
             zb = 5.15 + fl * 3.15
             wf.box((u, 0.08, zb + 0.38), (w_pitch - 0.84, 0.22, 0.76), p["west_stone"])
+            wf.box((u, 0.08, zb + 2.98), (w_pitch - 0.84, 0.22, 0.34), p["west_stone"])
+            wf.box((u, 1.25, zb + 0.12), (w_pitch - 0.90, 2.10, 0.20), p["floor_slab"])
             for sub in (-0.24, 0.24):
-                _pane(wf, u + sub * w_pitch, 0.16, zb + 0.78, w_pitch * 0.36, 2.05, p["win_dark"][(i + fl) % 4])
-    # Prominent overhanging dark cornice along roof (`Z = 17.80..18.28 m`, `QH_01_axis` left!)
-    wf.box((0.0, -0.22, 18.02), (wb_span + 0.6, 0.72, 0.46), p["west_cornice"])
+                ux_w = u + sub * w_pitch
+                ww_s = w_pitch * 0.36
+                _pane(wf, ux_w, 0.18, zb + 0.78, ww_s, 2.04, p["win_dark"][(i + fl) % 4])
+                wf.box((ux_w, 0.07, zb + 0.75), (ww_s + 0.10, 0.20, 0.07), p["tower_sub"])
+                wf.box((ux_w, 0.14, zb + 1.80), (0.06, 0.10, 2.04), p["iron_dark"])
+                wf.box((ux_w, 0.14, zb + 2.15), (ww_s, 0.09, 0.055), p["iron_dark"])
+    # Prominent overhanging dark cornice along roof (`Z = 14.60..15.05 m`, `QH_01_axis` left!)
+    wf.box((0.0, -0.22, 14.82), (wb_span + 0.6, 0.72, 0.44), p["west_cornice"])
 
     # -------------------------------------------------------------------------
     # 2. Mid-North 2-3F Dark-Grey Courtyard Dining Pavilion (`云尊府`) & Red Sign Totem
@@ -203,29 +220,30 @@ def _build_west_xueqing_frontage(root, p):
         root.text_3d(ch, (tx_t, ty_t - 0.42, zc), 0.56, p["sign_gold"], local_yaw=0.0, max_width=0.58, depth=0.03)
         root.text_3d(ch, (tx_t + 0.35, ty_t, zc), 0.56, p["sign_gold"], local_yaw=pi * 0.5, max_width=0.62, depth=0.03)
 
-    # 6F Beige Commercial Block north of dining pavilion (`y in [+124.0, +168.0]`)
-    _midrise_slab(root, p, -38.0, 146.0, 28.0, 42.0, 6, "beige_slab", "win_dark", step=3.45, seed=801)
+    # 5F Beige Commercial Blocks north of dining pavilion (`y in [+126.0, +232.0]`)
+    _midrise_slab(root, p, -40.0, 152.0, 28.0, 48.0, 5, "beige_slab", "win_dark", step=3.35, seed=801)
+    _midrise_slab(root, p, -40.0, 208.0, 28.0, 46.0, 5, "beige_slab", "win_dark", step=3.30, seed=803)
     # South-west context block (`y in [-76.0, -32.0]`)
-    _midrise_slab(root, p, -40.0, -54.0, 30.0, 40.0, 6, "beige_slab", "win_dark", step=3.40, seed=802)
+    _midrise_slab(root, p, -40.0, -54.0, 30.0, 40.0, 5, "beige_slab", "win_dark", step=3.30, seed=802)
 
     # -------------------------------------------------------------------------
-    # 3. Signature North-Center-Left 22-Story White Vertical-Ribbed High-Rise Tower
-    #    (`x in [-42.0, -21.9], y in [+175.0, +232.0]`, strictly `x <= -21.8 < -21.5`!)
+    # 3. Signature North-Center-Left 15-Story White Vertical-Ribbed High-Rise Tower
+    #    Triangulated to `y in [+266.0, +288.0], x in [-47.8, -22.2]` (`Z_top = 47.2 m`)
+    #    so its screen width (`40.5%..45.6%` X) and height (`37.5%` Y) lock onto `QH_01_axis`!
     # -------------------------------------------------------------------------
-    # 6F Horizontal Grey-Taupe Podium Slab directly in front of the white tower (`y in [+175, +191]`)
-    _midrise_slab(root, p, -32.2, 183.0, 20.0, 15.5, 6, "podium_taupe", "win_dark", step=3.35, seed=805)
+    # 5F Horizontal Dark-Grey Roofed Podium Slab directly in front of the white tower (`y in [+242, +263]`)
+    _midrise_slab(root, p, -35.0, 252.5, 25.4, 20.0, 5, "podium_taupe", "win_dark", step=3.35, seed=805)
 
-    # 22F Crisp Off-White Vertical-Ribbed Tower (`x in [-41.6, -22.0], y in [+193.0, +213.0], Z = 0.15..71.8 m`)
-    tw_x0, tw_x1 = -41.6, -22.0
-    tw_y0, tw_y1 = 193.0, 213.0
-    tw_xm, tw_w = 0.5 * (tw_x0 + tw_x1), tw_x1 - tw_x0  # -31.8, 19.6 m
-    tw_ym, tw_d = 0.5 * (tw_y0 + tw_y1), tw_y1 - tw_y0  # +203.0, 20.0 m
-    tw_fl = 22
-    tw_st = 3.22
-    tw_h = tw_fl * tw_st  # 70.84 m
+    tw_x0, tw_x1 = -47.8, -22.2
+    tw_y0, tw_y1 = 266.0, 288.0
+    tw_xm, tw_w = 0.5 * (tw_x0 + tw_x1), tw_x1 - tw_x0  # -35.0, 25.6 m
+    tw_ym, tw_d = 0.5 * (tw_y0 + tw_y1), tw_y1 - tw_y0  # +277.0, 22.0 m
+    tw_fl = 15
+    tw_st = 2.95
+    tw_h = tw_fl * tw_st  # 44.25 m
 
     root.box((tw_xm, tw_ym, 0.15 + tw_h * 0.5), (tw_w - 0.70, tw_d - 0.70, tw_h - 0.10), p["interior_dark"])
-    # Articulate all 4 faces with crisp full-height projecting white vertical ribs & twin dark window columns!
+    # Articulate all 4 faces with 6 residential vertical white pilaster/balcony bays (`QH_01_axis`!)
     t_faces = (
         (tw_xm, tw_y0, tw_w, 0.0),         # South face directly toward `Main`!
         (tw_x1, tw_ym, tw_d, pi * 0.5),    # East face toward Xueqing Road!
@@ -234,26 +252,28 @@ def _build_west_xueqing_frontage(root, p):
     )
     for fx, fy, fsp, fyaw in t_faces:
         tsd = root.child((fx, fy, 0.0), fyaw)
-        n_b = 4
+        n_b = 6
         bm = fsp / n_b
         for b_i in range(n_b + 1):
             ur = -0.5 * fsp + b_i * bm
-            rw = 0.88 if b_i in (0, n_b, 2) else 0.62
-            tsd.box((ur, -0.10, 0.15 + tw_h * 0.5), (rw, 0.44, tw_h), p["tower_white"])
+            rw = 0.92 if b_i in (0, n_b, 2, 4) else 0.58
+            tsd.box((ur, -0.12, 0.15 + tw_h * 0.5), (rw, 0.48, tw_h), p["tower_white"])
         for b_i in range(n_b):
             uc = (b_i + 0.5) * bm - 0.5 * fsp
-            is_center_slot = b_i in (1, 2)
+            is_recess = b_i in (2, 3)
+            y_rec = 0.24 if is_recess else 0.06
             for fl in range(tw_fl):
                 zb = 0.15 + fl * tw_st
-                tsd.box((uc, 0.06, zb + 0.40), (bm - 0.58, 0.22, 0.80), p["tower_white" if not is_center_slot else "tower_sub"])
-                _pane(tsd, uc, 0.18, zb + 0.82, bm - 0.76, tw_st - 1.02, p["win_dark"][(b_i + fl) % 4])
-    # Roof parapet & centered stepped rectangular elevator penthouse (`QH_01_axis` T-crown silhouette!)
+                tsd.box((uc, y_rec, zb + 0.42), (bm - 0.54, 0.22, 0.84), p["tower_white" if not is_recess else "tower_sub"])
+                _pane(tsd, uc, y_rec + 0.14, zb + 0.86, bm - 0.72, tw_st - 1.06, p["win_dark"][(b_i + fl) % 4])
+                tsd.box((uc, y_rec + 0.10, zb + 1.85), (0.08, 0.10, tw_st - 1.06), p["tower_sub"])
+    # Roof parapet & centered stepped mechanical crown (`QH_01_axis` silhouette!)
     root.box((tw_xm, tw_ym, 0.15 + tw_h + 0.24), (tw_w + 0.40, tw_d + 0.40, 0.48), p["tower_white"])
-    root.box((tw_xm, tw_ym - 1.5, 0.15 + tw_h + 2.15), (7.6, 8.2, 3.60), p["tower_white"])
-    root.box((tw_xm, tw_ym - 1.5, 0.15 + tw_h + 4.05), (8.1, 8.7, 0.22), p["tower_sub"])
+    root.box((tw_xm, tw_ym - 1.2, 0.15 + tw_h + 1.55), (11.5, 8.6, 2.25), p["tower_white"])
+    root.box((tw_xm, tw_ym - 1.2, 0.15 + tw_h + 2.78), (12.0, 9.1, 0.20), p["tower_sub"])
 
-    # Lower 17F secondary residential wing peeking behind NE flank (`y in [+215, +231], x in [-37, -22.2]`)
-    _midrise_slab(root, p, -29.6, 223.0, 14.4, 16.0, 17, "tower_sub", "win_dark", step=3.15, seed=808)
+    # Lower 12F secondary wing peeking behind NE flank (`y in [+281, +296.5], x in [-31.0, -21.9]`)
+    _midrise_slab(root, p, -26.5, 288.5, 9.0, 15.0, 12, "tower_sub", "win_dark", step=2.92, seed=808)
 
 
 def _build_east_and_south_context(root, p):

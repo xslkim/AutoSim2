@@ -8,29 +8,7 @@ from math import cos, pi, sin, tau
 from random import Random
 
 
-def _shell_y(scope, mat, rows, corners=4):
-    points, faces, smooth = [], [], []
-    n = (corners + 1) * 4
-    for i, (z, hw, rear, front, r) in enumerate(rows):
-        centers = (
-            (hw - r, front - r, 0.0),
-            (-hw + r, front - r, 0.5 * pi),
-            (-hw + r, rear + r, pi),
-            (hw - r, rear + r, 1.5 * pi),
-        )
-        for cx, cy, a0 in centers:
-            for k in range(corners + 1):
-                phi = a0 + (k / corners) * 0.5 * pi
-                points.append((cx + r * cos(phi), cy + r * sin(phi), z))
-        if i:
-            for j in range(n):
-                a = (i - 1) * n + j
-                c = (i - 1) * n + (j + 1) % n
-                faces.append((a, c, c + n, a + n))
-                smooth.append(True)
-    faces.append(tuple(reversed(range(n))))
-    faces.append(tuple(range(len(points) - n, len(points))))
-    scope.mesh(points, faces, mat, smooth=smooth + [False, False])
+from beijing_assets import traffic, foliage
 
 
 def _winter_tree(scope, rng, bark, twig, soil, kerb, scale=1.0, pollarded=False, foliage_mat=None):
@@ -39,6 +17,14 @@ def _winter_tree(scope, rng, bark, twig, soil, kerb, scale=1.0, pollarded=False,
     for s in (-1, 1):
         scope.box((s * 0.65, 0.0, 0.03), (0.08, 1.36, 0.05), kerb)
         scope.box((0.0, s * 0.65, 0.03), (1.22, 0.08, 0.05), kerb)
+
+    base = scope.child((0.,0.,.019))
+    if foliage_mat:
+        foliage.summer_sophora(base, rng, bark, twig, foliage_mat, scale, distant=True)
+        return
+    if not pollarded:
+        foliage.winter_street_tree(base, rng, bark, twig, scale, fine_branches=scale>1.1)
+        return
 
     h_trunk = rng.uniform(2.55, 3.35) * scale
     r0 = rng.uniform(0.15, 0.21) * scale
@@ -61,42 +47,6 @@ def _winter_tree(scope, rng, bark, twig, soil, kerb, scale=1.0, pollarded=False,
                 scope.cylinder(p1, p2, r0 * 0.24, twig, 5, r2=r0 * 0.14)
             continue
 
-        for sub in (-1, 1):
-            az2 = az + sub * rng.uniform(0.28, 0.58)
-            sp2 = rng.uniform(0.88, 1.48) * scale
-            rs2 = rng.uniform(1.55, 2.45) * scale
-            p2 = (p1[0] + sp2 * cos(az2), p1[1] + sp2 * sin(az2), p1[2] + rs2)
-            scope.cylinder(p1, p2, r0 * 0.24, twig, 5, r2=r0 * 0.09)
-            if foliage_mat is not None:
-                # Late-autumn dense olive-green leaf clusters (seen on the 3 trees in front of Bird's Nest in OLY_01_facade!)
-                for k in range(3):
-                    ca = az2 + (k - 1) * 0.65
-                    cx = p2[0] + 0.55 * scale * cos(ca)
-                    cy = p2[1] + 0.55 * scale * sin(ca)
-                    cz = p2[2] + (0.25 + 0.35 * k) * scale
-                    w_cl = rng.uniform(1.55, 2.25) * scale
-                    h_cl = rng.uniform(1.25, 1.75) * scale
-                    _shell_y(
-                        scope.child((cx, cy, cz - 0.5 * h_cl), ca),
-                        foliage_mat,
-                        (
-                            (0.0, 0.32 * w_cl, -0.32 * w_cl, 0.32 * w_cl, 0.14 * w_cl),
-                            (0.48 * h_cl, 0.52 * w_cl, -0.50 * w_cl, 0.50 * w_cl, 0.22 * w_cl),
-                            (h_cl, 0.26 * w_cl, -0.26 * w_cl, 0.26 * w_cl, 0.11 * w_cl),
-                        ),
-                        corners=3,
-                    )
-            else:
-                for k in range(4):
-                    az3 = az2 + (k - 1.5) * 0.38
-                    p3 = (
-                        p2[0] + 0.74 * scale * cos(az3),
-                        p2[1] + 0.74 * scale * sin(az3),
-                        p2[2] + rng.uniform(0.70, 1.28) * scale,
-                    )
-                    scope.beam(p2, p3, 0.022, 0.020, twig)
-
-
 def build_greenery(ir, root):
     """Trimmed winter hedges on National Stadium North Rd + bare & semi-evergreen plaza trees."""
     bark = ir.mat("OA_G_Bark", "#4b433a", rough=0.90)
@@ -105,7 +55,17 @@ def build_greenery(ir, root):
     kerb = ir.mat("OA_G_Kerb", "#8b8b85", rough=0.76)
     hedge = ir.mat("OA_G_Hedge", "#4d5936", kind="leaf", rough=0.84)
     hedge_top = ir.mat("OA_G_HedgeTop", "#59663e", kind="leaf", rough=0.82)
-    foliage = ir.mat("OA_G_AutumnLeaf", "#495437", kind="leaf", rough=0.80)
+    olive = tuple(ir.mat("OA_G_Autumn%d"%i,c,kind="leaf",rough=.78)
+                  for i,c in enumerate(("#4a4832","#65633d","#534d2a","#3d452b")))
+    rng = Random(2137)
+    # Exposed returning ends of the two clipped roadside beds.
+    foliage.hedge_fringe(root.child((-20.2,12.8,.18)),rng,twig,
+                         (hedge,hedge_top,olive[3]),13.,2.42,.92)
+    foliage.hedge_fringe(root.child((36.,-11.5,.18),pi),rng,twig,
+                         (hedge,hedge_top,olive[3]),16.5,2.22,.85)
+    for x in (50.,64.,76.,89.,102.,121.,141.):
+        _winter_tree(root.child((x,-10.5,.18)),rng,bark,twig,soil,kerb,rng.uniform(.89,1.08))
+
 
     # 1. Foreground trimmed evergreen boxwood hedges on National Stadium North Rd (OLY_01_axis left & right!)
     # Left median hedge (x in [-46.5, -7.2], y = +12.8) — keep strictly x >= -48.0!
@@ -131,85 +91,26 @@ def build_greenery(ir, root):
         (36.0, -404.0, 1.20),
         (51.0, -396.0, 1.24),
     )):
-        _winter_tree(root.child((tx, ty, 0.15)), Random(8300 + idx), bark, twig, soil, kerb, scale=sc, foliage_mat=foliage)
+        _winter_tree(root.child((tx, ty, 0.15)), Random(8300 + idx), bark, twig, soil, kerb, scale=sc, foliage_mat=olive)
 
 
-def _car_x(scope, mats, body_mat):
-    """East-west vehicle along National Stadium North Rd."""
-    _car_s = scope.child((0.0, 0.0, 0.0), -0.5 * pi)
-    half, hw, r, hb, ht = 2.28, 0.90, 0.32, 0.85, 1.45
-    for ay in (-1.38, 1.38):
-        for s in (-1, 1):
-            _car_s.cylinder((s * (hw - 0.21), ay, r - 0.004), (s * (hw - 0.01), ay, r - 0.004), r, mats["tire"], 18)
-            _car_s.cylinder((s * (hw - 0.215), ay, r - 0.004), (s * (hw - 0.005), ay, r - 0.004), r * 0.56, mats["rim"], 12)
-    _shell_y(_car_s, body_mat, (
-        (0.19, hw - 0.04, -half + 0.08, half - 0.10, 0.18),
-        (0.46, hw, -half, half, 0.21),
-        (hb, hw - 0.03, -half + 0.08, half - 0.12, 0.20),
-    ))
-    _shell_y(_car_s, mats["glass"], (
-        (hb - 0.01, hw - 0.08, -1.65, 1.05, 0.17),
-        (ht - 0.05, hw - 0.19, -0.95, 0.26, 0.15),
-    ))
-    _shell_y(_car_s, body_mat, (
-        (ht - 0.06, hw - 0.18, -0.96, 0.28, 0.15),
-        (ht, hw - 0.24, -0.88, 0.18, 0.14),
-    ))
-
-
-def _pedestrian(scope, coat_mat, trouser_mat, skin_mat, scale=1.0):
-    for s in (-1, 1):
-        scope.box((s * 0.10 * scale, 0.02 * s, 0.045 * scale), (0.11 * scale, 0.23 * scale, 0.09 * scale), trouser_mat)
-        scope.cylinder((s * 0.10 * scale, 0.02 * s, 0.09 * scale), (s * 0.09 * scale, 0.0, 0.86 * scale), 0.075 * scale, trouser_mat, 8)
-    _shell_y(scope, coat_mat, (
-        (0.82 * scale, 0.19 * scale, -0.12 * scale, 0.12 * scale, 0.07 * scale),
-        (1.38 * scale, 0.21 * scale, -0.14 * scale, 0.13 * scale, 0.08 * scale),
-        (1.46 * scale, 0.10 * scale, -0.09 * scale, 0.08 * scale, 0.05 * scale),
-    ), corners=3)
-    for s in (-1, 1):
-        scope.cylinder((s * 0.21 * scale, 0.0, 1.34 * scale), (s * 0.24 * scale, 0.04 * scale, 0.86 * scale), 0.06 * scale, coat_mat, 7)
-    scope.cylinder((0.0, 0.0, 1.46 * scale), (0.0, 0.0, 1.68 * scale), 0.095 * scale, skin_mat, 10)
-
-
-def _cyclist(scope, coat_mat, trouser_mat, skin_mat, bike_mat, tire_mat):
-    """Grounded plaza cyclist (matching cyclist crossing before Linglong Tower in OLY_01_axis!)."""
-    for ay in (-0.54, 0.54):
-        scope.cylinder((-0.03, ay, 0.34), (0.03, ay, 0.34), 0.34, tire_mat, 18)
-    scope.beam((0.0, -0.54, 0.34), (0.0, 0.04, 0.78), 0.04, 0.04, bike_mat)
-    scope.beam((0.0, 0.04, 0.78), (0.0, 0.48, 0.88), 0.04, 0.04, bike_mat)
-    scope.beam((0.0, 0.54, 0.34), (0.0, 0.44, 1.04), 0.04, 0.04, bike_mat)
-    scope.beam((-0.26, 0.44, 1.04), (0.26, 0.44, 1.04), 0.035, 0.035, bike_mat)
-    _pedestrian(scope.child((0.0, -0.02, 0.14)), coat_mat, trouser_mat, skin_mat, scale=0.96)
-
-
-def build_traffic(ir, root):
-    """East-west cars on National Stadium North Rd, Linglong promenade cyclist & visitors."""
-    mats = {
-        "tire": ir.mat("OA_V_Tire", "#1f2124", rough=0.78),
-        "rim": ir.mat("OA_V_Rim", "#a6aeb5", kind="metal", rough=0.30, metal=0.72),
-        "dark": ir.mat("OA_V_Dark", "#23272f", rough=0.62),
-        "white": ir.mat("OA_V_White", "#efeee9", kind="paint", rough=0.24, metal=0.14),
-        "black": ir.mat("OA_V_Black", "#1e2229", kind="paint", rough=0.20, metal=0.38),
-        "gold_bike": ir.mat("OA_V_Bike", "#b98d3b", kind="metal", rough=0.34, metal=0.55),
-        "olive_coat": ir.mat("OA_V_Olive", "#495142", rough=0.74),
-        "skin": ir.mat("OA_V_Skin", "#c59474", rough=0.65),
-        "glass": ir.mat("OA_V_Glass", "#22343f", kind="glass", rough=0.085, metal=0.12),
-    }
-
-    # 1. Distant vehicles on National Stadium North Rd East (OLY_01_axis left!)
-    _car_x(root.child((86.0, -1.8, 0.0)), mats, mats["white"])
-    _car_x(root.child((118.0, 9.2, 0.0), pi), mats, mats["black"])
-
-    # 2. OLY_01_axis promenade cyclist, security guard & visitor cluster before Linglong Tower / Bird's Nest
-    _cyclist(root.child((46.0, -24.0, 0.15), -0.35 * pi), mats["dark"], mats["dark"], mats["skin"], mats["gold_bike"], mats["tire"])
-    _pedestrian(root.child((36.0, -16.5, 0.15), -0.2 * pi), mats["dark"], mats["dark"], mats["skin"], scale=1.0)
-    for idx, (px, py) in enumerate((
-        (78.0, -48.0), (80.5, -50.2), (83.0, -49.0), (85.2, -51.5), (88.0, -50.0), (62.0, -34.0),
-    )):
-        coat = mats["olive_coat"] if idx % 2 else mats["dark"]
-        _pedestrian(root.child((px, py, 0.15), 0.5 * idx), coat, mats["dark"], mats["skin"], scale=0.98)
-
-    # 3. OLY_01_facade Bird's Nest plaza visitors along diagonal ice-crack granite path
-    _pedestrian(root.child((58.0, -352.0, 0.15), 0.35), mats["dark"], mats["dark"], mats["skin"], scale=1.0)
-    _pedestrian(root.child((14.0, -388.0, 0.15), 0.55), mats["olive_coat"], mats["dark"], mats["skin"], scale=0.98)
-    _pedestrian(root.child((-24.0, -424.0, 0.15), 0.25), mats["dark"], mats["dark"], mats["skin"], scale=0.96)
+def build_traffic(ir,root):
+    # Ordinary winter visitors and a few through vehicles, not an event crowd.
+    m = traffic.palette(ir,"OA_V_")
+    for x,y,a,c in ((53.,6.,pi,"slate"),(68.,-6.2,0,"charcoal_car"),
+                    (86.,-1.8,0.,"pearl"),(118.,10.2,pi,"ink"),(147.,14.2,pi,"bone")):
+        traffic.car(root.child((x,y,.002),a),m,m[c],tall=x==118.)
+    traffic.cycle(root.child((27.3,-17.8,.151),.08),m,m["blue"],rider=m["ink"])
+    visitors = [(36.,-16.7,-.55),(34.,-19.1,2.6),(33.,-18.7,-.6),
+                (45.,-22.,.7),(45.8,-22.7,.9),(64.,-21.,.48),
+                (74.,-17.6,1.5),(74.9,-18.2,1.78),(75.5,-17.,-1.9),
+                (-27.5,-438.,.9),(-26.8,-438.3,.9),(17.,-453.,1.52),
+                (73.,-397.,.9),(72.,-396.7,.69),(67.,-373.,.27)]
+    rng = Random(712)
+    for cx,cy,n in ((49.,-28.,4),(69.,-40.,6),(40.,-74.,3),(99.,-93.,5)):
+        for k in range(n):
+            visitors.append((cx+1.02*(k%3),cy+k//3+rng.uniform(-.16,.16),rng.uniform(-2.,1.)))
+    for i,(x,y,yaw) in enumerate(visitors):
+        coat = ("ink","slate","blue","ink","clay","maroon","ink","sage")[i%8]
+        traffic.pedestrian(root.child((x,y,.152),yaw),m,m[coat],m["ink"],index=i,
+                           winter=True,stride=.07 if i%3 else .145)

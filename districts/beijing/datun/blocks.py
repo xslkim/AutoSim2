@@ -18,10 +18,9 @@ Landmarks & Architectural Signatures (calibrated to YYC_02_axis & YYC_02_facade)
        (Z=9.8..15.6 m) to transfer corner (44.5, 24.3) (Z=5.45..9.85 m).
      - Segment 2 (Turn #1): Horizontal E-W 8-bay glass transfer gallery (x in [+42.5, +72.55],
        y in [+20.5, +28.1], Z=5.45..9.85 m) supported on 4 pairs of dark X-braced columns.
-     - Segment 3 (Turn #2 & Separate Landing): Kinks SE under viaduct soffit (Z_roof=8.12 m < 8.35 m)
-       and spans 64 m diagonally across cross-street lanes to Line 15 transfer headhouse at
-       (x in [+136.5, +149.5], y in [-6.5, +5.5]) on 2 independent median piers at (96.5, 16.0)
-       and (121.0, 7.8) completely separate from the Datun Rd central guardrail.
+     - The eastern return clears the rail soffit, turns onto the north curb
+       and rests on rectangular capped piers. Coordinates are estimates from
+       B07-F/R/D, taken two years before the April 2021 street view.
   2. Northwest Foreground Streetscape (YYC_02_facade left & center):
      - 1F Police Patrol Booth ("巡逻警务站", x in [+18.5,+33.2], y in [+21.0,+26.8], Z=0.15..3.85 m).
      - 3F Charcoal Perforated-Metal "QM" Commercial Box (x in [-1.5,+17.0], y in [+24.2,+46.5],
@@ -37,6 +36,7 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.storefront import display
 
 
 Z0 = 0.15
@@ -100,20 +100,11 @@ def _quad_face(scope, x, y, z, w, h, mat):
 
 def _build_parcel_grounds(root, p):
     """Grounded parcel aprons keeping Datun Rd [-19.5,+20.8] and cross-street [+67.5,+115.2] clear."""
-    # NW Station & QM Parcel Pad: x in [-78.0, +67.2], y in [+20.85, +185.0]
-    root.box((-5.4, 102.925, -0.04), (145.2, 164.15, 0.38), p["parcel_pave"])
-    # NE Office & Far Tower Parcel Pad: x in [+115.4, +260.0], y in [+21.5, +185.0]
-    root.box((187.7, 103.25, -0.04), (144.6, 163.5, 0.38), p["parcel_pave"])
-    # Far-East Background Apron behind cross-street: x in [+188.0, +260.0], y in [-19.5, +21.5]
-    root.box((224.0, 1.0, -0.04), (72.0, 41.0, 0.38), p["parcel_pave"])
-    # SE Hotel Parcel Pad: x in [+115.4, +260.0], y in [-96.0, -19.5]
-    root.box((187.7, -57.75, -0.04), (144.6, 76.5, 0.38), p["parcel_pave"])
-    # East Transfer Island Pad for Line 15 Escalator Headhouse: x in [+134.5, +154.0], y in [-9.0, +7.2]
-    root.box((144.25, -0.9, -0.04), (19.5, 16.2, 0.38), p["park_pave"])
-    # Foreground SE Park Corner Pad: x in [+32.0, +67.2], y in [-96.0, -19.5]
-    root.box((49.6, -57.75, -0.04), (35.2, 76.5, 0.38), p["park_pave"])
-    # SW Rear Reflection Parcel Pad: x in [-78.0, -18.0], y in [-96.0, -20.5]
-    root.box((-48.0, -58.25, -0.04), (60.0, 75.5, 0.38), p["parcel_pave"])
+    # Keep these slabs clear of the abutting sidewalk paving in road.py.
+    for xl,xr,ys,yn,mat in (
+        (-78.,68.,33.55,185.,"parcel_pave"),(115.,265.,28.55,185.,"parcel_pave"),
+        (115.,265.,-96.,-45.,"parcel_pave"),(-78.,68.,-96.,-45.,"park_pave")):
+        root.box(((xl+xr)*.5,(ys+yn)*.5,-.04),(xr-xl,yn-ys,.38),p[mat])
 
 
 def _enclosed_skybridge_span(root, p, p1, p2, width, z_sof1, z_roof1, z_sof2, z_roof2, n_bays, *, red_dots=True):
@@ -125,8 +116,8 @@ def _enclosed_skybridge_span(root, p, p1, p2, width, z_sof1, z_roof1, z_sof2, z_
     yaw = math.atan2(dy, dx)
     scope = root.child((x1, y1, 0.0), yaw)
     hw = 0.5 * width
-    band_lo = 0.76
-    band_hi = 0.78
+    band_lo = min(.87,.193*min(z_roof1-z_sof1,z_roof2-z_sof2))
+    band_hi = min(.75,.161*min(z_roof1-z_sof1,z_roof2-z_sof2))
 
     # Soffit deck, roof deck & recessed dark interior floor/core
     v_body = [
@@ -139,6 +130,29 @@ def _enclosed_skybridge_span(root, p, p1, p2, width, z_sof1, z_roof1, z_sof2, z_
     scope.mesh(v_body[4:], [(0, 1, 2, 3)], p["st_silver"])
     scope.beam((0.0, 0.0, z_sof1 + 0.45), (span, 0.0, z_sof2 + 0.45), width - 0.6, 0.55, p["interior_dark"])
 
+    # Rolled underside with two shadow reveals, transverse panel seams and
+    # narrow exposed louvres above the green clerestory (B07-D).
+    for i in range(1,n_bays):
+        u=i*span/n_bays
+        z=z_sof1+(z_sof2-z_sof1)*i/n_bays
+        scope.box((u,0.,z-.012),(.022,width-.15,.032),p["st_truss"])
+    for side in (-1,1):
+        for dz,out,thick,tone in ((.047,-.012,.105,"st_silver_trim"),
+                                   (.195,.016,.06,"st_truss"),(.342,.016,.04,"st_soffit"),
+                                   (band_lo,.03,.05,"st_silver_trim")):
+            y=side*(hw+out)
+            scope.beam((0.,y,z_sof1+dz),(span,y,z_sof2+dz),.073,thick,p[tone])
+        for k in range(5):
+            dz=.105+k*band_hi*.149
+            y=side*(hw+.152-.11*dz/band_hi)
+            scope.beam((0.,y,z_roof1-dz),(span,y,z_roof2-dz),.052,.034,p["st_soffit"])
+        for k in range(n_bays):
+            u=span*k/n_bays
+            z=z_sof1+(z_sof2-z_sof1)*k/n_bays
+            scope.box((u,side*(hw+.008),z+band_lo*.5),(.022,.025,band_lo-.07),p["st_soffit"])
+        # Rounded return trims close the exposed lower corners.
+        scope.cylinder((0.,side*(hw-.086),z_sof1+.03),(span,side*(hw-.086),z_sof2+.03),
+                       .114,p["st_silver_trim"],8)
     # Both longitudinal walls (side = -1 faces right/-Y_local = South/SW toward cameras; side = +1 faces North/NE!)
     for sgn in (-1.0, 1.0):
         yw = sgn * hw
@@ -160,7 +174,7 @@ def _enclosed_skybridge_span(root, p, p1, p2, width, z_sof1, z_roof1, z_sof2, z_
             zb_lo = z_gl_lo1 + t1 * (z_gl_lo2 - z_gl_lo1)
             za_hi = z_gl_hi1 + t0 * (z_gl_hi2 - z_gl_hi1)
             zb_hi = z_gl_hi1 + t1 * (z_gl_hi2 - z_gl_hi1)
-            gmat = p["st_glass_alt"] if b % 3 == 1 else p["st_glass"]
+            gmat = p["st_glass_alt"] if (b*23+int(x1))%11 in (2,3,4,8) else p["st_glass"]
             yg = yw + sgn * (-0.04)  # Recessed 4 cm inside aluminum fascia!
             if sgn < 0:
                 scope.quad((ua, yg, za_lo), (ub, yg, zb_lo), (ub, yg, zb_hi), (ua, yg, za_hi), gmat)
@@ -172,7 +186,9 @@ def _enclosed_skybridge_span(root, p, p1, p2, width, z_sof1, z_roof1, z_sof2, z_
             zm_lo, zm_hi = 0.5 * (za_lo + zb_lo), 0.5 * (za_hi + zb_hi)
             scope.beam((um, yw, zm_lo), (um, yw, zm_hi), 0.07, 0.09, p["st_silver_trim"])
             scope.beam((ua, yw, za_hi - 0.58), (ub, yw, zb_hi - 0.58), 0.08, 0.09, p["st_silver_trim"])
-            if red_dots and sgn < 0 and b % 2 == 1:
+            if b%3==1:
+                scope.beam((um,yw+.024*sgn,zm_lo),(um,yw+.024*sgn,zm_hi),.14,.112,p["st_glass_alt"])
+            if red_dots and sgn < 0 and b % 9 == 3:
                 scope.box((ub - 0.28, yw - 0.03, zb_lo + 0.20), (0.24, 0.04, 0.24), p["red_marker"])
         scope.beam((span, yw, z_gl_lo2 - 0.05), (span, yw, z_gl_hi2 + 0.05), 0.14, 0.16, p["st_silver_trim"])
 
@@ -195,8 +211,13 @@ def _build_station_and_skybridge(root, p):
         _quad_face(ss, 0.0, -0.05, 11.4, st_l - 4.0, 3.8, p["st_glass"])
     for cy_col in range(56, 137, 16):
         for cx_col in (63.8, 91.2):
-            root.cylinder((cx_col, float(cy_col), Z0), (cx_col, float(cy_col), z_st_sof), 0.42, p["st_truss"], segments=10)
+            root.cylinder((cx_col, float(cy_col), 0. if cx_col>68. else Z0), (cx_col, float(cy_col), z_st_sof), 0.42, p["st_truss"], segments=10)
 
+    # Island underneath the line of concourse columns in the northern approach.
+    root.box((91.2,96.,.075),(1.6,83.,.15),p["pier_concrete"])
+    for x in (31.,41.,54.,60.):
+        for y in (49.,58.):
+            root.box((x,y,5.30),(.74,.74,10.32),p["st_truss"])
     # Curved silver metallic arched station roof (Z = +16.15 .. +18.85 m) + exposed dark steel truss ribs!
     n_arch = 10
     v_arch, f_arch = [], []
@@ -209,7 +230,7 @@ def _build_station_and_skybridge(root, p):
     stride = n_arch + 1
     for i in range(n_arch):
         f_arch.append((i, i + 1, stride + i + 1, stride + i))
-        f_arch.append((stride + i, stride + i + 1, i + 1, i))
+
     root.mesh(v_arch, f_arch, p["st_silver"], smooth=True)
 
     # Exposed dark steel arched roof truss ribs peeking above Segment 1 (visible in YYC_02_axis & YYC_02_facade!)
@@ -280,35 +301,52 @@ def _build_station_and_skybridge(root, p):
         width=5.6, z_sof1=5.15, z_roof1=7.98, z_sof2=5.15, z_roof2=7.98,
         n_bays=3, red_dots=False,
     )
-    # 64 m Diagonal Cross-Street Span from (82.5, 20.8) through (110.0, 11.5) to (138.0, 2.0)
-    _enclosed_skybridge_span(
-        root, p,
-        p1=(82.5, 20.8), p2=(138.2, 2.0),
-        width=5.6, z_sof1=5.15, z_roof1=8.15, z_sof2=5.15, z_roof2=8.15,
-        n_bays=16, red_dots=True,
-    )
+    # The eastern branch follows the north shoulder past the station. The old
+    # landing at (143,-.5) occupied the marked through lanes.
+    _enclosed_skybridge_span(root,p,(82.6,20.8),(100.,17.65),5.6,5.15,7.98,5.15,9.48,6,red_dots=False)
+    _enclosed_skybridge_span(root,p,(100.,17.65),(152.,17.65),5.6,5.15,9.48,5.15,9.48,18,red_dots=False)
+    _enclosed_skybridge_span(root,p,(152.,17.65),(178.,17.65),5.6,5.15,9.48,.42,4.75,9,red_dots=False)
+    # Corner pilaster covers the folded joint on each side of the kink.
+    for dy in (-2.81,2.81):
+        root.box((100.,17.65+dy,7.32),(1.13,.29,4.36),p["st_silver_trim"])
+    for x,y in ((96.5,18.28),(121.,17.65),(147.,17.65)):
+        pier=root.child((x,y,0.))
+        pier.box((0.,0.,.11),(3.48,4.75,.22),p["pier_concrete"])
+        pier.box((0.,0.,2.025),(1.42,1.28,3.61),p["pier_concrete"])
+        pier.box((0.,0.,4.92),(1.87,5.26,.45),p["pier_concrete"])
+        poly=[(-.735,3.65),(.735,3.65),(2.5,4.72),(-2.5,4.72)]
+        pts=[(u,v,z) for u in (-.78,.78) for v,z in poly]
+        pier.mesh(pts,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],p["pier_concrete"])
+        for q in (-1,1):
+            pier.box((q*.719,0.,.53),(.045,1.31,.48),p["ne_grey_dark"])
+        pier.cylinder((.63,.68,.29),(.63,.68,3.92),.056,p["st_silver_trim"],8)
+    root.box((168.5,17.65,.075),(39.,5.46,.15),p["park_pave"])
+    root.box((168.,17.65,.56),(14.,5.33,.82),p["ne_grey_dark"])
+    for x in (157.,163.,169.):
+        top=5.15-(x-152.)*4.73/26.
+        root.box((x,17.65,.5*top),(.61,3.31,top),p["pier_concrete"])
+    root.box((178.04,17.65,2.38),(.26,5.62,4.72),p["st_silver"])
+    root.box((178.18,17.65,1.94),(.10,4.89,3.58),p["st_glass"])
+    for y in (16.,17.65,19.3):
+        root.box((178.25,y,1.94),(.085,.11,3.57),p["st_silver_trim"])
 
-    # Signature 1 — Two Independent Skybridge Support Piers (completely separate from central guardrail x<=25!)
-    sb_yaw = math.atan2(2.0 - 20.8, 138.2 - 82.5)
-    for px_p, py_p in ((96.5, 16.0), (121.0, 7.8)):
-        pier_s = root.child((px_p, py_p, 0.0), sb_yaw)
-        pier_s.box((0.0, 0.0, 0.32), (1.75, 4.20, 0.64), p["pier_concrete"])
-        for sy in (-1.45, 1.45):
-            pier_s.cylinder((0.0, sy, 0.60), (0.0, sy, 5.15), 0.44, p["pier_concrete"], segments=12)
-        pier_s.box((0.0, 0.0, 4.92), (1.35, 5.10, 0.48), p["pier_concrete"])
-
-    # East Line 15 Metro Transfer Escalator Headhouse on east pedestrian island (x in [+136.5,+149.5], y in [-6.5,+5.5])
-    hh_cx, hh_cy = 143.0, -0.5
-    root.box((hh_cx, hh_cy, Z0 + 4.02), (12.8, 11.8, 8.05), p["st_silver"])
-    for fx, fy, span, fyaw in (
-        (136.6, hh_cy, 10.6, -0.5 * math.pi),
-        (hh_cx, -6.4, 11.6, 0.0),
-        (hh_cx, 5.4, 11.6, math.pi),
-    ):
-        hs = root.child((fx, fy, 0.0), fyaw)
-        _quad_face(hs, 0.0, -0.05, Z0 + 0.35, span - 1.2, 6.65, p["st_glass"])
-        for mu in (-0.3 * span, 0.0, 0.3 * span):
-            hs.box((mu, -0.10, Z0 + 3.68), (0.12, 0.16, 6.70), p["st_silver_trim"])
+    # Red forecourt roof glimpsed beyond the T-pier. Its position and length
+    # are estimated. Restrict it to the north forecourt behind the gallery.
+    canopy=root.child((132.,35.,Z0))
+    for x in (-9.,0.,9.):
+        canopy.box((x,0.,2.61),(.55,.60,5.22),p["police_white"])
+        canopy.box((x,0.,.14),(4.72,1.58,.28),p["pier_concrete"])
+        for dx in (-1.38,1.38):
+            canopy.box((x+dx,0.,1.07),(.72,.68,1.66),p["sign_white"])
+            canopy.box((x+dx,0.,.61),(.74,.72,.73),p["red_marker"])
+            canopy.box((x+dx,0.,1.53),(.75,.73,.38),p["st_truss"])
+    canopy.box((0.,0.,5.44),(29.1,14.26,.67),p["police_white"])
+    canopy.box((0.,0.,5.62),(29.23,14.4,.52),p["red_marker"])
+    for x in (-9.,9.):
+        canopy.text_3d("中国石化  SINOPEC",(x,-7.227,5.63),.345,p["sign_white"],max_width=6.28,depth=.035)
+    for x in range(118,148,2):
+        root.box((x,26.58,1.06),(.09,.14,1.86),p["st_truss"])
+        root.box((x+1.,26.58,1.03),(1.95,.077,1.72),p["ne_grey_dark"])
 
 
 def _build_northwest_foreground(root, p):
@@ -351,7 +389,10 @@ def _build_northwest_foreground(root, p):
     qm_w, qm_l = qm_x1 - qm_x0, qm_y1 - qm_y0
     qm_h = 14.65  # Z = +0.15 .. +14.80 m
 
-    root.box((qm_cx, qm_cy, Z0 + 0.5 * qm_h), (qm_w, qm_l, qm_h), p["qm_charcoal"])
+    root.box((qm_cx,qm_cy,9.40),(qm_w,qm_l,10.8),p["qm_charcoal"])
+    root.box((qm_cx,qm_cy+1.7,2.075),(qm_w,qm_l-3.4,3.85),p["qm_charcoal"])
+    for x,w in ((2.25,7.5),(15.4,3.2)):
+        root.box((x,qm_y0+1.67,2.075),(w,3.34,3.85),p["qm_charcoal"])
     # 3D Perforated-Metal Cassette Screen Ribs across South, West & East facades
     for fx, fy, span, fyaw in (
         (qm_cx, qm_y0, qm_w, 0.0),
@@ -365,13 +406,24 @@ def _build_northwest_foreground(root, p):
         n_v = max(6, round(span / 1.55))
         for j in range(n_v + 1):
             ux = -0.5 * span + j * (span / n_v)
-            qs.box((ux, -0.07, Z0 + 0.5 * qm_h), (0.09, 0.14, qm_h), p["qm_mesh_rib"])
+            bottom=4. if fyaw==0. and 6.<qm_cx+ux<13.8 else Z0
+            qs.box((ux,-.07,(bottom+14.8)*.5),(.09,.14,14.8-bottom),p["qm_mesh_rib"])
+        # Finely spaced folded cassette slats cast a shallow shadow on
+        # recessed dark glazing without a large perforation mesh.
+        for k in range(65):
+            qs.box((0.,-.105,4.21+k*.162),(span,.116,.051),p["ne_grey_dark"])
         for rz in (4.1, 6.5, 8.9, 11.3, 13.7, 14.72):
             qs.box((0.0, -0.08, rz), (span + 0.08, 0.16, 0.10), p["qm_mesh_rib"])
 
     # Ground-floor recessed glass showroom entrance on South face (x in [+6.0, +13.8]) + glowing red "QM" letters!
     qm_south = root.child((qm_cx, qm_y0, 0.0), 0.0)
-    root.box((9.9, qm_y0 + 1.1, Z0 + 1.85), (7.8, 2.2, 3.70), p["interior_dark"])
+    for i,x in enumerate((7.18,12.62)):
+        display(root.child((x,qm_y0+.48,Z0)),2.31,i,p["qm_stair"],p["sign_white"],p["st_silver_trim"],
+                (p["qm_red"],p["st_truss"],p["police_white"]),clear_depth=2.92)
+    for x in (6.07,8.29,9.9,11.52,13.75):
+        root.box((x,qm_y0+.32,1.95),(.089,.16,3.6),p["st_silver_trim"])
+    root.box((9.9,qm_y0+.32,2.89),(7.76,.16,.081),p["st_silver_trim"])
+    root.box((9.9,qm_y0+.20,.208),(7.8,.39,.116),p["st_silver_trim"])
     _quad_face(qm_south, 9.9 - qm_cx, 0.35, Z0 + 0.12, 7.4, 3.55, p["clear_glass"])
     qm_south.text_3d("QM", (13.7 - qm_cx, -0.18, 12.25), 2.35, p["qm_red"], max_width=5.6, depth=0.24)
 
@@ -438,16 +490,16 @@ def _build_northwest_foreground(root, p):
 
 def _build_east_and_se_context(root, p):
     """3A-3C. NE 5F Staggered-Window Office, Far 23F Tower, SE 10F Curved-Canopy Hotel & Park Sculpture."""
-    # --- 3A) NE 5-Story Modern Dark-Grey Staggered-Window Office Complex (x in [+116,+168], y in [+23,+62], H=21.5 m) ---
+    # --- 3A) NE 5-Story Modern Dark-Grey Staggered-Window Office Complex (x in [+116,+168], y in [+49,+88], H=21.5 m) ---
     ne_x0, ne_x1 = 116.0, 168.0
-    ne_y0, ne_y1 = 23.0, 62.0
+    ne_y0, ne_y1 = 49.0, 88.0
     ne_cx, ne_cy = 0.5 * (ne_x0 + ne_x1), 0.5 * (ne_y0 + ne_y1)
     ne_w, ne_l, ne_h = ne_x1 - ne_x0, ne_y1 - ne_y0, 21.35
 
     root.box((ne_cx, ne_cy, Z0 + 0.5 * ne_h), (ne_w, ne_l, ne_h), p["ne_grey_mid"])
     root.box((ne_cx, ne_cy, Z0 + ne_h + 0.20), (ne_w + 0.6, ne_l + 0.6, 0.40), p["ne_grey_dark"])
     # Low pale stone perimeter wall at base (seen under viaduct in YYC_02_axis!)
-    root.box((140.0, 22.1, Z0 + 1.45), (50.0, 0.65, 2.90), p["pier_concrete"])
+    root.box((140.0, 46.4, Z0 + .56), (50.0, 0.65, 1.12), p["pier_concrete"])
 
     rng_ne = Random(7301)
     for fx, fy, span, fyaw in (
@@ -470,7 +522,7 @@ def _build_east_and_se_context(root, p):
                     ns.box((uc, -0.33, zf + 1.42), (0.10, 0.08, 2.85), p["st_silver_trim"])
 
     # Distant 15-Story Grey Residential High-Rise closing the central under-viaduct vista (x in [+232,+258], y in [+10,+36])
-    ft_x0, ft_x1, ft_y0, ft_y1 = 232.0, 258.0, 10.0, 36.0
+    ft_x0, ft_x1, ft_y0, ft_y1 = 232.0, 258.0, 21.2, 47.2
     ft_cx, ft_cy = 0.5 * (ft_x0 + ft_x1), 0.5 * (ft_y0 + ft_y1)
     ft_w, ft_l, ft_h = ft_x1 - ft_x0, ft_y1 - ft_y0, 46.5
     root.box((ft_cx, ft_cy, Z0 + 0.5 * ft_h), (ft_w, ft_l, ft_h), p["far_res_grey"])

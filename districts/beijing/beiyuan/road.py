@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.road import worn_tracks, iron_cover
 
 
 def _dashed_y(
@@ -74,7 +75,7 @@ def _round_u_arch_guardrail_y(
         ym = py + 0.5 * step
         root.box((x_c, ym, z_base + 0.91), (0.050, step, 0.046), white_mat)
         root.box((x_c, ym, z_base + 0.16), (0.046, step, 0.042), white_mat)
-        n_loops = 9
+        n_loops = 9 if -46.<ym<91. else 6
         pitch = (step - 0.18) / n_loops
         for k in range(n_loops):
             ya = py + 0.12 + k * pitch
@@ -82,6 +83,8 @@ def _round_u_arch_guardrail_y(
             yc = 0.5 * (ya + yb)
             root.box((x_c, ya, z_base + 0.56), (0.026, 0.024, 0.76), white_mat)
             root.box((x_c, yb, z_base + 0.56), (0.026, 0.024, 0.76), white_mat)
+            if not -46.<ym<91.:
+                continue
             root.beam((x_c, ya, z_base + 0.95), (x_c, yc - 0.024, z_base + 1.03), 0.026, 0.024, white_mat)
             root.beam((x_c, yc - 0.024, z_base + 1.03), (x_c, yc + 0.024, z_base + 1.03), 0.026, 0.024, white_mat)
             root.beam((x_c, yc + 0.024, z_base + 1.03), (x_c, yb, z_base + 0.95), 0.026, 0.024, white_mat)
@@ -136,6 +139,15 @@ def _parallel_viaduct_pier(
         root.box((xc + dx_g, yc - 1.272, 3.68), (0.11, 0.035, 6.05), mats["pier_groove"])
         root.box((xc + dx_g, yc + 1.272, 3.68), (0.11, 0.035, 6.05), mats["pier_groove"])
 
+    # Black and ochre striping at the bases in B08-F is visible in the
+    # southward view. Stop the marking short of the vertical chamfers.
+    if yc<50.:
+        for side in (-1.,1.):
+            panel=root.child((xc,yc+side*1.282,.485),math.pi if side>0 else 0.)
+            panel.box((0.,0.,.35),(1.75,.045,.70),mats["dark_metal"])
+            for u in (-.84,-.41,.02,.45):
+                panel.quad((u,-.028,.027),(u+.195,-.028,.027),
+                           (u+.411,-.028,.671),(u+.216,-.028,.671),mats["ochre"])
     # Subtle flared capital (Z = 6.82..8.14 m) widening to support the 5.4 m girder soffit
     r_cp0 = _chamfered_ring(xc, yc, 1.14, 1.28, 0.24, 6.82)
     r_cp1 = _chamfered_ring(xc, yc, 1.88, 1.42, 0.30, 7.86)
@@ -170,13 +182,22 @@ def _parallel_box_girder_span(
     # Upper cantilevered deck cornice slab (width 9.8 m: x in [6.7, 16.5] @ Z = 9.98..10.38 m)
     root.box((xc, ym, 10.18), (9.80, span, 0.40), mats["girder_cornice"])
 
+    if -54.<ym<100.:
+        # Longitudinal drip mould and recessed edge joint beneath the barrier.
+        for sign in (-1.,1.):
+            root.box((xc+sign*4.84,ym,9.976),(.10,span,.057),mats["girder_web"])
+            root.box((xc+sign*4.90,ym,10.30),(.04,span,.048),mats["pier_groove"])
+        for i in range(1,12):
+            root.box((xc,ya+i*span/12.,8.25),(5.32,.016,.012),mats["pier_groove"])
+
     # Cambered lower haunch + outward-sloping trapezoidal webs + cantilever drip soffits
     for side in (-1.0, 1.0):
         x0 = xc + side * 2.70  # Z = 8.25
         x1 = xc + side * 3.12  # Z = 8.52 curved haunch
         x2 = xc + side * 4.58  # Z = 9.94 web top
         x3 = xc + side * 4.90  # Z = 9.98 cornice toe
-        if side < 0:
+        # Wind from the soffit outward, so the sloped web faces down.
+        if side > 0:
             root.quad((x0, ya, 8.25), (x0, yb, 8.25), (x1, yb, 8.52), (x1, ya, 8.52), mats["girder_soffit"])
             root.quad((x1, ya, 8.52), (x1, yb, 8.52), (x2, yb, 9.94), (x2, ya, 9.94), mats["girder_web"])
             root.quad((x2, ya, 9.94), (x2, yb, 9.94), (x3, yb, 9.98), (x3, ya, 9.98), mats["girder_soffit"])
@@ -211,7 +232,7 @@ def _glazed_sound_barrier_run(
     root.box((x_edge, ym, 12.485), (0.09, span, 0.47), mats["barrier_white"])
     x_hood_in = x_edge + inward_dir * 0.36
     if inward_dir > 0:
-        # West barrier (x = +6.82, curving East +X): outer face faces -X toward camera!
+        # West barrier (x = +6.82, curving East +X).
         root.quad((x_edge - 0.04, y0, 12.72), (x_edge - 0.04, y1, 12.72), (x_hood_in, y1, 13.05), (x_hood_in, y0, 13.05), mats["barrier_white"])
         root.quad((x_edge + 0.04, y1, 12.70), (x_edge + 0.04, y0, 12.70), (x_hood_in + 0.04, y0, 13.02), (x_hood_in + 0.04, y1, 13.02), mats["barrier_cassette"])
     else:
@@ -225,7 +246,7 @@ def _glazed_sound_barrier_run(
     for i in range(n_bays + 1):
         py = y0 + i * step
         root.box((x_edge, py, 11.55), (0.18, 0.18, 2.34), mats["barrier_white"])
-        root.box((x_edge - inward_dir * 0.02, py, 11.70), (0.15, 0.07, 1.12), mats["gasket_dark"])
+        root.box((x_edge - inward_dir * .069, py, 11.70), (.062,.042,1.12), mats["gasket_dark"])
         root.beam((x_edge, py, 12.70), (x_hood_in, py, 13.05), 0.16, 0.14, mats["barrier_white"])
 
 
@@ -236,13 +257,13 @@ def build_road(ir, root) -> None:
     # --- Materials ---
     sub_base = ir.mat("BY_R_SubBase", "#585752", kind="concrete", rough=0.90)
     asphalt_main = ir.mat("BY_R_AsphaltMain", "#43474d", kind="asphalt", rough=0.82)
-    asphalt_dark = ir.mat("BY_R_AsphaltDark", "#393d43", kind="asphalt", rough=0.85)
-    asphalt_light = ir.mat("BY_R_AsphaltLight", "#50545b", kind="asphalt", rough=0.85)
+    asphalt_dark = ir.mat("BY_R_AsphaltDark", "#3d4044", kind="asphalt", rough=0.85)
+    asphalt_light = ir.mat("BY_R_AsphaltLight", "#474a50", kind="asphalt", rough=0.85)
     asphalt_polish = ir.mat("BY_R_AsphaltPolish", "#3c4046", kind="asphalt", rough=0.68)
     asphalt_sanded = ir.mat("BY_R_AsphaltSanded", "#4d5158", kind="asphalt", rough=0.76)
     tar_seam = ir.mat("BY_R_TarSeam", "#23262a", kind="asphalt", rough=0.62)
 
-    paint_white = ir.mat("BY_R_PaintWhite", "#e6e4db", kind="paint", rough=0.44)
+    paint_white = ir.mat("BY_R_PaintWhite", "#ceccc3", kind="paint", rough=0.44)
 
     kerb_a = ir.mat("BY_R_GraniteKerbA", "#95948e", kind="stone", rough=0.68)
     kerb_b = ir.mat("BY_R_GraniteKerbB", "#85847e", kind="stone", rough=0.72)
@@ -278,6 +299,7 @@ def build_road(ir, root) -> None:
     cast_iron = ir.mat("BY_R_CastIron", "#36393d", kind="metal", rough=0.56, metal=0.65)
 
     viaduct_mats = {
+        "ochre":ir.mat("BY_R_bands","#d4ae53",rough=.61),
         "pier_beige": pier_beige,
         "pier_groove": pier_groove,
         "girder_soffit": girder_soffit,
@@ -309,43 +331,43 @@ def build_road(ir, root) -> None:
         # East Northbound carriageway: x in [+19.2, +30.5], Z = 0.00 m
         root.box((24.85, ym, -0.03), (11.30, dy_seg, 0.06), asphalt_main)
 
-    # SW side-alley driveway asphalt cutout (y in [-0.6, +4.4], x in [-28.0, -12.8], Z = +0.015 m)
-    # Grounds scene.py's white SUV at (-22.5, +1.2, 0.02) while keeping scooters @ y=-3.2/-1.8 on Z=+0.15!
-    root.box((-20.40, 1.90, -0.015), (15.20, 5.00, 0.06), asphalt_dark)
+    # The brick pavilion and residential block share a forecourt. A single
+    # flush approach from the curb serves the parked SUV at the white return.
+    root.box((-19.65,-66.3,.075),(13.7,151.4,.15),walk_tiles[0])
+    root.box((-19.65,12.9,.075),(13.70,7.0,.15),walk_tiles[1])
+    # North bays
 
-    # =========================================================================
-    # 1. WEST SIDEWALK & STOREFRONT FORECOURT APRON (x in [-26.5, -12.8], Z = +0.15 m)
-    # =========================================================================
-    # South of SW alley (y in [-142.0, -0.6]), keeping pocket @ (-13.6, -9.8) recessed to Z=0.005 for green e-bike!
-    root.box((-19.65, -76.5, 0.075), (13.70, 131.0, 0.150), walk_tiles[0])
-    root.box((-20.45, -5.80, 0.075), (12.10, 10.40, 0.150), walk_tiles[1])
-    root.box((-13.60, -8.30, 0.075), (1.60, 1.20, 0.150), walk_tiles[1])
-    root.box((-13.60, -4.15, 0.075), (1.60, 7.10, 0.150), walk_tiles[1])
-    root.box((-13.60, -9.80, -0.01), (1.60, 1.80, 0.03), kerb_b)
-
-    # North of SW alley (y in [+4.4, +281.0])
     n_nw_seg = 10
-    dy_nw = (281.0 - 4.4) / n_nw_seg
+    dy_nw = (281.0 - 16.4) / n_nw_seg
     for i in range(n_nw_seg):
-        ym_nw = 4.4 + (i + 0.5) * dy_nw
+        ym_nw = 16.4 + (i + 0.5) * dy_nw
         root.box((-19.65, ym_nw, 0.075), (13.70, dy_nw, 0.150), walk_tiles[i % 3])
 
-    # Roadside granite kerb along x = -12.8 (skipping alley y in [-0.6, +4.4] & bike pocket y in [-10.7, -8.9])
+    # Break in the roadside stone kerb south of the gym entrance.
     for ky_i in range(-141, 281, 2):
         ky = ky_i + 0.5
-        if (-0.8 <= ky <= 4.6) or (-10.8 <= ky <= -8.8):
+        if -9.7<ky<-4.:
             continue
         root.box((-12.92, ky, 0.076), (0.24, 1.96, 0.152), kerb_a if (ky_i // 2) % 2 == 0 else kerb_b)
         if (ky_i // 2) % 10 == 4:
             root.box((-12.58, ky, 0.004), (0.34, 0.68, 0.006), cast_iron)
 
     # Tactile yellow blind-path along x = -16.2 & stone square parking-blocker bollards (TYG_01_facade left!)
-    root.box((-16.20, -71.3, 0.1525), (0.38, 141.0, 0.003), tactile_yellow)
-    root.box((-16.20, 142.7, 0.1525), (0.38, 276.0, 0.003), tactile_yellow)
-    for by_sq in (-18.0, -14.5, -11.1, -6.2):
+    root.box((-16.20,69.5,.1525),(.38,422.,.003),tactile_yellow)
+    for by_sq in (-18.,-14.5,-11.1,-4.1,1.38,3.46):
         root.box((-13.60, by_sq, 0.42), (0.30, 0.30, 0.54), kerb_a)
         root.box((-13.60, by_sq, 0.71), (0.24, 0.24, 0.05), kerb_b)
 
+    # Parking area separated from the pedestrian strip. The low bronze edge
+    # along the residential shops is broken at the entrance paths.
+    for y in (-23.,-16.,-9.,-2.,5.,12.,19.):
+        root.box((-20.93,y,.153),(4.81,.094,.006),paint_white)
+    bronze=ir.mat("BY_R_frontage","#986f45",rough=.69)
+    for y,run in ((24.,9.),(37.,11.),(50.,8.),(62.,11.),(74.,8.)):
+        root.box((-17.73,y,.44),(.44,run,.58),bronze)
+        root.box((-17.73,y,.75),(.50,run+.1,.058),kerb_a)
+        for a in range(int(run//2)):
+            root.box((-17.49,y-run*.5+1.+a*2.,.44),(.072,.10,.57),kerb_b)
     # Curved silver municipal streetlights along West sidewalk (x = -13.65, Z = 10.5 m, clear of all trees!)
     for ly_w in (-62.0, -29.0, 13.5, 49.0, 87.0, 132.0, 167.0, 207.0, 252.0):
         root.cylinder((-13.65, ly_w, 0.15), (-13.65, ly_w, 1.05), 0.18, dark_metal, 10, r2=0.15)
@@ -369,20 +391,8 @@ def build_road(ir, root) -> None:
     ):
         root.box((px, py, 0.0007), (pw, pl, 0.0014), pmat)
 
-    for xc in (-7.4, -4.4, -1.6, 1.9, 4.85, 23.0, 26.6):
-        for dx_r in (-0.78, 0.78):
-            for y_s in (-72.0, -8.0, 46.0, 112.0, 184.0):
-                xx = xc + dx_r + wear.uniform(-0.04, 0.04)
-                verts = []
-                n_pts = 12
-                for j in range(n_pts):
-                    hw = wear.uniform(0.08, 0.17) if 0 < j < n_pts - 1 else 0.02
-                    xx += wear.uniform(-0.022, 0.022)
-                    yy = y_s + j * 3.3 + wear.uniform(-0.36, 0.36)
-                    verts.extend(((xx - hw, yy, 0.0018), (xx + hw, yy, 0.0018)))
-                faces = [(k, k + 2, k + 3, k + 1) for k in range(0, 2 * (n_pts - 1), 2)]
-                rmats = [wear.choice((asphalt_polish, asphalt_polish, asphalt_sanded)) for _ in faces]
-                root.mesh(verts, faces, rmats)
+    worn_tracks(root.child((0.,0.,.0007),math.pi/2),-84.,215.,
+                (7.4,4.4,1.6,-1.9,-4.85,-21.,-25.),asphalt_polish,seed=308)
 
     for px, py, dx, dy, steps in (
         (-2.5, 1.5, 0.018, 0.50, 28),
@@ -398,9 +408,7 @@ def build_road(ir, root) -> None:
 
     # Foreground left manhole at (-3.8, +5.6) (between red Buick & dark Audi!) + corridor manholes
     for mx, my in ((-3.8, 5.6), (0.6, 23.5), (-6.8, 39.0), (2.8, 61.0), (-2.4, -14.0)):
-        root.cylinder((mx, my, 0.001), (mx, my, 0.004), 0.41, asphalt_dark, 18)
-        root.cylinder((mx, my, 0.004), (mx, my, 0.0075), 0.34, cast_iron, 18)
-        root.cylinder((mx, my, 0.0075), (mx, my, 0.009), 0.22, dark_metal, 12)
+        iron_cover(root,mx,my,cast_iron,dark_metal)
 
     # Lane lines aligned cleanly between all scene.py traffic streams (-10.6, -4.2, -1.6, +1.95, +4.85)
     root.box((-12.48, cor_ym, 0.0034), (0.15, cor_len - 2.0, 0.0020), paint_white)
@@ -464,7 +472,9 @@ def build_road(ir, root) -> None:
     # 4. SIGNATURE 1 — PARALLEL METRO LINE 5 VIADUCT, PIERS & WHITE GLAZED SOUND BARRIER
     # =========================================================================
     vx_c = 11.60
-    pier_ys = (-122.0, -94.0, -66.0, -38.0, -10.0, 18.0, 46.0, 74.0, 102.0, 130.0, 158.0, 186.0, 214.0, 242.0, 270.0)
+    # Fit the near pier against the eastern tree break from the registered
+    # driving view while retaining the nominal 28 m span and track alignment.
+    pier_ys = tuple(float(i) for i in range(-114,279,28))
     for py_m in pier_ys:
         _parallel_viaduct_pier(root, vx_c, py_m, 0.15, viaduct_mats)
 

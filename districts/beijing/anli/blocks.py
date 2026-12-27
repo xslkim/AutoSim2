@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.storefront import display
 
 
 Z0 = 0.15
@@ -134,7 +135,7 @@ def _hipped_roof(scope, cx, cy, z0, w, d, height, roof_mat, soffit_mat=None):
 def _build_parcel_grounds(root, p):
     """West (x <= -27.46) and East (x >= +29.46) grounded parcel aprons keeping [-27.4,+29.4] empty."""
     # West parcel apron: x in [-170.0, -27.46], y in [-140.0, +330.0]
-    w_cx, w_w = 0.5 * (-170.0 + (-27.46)), -27.46 - (-170.0)
+    w_cx, w_w = 0.5 * (-170.0 + (-28.5)), -28.5 - (-170.0)
     cy, tot_l = 0.5 * (-140.0 + 330.0), 330.0 - (-140.0)
     root.box((w_cx, cy, -0.04), (w_w, tot_l, 0.38), p["parcel_pave"])
     root.box((-27.70, cy, -0.13), (0.46, tot_l, 0.22), p["parcel_dark"])
@@ -142,7 +143,7 @@ def _build_parcel_grounds(root, p):
         root.box((-95.0, sy, Z0 + 0.01), (130.0, 5.2, 0.02), p["service_lane"])
 
     # East parcel apron: x in [+29.46, +170.0], y in [-140.0, +330.0]
-    e_cx, e_w = 0.5 * (29.46 + 170.0), 170.0 - 29.46
+    e_cx, e_w = 0.5 * (29.50 + 170.0), 170.0 - 29.50
     root.box((e_cx, cy, -0.04), (e_w, tot_l, 0.38), p["parcel_pave"])
     root.box((29.70, cy, -0.13), (0.46, tot_l, 0.22), p["parcel_dark"])
     for sy in (-2.0, 92.0, 148.0, 193.0, 233.0, 273.0):
@@ -165,7 +166,7 @@ def _waving_flag(root, pole_x, pole_y, z_lo, z_hi, flag_mat, pole_mat):
     faces = []
     for i in range(3):
         faces.append((i, i + 1, 4 + i + 1, 4 + i))
-        faces.append((4 + i, 4 + i + 1, i + 1, i))
+
     root.mesh(pts_bot + pts_top, faces, flag_mat, smooth=True)
 
 
@@ -179,7 +180,10 @@ def _build_west_granite_podium(root, p):
     h = z_top - Z0
 
     # Main flamed-grey granite commercial volume + multi-stepped classical granite cornice
-    root.box((cx, cy, Z0 + 0.5 * h), (w_x, l_y, h), p["granite_mid"])
+    # Separate upper stone body and recessed stalls. Leave an actual 3.2 m
+    # ground-floor reveal at the glazed plinth, not glass over a solid wall.
+    root.box((cx, cy, (4.43+z_top)*.5), (w_x, l_y, z_top-4.43), p["granite_mid"])
+    root.box((cx-1.6, cy, (Z0+4.43)*.5), (w_x-3.2, l_y, 4.43-Z0), p["interior_dark"])
     root.box((cx + 0.14, cy, 12.95), (w_x + 0.36, l_y + 0.40, 0.44), p["granite_dark"])
     root.box((cx + 0.22, cy, 13.48), (w_x + 0.54, l_y + 0.60, 0.54), p["granite_light"])
     root.box((cx, cy, 4.55), (w_x + 0.26, l_y + 0.24, 0.34), p["granite_light"])
@@ -192,8 +196,32 @@ def _build_west_granite_podium(root, p):
         ym, bw = 0.5 * (ya + yb), yb - ya
         # Broad grey granite structural pilaster at bay boundary
         east_s.box((ya, -0.14, Z0 + 0.5 * h), (1.40, 0.28, h - 0.5), p["granite_light"])
-        if b_i == 4:
-            continue  # Central stepped granite portal pier handled below!
+        if b_i==4:
+            continue
+        # Split the ground-floor openings into a centre lobby and two displays.
+        bay=east_s.child((ym,0.,Z0))
+        bay.box((-.5*bw,1.61,2.06),(1.33,3.24,4.12),p["granite_mid"])
+        for sign in (-1,1):
+            bay.box((sign*1.20,.82,1.69),(.075,.14,3.36),p["silver_metal"])
+            bay.box((sign*.096,.71,1.10),(.044,.072,.79),p["canopy_bronze"])
+        bay.box((0.,.82,1.34),(.06,.12,2.68),p["fascia_charcoal"])
+        bay.box((0.,.82,2.68),(2.4,.12,.09),p["fascia_charcoal"])
+        _quad_face(bay,0.,.78,0.,bw-1.3,3.35,p["clear_glass"])
+        bay.box((0.,.46,.043),(bw-1.35,.87,.086),p["granite_light"])
+        bay.box((0.,1.58,3.42),(bw-1.36,3.26,.14),p["granite_dark"])
+        for sign in (-1,1):
+            offset = (bw*.5-.69+1.2)*.5
+            width=bw*.5-1.92
+            if b_i in (0,5):
+                display(bay.child((sign*offset,.95,0.)),width,2*b_i+int(sign>0),
+                        p["silver_metal"],p["sign_white"],p["tile_sand"],
+                        (p["med_red"],p["bill_dark"],p["comfort_cream"],p["med_gold"]),clear_depth=2.25)
+            else:
+                # Teller windows and counters behind the two banks.
+                bay.box((sign*offset,2.,.55),(width-.05,.67,1.1),p["tile_sand_trim"])
+                bay.box((sign*offset,1.62,1.09),(width,.12,.12),p["granite_dark"])
+                bay.box((sign*offset,1.73,2.38),(width-.24,.11,.37),p["spd_navy" if b_i>1 else "spd_red"])
+                bay.box((sign*offset,1.65,3.29),(width*.69,.15,.05),p["sign_white"])
 
         # 2F-3F 4x4 white-mullioned dark-olive reflective glass window grid (Z = 4.95 .. 12.35 m)
         win_w = bw - 1.85
@@ -212,18 +240,25 @@ def _build_west_granite_podium(root, p):
         root.box((-28.55, hy, 5.35), (0.95, 2.10, 1.35), p["ac_white"])
         east_s.box((hy, -0.05, 5.35), (1.75, 0.10, 1.05), p["ac_grille"])
 
-    # --- Ground-Floor South Half: 浦发银行 SPD BANK (y in [-26.5, +4.2], Z = +0.15 .. +4.45 m) ---
-    spd_ym, spd_w = -11.2, 30.2
-    root.box((-29.2, spd_ym, Z0 + 1.85), (2.2, spd_w - 1.2, 3.70), p["interior_dark"])
-    _quad_face(east_s, spd_ym, 0.35, Z0 + 0.25, spd_w - 2.0, 3.20, p["clear_glass"])
-    # Navy-blue SPD Bank fascia signboard + crimson-red emblem bar + crisp white 3D text
-    east_s.box((spd_ym, -0.16, 3.96), (spd_w, 0.32, 0.96), p["spd_navy"])
-    east_s.box((-4.2, -0.18, 3.96), (5.2, 0.34, 0.96), p["spd_red"])
-    east_s.text_3d("浦发银行 SPD BANK", (-14.8, -0.34, 3.96), 0.58, p["sign_white"], max_width=16.5, depth=0.05)
+    # The F/R pair distinguishes the southern Bank of Beijing door from
+    # SPD to its north. Keep Quanjude on the separate raised central bay.
+    for ya,yb,surface,letters,label in (
+        (-36.9,-26.3,"bill_dark","med_gold","宝 岛 眼 镜"),
+        (-26.1,-15.85,"sign_white","spd_red","北京银行  BANK OF BEIJING"),
+        (-15.7,4.45,"spd_navy","sign_white","浦发银行   SPD BANK")):
+        u=(ya+yb)*.5
+        east_s.box((u,.16,4.00),(yb-ya,.88,.9),p[surface])
+        east_s.text_3d(label,(u,-.292,4.0),.565,p[letters],max_width=yb-ya-1.3,depth=.04)
+        east_s.box((u,-.31,3.54),(yb-ya+.04,.21,.065),p["silver_metal"])
+    for mid,width in ((-37.12,1.74),(5.78,1.36),(35.2,1.28)):
+        east_s.box((mid,1.59,2.2),(width,3.22,4.11),p["granite_mid"])
 
     # --- Central Stepped Granite Portal Pier, 4.0 m Circular 全聚德 Medallion & 3 Roof Flags ---
     port_ym, port_w = 10.7, 9.8  # y in [+5.8, +15.6]
-    root.box((-29.0, port_ym, Z0 + 7.25), (2.35, port_w, 14.50), p["granite_light"])
+    root.box((-29.0, port_ym,9.25), (2.35, port_w, 10.8), p["granite_light"])
+    for x in (-3.6,-1.25,0.,1.25,3.6):
+        east_s.box((port_ym+x,.26,1.94),(.11,.14,3.29),p["canopy_bronze"])
+    east_s.box((port_ym,.97,2.17),(7.46,.18,.12),p["sign_white"])
     # Stepped fluted side moldings keeping max X <= -27.50
     for sy in (-1.0, 1.0):
         root.box((-27.82, port_ym + sy * 4.25, Z0 + 7.25), (0.36, 1.15, 14.50), p["granite_mid"])
@@ -285,7 +320,7 @@ def _curved_balcony_stack(scope, u_center, z_base, floors, f_h, width, proj_d, a
         # Recessed dark sliding glass balcony door on main wall
         _quad_face(scope, u_center, -0.03, zf + 0.16, width * 0.72, f_h - 0.42, door_mat)
         # Floor slab & curved solid lower spandrel apron + curved dark metal top handrail
-        scope.prism([(u_center - 0.5 * width, 0.0)] + pts_arc + [(u_center + 0.5 * width, 0.0)], zf, zf + 0.18, trim_mat)
+        scope.prism(pts_arc, zf, zf + 0.18, trim_mat)
         for i in range(n_seg):
             ax, ay = pts_arc[i]
             bx, by = pts_arc[i + 1]
@@ -322,10 +357,12 @@ def _build_west_highrise_towers(root, p):
     ]
     for f in range(3, sw_flrs):
         zf = Z0 + 4.8 + f * sw_fh
-        sw_east.prism([(bay_u - 0.5 * bay_w, 0.0)] + arc_pts + [(bay_u + 0.5 * bay_w, 0.0)], zf, zf + 0.82, p["tile_sand_trim"])
+        sw_east.prism(arc_pts, zf, zf + 0.82, p["tile_sand_trim"])
         for i in range(5):
             ax, ay = arc_pts[i]
             bx, by = arc_pts[i + 1]
+            sw_east.box((ax,ay,zf+.41+.5*sw_fh),(.066,.082,sw_fh-.82),p["silver_metal"])
+            sw_east.beam((ax,ay,zf+1.58),(bx,by,zf+1.58),.062,.046,p["tile_sand_trim"])
             sw_east.quad((ax, ay, zf + 0.82), (bx, by, zf + 0.82), (bx, by, zf + sw_fh), (ax, ay, zf + sw_fh), p["sunroom_teal"])
 
     # Punched dark apartment windows + staggered white 3D split-AC condenser boxes on East & North faces

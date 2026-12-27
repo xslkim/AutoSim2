@@ -327,21 +327,23 @@ def build_road(ir, root) -> None:
             # Left edge half-slab keeping x strictly >= -48.18
             hw_e = 0.5 * stag - 0.016
             if hw_e > 0.08:
-                root.box((-48.15 + 0.5 * stag, yc, -0.002), (2.0 * hw_e, slab_dy - 0.030, 0.004), inter_slabs[r_i % 3])
+                root.box((-48.15 + 0.5 * stag, yc, -0.002), (2.0 * hw_e, slab_dy - 0.012, 0.004), inter_slabs[r_i % 3])
         col_i = 0
         while x_cur + 0.08 < 44.0:
             xb = min(44.0, x_cur + slab_dx)
-            w_s = xb - x_cur - 0.032
+            w_s = xb - x_cur - 0.014
             if w_s > 0.12:
                 xm = 0.5 * (x_cur + xb)
-                s_mat = inter_slabs[(r_i * 5 + col_i * 3 + (1 if rng.random() < 0.35 else 0)) % 3]
-                root.box((xm, yc, -0.002), (w_s, slab_dy - 0.030, 0.004), s_mat)
+                s_mat = inter_slabs[(r_i * 5 + col_i * 3 + rng.randrange(3)) % 3]
+                root.box((xm, yc, -0.002), (w_s, slab_dy - 0.012, 0.004), s_mat)
             x_cur += slab_dx
             col_i += 1
 
     # Subtle E-W tire wear tracks across granite intersection & recessed cast-iron chamber covers
-    for y_tr in (-4.2, -0.6, 5.8, 9.2):
-        root.box((-1.5, y_tr, 0.0007), (86.0, 0.52, 0.0014), slab_wear)
+    from beijing_assets.road import worn_tracks, crack_seals
+    worn_tracks(root,-45.,43.,(-4.2,-.6,5.8,9.2),slab_wear,seed=543)
+    crack_seals(root.child((0.,0.,.0017)),((53.,-8.,59.,1.),(62.,14.,64.,9.),
+                         (66.,-7.,86.,-6.8)),asphalt_dark,seed=762)
     for m_x, m_y in ((14.0, -3.05), (15.35, -3.35)):
         root.box((m_x, m_y, 0.0015), (1.06, 0.86, 0.003), kerb_b)
         root.box((m_x, m_y, 0.0035), (0.92, 0.72, 0.003), cast_iron)
@@ -443,7 +445,7 @@ def build_road(ir, root) -> None:
 
     # Tall white tapered steel road high-mast lamps (Z = 21.0 m with 4-luminaire crown ring) at y = +18.4
     for hx in (-4.0, 52.0, 110.0, 170.0):
-        root.cylinder((hx, 18.4, 0.18), (hx, 18.4, 1.10), 0.30, metal_dark, 10, r2=0.25)
+        root.cylinder((hx, 18.4, 0.0), (hx, 18.4, 1.10), 0.30, metal_dark, 10, r2=0.25)
         root.cylinder((hx, 18.4, 1.10), (hx, 18.4, 21.00), 0.24, pole_white, 12, r2=0.105)
         # Circular 4-luminaire crown ring at Z = 20.68 m
         n_cr = 12
@@ -497,12 +499,33 @@ def build_road(ir, root) -> None:
         root.box((nb_x, -17.78, 1.34), (1.45, 0.08, 0.62), sign_blue)
         root.box((nb_x, -17.73, 1.34), (1.30, 0.02, 0.48), sign_white)
 
+    # Retain the low winter planters, separating access and planting runs.
+    for i in range(22):
+        x = 38.2+1.53*i
+        root.box((x,-17.816,.61),(.053,.044,.79),pedestal_stone)
+        for z in (.25,.95):
+            root.box((x,-17.775,z),(.027,.019,.028),branch_silver)
+    for x in (43.5,55.,66.5):
+        root.box((x,-17.845,1.25),(.08,.09,.59),metal_dark)
+
     # 2b. Southern Bird's Nest Forecourt (y in [-556.0, -270.0], x in [-48.2, +320.0], top Z = +0.150 m)
     sp_x_edges = (-48.2, 44.0, 136.0, 228.0, 320.0)
     sp_y_edges = (-556.0, -484.5, -413.0, -341.5, -270.0)
     for ix, (xa, xb) in enumerate(zip(sp_x_edges[:-1], sp_x_edges[1:])):
         for iy, (ya, yb) in enumerate(zip(sp_y_edges[:-1], sp_y_edges[1:])):
             root.box((0.5 * (xa + xb), 0.5 * (ya + yb), -0.025), (xb - xa, yb - ya, 0.350), south_cobble[(ix + iy) % 2])
+
+    # Hand-set dark forecourt pavers surrounding the irregular granite inset.
+    # Flush tops sit below the expansion ribbons and ice-crack mortar.
+    for row in range(141):
+        y = -491. + row*.24
+        xa,xb = max(-47.,-32.+.74*(y+480.)-14.), -19.+1.23*(y+480.)
+        x = xa + (row%2)*.155
+        while x+.31 < xb:
+            m = rng.choice(south_cobble)
+            root.quad((x,y,.15075),(x+.303,y,.15075),(x+.303,y+.231,.15075),
+                      (x,y+.231,.15075),m)
+            x += .31
 
     # Crisp light-stone diagonal survey / expansion joint lines across the dark cobble forecourt
     for d_off in range(-90, 165, 22):
@@ -518,7 +541,7 @@ def build_road(ir, root) -> None:
     # Primary ~8.4 m wide diagonal band sweeping from bottom-left across Offset foreground toward Bird's Nest!
     _ice_crack_voronoi_band(
         root,
-        ((-37.5, -502.0), (-26.5, -480.0), (14.0, -432.0), (110.0, -372.0)),
+        ((-44., -501.), (-32.5, -478.0), (13., -437.0), (110.0, -372.0)),
         width=8.4,
         clip_region=plaza_clip,
         z_mortar=0.152,
@@ -528,7 +551,7 @@ def build_road(ir, root) -> None:
         border_mat=ice_border,
         rng=Random(20260711),
         near_y_cutoff=-385.0,
-        near_step=1.02,
+        near_step=.53,
         far_step=1.65,
     )
     # Secondary transverse ice-crack granite ribbon along Bird's Nest stadium perimeter apron
@@ -570,12 +593,12 @@ def build_road(ir, root) -> None:
         _olympic_branch_lamp(root.child((px_w, py_w, 0.15), 0.18), lamp_mats)
 
     # Prominent receding right-side promenade row in front of Bird's Nest in OLY_01_axis!
-    for px_e, py_e in ((86.0, -42.0), (92.0, -76.0), (98.0, -110.0), (104.0, -144.0), (108.0, -178.0)):
+    for px_e, py_e in ((86.0, -42.0), (100.0, -79.0), (98.0, -110.0), (104.0, -144.0), (108.0, -178.0)):
         _olympic_branch_lamp(root.child((px_e, py_e, 0.15), -0.22), lamp_mats)
 
     # Outer eastern avenue masts
     for py_o in (-64.0, -104.0, -144.0, -184.0):
-        _olympic_branch_lamp(root.child((122.0, py_o, 0.15), 0.05), lamp_mats)
+        _olympic_branch_lamp(root.child((114.0, py_o, 0.15), 0.05), lamp_mats)
 
 
 build = build_road

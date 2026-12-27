@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.road import worn_tracks, crack_seals
 
 
 def _painted_line(root, x0: float, y0: float, x1: float, y1: float, width: float, z: float, mat: int) -> None:
@@ -365,9 +366,11 @@ def build_road(ir, root) -> None:
     # =========================================================================
     # Zero-gap sub-base slab across x in [-98.5, +280.0], y in [-138.0, +125.0], top at Z = -0.02 m
     x_edges = (-98.5, -50.0, 0.0, 50.0, 100.0, 150.0, 200.0, 240.0, 280.0)
-    y_ground_edges = (-138.0, -55.0, 0.0, 55.0, 125.0)
+    y_ground_edges = (-138., -55., 10.5, 43.5, 125.)
     for xa, xb in zip(x_edges[:-1], x_edges[1:]):
         for ya, yb in zip(y_ground_edges[:-1], y_ground_edges[1:]):
+            if ya == 10.5:
+                continue
             root.box((0.5 * (xa + xb), 0.5 * (ya + yb), -0.14), (xb - xa, yb - ya, 0.24), ground_base)
 
     # Main Expressway + Separator/Gore + South Service Road continuous Z = 0.0 m asphalt
@@ -381,7 +384,27 @@ def build_road(ir, root) -> None:
         # South service road + gore belt (y in [-14.5, +10.5])
         root.box((xm, -2.0, -0.03), (dx_seg, 25.0, 0.06), asphalt_main)
         # Main expressway EB + WB (y in [+10.5, +43.5])
-        root.box((xm, 27.0, -0.03), (dx_seg, 33.0, 0.06), asphalt_main)
+    # B01-K1/K2: the main carriageways dip while the service road stays level.
+    # Grade and deck dimensions are estimates, not a surveyed alignment.
+    root.box((-4.25, 27., -.05), (188.5, 33., .1), asphalt_main)
+    for a,b,h,k in ((90.,200.,0.,-6.),(200.,251.,-6.,-6.),(251.,280.,-6.,-4.4)):
+        root.quad((a,10.5,h),(b,10.5,k),(b,43.5,k),(a,43.5,h),asphalt_main)
+        for y in (10.5,43.5):
+            top = -.02 if a == 200. else .15
+            root.quad((a,y,h-.15),(b,y,k-.15),(b,y,top),(a,y,top),concrete_jersey)
+            if a != 200.:
+                root.beam((a,y,.14),(b,y,.14),.33,.18,kerb_a)
+        root.beam((a,26.8,h+.37),(b,26.8,k+.37),.86,.76,concrete_jersey)
+        for y in (14.1,17.7,21.3,32.3,35.9,39.5):
+            for i in range(int((b-a)/9)):
+                x = a+9*i
+                z = h+(k-h)*(x-a)/(b-a)+.005
+                root.beam((x,y,z),(x+3.8,y,z+3.8*(k-h)/(b-a)),.15,.003,paint_white)
+    root.box((223.,27.,-.53),(32.,33.,.86),concrete_soffit)
+    root.box((223.,27.,-.05),(32.,33.,.1),asphalt_main)
+    for x in (207.1,238.9):
+        root.box((x,27.,.44),(.22,33.,.88),concrete_jersey)
+        root.box((x,27.,.92),(.26,33.,.10),gold_fence)
 
     # South Side-Street T-Junction (Zhongguancun North 1st St): x in [-46.0, -24.0], y in [-138.0, -14.5]
     y_side_edges = (-138.0, -106.0, -75.0, -44.0, -14.5)
@@ -391,74 +414,19 @@ def build_road(ir, root) -> None:
     root.prism(((-48.6, -14.5), (-46.0, -17.1), (-46.0, -14.5)), -0.04, 0.0, asphalt_main)
     root.prism(((-24.0, -14.5), (-24.0, -17.1), (-21.4, -14.5)), -0.04, 0.0, asphalt_main)
 
-    # Tonal asphalt repair overlays (#34373c & #474a50) & longitudinal paver cold-joints
-    repair_patches = (
-        (-74.0, -2.1, 14.5, 3.3, asphalt_dark),
-        (-36.5, -3.8, 11.0, 3.4, asphalt_light),
-        (-8.5, -0.5, 13.0, 3.5, asphalt_dark),
-        (14.5, 3.3, 16.0, 3.2, asphalt_light),
-        (37.0, -4.1, 15.5, 3.1, asphalt_dark),
-        (68.0, -0.4, 19.0, 3.5, asphalt_light),
-        (106.0, 3.4, 21.0, 3.4, asphalt_dark),
-        (154.0, -2.0, 18.0, 4.2, asphalt_light),
-        (-22.0, 15.8, 22.0, 3.5, asphalt_dark),
-        (31.0, 12.3, 24.0, 3.5, asphalt_light),
-        (82.0, 19.5, 26.0, 3.5, asphalt_dark),
-        (54.0, 34.1, 25.0, 3.5, asphalt_light),
-        (-39.5, -24.5, 5.2, 13.0, asphalt_dark),
-        (-30.0, -42.0, 6.4, 16.0, asphalt_light),
-    )
-    for px, py, pl, pw, pmat in repair_patches:
-        root.box((px, py, 0.0007), (pl, pw, 0.0014), pmat)
+    worn_tracks(root,-94.,186.,(-4.3,-.4,3.5),asphalt_polish,seed=114)
+    worn_tracks(root,-94.,88.,(12.3,15.9,19.5,23.1,30.5,34.1),asphalt_sanded,seed=115)
+    crack_seals(root,((-22.,-1.6,-2.,-1.2),(-5.,-3.4,11.,-3.8),(6.,2.2,24.,2.81),
+                      (-54.,-4.8,-45.,-6.4),(-39.,-15.5,-38.,-23.7),(26.,-2.8,48.,-3.6)),
+                tar_seam,seed=116)
 
-    for y_seam in (-6.4, -2.35, 1.55, 14.1, 17.7, 21.3, 32.3, 35.9):
-        for seg_idx in range(16):
-            sx = -88.0 + seg_idx * 22.5
-            if rng.random() < 0.72:
-                root.box((sx, y_seam + 0.14, 0.0009), (20.5, 0.032, 0.0014), asphalt_dark)
-
-    # Irregular broken longitudinal wheel-path tire polish strips (craft.md)
-    lane_centers = (-4.3, -0.4, 3.5, 12.3, 15.9, 19.5, 23.1, 30.5, 34.1, 37.7)
-    for yc in lane_centers:
-        for track_off in (-0.84, 0.84):
-            for x0 in (-78.0, -24.0, 22.0, 74.0, 132.0):
-                yy = yc + track_off + wear.uniform(-0.05, 0.05)
-                verts = []
-                n_pts = 13
-                for j in range(n_pts):
-                    hw = wear.uniform(0.08, 0.19) if 0 < j < n_pts - 1 else 0.02
-                    yy += wear.uniform(-0.028, 0.028)
-                    xx = x0 + j * 3.1 + wear.uniform(-0.42, 0.42)
-                    verts.extend(((xx, yy - hw, 0.0019), (xx, yy + hw, 0.0019)))
-                faces = [(k, k + 2, k + 3, k + 1) for k in range(0, 2 * (n_pts - 1), 2)]
-                mats = [wear.choice((asphalt_polish, asphalt_polish, asphalt_sanded)) for _ in faces]
-                root.mesh(verts, faces, mats)
-
-    # Meandering bitumen tar-sealed cracks in foreground & midground
-    crack_seeds = (
-        (-22.0, -1.6, 0.52, 0.024, 34),
-        (-5.0, -3.4, 0.48, -0.018, 28),
-        (6.0, 2.2, 0.55, 0.020, 32),
-        (11.0, -1.1, 0.03, -0.34, 11),
-        (-54.0, -4.8, 0.46, 0.022, 26),
-        (-39.0, -15.5, 0.04, -0.44, 24),
-        (26.0, -2.8, 0.50, -0.022, 28),
-    )
-    for px, py, dx, dy, steps in crack_seeds:
-        for _ in range(steps):
-            qx = px + dx + wear.uniform(-0.05, 0.05)
-            qy = py + dy + wear.uniform(-0.045, 0.045)
-            root.beam((px, py, 0.0023), (qx, qy, 0.0023), wear.uniform(0.014, 0.030), 0.0012, tar_seam)
-            px, py = qx, qy
-
-    # =========================================================================
     # 2. MAIN EXPRESSWAY & CENTRAL MEDIAN (y in [+10.5, +43.5])
     # =========================================================================
     bridge_pier_gaps = ((210.1, 212.9), (233.1, 235.9))
 
-    # Central Median (y = +26.8, x in [-98.0, +278.0]): New Jersey concrete barrier base
-    n_med_seg = 30
-    med_dx = (278.0 - (-98.0)) / n_med_seg
+    # Central Median (y = +26.8, x in [-98.0, +90.0]): New Jersey concrete barrier base
+    n_med_seg = 15
+    med_dx = (90.0 - (-98.0)) / n_med_seg
     for i in range(n_med_seg):
         xa = -98.0 + i * med_dx + 0.015
         xb = xa + med_dx - 0.030
@@ -469,15 +437,15 @@ def build_road(ir, root) -> None:
 
     # Double corrugated W-beam steel guardrails (Z = 0.58 m & 0.82 m) on EB & WB faces of median
     _w_beam_run(
-        root, -97.5, 277.5, 26.41, -1.0, (0.58, 0.82), 3.0, 0.40, galv_steel, galv_dark, bridge_pier_gaps
+        root, -97.5, 89.9, 26.41, -1.0, (0.58, 0.82), 3.0, 0.40, galv_steel, galv_dark, bridge_pier_gaps
     )
     _w_beam_run(
-        root, -97.5, 277.5, 27.19, 1.0, (0.58, 0.82), 3.0, 0.40, galv_steel, galv_dark, bridge_pier_gaps
+        root, -97.5, 89.9, 27.19, 1.0, (0.58, 0.82), 3.0, 0.40, galv_steel, galv_dark, bridge_pier_gaps
     )
 
     # Anti-glare vertical green vanes (#2d5a43) every 2.0 m along y = 26.8
     vx = -96.0
-    while vx <= 276.0:
+    while vx <= 89.9:
         if not any(lo - 0.4 <= vx <= hi + 0.4 for lo, hi in bridge_pier_gaps):
             root.box((vx, 26.8, 0.92), (0.06, 0.09, 0.14), galv_dark)
             root.box((vx, 26.8, 1.16), (0.032, 0.21, 0.52), glare_green, local_yaw=0.34)
@@ -485,15 +453,15 @@ def build_road(ir, root) -> None:
 
     # 4 EB main lanes (y = 12.3, 15.9, 19.5, 23.1) & 4 WB main lanes (y = 30.5, 34.1, 37.7, 41.3)
     for y_div in (14.1, 17.7, 21.3, 32.3, 35.9, 39.5):
-        _dashed_x(root, -97.0, 277.0, y_div, 3.8, 5.2, 0.15, 0.0044, paint_white)
+        _dashed_x(root, -97.0, 89.95, y_div, 3.8, 5.2, 0.15, 0.0044, paint_white)
 
     # Median yellow edge lines & north outer white edge line
-    root.box((90.0, 25.75, 0.0034), (376.0, 0.16, 0.002), paint_yellow)
-    root.box((90.0, 27.85, 0.0034), (376.0, 0.16, 0.002), paint_yellow)
-    root.box((90.0, 43.22, 0.0034), (376.0, 0.18, 0.002), paint_white)
+    root.box((-4.0, 25.75, 0.0034), (188.0, 0.16, 0.002), paint_yellow)
+    root.box((-4.0, 27.85, 0.0034), (188.0, 0.16, 0.002), paint_yellow)
+    root.box((-4.0, 43.22, 0.0034), (188.0, 0.18, 0.002), paint_white)
     # South EB main edge line (pauses across the exit diverge opening x in [-34.0, -24.0])
     root.box((-66.0, 10.65, 0.0034), (64.0, 0.18, 0.002), paint_white)
-    root.box((150.0, 10.65, 0.0034), (256.0, 0.18, 0.002), paint_white)
+    root.box((56.0, 10.65, 0.0034), (68.0, 0.18, 0.002), paint_white)
 
     # North curb & sidewalk (y in [+43.5, +54.0], Z = +0.15 m)
     for i in range(n_road_seg):
@@ -502,8 +470,12 @@ def build_road(ir, root) -> None:
         root.box((xm, 48.88, 0.075), (dx_seg, 10.24, 0.15), pavers[i % 3])
     for k in range(188):
         kx = -97.5 + k * 2.0
+        if 207 < kx < 239:
+            continue
         root.box((kx, 43.63, 0.076), (1.97, 0.26, 0.152), kerb_a if k % 2 == 0 else kerb_b)
-    root.box((89.5, 48.6, 0.152), (375.0, 0.40, 0.004), tactile_yellow)
+    root.box((54.5,48.6,.152),(305.,.40,.004),tactile_yellow)
+    # Northern sidewalk ramp at the passage over the sunken expressway.
+    root.quad((207.,43.5,0.),(239.,43.5,0.),(239.,43.76,.15),(207.,43.76,.15),asphalt_main)
 
     # =========================================================================
     # 3. SIGNATURE 1 — MAIN-SERVICE SEPARATOR, GORE CHEVRON, CRASH BARREL & EXIT SIGN
@@ -610,34 +582,39 @@ def build_road(ir, root) -> None:
     root.text_3d("中关村大街", (xf_exit + 0.002, sy, 2.86), 0.30, sign_white, local_yaw=-math.pi / 2, max_width=2.28, depth=0.024)
 
     # 3e. Continuous Eastern Main-Service Separator (x = +23.0 to +278.0, y in [+6.8, +10.2])
-    n_east_isl = 17
-    e_dx = (278.0 - 23.0) / n_east_isl
-    for i in range(n_east_isl):
-        xa = 23.0 + i * e_dx
-        xm = xa + 0.5 * e_dx
-        root.box((xm, 8.50, 0.075), (e_dx, 2.92, 0.15), pavers[(i + 1) % 3])
+    for left,right,count in ((23.,207.,12),(239.,278.,3)):
+        width = (right-left)/count
+        for i in range(count):
+            root.box((left+(i+.5)*width,8.5,.075),(width,2.92,.15),pavers[(i+1)%3])
     for k in range(127):
         kx = 24.0 + k * 2.0
+        if 207 < kx < 239:
+            continue
         km = kerb_a if k % 2 == 0 else kerb_b
         root.box((kx, 10.08, 0.076), (1.97, 0.24, 0.152), km)
         root.box((kx, 6.92, 0.076), (1.97, 0.24, 0.152), km)
 
     _w_beam_run(
-        root, 24.2, 277.0, 10.00, 1.0, (0.72,), 3.0, 0.15, galv_steel, galv_dark, bridge_pier_gaps
+        root, 24.2, 206.7, 10.00, 1.0, (0.72,), 3.0, 0.15, galv_steel, galv_dark, bridge_pier_gaps
     )
     _municipal_white_fence(
-        root, 24.2, 277.0, 7.10, 0.15, muni_white, galv_dark, bridge_pier_gaps
+        root, 24.2, 90.0, 7.10, 0.15, muni_white, galv_dark, bridge_pier_gaps
     )
 
+    for y in (7.08, 43.7):
+        for z in (.59,.98):
+            root.beam((90.,y,z),(206.5,y,z),.11,.13,gold_fence)
+        for x in range(90,207,2):
+            root.box((float(x),y,.57),(.106,.10,.87),galv_dark)
     # Double-arm expressway street lamps (H = 11.4 m) every ~34 m along separator (shifted clear of bridge girder)
-    for lx in (-62.0, -29.2, 32.0, 66.0, 100.0, 134.0, 168.0, 201.0, 245.5):
+    for lx in (-62.0, -29.2, 32.0, 66.0, 100.0, 134.0, 168.0, 192.0, 253.5):
         _double_arm_expressway_lamp(root, lx, 8.50, 0.15, lamp_pole, lamp_base, lamp_lens)
 
     # =========================================================================
     # 4. SIGNATURE 2 — SERVICE ROAD LANES, GOLDEN FENCE & T-JUNCTION CROSSWALKS
     # =========================================================================
     # 3 EB motor lanes (y = +3.5, -0.4, -4.3): dashed dividers & solid approach guides
-    t_junc_skip = ((-65.0, -22.5),)
+    t_junc_skip = ((-65.0, -22.5), (204.,242.))
     for y_div in (1.55, -2.35):
         _dashed_x(root, -97.0, 276.0, y_div, 3.6, 5.4, 0.15, 0.0044, paint_white, t_junc_skip)
         # Solid approach lane separator lines west of T-junction
@@ -645,7 +622,7 @@ def build_road(ir, root) -> None:
 
     # North edge line of service road (solid along islands, dashed guide through exit/merge)
     root.box((-63.0, 6.42, 0.0034), (70.0, 0.16, 0.002), paint_white)
-    root.box((150.5, 6.42, 0.0034), (255.0, 0.16, 0.002), paint_white)
+    root.box((115., 6.42, 0.0034), (184., 0.16, 0.002), paint_white)
     _dashed_x(root, -26.5, 21.0, 6.38, 2.2, 2.2, 0.18, 0.0044, paint_white)
 
     # Directional straight / right-turn pavement arrows near x = -58 and x = +43.5 (clear of bus at +56)
@@ -668,9 +645,9 @@ def build_road(ir, root) -> None:
         _golden_bicycle_fence(root, x0_f + 0.35, x1_f - 0.35, -6.80, 0.0032, gold_fence, bronze_foot)
 
     # Continue separator line east of +195.0 under Zhongguancun No.1 Bridge
-    root.box((236.5, -6.80, 0.0016), (82.0, 0.85, 0.0032), bike_red_band)
-    root.box((236.5, -6.36, 0.0034), (82.0, 0.12, 0.0020), paint_white)
-    root.box((236.5, -7.24, 0.0034), (82.0, 0.12, 0.0020), paint_white)
+    root.box((259., -6.80, 0.0016), (37., 0.85, 0.0032), bike_red_band)
+    root.box((259., -6.36, 0.0034), (37., 0.12, 0.0020), paint_white)
+    root.box((259., -7.24, 0.0034), (37., 0.12, 0.0020), paint_white)
 
     # Red-white reflective end bollards framing the T-junction golden fence gap
     for bx_end in (-48.0, -22.0, 195.0):
@@ -680,7 +657,7 @@ def build_road(ir, root) -> None:
     root.box((-72.0, -10.80, 0.0013), (48.0, 6.96, 0.0026), bike_red_lane)
     root.box((-13.0, -10.80, 0.0013), (18.0, 6.96, 0.0026), bike_red_lane)
     root.box((-72.0, -14.28, 0.0034), (48.0, 0.14, 0.0020), paint_white)
-    root.box((126.0, -14.28, 0.0034), (296.0, 0.14, 0.0020), paint_white)
+    root.box((92.5, -14.28, 0.0034), (229.0, 0.14, 0.0020), paint_white)
 
     for bx_icon in (-80.0, -56.0, -13.0, 26.0, 74.0, 132.0):
         _bike_stencil_eb(root, bx_icon, -10.75, 0.0054, paint_white)
@@ -731,9 +708,18 @@ def build_road(ir, root) -> None:
     for i in range(n_east_prom):
         xa = -12.0 + i * ep_dx
         xm = xa + 0.5 * ep_dx
+        if 208. < xm < 238.:
+            continue
         root.box((xm, -22.25, 0.075), (ep_dx, 15.5, 0.150), pavers[i % 3])
         root.box((xm, -22.25, 0.1507), (ep_dx - 0.04, 15.3, 0.0015), pavers[(i + 1) % 3])
-    root.box((131.0, -32.0, 0.0735), (294.0, 4.0, 0.147), apron_stone)
+    root.box((96., -32., .0735),(224.,4.,.147),apron_stone)
+    root.box((258., -32., .0735),(40.,4.,.147),apron_stone)
+    root.box((223., -76.25,-.035),(30.,123.5,.07),asphalt_main)
+    for x in (212.,216.,220.,226.,230.,234.):
+        for i in range(12):
+            root.box((x,-31.-9*i,.003),(.14,3.5,.004),paint_white)
+    for i in range(19):
+        root.box((209.5+i*1.5,-22.5,.003),(.56,4.3,.004),paint_white)
 
     # Side-street sidewalks: x in [-54.0, -46.0] and x in [-24.0, -16.0], y in [-138.0, -30.0], Z = +0.15 m
     for sx_mid in (-50.0, -20.0):
@@ -761,7 +747,8 @@ def build_road(ir, root) -> None:
                 root.box((kx, -14.62, 0.0762), (step - 0.02, 0.24, 0.1525), km)
 
     _curb_and_gullies(-98.2, -48.6)
-    _curb_and_gullies(-21.4, 277.6)
+    _curb_and_gullies(-21.4, 207.)
+    _curb_and_gullies(239., 277.6)
     # Corner chamfer curbs & side-street curbs
     root.beam((-48.6, -14.60, 0.076), (-46.10, -17.1, 0.076), 0.24, 0.152, kerb_a)
     root.beam((-21.4, -14.60, 0.076), (-23.90, -17.1, 0.076), 0.24, 0.152, kerb_a)
@@ -771,7 +758,7 @@ def build_road(ir, root) -> None:
         root.box((-23.88, float(sy_k), 0.0762), (0.24, 1.96, 0.1525), km)
 
     # Tactile blind-path yellow-ochre tiles along y = -17.8 (and turning south along side-street)
-    for tx0, tx1 in ((-98.0, -47.6), (-22.4, 276.0)):
+    for tx0, tx1 in ((-98.0, -47.6), (-22.4, 207.), (239., 276.)):
         n_t = int((tx1 - tx0) / 1.2)
         for i in range(n_t):
             tx = tx0 + (i + 0.5) * 1.2
@@ -843,89 +830,36 @@ def build_road(ir, root) -> None:
     root.text_3d("中关村一街", (xf_gan + 0.002, -7.15, 5.98), 0.42, sign_white, local_yaw=-math.pi / 2, max_width=3.15, depth=0.026)
     root.text_3d("200m", (xf_gan + 0.002, -7.15, 5.40), 0.28, sign_white, local_yaw=-math.pi / 2, max_width=1.40, depth=0.026)
 
-    # 5c. Distant Zhongguancun No.1 Bridge Overpass at x in [+204.0, +242.0], y in [-26.0, +52.0]
-    bx0, bx1 = 204.0, 242.0
-    bxc = 0.5 * (bx0 + bx1)
-    by0, by1 = -26.0, 52.0
-    byc = 0.5 * (by0 + by1)
-    b_span_y = by1 - by0
-
-    # Cylindrical twin piers at y = -15.5, +8.5, +26.8, +44.5 (grounded clear of all driving lanes)
-    for y_pier, p_rad in ((-15.6, 0.78), (8.5, 0.76), (26.8, 0.66), (44.6, 0.78)):
-        for x_col in (211.5, 234.5):
-            root.cylinder((x_col, y_pier, 0.0), (x_col, y_pier, 0.48), p_rad + 0.12, concrete_plinth, 18)
-            root.cylinder((x_col, y_pier, 0.48), (x_col, y_pier, 4.60), p_rad, concrete_soffit, 18)
-        # Transverse pier cap beam (Z = 4.55..5.35 m) with haunched ends + bearing pads
-        root.prism(
-            (
-                (207.2, y_pier - 0.82),
-                (238.8, y_pier - 0.82),
-                (238.8, y_pier + 0.82),
-                (207.2, y_pier + 0.82),
-            ),
-            4.60,
-            5.35,
-            concrete_soffit,
-            cap_bottom=True,
-        )
-        for x_pad in (209.5, 216.0, 223.0, 230.0, 236.5):
-            root.box((x_pad, y_pier, 5.33), (0.95, 0.95, 0.08), galv_dark)
-
-    # North & south grounded abutment support walls on outer sidewalk edges (y = -25.6 & y = +51.6)
-    for y_abut in (-25.5, 51.5):
-        root.box((bxc, y_abut, 2.675), (34.4, 1.45, 5.35), concrete_soffit)
-
-    # Box-girder soffit at Z = 5.35 m + cantilevered trapezoidal deck wings flaring to Z = 5.88 m
-    root.box((bxc, byc, 5.615), (33.2, b_span_y, 0.53), concrete_soffit)
-    # Sloped west & east cantilever soffit wings (x in [204.0, 206.4] and [239.6, 242.0])
-    root.quad((206.4, by0, 5.35), (206.4, by1, 5.35), (204.0, by1, 5.86), (204.0, by0, 5.86), concrete_soffit)
-    root.quad((239.6, by1, 5.35), (239.6, by0, 5.35), (242.0, by0, 5.86), (242.0, by1, 5.86), concrete_soffit)
-    root.box((bxc, byc, 5.96), (38.0, b_span_y, 0.22), concrete_bridge)
-    # Longitudinal box-girder underside rib lines for shaded soffit relief
-    for x_rib in (210.5, 218.5, 227.5, 235.5):
-        root.box((x_rib, byc, 5.335), (0.42, b_span_y - 0.6, 0.04), galv_dark)
-    # Under-bridge soffit luminaire strips over service road & main lanes
-    for x_lum in (214.0, 232.0):
-        for y_lum in (-0.4, 15.9, 34.1):
-            root.box((x_lum, y_lum, 5.32), (1.10, 0.34, 0.06), lamp_base)
-            root.box((x_lum, y_lum, 5.285), (0.92, 0.24, 0.02), lamp_lens)
-
-    # Fascia parapet walls (Z = 5.35..6.85 m) segmented with architectural reveal joints + cornice
-    n_par = 19
-    par_dy = b_span_y / n_par
-    for x_fas, out_sign in ((bx0, -1.0), (bx1, 1.0)):
-        # Continuous lower fascia band (Z = 5.82..6.00 m) & upper coping cornice (Z = 6.72..6.86 m)
-        root.box((x_fas - out_sign * 0.24, byc, 5.91), (0.48, b_span_y, 0.18), concrete_bridge)
-        root.box((x_fas - out_sign * 0.25, byc, 6.79), (0.54, b_span_y + 0.08, 0.14), kerb_a)
-        for i in range(n_par):
-            ym = by0 + (i + 0.5) * par_dy
-            root.box((x_fas - out_sign * 0.22, ym, 6.36), (0.42, par_dy - 0.05, 0.72), concrete_bridge)
-
-    # West fascia bridge nameplate "中关村一号桥" facing West (-X)
-    root.box((bx0 - 0.03, 8.50, 6.36), (0.04, 4.40, 0.64), sign_blue_exit)
-    _sign_border_west(root, bx0 - 0.05, 8.50, 6.36, 4.38, 0.62, 0.04, 0.03, sign_white)
-    root.text_3d(
-        "中关村一号桥",
-        (bx0 - 0.048, 8.50, 6.36),
-        0.34,
-        sign_white,
-        local_yaw=-math.pi / 2,
-        max_width=3.95,
-        depth=0.022,
-    )
-
-    # Silver metallic bridge railings (Z = 6.85..7.65 m) & upper bridge skyline lamp posts
-    for x_rail in (bx0 + 0.20, bx1 - 0.20):
-        root.box((x_rail, byc, 7.62), (0.08, b_span_y, 0.07), galv_steel)
-        root.box((x_rail, byc, 7.24), (0.06, b_span_y, 0.05), galv_steel)
-        n_rp = int(b_span_y / 2.6)
-        for i in range(n_rp + 1):
-            ry = by0 + b_span_y * (i / n_rp)
-            root.box((x_rail, ry, 7.25), (0.085, 0.085, 0.80), galv_steel)
-    for y_blamp in (-14.0, 12.0, 38.0):
-        root.cylinder((bx0 + 0.45, y_blamp, 6.85), (bx0 + 0.45, y_blamp, 12.10), 0.10, lamp_pole, 8, r2=0.065)
-        root.beam((bx0 + 0.45, y_blamp, 12.05), (bx0 + 1.85, y_blamp, 12.42), 0.06, 0.06, lamp_pole)
-        root.box((bx0 + 2.00, y_blamp, 12.43), (0.55, 0.26, 0.09), lamp_base)
+    # A01-K1 and B01-K2 show a covered four-arm pedestrian loop, not
+    # a continuous solid viaduct. Carry the roof on open trussed uprights.
+    for x,y,angle,length in ((202.,-17.,0.,42.),(202.,46.,0.,42.),
+                             (202.,-15.,math.pi/2,59.),(244.,-15.,math.pi/2,59.)):
+        arm = root.child((x,y,0.),angle)
+        arm.box((length/2,0.,5.74),(length,4.,.78),concrete_soffit)
+        arm.box((length/2,0.,9.16),(length,4.26,.24),galv_dark)
+        for side in (-1.,1.):
+            for z in (5.45,6.01,6.65,7.26,8.95):
+                arm.box((length/2,side*1.96,z),(length,.09,.095),galv_steel)
+            n=round(length/3.)
+            for i in range(n):
+                u,v=i*length/n,(i+1)*length/n
+                arm.box((u,side*1.85,7.59),(.14,.14,3.),galv_steel)
+                arm.beam((u,side*1.94,6.12),((u+v)/2,side*1.94,7.25),.066,.06,galv_steel)
+                arm.beam(((u+v)/2,side*1.94,7.25),(v,side*1.94,6.12),.066,.06,galv_steel)
+    for x in (202.,244.):
+        for y in (-17.,8.5,46.):
+            root.cylinder((x,y,.12),(x,y,5.18),.57,concrete_bridge,14,r2=.67)
+            root.box((x,y,5.14),(2.3,3.38,.47),concrete_bridge)
+        for y in (-17.,46.):
+            sign=1 if x>223 else -1
+            for i in range(36):
+                z=.15+5.98*(36-i)/36
+                root.box((x+sign*(.15+.30*i),y,z-.15),(.303,2.72,.30),concrete_bridge)
+            for side in (-1.33,1.33):
+                root.beam((x,y+side,5.85),(x+sign*10.8,y+side,-.08),.15,.38,galv_dark)
+                root.beam((x,y+side,7.11),(x+sign*10.8,y+side,1.14),.075,.08,galv_steel)
+                for i in range(13):
+                    root.box((x+sign*.9*i,y+side,6.51-5.98*i/12),(.05,.05,1.27),galv_steel)
 
 
 build = build_road

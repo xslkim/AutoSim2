@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
 from beijing_pack import assemble
 from blocks import build_blocks
 from road import build_road
+from context import build_context
 from scene import build_greenery, build_traffic
 
 
@@ -28,4 +29,5 @@ if __name__ == "__main__":
             dict(id="Offset", eye=[-13.5, 3.0, 2.45], target=[-57.5, -45.5, 25.8], hfov=88.0),
         ],
         origin=(-12900.0, 8140.0, 0.0),
+        context=build_context, match_reference_frame=True,
     )

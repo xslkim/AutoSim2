@@ -9,7 +9,7 @@ All local vehicle scopes face -Y (yaw=0.0 southbound, yaw=pi northbound).
 from math import pi
 
 from beijing_assets.traffic import (
-    _articulated_bus, _bus, _passenger, _saloon, palette as _palette,
+    _articulated_bus, _bus, _passenger, _saloon, cycle as shared_cycle, palette as _palette,
 )
 
 
@@ -27,7 +27,7 @@ _BUSES = (
     (-8.65, -68.50, 0.0, "navy_bus", "silver_warm", "bone", 11.78, (91, 63, 109)),
 )
 
-# Passenger cars & crossovers: (x, y, yaw, paint_key, is_tall_suv)
+    # Passenger cars & crossovers: (x, y, yaw, paint_key, is_tall_suv)
 _CARS = (
     # Northbound cars (left of median fence x=+3.5 in Main view)
     (6.40, -24.80, pi, "pearl", False),
@@ -41,6 +41,13 @@ _CARS = (
     (-5.25, -99.00, 0.0, "champagne", False),
     (-1.80, -128.00, 0.0, "bone", True),
     (1.75, -146.00, 0.0, "slate", False),
+    # Haidian St & Dinghao DH3 intersection (`Ref_ZGC_02_facade`: local scope faces -Y!)
+    # Eastbound oncoming cobalt-blue sedan on left of ZGC_02_facade (`yaw = +pi/2` faces +X East!)
+    (-130.60, -69.20, pi * 0.5, "blue", False),
+    # Parked dark & silver sedans along cross-street east curb (`ZGC_02_facade` center-right!)
+    (-119.30, -52.20, -0.35, "charcoal_car", False),
+    (-119.10, -45.40, 0.0, "silver_warm", False),
+    (-186.00, -72.80, pi * 0.5, "pearl", True),
 )
 
 # Grounded sidewalk pedestrians & commuters at Z = +0.15 m:
@@ -87,3 +94,38 @@ def build_traffic(ir, root):
         _saloon(root.child((x, y, 0.0), angle), palette, palette[paint], tall)
     for i, (x, y, angle, scale, coat, umb) in enumerate(_PEDESTRIANS):
         _passenger(root.child((x, y, 0.15), angle), palette, i, scale, palette[coat], umbrella=umb)
+
+    # Pedestrian ascending upper west bridge stair (`ZGC_02_axis` upper-right!)
+    _passenger(root.child((-16.50, 4.95, 5.02), pi), palette, 21, 0.99, palette["cotton"], umbrella=False)
+
+    # Haidian St & Dinghao DH3 intersection winter pedestrians, delivery e-bikes & red courier cab
+    for j, (hx, hy, hz, hyaw, ck) in enumerate((
+        (-121.8, -59.4, 0.00, 1.45, "ink"),
+        (-123.2, -58.8, 0.00, 1.55, "charcoal_car"),
+        (-136.2, -62.5, 0.00, -0.25, "ink"),
+        (-138.8, -61.8, 0.00, -1.40, "clay"),
+        (-145.6, -60.6, 0.15, 1.60, "cotton"),
+        (-133.2, -57.2, 0.15, 3.05, "ink"),
+    )):
+        _passenger(root.child((hx, hy, hz), hyaw), palette, 30 + j, 0.98, palette[ck], umbrella=False)
+
+    # Rider on Haidian St west bike lane & parked e-bikes beside NE corner cabinet (`ZGC_02_facade`!)
+    shared_cycle(root.child((-146.5, -67.2, 0.0), 0.0), palette, palette["charcoal_car"],
+                 electric=True, rider=palette["sun"], summer=False)
+    for mx, my, myaw, mp in (
+        (-114.6, -61.2, -pi * 0.45, "pearl"),
+        (-113.4, -60.8, -pi * 0.55, "charcoal_car"),
+        (-114.2, -55.8, pi * 0.15, "ink"),
+        (-115.0, -53.8, pi * 0.20, "blue"),
+    ):
+        shared_cycle(root.child((mx, my, 0.15), myaw), palette, palette[mp], electric=True)
+
+    # Enclosed crimson-red 3-wheel courier cab parked at NE sidewalk edge (`ZGC_02_facade` bottom-right!)
+    cab = root.child((-107.6, -60.8, 0.15), pi * 0.96)
+    cab.box((0.0, 0.0, 0.44), (2.18, 1.04, 0.42), palette["maroon"])
+    cab.box((-0.14, 0.0, 0.94), (1.54, 0.96, 0.58), palette["windshield"])
+    cab.box((-0.12, 0.0, 1.26), (1.68, 1.02, 0.07), palette["maroon"])
+    cab.box((-0.28, 0.0, 1.44), (0.86, 0.76, 0.30), palette["sand"])
+    cab.cylinder((0.84, -0.05, 0.22), (0.84, 0.05, 0.22), 0.22, palette["rubber"], 14)
+    for sv in (-0.46, 0.46):
+        cab.cylinder((-0.74, sv - 0.05, 0.22), (-0.74, sv + 0.05, 0.22), 0.22, palette["rubber"], 14)

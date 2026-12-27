@@ -28,6 +28,8 @@ Two spatially disjoint university sectors (separated by >215 m, zero hard-gluing
 from math import pi, radians
 from random import Random
 
+from beijing_assets.foliage import hedge_fringe
+
 
 def _palette(ir):
     def make(name, color, kind="plain", rough=0.64, metal=0.0, emit=0.0):
@@ -57,7 +59,7 @@ def _palette(ir):
         "bjfu_shadow": make("bjfu_shadow", "#bab8b0", rough=0.68),
         "res_cream": make("res_cream", "#d2c4a2", rough=0.71),
         "res_pale": make("res_pale", "#cfd2d4", rough=0.66),
-        "res_terra": make("res_terra", "#8f483b", rough=0.72),
+        "res_terra": make("res_terra", "#785348", rough=0.73),
         "roof_slate": make("roof_slate", "#373c42", rough=0.66),
         # Sheds, fences, hazard stripes & murals
         "shed_green": make("shed_green", "#214232", "paint", 0.44, 0.14),
@@ -108,7 +110,7 @@ def _generic_slab(scope, p, xc, yc, w, d, floors, wall_key, glass_key, *, base=0
         sd = blk.child((dx, dy, 0.0), f_i * pi * 0.5)
         nc = max(3, round(sp / 3.5))
         md = sp / nc
-        win_w = md * 0.56
+        win_w = md * ((.64 if seed%2 else .49) if floors >= 8 else .56)
         pw = md - win_w
         for fl in range(floors):
             zf = fl * step
@@ -117,6 +119,18 @@ def _generic_slab(scope, p, xc, yc, w, d, floors, wall_key, glass_key, *, base=0
             for c_i in range(nc):
                 uc = (c_i + 0.5) * md - 0.5 * sp
                 _pane(sd, uc, 0.15, zf + 0.84, win_w - 0.03, step - 1.40, p[glass_key][rng.randrange(4)])
+        if floors >= 8:
+            # Long balcony returns make the two depths read from down the avenue.
+            for col in range(1 if seed % 2 else 0,nc,3):
+                center = (col+.5)*md-.5*sp
+                sd.box((center,-.19,h*.5), (md-.21,.48,h-.22),p["bjfu_shadow"])
+                for k in range(floors):
+                    z = k*step
+                    _pane(sd,center,-.446,z+.76,md-.38,step-1.18,p[glass_key][rng.randrange(4)])
+                    sd.box((center,-.463,z+step*.5),(.072,.056,step-.28),p["alloy"])
+                    sd.box((center,-.345,z+.66),(md-.16,.51,.124),p["classic_trim"])
+            for k in range(3,floors,5):
+                sd.box((0.,-.023,k*step),(sp+.18,.22,.22),p["cumt_taupe_dk"])
         for c_i in range(nc + 1):
             px = -0.5 * sp + (pw * 0.25 if c_i == 0 else (sp - pw * 0.25 if c_i == nc else c_i * md))
             sd.box((px, 0.09, h * 0.5), (pw * 0.5 if c_i in (0, nc) else pw, 0.18, h - 0.02), p[wall_key])
@@ -148,55 +162,56 @@ def _build_sector1_xueyuan(root, p):
 
     # -------------------------------------------------------------------------
     # 1. North of Gate: 8F Warm Taupe-Grey CUMT Research/Academic Building
-    #    (`x_xy in [-36.5, -11.0], y_xy in [+17.6, +81.6], Z = 0.15..31.8 m`, `WDK_02_axis` upper-left!)
+    #    (`x_xy in [-37.0, -12.0], y_xy in [+39.5, +103.5], Z = 0.15..25.6 m`, `WDK_02_axis` upper-left!)
     # -------------------------------------------------------------------------
-    bx0, bx1 = -36.5, -11.0
-    by0, by1 = 17.6, 81.6
-    bxm, bw = 0.5 * (bx0 + bx1), bx1 - bx0   # -23.75, 25.5 m
-    bym, bd = 0.5 * (by0 + by1), by1 - by0   # +49.6, 64.0 m
+    bx0, bx1 = -37.0, -12.0
+    by0, by1 = 39.5, 103.5
+    bxm, bw = 0.5 * (bx0 + bx1), bx1 - bx0   # -24.5, 25.0 m
+    bym, bd = 0.5 * (by0 + by1), by1 - by0   # +71.5, 64.0 m
     n_fl = 8
-    step = 3.72
-    bh = n_fl * step  # 29.76 m (corner portal rises to Z = 31.85 m!)
+    step = 2.98
+    bh = n_fl * step  # 23.84 m (corner portal rises to Z = 25.65 m, fitting cleanly with sky margin!)
 
     xy.box((bxm, bym, 0.15 + bh * 0.5), (bw - 0.60, bd - 0.60, bh - 0.08), p["interior_dark"])
     for fl in range(n_fl):
         xy.box((bxm, bym, 0.15 + fl * step + 0.12), (bw - 0.30, bd - 0.30, 0.22), p["floor_slab"])
 
-    # South Gable Wall (`y_xy = +17.6`, facing `-Y_xy` directly toward `Main` camera!)
     sg = xy.child((bxm, by0, 0.0), 0.0)
-    # Left solid warm-taupe stone shear wall (`local x in [-12.75, +1.55]`)
-    sg.box((-5.6, 0.12, 0.15 + bh * 0.5), (14.3, 0.28, bh), p["cumt_taupe"])
+    sg.box((-5.5, 0.12, 0.15 + bh * 0.5), (14.0, 0.28, bh), p["cumt_taupe"])
     for fl in range(1, n_fl):
-        sg.box((-5.6, -0.01, 0.15 + fl * step), (14.2, 0.04, 0.04), p["cumt_taupe_dk"])
+        sg.box((-5.5, -0.01, 0.15 + fl * step), (13.9, 0.04, 0.04), p["cumt_taupe_dk"])
 
-    # Signature Squared SE Corner Portal Frame (`local x in [+1.55, +12.75]`, rising to `Z = 31.85 m`)!
-    pf_u, pf_w = 7.15, 11.20
-    # Left & right vertical portal legs + tall parapet lintel crown + dark vertical reveal slot!
-    sg.box((pf_u - pf_w * 0.5 + 0.85, -0.10, 16.0), (1.70, 0.52, 31.70), p["cumt_taupe"])
-    sg.box((pf_u + pf_w * 0.5 - 0.95, -0.10, 16.0), (1.90, 0.52, 31.70), p["cumt_taupe"])
-    sg.box((pf_u + pf_w * 0.5 - 1.98, 0.02, 16.0), (0.38, 0.36, 31.70), p["mullion_dark"])
-    sg.box((pf_u, -0.10, 30.45), (pf_w, 0.52, 2.80), p["cumt_taupe"])
-    sg.box((pf_u, 0.10, 1.35), (pf_w - 3.2, 0.24, 2.40), p["cumt_taupe_dk"])
+    # Shallow precast returns and a narrow bank of stair lights on the gable.
+    for x in (-10.85,-7.70,-4.55,-1.40):
+        sg.box((x,-.041,12.08),(.034,.068,23.78),p["cumt_taupe_dk"])
+    for fl in range(1,7):
+        z=.93+fl*step
+        sg.box((-2.98,-.047,z), (2.65,.10,1.67),p["cumt_taupe_dk"])
+        _pane(sg,-2.98,-.105,z-.713,2.42,1.43,p["shaft_sky"][(fl//2)%4])
+        sg.box((-2.98,-.119,z),(.059,.061,1.52),p["alloy"])
+        sg.box((-2.98,-.154,z-.80),(2.84,.32,.088),p["classic_trim"])
 
-    # Full-Height 7-Tier Bright White/Silver-Mullioned Glass Stair/Atrium Shaft inside Portal Frame!
-    sh_u, sh_w = pf_u - 0.15, 7.10
+    pf_u, pf_w = 7.00, 11.00
+    sg.box((pf_u - pf_w * 0.5 + 0.85, -0.10, 12.90), (1.70, 0.52, 25.50), p["cumt_taupe"])
+    sg.box((pf_u + pf_w * 0.5 - 0.95, -0.10, 12.90), (1.90, 0.52, 25.50), p["cumt_taupe"])
+    sg.box((pf_u + pf_w * 0.5 - 1.98, 0.02, 12.90), (0.38, 0.36, 25.50), p["mullion_dark"])
+    sg.box((pf_u, -0.10, 24.55), (pf_w, 0.52, 2.20), p["cumt_taupe"])
+    sg.box((pf_u, 0.10, 1.20), (pf_w - 3.2, 0.24, 2.10), p["cumt_taupe_dk"])
+
+    sh_u, sh_w = pf_u - 0.15, 6.90
     for fl in range(7):
-        zb = 2.65 + fl * 3.74
-        _pane(sg, sh_u, 0.14, zb, sh_w, 3.38, p["shaft_sky"][fl % 4])
-        sg.box((sh_u, 0.06, zb - 0.14), (sh_w + 0.10, 0.20, 0.28), p["cumt_taupe"])
-        # Fine white horizontal & vertical sub-mullion casement grid (prominent in `WDK_02_axis`!)
-        for hz in (1.12, 2.24):
+        zb = 2.22 + fl * 3.03
+        _pane(sg, sh_u, 0.14, zb, sh_w, 2.75, p["shaft_sky"][fl % 4])
+        sg.box((sh_u, 0.06, zb - 0.12), (sh_w + 0.10, 0.20, 0.24), p["cumt_taupe"])
+        for hz in (0.91, 1.83):
             sg.box((sh_u, 0.10, zb + hz), (sh_w, 0.08, 0.055), p["mullion_white"])
         for vc in (-0.33, 0.0, 0.33):
-            sg.box((sh_u + vc * sh_w, 0.10, zb + 1.69), (0.065, 0.09, 3.38), p["mullion_white"])
-    # Pair of exterior AC units mounted at 2F-3F below left shaft pier (`WDK_02_axis` detail!)
-    for az in (5.8, 9.5):
+            sg.box((sh_u + vc * sh_w, 0.10, zb + 1.38), (0.065, 0.09, 2.75), p["mullion_white"])
+    for az in (4.8, 7.9):
         sg.box((sh_u - sh_w * 0.5 - 0.48, -0.32, az), (0.76, 0.30, 0.52), p["ac_white"])
 
-    # East Boulevard Facade of 8F CUMT Building (`x_xy = -11.0`, facing `+X_xy` toward road, yaw = +pi/2)
     ef = xy.child((bx1, bym, 0.0), pi * 0.5)
-    # South corner return of the 31.85 m portal frame (`u in [-32.0, -27.2]`)
-    ef.box((-29.6, -0.08, 16.0), (4.8, 0.48, 31.70), p["cumt_taupe"])
+    ef.box((-29.6, -0.08, 12.90), (4.8, 0.48, 25.50), p["cumt_taupe"])
     n_bays_e = 14
     rem_span = bd - 4.8
     bay_we = rem_span / n_bays_e
@@ -218,58 +233,56 @@ def _build_sector1_xueyuan(root, p):
     xy.box((bxm, by1 - 0.12, 0.15 + bh * 0.5), (bw, 0.24, bh), p["cumt_taupe_dk"])
 
     # -------------------------------------------------------------------------
+    shed = xy.child((0.,7.,0.))
     # 2. Dark-Green Corrugated-Roof Campus Bicycle Shed & Brick Mural Wall
-    #    (`y_xy in [+9.7, +17.1], x_xy in [-14.8, -8.15]`, `WDK_02_axis` left foreground!)
+    #    (`y_xy in [+11.4, +24.8], x_xy in [-14.8, -8.15]`, `WDK_02_axis` left foreground!)
     # -------------------------------------------------------------------------
-    sh_ym = 13.4
-    # Brick-pier & mural wall facing south/east behind the north magnolia streetlamp
-    xy.box((-11.4, 9.85, 0.52), (6.4, 0.30, 0.74), p["wall_brick"])
-    for px_s, py_s in ((-14.4, 9.85), (-11.2, 9.85), (-8.3, 9.85), (-8.3, 13.4), (-8.3, 16.9)):
-        xy.box((px_s, py_s, 1.35), (0.48, 0.48, 2.40), p["wall_brick"])
-        xy.box((px_s, py_s, 2.60), (0.56, 0.56, 0.10), p["classic_trim"])
-    # Campus architectural mural display panels (`WDK_02_axis` left behind lamp!)
-    xy.box((-12.8, 9.82, 1.62), (2.65, 0.08, 1.25), p["mural_red"])
-    xy.box((-9.75, 9.82, 1.62), (2.40, 0.08, 1.25), p["mural_red"])
-    xy.box((-8.32, 11.6, 1.45), (0.10, 2.95, 1.95), p["shed_green"])
-    xy.box((-8.32, 15.1, 1.45), (0.10, 2.95, 1.95), p["shed_green"])
-    # Dark-green steel columns, pitched truss & corrugated canopy (`Z = 2.62..3.25 m`)
+    shed.box((-11.4, 11.55, 0.52), (6.4, 0.30, 0.74), p["wall_brick"])
+    for px_s, py_s in ((-14.4, 11.55), (-11.2, 11.55), (-8.3, 11.55), (-8.3, 15.9), (-8.3, 20.2), (-8.3, 24.5)):
+        shed.box((px_s, py_s, 1.35), (0.48, 0.48, 2.40), p["wall_brick"])
+        shed.box((px_s, py_s, 2.60), (0.56, 0.56, 0.10), p["classic_trim"])
+    shed.box((-12.8, 11.52, 1.62), (2.65, 0.08, 1.25), p["mural_red"])
+    shed.box((-9.75, 11.52, 1.62), (2.40, 0.08, 1.25), p["mural_red"])
+    for ym_sh in (13.7, 18.0, 22.3):
+        shed.box((-8.32, ym_sh, 2.18), (0.10, 3.70, .43), p["shed_green"])
+        shed.box((-8.32, ym_sh, 1.46), (.045, 3.70, .98), p["clear_glass"])
+        for dy in (-1.64, 0., 1.64):
+            shed.box((-8.27, ym_sh+dy, 1.47), (.08,.073,1.07), p["mullion_dark"])
     for sx in (-14.2, -8.45):
-        for sy in (10.1, 13.4, 16.7):
-            xy.cylinder((sx, sy, 0.15), (sx, sy, 2.68), 0.055, p["shed_green"], 8)
-    xy.quad((-14.5, 9.75, 2.65), (-8.10, 9.75, 2.65), (-11.3, 9.75, 3.22), (-11.3, 9.75, 3.22), p["shed_green"])
-    xy.quad((-14.6, 9.70, 2.62), (-14.6, 17.15, 2.62), (-11.3, 17.15, 3.24), (-11.3, 9.70, 3.24), p["shed_green"])
-    xy.quad((-8.05, 17.15, 2.62), (-8.05, 9.70, 2.62), (-11.3, 9.70, 3.24), (-11.3, 17.15, 3.24), p["shed_green"])
-    # Blue-and-white campus information kiosk just north of bike shed (`(-9.4, +19.2)`)
-    xy.box((-9.4, 19.2, 1.45), (2.2, 2.4, 2.60), p["classic_trim"])
-    xy.box((-9.4, 19.2, 2.52), (2.35, 2.55, 0.46), p["booth_blue"])
+        for sy in (11.8, 16.0, 20.2, 24.4):
+            shed.cylinder((sx, sy, 0.15), (sx, sy, 2.68), 0.055, p["shed_green"], 8)
+    shed.mesh([(-14.5, 11.45, 2.65), (-8.10, 11.45, 2.65), (-11.3, 11.45, 3.22)], [(0,1,2)], p["shed_green"])
+    shed.quad((-14.6, 11.40, 2.62), (-14.6, 24.80, 2.62), (-11.3, 24.80, 3.24), (-11.3, 11.40, 3.24), p["shed_green"])
+    shed.quad((-8.05, 24.80, 2.62), (-8.05, 11.40, 2.62), (-11.3, 11.40, 3.24), (-11.3, 24.80, 3.24), p["shed_green"])
+    for u in (-13.03,-9.78):
+        for z in (1.12,1.53,2.02):
+            shed.box((u,11.46,z),(1.76,.034,.062),p["classic_trim"])
+    # Blue-and-white campus information kiosk just north of bike shed (`(-9.4, +27.6)`)
+    shed.box((-9.4, 27.6, 1.45), (2.2, 2.6, 2.60), p["classic_trim"])
+    shed.box((-9.4, 27.6, 2.52), (2.35, 2.75, 0.46), p["booth_blue"])
 
     # -------------------------------------------------------------------------
     # 3. South of Gate: 4F Silver-Grey Composite-Panel Gymnasium & Hazard-Plinth Wall
-    #    (`y_xy in [-56.0, -18.7], x_xy in [-39.0, -8.1]`, `WDK_02_facade` left!)
+    #    (`y_xy in [-56.0, -17.8], x_xy in [-43.0, -12.2]`, `WDK_02_facade` left!)
     # -------------------------------------------------------------------------
-    # Perimeter stone-pilaster mural wall (`x_xy = -8.25, y_xy in [-43.5, -18.7]`)
-    w_y0, w_y1 = -43.5, -18.7
+    w_y0, w_y1 = -43.5, -17.8
     w_ym, w_len = 0.5 * (w_y0 + w_y1), w_y1 - w_y0
-    xy.box((-8.32, w_ym, 1.72), (0.32, w_len, 2.10), p["classic_grey"])
-    # Diagonal/vertical black-and-yellow hazard-striped lower plinth (`Z = 0.15..0.72 m`)!
+    xy.box((-12.32, w_ym, 1.72), (0.32, w_len, 2.10), p["classic_grey"])
     n_st = int(w_len / 0.34)
     ds_y = w_len / n_st
     for s_i in range(n_st):
         ys = w_y0 + (s_i + 0.5) * ds_y
-        xy.box((-8.28, ys, 0.435), (0.36, ds_y, 0.57), p["hazard_yellow" if s_i % 2 == 0 else "hazard_black"])
-    # Stone pilasters with lantern caps & recessed bronze/white display boards
-    for py_w in (-43.2, -35.0, -26.8, -18.9):
-        xy.box((-8.26, py_w, 1.58), (0.52, 0.62, 2.86), p["classic_trim"])
-        xy.box((-8.26, py_w, 3.12), (0.32, 0.32, 0.24), p["mullion_dark"])
-    xy.box((-8.14, -30.9, 1.78), (0.06, 6.80, 1.48), p["mural_bronze"])
-    xy.box((-8.14, -22.8, 1.78), (0.06, 6.40, 1.48), p["classic_trim"])
+        xy.box((-12.28, ys, 0.435), (0.36, ds_y, 0.57), p["hazard_yellow" if s_i % 2 == 0 else "hazard_black"])
+    for py_w in (-43.2, -35.0, -26.8, -18.1):
+        xy.box((-12.26, py_w, 1.58), (0.52, 0.62, 2.86), p["classic_trim"])
+        xy.box((-12.26, py_w, 3.12), (0.32, 0.32, 0.24), p["mullion_dark"])
+    xy.box((-12.14, -30.9, 1.78), (0.06, 6.80, 1.48), p["mural_bronze"])
+    xy.box((-12.14, -22.4, 1.78), (0.06, 6.40, 1.48), p["classic_trim"])
 
     # 4F Cool Silver-Grey Composite-Panel Gymnasium/Auditorium (`Z = 0.15..16.55 m`)
-    # Stepped twin-volume mass matching `WDK_02_facade` upper-left!
-    xy.box((-25.5, -26.5, 8.30), (27.0, 14.4, 16.30), p["gym_silver"])
-    xy.box((-23.5, -44.5, 8.55), (27.0, 22.0, 16.80), p["gym_silver"])
-    # Composite panel joint grid seams & high horizontal clerestory window ribbon (`Z = 12.6..14.1 m`)!
-    ge = xy.child((-12.0, -26.5, 0.0), pi * 0.5)
+    xy.box((-29.5, -26.0, 8.30), (27.0, 14.4, 16.30), p["gym_silver"])
+    xy.box((-27.5, -44.5, 8.55), (27.0, 22.0, 16.80), p["gym_silver"])
+    ge = xy.child((-16.0, -26.0, 0.0), pi * 0.5)
     for rz in (3.8, 7.2, 10.6, 14.2):
         ge.box((0.0, -0.02, rz), (14.3, 0.04, 0.05), p["gym_joint"])
     for cy in (-4.8, -1.6, 1.6, 4.8):
@@ -281,13 +294,18 @@ def _build_sector1_xueyuan(root, p):
         ge.box((0.4 + vm, -0.05, 13.30), (0.07, 0.10, 1.50), p["mullion_dark"])
 
     # -------------------------------------------------------------------------
-    # 4. Inner Campus Seen Under the Arch (`x_xy in [-67.0, -33.0]`, `WDK_02_facade` center!)
+    # 4. Inner Campus Seen Under the Arch (`x_xy in [-71.0, -35.0]`, `WDK_02_facade` center!)
     # -------------------------------------------------------------------------
-    # 3F Historic Warm Brown-Brick Pitched-Roof Collegiate Building (`y_xy in [+2.5, +23.5]`)
-    _generic_slab(xy, p, -44.5, 13.0, 21.0, 20.5, 3, "hist_brick", "acad_win", step=3.65, pitched=True, seed=611)
-    # 7F Warm Beige Academic Building + 1F Grey Annex (`y_xy in [-24.0, -3.5]`)
-    _generic_slab(xy, p, -56.0, -14.0, 20.0, 21.0, 7, "campus_beige", "acad_win", step=3.45, seed=612)
-    xy.box((-37.2, -12.2, 2.35), (7.6, 11.2, 4.40), p["classic_grey"])
+    _generic_slab(xy, p, -47.5, 13.5, 21.0, 20.5, 3, "hist_brick", "acad_win", step=3.65, pitched=True, seed=611)
+    _generic_slab(xy, p, -59.0, -14.0, 20.0, 21.0, 4, "campus_beige", "acad_win", step=3.45, seed=612)
+    for z in (3.49,7.14,10.79):
+        xy.box((-36.91,13.5,z),(.38,20.92,.24),p["classic_trim"])
+    for y in (5.05,9.73,15.02,21.95):
+        xy.box((-36.96,y,5.58),(.29,.38,10.86),p["hist_brick"])
+    xy.box((-40.5,-12.2,2.35),(7.6,11.2,4.40),p["classic_grey"])
+    for y in (-16.3,-14.05,-11.8,-9.55,-7.72):
+        xy.box((-36.67,y,1.71),(.11,1.55,2.86),p["acad_win"][1])
+    xy.box((-36.35,-12.2,3.62),(1.48,11.35,.21),p["alloy"])
 
     # -------------------------------------------------------------------------
     # 5. East Side 4F Classical Pilastered University Building & North Horizon
@@ -326,8 +344,8 @@ def _build_sector1_xueyuan(root, p):
         xy.box((px_b, 116.0, 2.85), (1.10, 1.80, 5.40), p["classic_grey"])
 
     # Two 20-Story Pale Cream-Peach Residential High-Rise Towers on North-East Horizon (`x_xy >= +33.5`!)
-    _generic_slab(xy, p, 42.5, 142.0, 18.0, 18.0, 20, "peach_tower", "acad_win", step=3.02, seed=621)
-    _generic_slab(xy, p, 59.0, 154.0, 20.0, 18.0, 18, "peach_tower", "acad_win", step=3.02, seed=622)
+    _generic_slab(xy, p, 42.5, 142.0, 18.0, 18.0, 16, "peach_tower", "acad_win", step=3.02, seed=621)
+    _generic_slab(xy, p, 62.5, 154.0, 18.0, 18.0, 13, "res_cream", "acad_win", step=3.02, seed=622)
 
 
 def _build_sector2_qinghua_east(root, p):
@@ -339,20 +357,20 @@ def _build_sector2_qinghua_east(root, p):
     qh.box((68.0, -37.5, 0.075), (144.0, 33.0, 0.15), p["granite_grey"])
 
     # -------------------------------------------------------------------------
-    # 1. North-Left Hero: 12F Crisp White Stone Vertical-Grid BJFU Xueyan Center
-    #    (`北京林业大学学研中心`, `u_qh in [-36.0, +38.0], v_qh in [+19.2, +45.2], Z = 0.15..45.8 m`)
+    # 1. North-Left Hero: 13F Crisp White Stone Vertical-Grid BJFU Xueyan Center
+    #    (`北京林业大学学研中心`, `u_qh in [-19.0, +55.0], v_qh in [+19.2, +45.2], Z = 0.15..45.8 m`)
     # -------------------------------------------------------------------------
-    ux0, ux1 = -36.0, 38.0
+    ux0, ux1 = -19.0, 55.0
     vy0, vy1 = 19.2, 45.2
-    uxm, uw = 0.5 * (ux0 + ux1), ux1 - ux0  # +1.0, 74.0 m
+    uxm, uw = 0.5 * (ux0 + ux1), ux1 - ux0
     vym, vd = 0.5 * (vy0 + vy1), vy1 - vy0  # +32.2, 26.0 m
-    fls = 12
+    fls = 13
     st = 3.76
-    bh = fls * st  # 45.12 m
+    bh = fls * st
 
-    qh.box((uxm, vym + 0.5, 0.15 + bh * 0.5), (uw - 0.80, vd - 1.60, bh - 0.10), p["interior_dark"])
+    qh.box((uxm, vym + 1.05, 0.15 + bh * 0.5), (uw - 0.80, vd - 2.70, bh - 0.10), p["interior_dark"])
     for fl in range(0, fls, 2):
-        qh.box((uxm, vym + 0.4, 0.15 + fl * st + 0.12), (uw - 0.40, vd - 1.20, 0.22), p["floor_slab"])
+        qh.box((uxm, vym + 1.09, 0.15 + fl * st + 0.12), (uw - 0.40, vd - 2.58, 0.22), p["floor_slab"])
 
     # South Street-Facing Vertical-Fin Monumental Stone Facade (`v_qh = +19.2`, facing `-V_qh` South, yaw = 0)
     sf = qh.child((uxm, vy0, 0.0), 0.0)
@@ -361,14 +379,14 @@ def _build_sector2_qinghua_east(root, p):
     for c_i in range(n_fins + 1):
         uf = -0.5 * uw + c_i * fin_m
         # Skip lower-middle fins inside the recessed glazed atrium notch (`u_local in [+4.5, +15.8], Z < 34 m`)
-        if 5.2 < uf < 15.2:
+        if 5.8 < uf < 14.3:
             sf.box((uf, -0.12, 0.15 + 34.0 + 0.5 * (bh - 34.0)), (0.82, 0.56, bh - 34.0), p["bjfu_white"])
         else:
             sf.box((uf, -0.12, 0.15 + bh * 0.5), (0.82, 0.56, bh), p["bjfu_white"])
 
     for c_i in range(n_fins):
         uc = (c_i + 0.5) * fin_m - 0.5 * uw
-        in_atrium = 5.0 <= uc <= 15.4
+        in_atrium = 5.68 <= uc <= 14.25
         for fl in range(fls):
             zb = 0.15 + fl * st
             if in_atrium and fl < 9:
@@ -382,6 +400,23 @@ def _build_sector2_qinghua_east(root, p):
                 sf.box((uc, 0.06, zb + st - 0.24), (fin_m - 0.78, 0.24, 0.48), p["bjfu_white"])
                 _pane(sf, uc, 0.28, zb + 0.84, fin_m - 0.86, st - 1.32, p["acad_win"][(c_i + fl) % 4])
 
+    # Setback lobby opens onto the footpath through a break in the hedge.
+    for u in (5.69,8.54,11.38,14.23):
+        sf.box((u,1.37,17.04),(.14,.18,33.78),p["alloy"])
+    sf.box((9.96,.04,3.66),(9.74,3.5,.22),p["mullion_dark"])
+    for u in (5.52,14.45):
+        sf.cylinder((u,-1.28,.15),(u,-1.28,3.57),.106,p["alloy"],12)
+    for u in (9.02,10.87):
+        sf.box((u,1.28,1.59),(1.77,.045,2.81),p["clear_glass"])
+        sf.box((u,1.21,1.58),(.042,.064,1.4),p["mullion_white"])
+    # Stepped stone reveals on the western jamb and head of the recessed atrium.
+    for i in range(5):
+        u = 5.68 - 1.52*i
+        z = 33.8 + i*2.85
+        front = 1.12-.40*i
+        sf.box((u,front*.5-.44,z*.5+.15),(.51,1.66-front,z),p["bjfu_white"])
+        span=14.18-u
+        sf.box((u+.5*span,front*.5-.44,z+.15),(span+.48,1.66-front,.52),p["bjfu_shadow"])
     # East Return End-Wall of BJFU Xueyan Center (`u_qh = +38.0`, facing `+U_qh` East, yaw = +pi/2)
     be = qh.child((ux1, vym, 0.0), pi * 0.5)
     n_ef = 9
@@ -401,16 +436,21 @@ def _build_sector2_qinghua_east(root, p):
     # Further East North-Side: 6F Cream-Yellow Pitched-Gable Residential Blocks & Distant Blue Towers
     _generic_slab(qh, p, 72.0, 29.5, 26.0, 15.0, 6, "res_cream", "acad_win", step=3.10, pitched=True, seed=701)
     _generic_slab(qh, p, 106.0, 30.0, 28.0, 15.0, 6, "res_cream", "acad_win", step=3.10, pitched=True, seed=702)
-    _generic_slab(qh, p, 128.0, 38.0, 18.0, 18.0, 17, "res_pale", "dist_blue", step=3.35, seed=703)
-    _generic_slab(qh, p, 136.0, 27.0, 16.0, 14.0, 15, "res_pale", "dist_blue", step=3.30, seed=704)
+    _generic_slab(qh, p, 130.4, 45.0, 17.0, 16.0, 12, "res_pale", "dist_blue", step=3.35, seed=703)
+    _generic_slab(qh, p, 137.0, 27.0, 16.0, 14.0, 8, "res_pale", "dist_blue", step=3.30, seed=704)
 
     # -------------------------------------------------------------------------
-    # 2. South-Right Park-Setback High-Rise & Mid-Rise Apartments (`v_qh <= -21.5`)
+    # 2. South-Right Park-Setback High-Rise & Mid-Rise Apartments (`v_qh <= -36.0`)
     # -------------------------------------------------------------------------
-    _generic_slab(qh, p, 42.0, -35.0, 24.0, 18.0, 14, "res_pale", "acad_win", step=3.08, seed=711)
-    _generic_slab(qh, p, 70.0, -38.0, 22.0, 18.0, 14, "res_pale", "acad_win", step=3.08, seed=712)
-    _generic_slab(qh, p, 94.0, -32.0, 24.0, 15.0, 6, "res_terra", "acad_win", step=3.12, pitched=True, seed=713)
-    _generic_slab(qh, p, 122.0, -33.0, 24.0, 15.0, 6, "res_terra", "acad_win", step=3.12, pitched=True, seed=714)
+    _generic_slab(qh, p, 54.0, -47.0, 28.0, 15.0, 6, "res_terra", "acad_win", step=3.08, pitched=True, seed=713)
+    # White enclosed balcony bands on the 6F residential block facing North (`v_qh = -39.5`)
+    for bx_b in (45.5, 54.0, 62.5):
+        qh.box((bx_b, -39.35, 9.5), (3.4, 0.45, 15.2), p["mullion_white"])
+        for k in range(5):
+            qh.box((bx_b,-39.07,3.78+3.06*k),(3.18,.19,1.49),p["acad_win"][k%3])
+    _generic_slab(qh, p, 86.0, -48.0, 26.0, 18.0, 10, "res_pale", "acad_win", step=3.10, seed=711)
+    _generic_slab(qh, p, 116.0, -49.0, 22.0, 18.0, 12, "res_pale", "acad_win", step=3.08, seed=712)
+    _generic_slab(qh, p, 140.0, -41.0, 24.0, 15.0, 7, "res_terra", "acad_win", step=3.12, pitched=True, seed=714)
 
 
 def build_blocks(ir, root):

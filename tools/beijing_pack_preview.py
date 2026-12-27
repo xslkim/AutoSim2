@@ -11,6 +11,8 @@ import bpy
 from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from beijing_review_paths import review_root
 sys.path.insert(0, str(HERE/"beijing_guomao"))
 from route_a_blender import create_fast_mesh, enable_gpu_optix, rgb_lin
 
@@ -251,10 +253,13 @@ def main():
     ap.add_argument("--view", default="")
     ap.add_argument("--cpu", action="store_true")
     ap.add_argument("--local-review", action="store_true")
+    ap.add_argument("--review-set", default="")
     arg = ap.parse_args(sys.argv[sys.argv.index("--")+1:])
     if not bpy.app.background or not re.fullmatch("[a-z0-9-]+", arg.job):
         raise RuntimeError("Use Blender background mode with a dispatch ID")
-    out = ROOT/"outputs/beijing_local" if arg.local_review else OUT
+    if arg.review_set and not arg.local_review:
+        ap.error("--review-set requires --local-review")
+    out = review_root(ROOT, arg.review_set) if arg.local_review else OUT
     folder = out/arg.job
     if not folder.resolve().is_relative_to(out.resolve()):
         raise ValueError("Unexpected output")

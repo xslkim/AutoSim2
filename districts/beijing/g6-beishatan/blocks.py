@@ -135,6 +135,9 @@ def _hipped_roof(scope, cx, cy, z0, w, d, height, roof_mat, soffit_mat=None, rid
 
 def _build_parcel_grounds(root, p):
     """East (x >= +30.08) and West (x <= -33.58) lower ground parcels at z0 = -2.45 m."""
+    from road import EAST_SHIFT
+    west = root
+    root = west.child((EAST_SHIFT,0.,0.))
     # East parcel ground slab: x in [+30.08, +107.6], y in [-87.6, +207.6], top Z = -2.45 m
     e_cx, e_w = 0.5 * (30.08 + 107.6), 107.6 - 30.08
     cy, tot_l = 0.5 * (-87.6 + 207.6), 207.6 - (-87.6)
@@ -149,6 +152,7 @@ def _build_parcel_grounds(root, p):
         root.box((31.2, ym, Z_GROUND + 0.14), (1.3, yl, 0.28), p["curb"])
         root.box((31.2, ym, Z_GROUND + 0.58), (1.0, yl - 0.3, 0.72), p["hedge"])
 
+    root = west
     # West parcel ground slab: x in [-75.6, -33.58], y in [-87.6, +207.6], top Z = -2.45 m
     w_cx, w_w = 0.5 * (-75.6 + (-33.58)), -33.58 - (-75.6)
     root.box((w_cx, cy, Z_GROUND - 0.22), (w_w, tot_l, 0.44), p["parcel_pave"])
@@ -598,10 +602,12 @@ def build_blocks(ir, root):
     """Assemble all urban blocks and architectural landmarks for g6-beishatan in local metres."""
     p = _palette(ir)
     _build_parcel_grounds(root, p)
-    _build_yaao_hotel(root, p)
-    _build_foreground_brick_apartments(root, p)
-    _build_red_star_macalline(root, p)
-    _build_horizon_closures(root, p)
+    from road import EAST_SHIFT
+    east = root.child((EAST_SHIFT,0.,0.))
+    _build_yaao_hotel(east, p)
+    _build_foreground_brick_apartments(east, p)
+    _build_red_star_macalline(east, p)
+    _build_horizon_closures(east, p)
     _build_west_campus_buildings(root, p)
 
 

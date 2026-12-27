@@ -171,7 +171,7 @@ def build_road(ir, root) -> None:
     asphalt_sanded = ir.mat("G6E_R_AsphaltSanded", "#50545b", kind="asphalt", rough=0.76)
     tar_seam = ir.mat("G6E_R_TarSeam", "#24272b", kind="asphalt", rough=0.62)
 
-    paint_white = ir.mat("G6E_R_PaintWhite", "#e0ddd3", kind="paint", rough=0.45)
+    paint_white = ir.mat("G6E_R_WhiteLine", "#c8c6be", kind="plain", rough=0.45)
     paint_yellow = ir.mat("G6E_R_PaintYellow", "#dfa034", kind="paint", rough=0.44)
     warn_black = ir.mat("G6E_R_WarnBlack", "#25282c", kind="paint", rough=0.52)
 
@@ -253,23 +253,9 @@ def build_road(ir, root) -> None:
             if _in_clip(u_seam, s_j, 9.5) and rng.random() < 0.76:
                 cor.box((u_seam + 0.12, float(s_j), 0.0009), (0.032, 16.2, 0.0014), asphalt_dark)
 
-    # Organic broken tire-wear ribbons along motor lanes (u = -8.4, -4.8, -1.0)
-    for uc in (-8.4, -4.8, -1.0):
-        for du in (-0.82, 0.82):
-            for s0 in (-12.0, 28.0, 72.0, 116.0):
-                if not _in_clip(uc + du, s0 + 18.0, 4.0):
-                    continue
-                uu = uc + du + wear.uniform(-0.05, 0.05)
-                verts = []
-                n_pts = 11
-                for j in range(n_pts):
-                    hw = wear.uniform(0.08, 0.18) if 0 < j < n_pts - 1 else 0.02
-                    uu += wear.uniform(-0.025, 0.025)
-                    ss = s0 + j * 3.0 + wear.uniform(-0.35, 0.35)
-                    verts.extend(((uu - hw, ss, 0.0018), (uu + hw, ss, 0.0018)))
-                faces = [(k, k + 2, k + 3, k + 1) for k in range(0, 2 * (n_pts - 1), 2)]
-                mats = [wear.choice((asphalt_polish, asphalt_polish, asphalt_sanded)) for _ in faces]
-                cor.mesh(verts, faces, mats)
+    from beijing_assets.road import worn_tracks
+    worn_tracks(cor.child((0.,0.,.0008),math.pi/2), -19., 107.,
+                (7.82,4.78,1.07), asphalt_polish, seed=703)
 
     # Bitumen tar-sealed cracks in camera foreground (s in [2..48])
     for pu, ps, du, ds, steps in (
@@ -291,8 +277,8 @@ def build_road(ir, root) -> None:
         for u_d in (-6.5, -3.0):
             if _in_clip(u_d, sm, 2.5):
                 cor.box((u_d, sm, 0.0034), (0.15, 3.6, 0.0020), paint_white)
-        if _in_clip(-10.12, s_seg + 5.0, 5.5):
-            cor.box((-10.12, s_seg + 5.0, 0.0034), (0.16, 10.0, 0.0020), paint_white)
+        if _in_clip(-9.06, s_seg + 5.0, 5.5):
+            cor.box((-9.06, s_seg + 5.0, 0.0034), (0.16, 10.0, 0.0020), paint_white)
         # Double white motor/bike separator around u = +1.2 (dashed across driveway throat s in [10..28])
         if 8 <= s_seg <= 24:
             if _in_clip(1.20, s_seg + 2.0, 2.5):
@@ -316,7 +302,7 @@ def build_road(ir, root) -> None:
         sm = 0.5 * (sa + sb)
 
         # Clipped upper G6 embankment core & upper asphalt deck behind wall (Z = zm - 0.55 m)
-        emb_poly = _cor_poly(-16.5, -10.50, float(sa), float(sb))
+        emb_poly = _cor_poly(-16.5, -10.53, float(sa), float(sb))
         if not emb_poly.is_empty and emb_poly.area > 0.15:
             root.extrude_shapely(emb_poly, -0.04, zm - 0.62, wall_mat=wall_conc, top_mat=wall_conc)
             root.extrude_shapely(emb_poly, zm - 0.62, zm - 0.54, wall_mat=asphalt_dark, top_mat=asphalt_dark)
@@ -340,6 +326,15 @@ def build_road(ir, root) -> None:
                 cor.box((-10.46, float(sa) + 0.18, 0.55 * za), (0.03, 0.26, 0.72 * za), wall_stain)
                 cor.box((-10.06, sm, 0.004), (0.34, 0.68, 0.006), cast_iron)
 
+            # Irregular groups of narrow runoff trails below joints.
+            if idx%4 in (0,1):
+                for _ in range(rng.randint(3,7)):
+                    y=sa+rng.uniform(.49,1.85)
+                    z=za-.26
+                    w=rng.uniform(.036,.126)
+                    bottom=za*rng.uniform(.26,.78)
+                    cor.quad((-10.44,y,bottom),(-10.44,y+w*.27,bottom+.09),
+                             (-10.44,y+w,z),(-10.44,y-.01,z),wall_stain)
             # Projecting 0.45 m wide sloped concrete coping beam at Z_top
             cor.beam((-10.48, sa, za - 0.11), (-10.48, sb, zb - 0.11), 0.46, 0.22, wall_coping)
 
@@ -402,8 +397,8 @@ def build_road(ir, root) -> None:
             root.extrude_shapely(poly, -0.02, 0.140, wall_mat=kerb_a, top_mat=tmat)
 
     # Dropped-curb sloped mall parking entrance/exit ramp (s in [9.4, 28.6], u in [5.5, 8.6], Z: 0.00 -> +0.14 m)
-    # Grounds scene.py's turning Police SUV at (u = 6.6, s = 17.5, z = 0.04) cleanly!
-    cor.quad((5.55, 9.4, 0.002), (5.55, 28.6, 0.002), (8.62, 28.6, 0.140), (8.62, 9.4, 0.140), kerb_b)
+    # The turning vehicle remains on the lower apron in this static frame.
+    cor.quad((5.55,9.4,.002),(8.60,9.4,.140),(8.60,28.6,.140),(5.55,28.6,.002),kerb_b)
     cor.poly3d(((5.55, 9.4, 0.002), (8.62, 9.4, 0.140), (6.50, 8.2, 0.140)), kerb_a)
     cor.poly3d(((5.55, 28.6, 0.002), (6.50, 29.8, 0.140), (8.62, 28.6, 0.140)), kerb_a)
 
@@ -444,6 +439,13 @@ def build_road(ir, root) -> None:
             cor.box((21.40, ps_line2, 0.143), (5.1, 0.12, 0.003), paint_white)
     cor.box((23.90, 43.0, 0.143), (0.12, 22.8, 0.003), paint_white)
 
+    # Wheel stops on the actual parking apron, clear of the through driveway.
+    for y in (-1.8,1.8,5.4,9.,12.6,16.2):
+        for sign in (-1.,1.):
+            cor.box((17.57,y+sign*.69,.207),(.21,.57,.134),warn_black)
+            cor.box((17.57,y+sign*.69,.276),(.212,.22,.013),paint_yellow)
+    for i in range(24):
+        cor.box((12.84,-3.35+.7*i,.181),(.157,.684,.082),warn_black if i%2 else paint_yellow)
     # Shared-bike yellow painted parking box at s in [-2.0, +7.5], u in [+9.5, +12.5]
     cor.box((11.00, -1.94, 0.143), (3.00, 0.12, 0.003), paint_yellow)
     cor.box((11.00, 7.44, 0.143), (3.00, 0.12, 0.003), paint_yellow)
@@ -483,7 +485,7 @@ def build_road(ir, root) -> None:
         cor.beam(q0, q1, 0.045, 0.085, boom_red if b_i % 2 == 0 else booth_white)
 
     # 3c. Grey Slotted Pedestrian/Bike Guardrails & Dual-Bay Glass Bus Stop Shelter
-    _slotted_ped_railing(cor, 6.62, 30.0, 54.0, 0.14, ped_rail_grey, galv_dark)
+    _slotted_ped_railing(cor, 6.62, 30.0, 42.4, 0.14, ped_rail_grey, galv_dark)
     _slotted_ped_railing(cor, 6.62, 64.0, 115.0, 0.14, ped_rail_grey, galv_dark)
 
     # Modern Dual-Bay Bus Shelter at (s = +48.0, u = +8.2, Z = +0.14 m, length 9.5 m, height 2.95 m)
@@ -500,6 +502,9 @@ def build_road(ir, root) -> None:
         cor.box((sh_u + 0.38, lb_s, 1.56), (0.18, 2.66, 2.26), shelter_dark)
         cor.box((sh_u + 0.28, lb_s, 1.56), (0.03, 2.42, 2.02), lightbox_white)
         cor.box((sh_u + 0.265, lb_s, 2.34), (0.015, 2.36, 0.34), transit_blue)
+        for row in range(4):
+            cor.box((sh_u+.25,lb_s-.31,1.92-row*.29),(.024,1.44-.15*row,.073),galv_steel)
+        cor.box((sh_u+.25,lb_s+.73,1.37),(.024,.69,1.20),booth_blue)
     # Stainless-steel passenger waiting bench & bus route totem flag post
     cor.box((sh_u - 0.05, sh_s, 0.58), (0.44, 3.60, 0.06), galv_steel)
     for leg_s in (sh_s - 1.4, sh_s, sh_s + 1.4):
@@ -510,7 +515,7 @@ def build_road(ir, root) -> None:
 
     # 3d. Three Tall White Tapered Flagpoles with Red & Corporate Flags (Z = +0.14..+16.0 m)
     # Stepped granite plinth placed at u = +18.55, s = +9.5, +13.0, +16.5 (directly behind parked SUVs @ u=15.8)
-    fp_u = 18.55
+    fp_u = 19.06
     cor.box((fp_u, 13.0, 0.24), (1.10, 9.20, 0.20), plinth_granite)
     cor.box((fp_u, 13.0, 0.38), (0.78, 8.60, 0.14), kerb_a)
     for idx_fp, fp_s in enumerate((9.5, 13.0, 16.5)):

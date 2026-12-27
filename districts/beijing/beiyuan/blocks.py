@@ -6,14 +6,17 @@ Clean-room procedural DistrictIR architecture in local axis-aligned ENU metres:
   HARD TILE [-4, 9] BOUNDS: x in [-122.0, +160.0], y in [-145.0, +282.0] (Y=10000 is y=+284.7!).
   Keep entire Beiyuan Rd + Line 5 Viaduct corridor x in [-24.8, +36.5] 100% free of geometry.
 
+West block dimensions below are in parcel coordinates. The street-level
+reference puts the brick stair tower at about one third of the 86° façade
+frame, not at the left edge. Apply WEST_SHIFT once to the full west group.
 Landmarks & Architectural Signatures (calibrated to TYG_01_axis & TYG_01_facade):
   1. West Side — Signature 2: 阳光新干线 (Sunshine Express) 18-20F Slab Residential Complex
      (x in [-64.0, -24.92], y in [+4.0, +262.0]):
      - 1-2F street-level dark-charcoal stone retail podium base (Z = +0.15..+6.65 m) featuring
        SE corner white-trimmed octagonal Chinese ornamental lattice windows & teahouse entry,
        plus rhythmic 1F colorful neighborhood retail storefronts (fascia Z = +3.15..+4.22 m).
-     - Upper 16-18 residential stories in cool medium-grey plaster (#8c8f92) accented with
-       full-height warm apricot-ochre vertical wall bands (#ccb086), a 16-story 6-facet rounded
+     - Upper 16-18 residential stories in cool medium-grey plaster (#a09d97) accented with
+       full-height warm apricot-ochre vertical wall bands (#b2a596), a 16-story 6-facet rounded
        panoramic curved-glass SE corner drum on Block 1, 7 full-height 3D trapezoidal projecting
        white-mullioned bay-window stacks per slab, and staggered 3D white AC condenser boxes.
      - Block 4 (x in [-54,-25.2], y in [+222,+262], 20F) oriented E-W at the north bend so its
@@ -34,9 +37,11 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.storefront import display
 
 
 Z0 = 0.15
+WEST_SHIFT = 12.4
 
 
 def _palette(ir):
@@ -52,9 +57,9 @@ def _palette(ir):
         # Sunshine Express (阳光新干线) residential tower & retail base materials
         "podium_charcoal": m("podium_charcoal_stone", "#4c4f54", "stone", 0.68),
         "podium_trim": m("podium_stone_trim", "#b8b9b5", "stone", 0.64),
-        "wall_grey": m("sunshine_cool_grey", "#8c8f92", "concrete", 0.70),
-        "wall_ochre": m("sunshine_apricot_ochre", "#ccb086", "concrete", 0.68),
-        "trim_white": m("sunshine_white_trim", "#e6e4dd", "concrete", 0.56),
+        "wall_grey": m("sunshine_cool_grey", "#a09d97", "concrete", 0.70),
+        "wall_ochre": m("sunshine_apricot_ochre", "#b2a596", "concrete", 0.68),
+        "trim_white": m("sunshine_white_trim", "#cfcdc5", "concrete", 0.56),
         "bay_glass": m("sunshine_bay_glass", "#4d6473", "facade_glass", 0.088, 0.40),
         "bay_glass_alt": m("sunshine_bay_glass2", "#3e5361", "facade_glass", 0.110, 0.38),
         "ac_white": m("ac_condenser_white", "#dfdfd9", "metal", 0.44, 0.24),
@@ -69,7 +74,7 @@ def _palette(ir):
         "interior_warm": m("shop_interior_warm", "#dcd0b8", "plain", 0.56, 0.0, 0.20),
         "interior_dark": m("shop_interior_dark", "#1e2329", "plain", 0.84),
         # SW Terracotta-Brown Brick Vertical-Fin Pavilion & Rear 22F Beige Slab
-        "clinic_brick": m("clinic_terracotta_brick", "#684338", "stone", 0.78),
+        "clinic_brick": m("clinic_terracotta_brick", "#65423a", "stone", 0.78),
         "clinic_fin": m("clinic_white_concrete_fin", "#e7e5de", "concrete", 0.58),
         "clinic_glass": m("clinic_teal_glass", "#425c63", "facade_glass", 0.095, 0.38),
         "gym_board": m("gym_black_board", "#1c1e22", "plain", 0.58),
@@ -95,20 +100,16 @@ def _quad_face(scope, x, y, z, w, h, mat):
 def _build_parcel_grounds(root, p):
     """West (x <= -24.86) and East (x >= +36.60) grounded aprons keeping [-24.8, +36.5] empty."""
     # West parcel apron: x in [-120.0, -24.86], y in [-140.0, +280.0]
-    w_cx, w_w = 0.5 * (-120.0 + (-24.86)), -24.86 - (-120.0)
+    w_cx, w_w = 0.5 * (-120.0 + (-26.5)), -26.5 - (-120.0)
     cy, tot_l = 0.5 * (-140.0 + 280.0), 280.0 - (-140.0)
     root.box((w_cx, cy, -0.04), (w_w, tot_l, 0.38), p["parcel_pave"])
     root.box((-25.10, cy, -0.13), (0.46, tot_l, 0.22), p["parcel_dark"])
 
-    # Residential E-W entry lane between SW brick pavilion (y=-2.5) and Sunshine Express Block 1 (y=+4.0)
-    for dy in (0.75, 76.0, 146.0, 216.0):
-        root.box((-72.0, dy, Z0 + 0.01), (94.0, 5.6, 0.02), p["entry_asphalt"])
-    # Low community guard gatehouse set back at (x = -34.5, y = +0.8) clear of parked SUV
-    root.box((-34.5, 0.8, Z0 + 1.55), (3.4, 2.2, 3.10), p["podium_charcoal"])
-    root.box((-34.5, 0.8, Z0 + 3.22), (3.9, 2.7, 0.24), p["trim_white"])
+    for dy in (76.0,146.,216.):
+        root.box((-73.25,dy+WEST_SHIFT,Z0+.009),(93.5,3.85,.018),p["entry_asphalt"])
 
     # East parcel apron: x in [+36.60, +150.0], y in [-140.0, +278.0]
-    e_cx, e_w = 0.5 * (36.60 + 150.0), 150.0 - 36.60
+    e_cx, e_w = 0.5 * (36.5 + 150.0), 150.0 - 36.5
     e_cy, e_l = 0.5 * (-140.0 + 278.0), 278.0 - (-140.0)
     root.box((e_cx, e_cy, -0.04), (e_w, e_l, 0.38), p["parcel_pave"])
     root.box((36.85, e_cy, -0.13), (0.46, e_l, 0.22), p["parcel_dark"])
@@ -147,7 +148,7 @@ def _octagonal_chinese_window(scope, u_c, z_c, radius, frame_mat, glass_mat):
 def _trapezoidal_bay_stack(scope, u_center, z_base, floors, f_h, width, proj_d, spandrel_mat, trim_mat, glass_mats, rng):
     """Full-height vertical stack of 3D 3-facet trapezoidal projecting bay windows on a -Y-facing scope."""
     hw = 0.5 * width
-    hw_front = hw * 0.64
+    hw_front = hw * .79
     pts_2d = [
         (u_center - hw, 0.0),
         (u_center - hw_front, -proj_d),
@@ -159,17 +160,21 @@ def _trapezoidal_bay_stack(scope, u_center, z_base, floors, f_h, width, proj_d, 
         sp_h = 0.94
         win_h = f_h - sp_h - 0.10
         # Projecting solid spandrel apron + crisp white sill/cornice ledge
-        scope.prism(pts_2d, zf, zf + sp_h, spandrel_mat)
-        scope.prism(pts_2d, zf + sp_h - 0.10, zf + sp_h + 0.04, trim_mat)
+        scope.prism(pts_2d, zf, zf + sp_h - .10, spandrel_mat)
+        scope.prism(pts_2d, zf + sp_h - 0.10, zf + sp_h, trim_mat)
         scope.prism(pts_2d, zf + f_h - 0.10, zf + f_h, trim_mat)
 
         # 3 glazed facets (left 45-deg cheek, wide front pane, right 45-deg cheek) + white PVC muntins
-        gmat = glass_mats[0 if rng.random() > 0.28 else 1]
+        gmat = glass_mats[0 if rng.random() > .34 else 1]
+        if f in (0,1):
+            # Local security bars at just the low bays.
+            for j in range(8):
+                scope.box((u_center,-proj_d-.095,zf+1.11+j*.25),(2*hw_front,.046,.029),trim_mat)
         for i in range(3):
             ax, ay = pts_2d[i]
             bx, by = pts_2d[i + 1]
             # Outward normal from -Y scope: pts_2d goes Left(-X) -> Front(-Y) -> Right(+X), so (a -> b) extruded +Z faces outward!
-            scope.quad((ax, ay, zf + sp_h), (bx, by, zf + sp_h), (bx, by, zf + f_h - 0.08), (ax, ay, zf + f_h - 0.08), gmat)
+            scope.quad((ax, ay, zf + sp_h), (bx, by, zf + sp_h), (bx, by, zf + f_h - .10), (ax, ay, zf + f_h - .10), gmat)
             scope.box((ax, ay - 0.02, zf + sp_h + 0.5 * win_h), (0.09, 0.09, win_h), trim_mat)
             # Upper horizontal white transom bar
             scope.beam((ax, ay - 0.02, zf + f_h - 0.62), (bx, by - 0.02, zf + f_h - 0.62), 0.07, 0.07, trim_mat)
@@ -193,7 +198,14 @@ def _sunshine_slab_block(root, p, x0, x1, y0, y1, upper_floors, *, se_corner_dru
     pod_x1 = min(-25.25, x1 + 0.48)
     pod_cx = 0.5 * (x0 + pod_x1)
     pod_w = pod_x1 - x0
-    root.box((pod_cx, cy, Z0 + 0.5 * pod_h), (pod_w, l_y, pod_h), p["podium_charcoal"])
+    if se_corner_drum:
+        # Open the first row of shop windows. Far slab glazing stays reflective.
+        root.box((pod_cx,cy,5.125),(pod_w,l_y,3.05),p["podium_charcoal"])
+        root.box((pod_cx-1.51,cy,1.875),(pod_w-3.02,l_y,3.45),p["interior_dark"])
+        for u,run in ((y0+5.1,10.2),(y1-.6,1.2)):
+            root.box((pod_x1-1.51,u,1.875),(3.02,run,3.45),p["podium_charcoal"])
+    else:
+        root.box((pod_cx,cy,Z0+.5*pod_h),(pod_w,l_y,pod_h),p["podium_charcoal"])
     root.box((pod_cx + 0.05, cy, z_pod_top - 0.14), (pod_w + 0.24, l_y + 0.28, 0.28), p["podium_trim"])
 
     pod_east = root.child((pod_x1, 0.0, 0.0), 0.5 * math.pi)
@@ -210,7 +222,22 @@ def _sunshine_slab_block(root, p, x0, x1, y0, y1, upper_floors, *, se_corner_dru
         _quad_face(pod_east, y0 + 6.8, -0.06, Z0 + 0.14, 3.2, 2.95, p["bay_glass_alt"])
         for dm in (-0.8, 0.0, 0.8):
             pod_east.box((y0 + 6.8 + dm, -0.08, Z0 + 1.60), (0.08, 0.08, 2.95), p["podium_trim"])
-        pod_east.text_3d("御品茗茶", (y0 + 6.8, -0.14, 3.95), 0.56, p["sign_red"], max_width=3.8, depth=0.05)
+
+
+        # B08-D shows a deep charcoal ledge above the shaded entrance and
+        # barred white-framed lights immediately above, before the upper bays.
+        pod_east.box((y0+5.4,-.29,3.69),(11.37,.84,.39),p["shop_dark"])
+        pod_east.box((y0+5.4,-.35,3.94),(11.43,.86,.095),p["podium_charcoal"])
+        pod_east.box((y0+5.1,-.075,5.28),(10.45,.19,2.56),p["wall_grey"])
+        for u,w in ((1.52,1.94),(4.53,2.8),(8.02,2.45)):
+            _quad_face(pod_east,y0+u,-.195,4.21,w,2.1,p["bay_glass_alt"])
+            for j in range(10):
+                pod_east.box((y0+u,-.291,4.29+j*.213),(w+.06,.04,.043),p["podium_trim"])
+            for j in (-1,0,1):
+                pod_east.box((y0+u+w*j*.5,-.27,5.23),(.078,.15,2.15),p["trim_white"])
+        for u in (3.05,6.33):
+            pod_east.box((y0+u,-.333,4.48),(.72,.37,.52),p["ac_white"])
+            pod_east.box((y0+u,-.528,4.49),(.56,.04,.37),p["ac_cage"])
 
     # Rhythmic 1F Colorful Neighborhood Retail Storefronts + 2F Mezzanine Windows
     shop_span = (y1 - 1.2) - y_shop_start
@@ -222,12 +249,22 @@ def _sunshine_slab_block(root, p, x0, x1, y0, y1, upper_floors, *, se_corner_dru
     for s_i in range(n_shops):
         sy = y_shop_start + (s_i + 0.5) * s_pitch
         sw = s_pitch - 0.65
-        # Exterior-proud glazed shopfront display windows, white/silver transom & double-door mullions
-        _quad_face(pod_east, sy, -0.03, Z0 + 0.10, sw, 3.00, p["interior_dark"])
-        _quad_face(pod_east, sy, -0.05, Z0 + 0.14, sw - 0.16, 2.92, p["bay_glass_alt" if s_i % 2 == 0 else "clear_glass"])
-        pod_east.box((sy, -0.07, Z0 + 2.38), (sw - 0.10, 0.08, 0.09), p["trim_white"])
-        for dm in (-0.48 * sw, -0.18 * sw, 0.0, 0.18 * sw, 0.48 * sw):
-            pod_east.box((sy + dm, -0.07, Z0 + 1.58), (0.08, 0.09, 2.96), p["trim_white"])
+        reveal=.68 if se_corner_drum else -.046
+        _quad_face(pod_east,sy,reveal,Z0+.08,sw,3.1,p["clear_glass" if se_corner_drum else "bay_glass_alt"])
+        pod_east.box((sy,reveal-.057,Z0+2.38),(sw,.08,.083),p["ac_cage"])
+        for dm in (-.49*sw,-.18*sw,.0,.18*sw,.49*sw):
+            pod_east.box((sy+dm,reveal-.07,Z0+1.58),(.08,.09,3.1),p["ac_cage"])
+        if se_corner_drum:
+            bay=pod_east.child((sy,0.,Z0))
+            bay.box((-.5*s_pitch,1.42,1.72),(.65,3.14,3.43),p["podium_charcoal"])
+            bay.box((0.,.31,.052),(sw,.84,.104),p["podium_trim"])
+            bay.box((0.,.35,3.16),(sw,.89,.17),p["shop_dark"])
+            for side in (-1,1):
+                bay.box((.12*side,.54,1.19),(.045,.089,.71),p["ac_white"])
+                if s_i<6:
+                    display(bay.child((side*sw*.34,.88,0.)),sw*.296,s_i*2+int(side>0),
+                            p["ac_cage"],p["interior_warm"],p["rear_beige"],
+                            (p["shop_green"],p["shop_red"],p["shop_dark"],p["clinic_fin"]),clear_depth=2.14)
         # 1F Colored Retail Signboard Fascia (Z = +3.18 .. +4.22 m; max X = pod_x1 + 0.26 <= -24.99 < -24.80!)
         f_mat = p[fascia_cycle[(s_i + seed) % len(fascia_cycle)]]
         pod_east.box((sy, -0.10, 3.70), (sw + 0.12, 0.20, 1.02), f_mat)
@@ -244,7 +281,7 @@ def _sunshine_slab_block(root, p, x0, x1, y0, y1, upper_floors, *, se_corner_dru
 
     # Optional Block 1 Sunlit 6-Facet Semi-Cylindrical Panoramic Curved-Glass SE Corner Drum!
     if se_corner_drum:
-        dr_cx, dr_cy, dr_r = x1 - 2.05, y0 + 3.15, 3.02  # Max X = -25.90 - 2.05 + 3.02 = -24.93 < -24.80!
+        dr_cx, dr_cy, dr_r = x1 - 2.05, y0 + 1.86, 3.02  # Max X = -25.90 - 2.05 + 3.02 = -24.93 < -24.80!
         n_df = 6
         arc_d = [
             (dr_cx + dr_r * math.cos(-0.55 * math.pi + (0.82 * math.pi) * i / n_df),
@@ -254,8 +291,9 @@ def _sunshine_slab_block(root, p, x0, x1, y0, y1, upper_floors, *, se_corner_dru
         drum_poly = [(dr_cx, dr_cy)] + arc_d
         for f in range(upper_floors):
             zf = z_pod_top + f * f_h
-            root.prism(drum_poly, zf, zf + 0.90, p["wall_grey" if f % 3 else "trim_white"])
+            root.prism(drum_poly, zf, zf + 0.84, p["wall_grey" if f % 3 else "trim_white"])
             root.prism(drum_poly, zf + 0.84, zf + 0.96, p["trim_white"])
+            root.prism(drum_poly,zf+f_h-.06,zf+f_h,p["podium_trim"])
             for i in range(n_df):
                 ax, ay = arc_d[i]
                 bx, by = arc_d[i + 1]
@@ -273,7 +311,7 @@ def _sunshine_slab_block(root, p, x0, x1, y0, y1, upper_floors, *, se_corner_dru
 
     for k in range(n_stacks):
         by_c = y_bay_lo + (k + 0.5) * st_pitch
-        use_ochre = (k % 2 == 1)
+        use_ochre = k in (1,4,5)
         if use_ochre:
             # Full-height warm apricot-ochre vertical wall band framing this bay column!
             east_up.box((by_c, -0.06, z_pod_top + 0.5 * up_h), (4.45, 0.12, up_h), p["wall_ochre"])
@@ -283,7 +321,7 @@ def _sunshine_slab_block(root, p, x0, x1, y0, y1, upper_floors, *, se_corner_dru
             z_pod_top,
             upper_floors,
             f_h,
-            width=3.38,
+            width=(3.96 if k in (0,3,4) else 3.32),
             proj_d=0.88,
             spandrel_mat=p["wall_ochre" if use_ochre else "trim_white"],
             trim_mat=p["trim_white"],
@@ -298,7 +336,9 @@ def _sunshine_slab_block(root, p, x0, x1, y0, y1, upper_floors, *, se_corner_dru
                 zf = z_pod_top + f * f_h
                 _quad_face(east_up, gap_y, -0.03, zf + 0.96, 1.85, 1.62, p["bay_glass_alt"])
                 east_up.box((gap_y, -0.06, zf + 0.88), (2.02, 0.12, 0.11), p["trim_white"])
-                ac_side = 1.32 if (f + k) % 2 == 0 else -1.32
+                if rng.random()<.21:
+                    continue
+                ac_side = 1.32 if k%3 or rng.random()<.3 else -1.32
                 east_up.box((gap_y + ac_side, -0.20, zf + 1.15), (0.80, 0.36, 0.54), p["ac_white"])
                 east_up.box((gap_y - ac_side, -0.18, zf + 1.55), (0.72, 0.34, 0.92), p["ac_cage"])
 
@@ -369,14 +409,22 @@ def _build_southwest_brick_pavilion_and_rear(root, p):
     cl_cx, cl_cy = 0.5 * (cl_x0 + cl_x1), 0.5 * (cl_y0 + cl_y1)
     cl_w, cl_l, cl_h = cl_x1 - cl_x0, cl_y1 - cl_y0, 9.65
 
-    root.box((cl_cx, cl_cy, Z0 + 0.5 * cl_h), (cl_w, cl_l, cl_h), p["clinic_brick"])
+    root.box((cl_cx-1.6,cl_cy,Z0+.5*cl_h),(cl_w-3.2,cl_l,cl_h),p["clinic_brick"])
+    for u,l in ((-44.45,3.10),(-13.47,2.14)):
+        root.box((cl_x1-1.6,u,Z0+.5*cl_h),(3.2,l,cl_h),p["clinic_brick"])
+    root.box((cl_x1-1.6,cl_cy,9.53),(3.21,cl_l,.54),p["clinic_brick"])
+    root.box((cl_x1-1.6,cl_cy,3.63),(3.21,cl_l,.49),p["clinic_brick"])
     cl_east = root.child((cl_x1, cl_cy, 0.0), 0.5 * math.pi)
     # Ground-floor recessed glass clinic lobby & blue 3D title "美中宜和"
-    _quad_face(cl_east, 2.0, 0.35, Z0 + 0.15, cl_l - 6.0, 3.20, p["clear_glass"])
+    _quad_face(cl_east,.48,.35,Z0,cl_l-5.15,3.32,p["clear_glass"])
+    for k in range(16):
+        cl_east.box((-13.63+1.878*k,.29,1.82),(.081,.16,3.34),p["ac_cage"])
+    for k in range(6):
+        cl_east.box((-11.+4.38*k,1.69,3.26),(2.7,.3,.095),p["interior_warm"])
     cl_east.text_3d("美中宜和", (6.5, -0.14, 3.65), 0.86, p["sign_blue"], max_width=8.5, depth=0.08)
 
     # Double-height recessed blue-green glass + 15 crisp vertical white concrete sun-shading fins (Z = 3.7..9.3 m)!
-    _quad_face(cl_east, 1.0, 0.30, 3.75, cl_l - 4.8, 5.45, p["clinic_glass"])
+    _quad_face(cl_east,.48,.30,3.75,cl_l-5.15,5.54,p["clinic_glass"])
     for fy_fin in [y for y in (-38.5 + 1.80 * k for k in range(15)) if y <= -13.0]:
         root.box((-25.72, fy_fin, 6.48), (0.86, 0.20, 5.55), p["clinic_fin"])
 
@@ -391,11 +439,17 @@ def _build_southwest_brick_pavilion_and_rear(root, p):
 
     # Right Stepped 3-Story Brown-Brick Gym Corner Tower & Signboard (y in [-12.4, -2.5], Z = +0.15..+12.4 m)
     # Recessed gym entrance & bright yellow/red signboard bay (y in [-12.4, -6.2])
-    root.box((-40.5, -9.3, Z0 + 5.10), (27.0, 6.2, 10.20), p["clinic_brick"])
+    root.box((-42.,-9.3,1.37),(24.,6.2,2.44),p["interior_dark"])
+    root.box((-40.5,-9.3,6.47),(27.,6.2,7.76),p["clinic_brick"])
+    for u in (-12.2,-6.4):
+        root.box((-28.5,u,1.37),(3.,.4,2.44),p["clinic_brick"])
     gym_s = root.child((-27.0, -9.3, 0.0), 0.5 * math.pi)
     _quad_face(gym_s, 0.0, 0.20, Z0 + 0.12, 5.4, 2.35, p["clear_glass"])
+    for q in (-2.64,-1.31,0.,1.31,2.64):
+        gym_s.box((q,.16,1.42),(.072,.12,2.49),p["ac_cage"])
+    gym_s.box((0.,.11,.195),(5.62,.68,.09),p["podium_trim"])
     gym_s.box((0.0, -0.10, 3.85), (5.8, 0.22, 2.55), p["gym_board"])
-    gym_s.text_3d("游泳健身会所", (0.0, -0.24, 4.35), 0.62, p["sign_yellow"], max_width=5.2, depth=0.05)
+    gym_s.text_3d("游龙阳光 游泳健身会所", (0.0, -0.24, 4.35), 0.56, p["sign_yellow"], max_width=5.2, depth=0.05)
     gym_s.text_3d("活动进行中", (0.0, -0.24, 3.28), 0.66, p["sign_red"], max_width=5.0, depth=0.05)
 
     # Projecting 3-story brown-brick corner stair tower (x in [-36.0, -25.6], y in [-6.2, -2.5], Z = +0.15..+12.4 m)
@@ -404,6 +458,23 @@ def _build_southwest_brick_pavilion_and_rear(root, p):
     _quad_face(tw_east, 0.0, -0.04, 2.1, 1.35, 8.9, p["bay_glass"])
     for zbar in (4.8, 7.6, 10.4):
         tw_east.box((0.0, -0.08, zbar), (1.45, 0.12, 0.16), p["clinic_fin"])
+
+    # Recessed white connector between the red-brick stair and the cool
+    # residential corner, with a folded rain cap. The old gate hut here
+    # blocked this transition in both directions.
+    root.box((-35.5,.75,3.86),(13.,6.5,7.42),p["trim_white"])
+    root.box((-35.5,.75,7.63),(13.35,6.64,.14),p["podium_trim"])
+    for edge in (-1,1):
+        tw_east.box((1.52*edge,-.21,6.29),(.66,.46,12.23),p["clinic_brick"])
+    tw_east.box((0.,-.203,12.07),(3.57,.45,.65),p["clinic_brick"])
+    for i in range(1,64):
+        z=.18+.181*i
+        for edge in (-1,1):
+            tw_east.box((edge*1.52,-.443,z),(.636,.022,.012),p["tea_mahogany"])
+    _quad_face(gym_s,0.,-.066,5.49,4.92,1.9,p["bay_glass"])
+    for dx in (-1.24,0.,1.24):
+        gym_s.box((dx,-.099,6.44),(.073,.126,1.95),p["ac_cage"])
+    gym_s.box((0.,-.3,5.21),(6.16,.72,.14),p["shop_dark"])
 
     # --- 2B) Rear 22-Story Pale-Beige & White-Grid Residential Slab (x in [-104,-66], y in [-54,-8], H=71.5 m) ---
     for rx0, rx1, ry0, ry1, flrs, r_top in (
@@ -463,8 +534,9 @@ def build_blocks(ir, root):
     """Assemble Sunshine Express bay-window slabs, SW brick pavilion & East backdrop for BJ03 B08 beiyuan."""
     p = _palette(ir)
     _build_parcel_grounds(root, p)
-    _build_sunshine_express_west(root, p)
-    _build_southwest_brick_pavilion_and_rear(root, p)
+    west=root.child((0.,WEST_SHIFT,0.))
+    _build_sunshine_express_west(west,p)
+    _build_southwest_brick_pavilion_and_rear(west,p)
     _build_east_viaduct_backdrop(root, p)
 
 

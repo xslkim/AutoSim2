@@ -24,8 +24,8 @@ def build_bridge(ir, root):
     joint = metal("Seams", "#303945", .52, .25)
     zinc = metal("Uprights", "#909ca4", .39, .57)
     inox = metal("Handrail", "#b7bbc0", .25, .79)
-    soffit = (metal("Lining", "#9e9e9c", .28, .64),
-              metal("LiningCool", "#9a9ea2", .31, .61))
+    soffit = (metal("Lining", "#aeb3b7", .23, .58),
+              metal("LiningCool", "#a6acb2", .26, .55))
     stone = ir.mat("ZGC_B_Granite", "#888883", rough=.77)
     lamp = ir.mat("ZGC_B_Frost", "#f4deb1", rough=.43, emit=.26)
     glass = ir.mat("ZGC_B_Skylight", "#c1d6db", kind="glass", rough=.18)
@@ -47,20 +47,15 @@ def build_bridge(ir, root):
             root.box((x, s*2.120, 5.78), (58/56-.008, .060, 1.12), steel)
             root.box((x+58/112-.018, s*2.159, 5.784), (.036, .048, 1.10), edge)
 
-    # Chamfered pier jackets, head plates and recessed dark bearing pads.
-    # The ends of the deck sit outside the road on the two pavement pairs.
+    # Smooth cylindrical piers (`圆柱墩`), base plinth collars, pier-cap rings and
+    # recessed dark elastomeric bearing pads matching ZGC_02_axis & ZGC_detail_01.
     for x in (-16.5, -12.5, 21.1, 25.1):
-        root.box((x, 0, .243), (1.08, 1.27, .186), edge)
-        rim = [(-.36, -.56), (.36, -.56), (.45, -.47), (.45, .47),
-               (.36, .56), (-.36, .56), (-.45, .47), (-.45, -.47)]
-        vertices = [(x+u, v, z) for z in (.316, 4.76) for u, v in rim]
-        faces = [(i, (i+1)%8, (i+1)%8+8, i+8) for i in range(8)]
-        root.mesh(vertices, faces, [zinc, steel, zinc, steel]*2)
-        root.box((x, 0, 4.80), (1.02, 1.36, .12), edge)
-        root.box((x, 0, 4.942), (.86, 1.13, .164), joint)
-        root.box((x, 0, 5.09), (1.26, 2.06, .14), steel)
-        for s in (-1, 1):
-            root.box((x, s*.565, 2.88), (.90, .024, .035), edge)
+        root.cylinder((x, 0, .15), (x, 0, .33), .54, edge, 24)
+        root.cylinder((x, 0, .33), (x, 0, 4.78), .45, zinc, 24)
+        root.cylinder((x, 0, 2.86), (x, 0, 2.91), .458, edge, 24)
+        root.cylinder((x, 0, 4.78), (x, 0, 4.91), .53, edge, 24)
+        root.cylinder((x, 0, 4.91), (x, 0, 5.06), .42, joint, 20)
+        root.box((x, 0, 5.105), (1.16, 1.88, .11), steel)
 
     # Narrow vertical lanterns extend above the eaves. Paired weathering
     # cheeks face the road, with stainless discs proud of the painted faces.

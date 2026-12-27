@@ -6,6 +6,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
 from beijing_pack import assemble
 from blocks import build_blocks
+from context import build_context
 from road import build_road
 from scene import build_greenery, build_traffic
 
@@ -27,4 +28,6 @@ if __name__ == "__main__":
         ],
         origin=(-7807.8, 9755.3, 0.0),
         rotation_deg=35.56,
+        context=build_context,
+        match_reference_frame=True,
     )

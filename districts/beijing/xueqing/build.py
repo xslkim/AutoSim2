@@ -5,6 +5,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools"))
 from beijing_pack import assemble
 from blocks import build_blocks
+from context import build_context
 from corridor import build_corridor
 from landmark import build_landmark
 from street import build_street
@@ -24,4 +25,6 @@ if __name__ == "__main__":
             dict(id="Facade", eye=[106.9, -50.6, 2.32], target=[104.5, -18.5, 5.2], hfov=132.0),
         ],
         origin=(-9406.4, 10702.7, 0.0),
+        context=build_context,
+        match_reference_frame=True,
     )

@@ -1,10 +1,19 @@
-"""Siyuanqiao Multi-Level Interchange & North 4th Ring Rd East (IKEA Frontage).
+"""Siyuanqiao Multi-Level Interchange, Folded Pedestrian Stair-Ramps & North 4th Ring Rd East (IKEA Frontage).
 
-Local coordinate frame (near-border X<=0 lock declared by lead):
-  origin = (-135.0, 7191.0, 0.0), rotation_deg = -42.0
-  +X = SE along North 4th Ring Rd toward Siyuanqiao overpass; +Y = NE across road toward IKEA
-  Safe local bounds: lx in [-150.0, +94.0], ly in [-30.0, +82.0] (max wx <= -10.2 <= 0)
-  Roadway datum Z = 0.0; sidewalks Z = 0.15; separator islands Z = 0.18..0.22.
+Local coordinate frame (`origin = (-135.0, 7191.0, 0.0)`, `rotation_deg = -42.0`):
+  +X = SE (132 deg) along North 4th Ring Rd East toward Siyuan West Bridge & Siyuanqiao main interchange
+  +Y = NE (42 deg) across the 4-carriageway ring road toward IKEA Siyuanqiao megastore.
+
+Shared C03/C04 Elevation Consistency Contract:
+  - Ground roadway datum (North 4th Ring main & auxiliary lanes, matching C03 Jingmi Rd G101): Z = 0.00 m
+  - Sidewalks & curbs: Z = +0.15 m; IKEA forecourt parking apron: Z = +0.14 m; separator islands: Z = +0.18..0.22 m
+  - Intermediate curved vehicular interchange ramp: Z_soffit = +3.95 -> +6.35 m (Z_deck = +4.97 -> +7.37 m)
+  - Siyuan West Bridge main overpass box girder: Z_soffit = +7.45 m, Z_deck = +8.85 m, parapet Z = +9.62 m
+    (consistent with adjacent C03 Capital Airport Express rail viaduct Z_soffit = +7.72 m, Z_deck = +9.40 m)
+  - Independent folded-beam pedestrian stair-ramps (人行梯道折梁): Z = +0.20 -> +3.10 -> +6.00 -> +8.85 m
+    on independent circular-plinth cylindrical piers & rectangular corbel caps (矩形牛腿), distinct from vehicular ramps.
+
+All core geometry stays strictly inside world tile bounds [-1000, 7000, 0, 8000].
 """
 
 from __future__ import annotations
@@ -12,346 +21,522 @@ from __future__ import annotations
 import math
 from random import Random
 
-# Strict internal clamp margin inside lead's safe box [-150, +94] x [-30, +82]
-_LX_MIN, _LX_MAX = -146.0, 91.2
-_LY_MIN, _LY_MAX = -27.5, 79.8
+from shapely.geometry import Polygon, box as sbox
+
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
+from ikea_mall import build_ikea_parking_lot, ikea_palette
+
+IKEA_PREVIEW_ANCHOR_XY = (9.65, 52.00)
+
+ORIGIN_XY = (-135.0, 7191.0)
+ROT_RAD = math.radians(-42.0)
+_COS_R = math.cos(ROT_RAD)
+_SIN_R = math.sin(ROT_RAD)
 
 
-def build_street(ir, root) -> None:
-    rng = Random(20401)
-    wear_rng = Random(20402)
+def world_to_local(wx: float, wy: float) -> tuple[float, float]:
+    dx = wx - ORIGIN_XY[0]
+    dy = wy - ORIGIN_XY[1]
+    return (_COS_R * dx + _SIN_R * dy, -_SIN_R * dx + _COS_R * dy)
 
-    def mat(name: str, color: str, rough: float = 0.80, metal: float = 0.0, kind: str = "plain") -> int:
-        return ir.mat(f"SYQ_S_{name}", color, kind=kind, rough=rough, metal=metal)
 
-    # Roadway, islands & ground materials
-    asphalt = mat("AsphaltMain", "#545557", rough=0.83, kind="asphalt")
-    asphalt_patch = mat("AsphaltPatch", "#48494b", rough=0.79, kind="asphalt")
-    asphalt_dust = mat("AsphaltDust", "#62605c", rough=0.87, kind="asphalt")
-    asphalt_wear = mat("AsphaltWear", "#414244", rough=0.71, kind="asphalt")
-    tar_seam = mat("TarSeam", "#2a2a29", rough=0.55)
-    gutter_conc = mat("GutterConc", "#7b7872", rough=0.83)
-    subgrade = mat("Subgrade", "#44413c", rough=0.92)
-    lot_apron = mat("LotApron", "#73706a", rough=0.86)
-    tree_earth = mat("TreeBeltEarth", "#575044", rough=0.90)
-    winter_turf = mat("WinterTurf", "#5e5a46", rough=0.89)
-
-    # Concrete islands, curbs, sidewalks & markings
-    island_top = mat("IslandConcTop", "#a39f96", rough=0.76)
-    island_alt = mat("IslandConcAlt", "#98948b", rough=0.78)
-    curb_conc = mat("CurbConc", "#928e86", rough=0.77)
-    curb_conc_alt = mat("CurbConcAlt", "#858179", rough=0.80)
-    sw_pavers = [
-        mat("Sidewalk0", "#95918a", rough=0.80),
-        mat("Sidewalk1", "#8b8780", rough=0.82),
-        mat("Sidewalk2", "#9e9a93", rough=0.79),
-    ]
-    paint_white = mat("PaintWhite", "#dfdcd1", rough=0.63, kind="paint")
-    paint_faded = mat("PaintFaded", "#bdbab0", rough=0.70, kind="paint")
-    tactile_yellow = mat("TactileYellow", "#d4a233", rough=0.64, kind="paint")
-
-    # Guardrails (central galvanized W-beam + NE white modular rail + bright white ramp rail)
-    galv_wbeam = mat("GalvWBeam", "#95999d", rough=0.42, metal=0.64, kind="metal")
-    galv_post = mat("GalvPost", "#767b7f", rough=0.48, metal=0.60, kind="metal")
-    white_rail = mat("WhiteGuardrail", "#e5e8ea", rough=0.36, metal=0.16, kind="paint")
-    ramp_rail_white = mat("RampRailWhite", "#eff2f4", rough=0.33, metal=0.14, kind="paint")
-
-    # Multi-level concrete interchange bridges, soffits, piers & crash barriers
-    br_soffit = mat("BridgeSoffit", "#5d6165", rough=0.84)
-    br_web = mat("BridgeWeb", "#7f8387", rough=0.78)
-    br_fascia = mat("BridgeFascia", "#9aa0a5", rough=0.74)
-    br_groove = mat("BridgeGroove", "#3d4145", rough=0.86)
-    br_pier = mat("BridgePier", "#868a8e", rough=0.79)
-    br_cap = mat("BridgePierCap", "#75797d", rough=0.81)
-    br_rain = mat("BridgeRainStain", "#3b3f43", rough=0.86)
-    br_rail_dark = mat("BridgeTopRail", "#4c5156", rough=0.44, metal=0.58, kind="metal")
-    ramp_conc = mat("AccessRampConc", "#afb3b6", rough=0.74)
-    cast_iron = mat("CastIron", "#46423f", rough=0.60, metal=0.52, kind="metal")
-    drain_pit = mat("DrainPit", "#1e1f20", rough=0.90)
-
-    def box_xy(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, m: int) -> None:
-        xa = max(_LX_MIN, min(x0, x1))
-        xb = min(_LX_MAX, max(x0, x1))
-        ya = max(_LY_MIN, min(y0, y1))
-        yb = min(_LY_MAX, max(y0, y1))
-        if xb - xa < 1e-4 or yb - ya < 1e-4 or abs(z1 - z0) < 1e-5:
-            return
-        root.box(((xa + xb) * 0.5, (ya + yb) * 0.5, (z0 + z1) * 0.5), (xb - xa, yb - ya, abs(z1 - z0)), m)
-
-    # -------------------------------------------------------------------------
-    # 1. CONTINUOUS SUB-GRADE SEAL & PERIPHERAL LOT APRONS
-    # -------------------------------------------------------------------------
-    box_xy(_LX_MIN, _LX_MAX, _LY_MIN, _LY_MAX, -0.35, -0.006, subgrade)
-
-    # IKEA & NE commercial parcel plinth apron (ly in [50.5, 79.8], Z = 0.140)
-    box_xy(-145.5, 91.0, 50.5, 79.8, -0.005, 0.140, lot_apron)
-    # NE landscaped winter tree-belt ground bed (ly in [44.2, 50.5], Z = 0.150)
-    box_xy(-145.5, 91.0, 44.2, 50.5, -0.005, 0.150, tree_earth)
-    for k_t in range(18):
-        tx0 = -135.0 + k_t * 12.5
-        box_xy(tx0, min(90.5, tx0 + 9.5), 44.6, 50.1, 0.150, 0.156, winter_turf)
-    # SW urban flank lot apron (ly in [-27.5, -11.5], Z = 0.140)
-    box_xy(-145.5, 91.0, -27.5, -11.5, -0.005, 0.140, lot_apron)
-
-    # -------------------------------------------------------------------------
-    # 2. NORTH 4TH RING RD EAST MULTI-CARRIAGEWAY ASPHALT CROSS-SECTION (Z = 0.0)
-    # -------------------------------------------------------------------------
-    # 4 parallel asphalt carriageways along X (lx in [-145.5, +91.0]):
-    # (1) SW auxiliary road: ly in [-5.5, +4.2]
-    # (2) SE-bound main ring road: ly in [+6.6, +18.2]
-    # (3) NW-bound main ring road: ly in [+20.4, +31.8]
-    # (4) NE auxiliary service road (IKEA frontage): ly in [+33.6, +41.5]
-    for cy0, cy1 in ((-5.50, 4.20), (6.60, 18.20), (20.40, 31.80), (33.60, 41.50)):
-        box_xy(-145.5, 91.0, cy0, cy1, -0.045, 0.0, asphalt)
-
-    # Under-bridge cross-road & interchange merge aprons beyond lx = +54.0 (Z = 0.001)
-    box_xy(54.0, 74.0, -26.5, 79.0, -0.04, -0.001, asphalt_patch)
-
-    # Concrete gutter strips along island & sidewalk edges
-    for gy in (-5.36, 4.06, 6.74, 18.06, 20.54, 31.66, 33.74, 41.36):
-        box_xy(-145.0, 90.5, gy - 0.13, gy + 0.13, 0.0, 0.0014, gutter_conc)
-
-    # Dusty shoulder bands & non-uniform asphalt repair patches
-    for dy0, dy1 in ((-5.25, -4.40), (3.35, 4.05), (6.75, 7.45), (40.5, 41.35)):
-        box_xy(-140.0, 90.0, dy0, dy1, 0.0, 0.0009, asphalt_dust)
-    for _ in range(44):
-        px = rng.uniform(-132.0, 86.0)
-        py = rng.choice((rng.uniform(-4.8, 3.6), rng.uniform(7.2, 17.6), rng.uniform(21.0, 31.2), rng.uniform(34.2, 40.8)))
-        pw = rng.uniform(2.4, 9.2)
-        pl = rng.uniform(0.65, 2.2)
-        box_xy(px - pw * 0.5, px + pw * 0.5, py - pl * 0.5, py + pl * 0.5, 0.0, 0.0012, asphalt_patch)
-
-    # Longitudinal wheel-track wear strips across all carriageways
-    lane_centers = (-3.1, 1.6, 8.6, 12.3, 16.0, 22.5, 26.1, 29.7, 35.6, 39.4)
-    for lc in lane_centers:
-        for w_off in (-0.82, 0.82):
-            for x_start in (-118.0, -48.0, 8.0):
-                cy = lc + w_off + wear_rng.uniform(-0.05, 0.05)
-                verts = []
-                n_s = 17
-                for j in range(n_s):
-                    hw = wear_rng.uniform(0.13, 0.23) if 0 < j < n_s - 1 else 0.03
-                    cy += wear_rng.uniform(-0.03, 0.03)
-                    cx = min(90.2, x_start + j * 3.4 + wear_rng.uniform(-0.4, 0.4))
-                    verts.extend(((cx, cy - hw, 0.0019), (cx, cy + hw, 0.0019)))
-                faces = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(n_s - 1)]
-                root.mesh(verts, faces, asphalt_wear)
-
-    # Non-uniform tar crack sealant seams in foreground SW auxiliary & main lanes
-    for px, py, dx, dy, steps in (
-        (-5.5, 0.8, 0.72, 0.04, 18),
-        (1.2, -1.6, 0.68, -0.03, 16),
-        (4.5, 2.4, 0.05, -0.35, 11),
-        (10.0, 9.4, 0.82, 0.03, 20),
-        (-12.0, 13.5, 0.85, -0.02, 22),
-    ):
-        for _ in range(steps):
-            qx = min(89.5, px + dx + wear_rng.uniform(-0.05, 0.05))
-            qy = py + dy + wear_rng.uniform(-0.04, 0.04)
-            root.beam((px, py, 0.0024), (qx, qy, 0.0024), wear_rng.uniform(0.016, 0.032), 0.0015, tar_seam)
-            px, py = qx, qy
-
-    # Roadway paint markings (matching SYQ_01_facade foreground faded dashes & expressway lane lines)
-    # Solid white carriageway edge lines
-    for sy_line in (-5.20, 3.88, 6.90, 17.90, 20.70, 31.50, 33.90, 41.20):
-        box_xy(-145.0, 90.5, sy_line - 0.075, sy_line + 0.075, 0.0, 0.0033, paint_white)
-    # Foreground SW auxiliary faded dashed divider at ly = -0.65 (visible bottom-left & center-right of SYQ_01_facade!)
-    xd = -140.0
-    while xd + 3.8 <= 89.5:
-        box_xy(xd, xd + 3.8, -0.73, -0.57, 0.0, 0.0033, paint_faded)
-        xd += 9.4
-    # Main expressway & NE service road dashed lane dividers
-    for dy_dash in (10.45, 14.15, 24.30, 27.95, 37.55):
-        xd = -142.0 + (2.5 if dy_dash > 20.0 else 0.0)
-        while xd + 4.0 <= 89.5:
-            box_xy(xd, xd + 4.0, dy_dash - 0.075, dy_dash + 0.075, 0.0, 0.0034, paint_white)
-            xd += 10.0
-
-    # Foreground manhole (lx=+3.65, ly=+1.95) & storm drain grate (lx=-2.85, ly=+4.02) matching SYQ_01_facade!
-    for mx, my in ((3.65, 1.95), (19.5, -1.8), (-16.0, 1.4), (14.2, 11.8), (38.0, 36.2)):
-        root.cylinder((mx, my, 0.0), (mx, my, 0.006), 0.40, subgrade, segments=22)
-        root.cylinder((mx, my, 0.003), (mx, my, 0.011), 0.36, cast_iron, segments=22)
-    for sx, sy in ((-2.85, 4.02), (16.5, 4.02), (35.0, 4.02), (-24.0, 4.02), (8.0, -5.32), (28.0, -5.32), (12.0, 41.32), (34.0, 41.32)):
-        box_xy(sx - 0.36, sx + 0.36, sy - 0.15, sy + 0.15, -0.025, 0.004, drain_pit)
-        for k in range(8):
-            bx = sx - 0.245 + k * 0.07
-            box_xy(bx - 0.012, bx + 0.012, sy - 0.14, sy + 0.14, 0.004, 0.010, cast_iron)
-
-    # -------------------------------------------------------------------------
-    # 3. SEPARATOR ISLANDS, SIDEWALKS, W-BEAM BARRIER & WHITE BEIJING GUARDRAIL
-    # -------------------------------------------------------------------------
-    # SW concrete main-auxiliary separator island: ly in [+4.20, +6.60], Z = 0.0 .. 0.22 (prominent diagonal in SYQ_01_facade!)
-    xc = -145.0
-    idx = 0
-    while xc < 90.4:
-        xn = min(90.5, xc + 0.90)
-        cm = curb_conc if idx % 2 == 0 else curb_conc_alt
-        im = island_top if (idx // 2) % 2 == 0 else island_alt
-        # Chamfered South (4.20) & North (6.60) curb stones + pale concrete island top slabs
-        box_xy(xc + 0.005, xn - 0.005, 4.20, 4.46, -0.01, 0.20, cm)
-        box_xy(xc + 0.005, xn - 0.005, 4.24, 4.46, 0.20, 0.222, cm)
-        box_xy(xc + 0.005, xn - 0.005, 6.34, 6.60, -0.01, 0.20, cm)
-        box_xy(xc + 0.005, xn - 0.005, 6.34, 6.56, 0.20, 0.222, cm)
-        box_xy(xc + 0.006, xn - 0.006, 4.465, 6.335, -0.01, 0.220, im)
-        xc = xn
-        idx += 1
-
-    # Central expressway median (ly in [+18.20, +20.40], Z = 0.18) + Double-sided Galvanized Steel W-Beam Crash Barrier
-    box_xy(-145.0, 90.5, 18.20, 20.40, -0.01, 0.180, curb_conc_alt)
-    box_xy(-145.0, 90.5, 18.46, 20.14, 0.180, 0.186, island_alt)
-    # 3D Double-sided corrugated W-beam highway guardrail centered at ly = 19.30 (Z = 0.18 .. 0.78)
-    xp = -144.0
-    while xp <= 90.0:
-        root.box((xp, 19.30, 0.49), (0.09, 0.14, 0.62), galv_post)
-        root.box((xp, 19.30, 0.63), (0.11, 0.42, 0.12), galv_post)
-        xp += 2.50
-    for side_s in (-1.0, 1.0):
-        wy = 19.30 + side_s * 0.23
-        # Upper & lower rolled W-beam ridges + recessed center valley
-        box_xy(-144.5, 90.2, wy - 0.022, wy + 0.022, 0.69, 0.77, galv_wbeam)
-        box_xy(-144.5, 90.2, wy - 0.014 * side_s - 0.018, wy - 0.014 * side_s + 0.018, 0.60, 0.69, galv_post)
-        box_xy(-144.5, 90.2, wy - 0.022, wy + 0.022, 0.51, 0.60, galv_wbeam)
-
-    # NE main-auxiliary separator island (ly in [+31.80, +33.60], Z = 0.18) + Low White Modular Beijing Guardrail
-    xc = -145.0
-    while xc < 90.4:
-        xn = min(90.5, xc + 1.20)
-        cm = curb_conc if idx % 2 == 0 else curb_conc_alt
-        box_xy(xc + 0.005, xn - 0.005, 31.80, 32.04, -0.01, 0.182, cm)
-        box_xy(xc + 0.005, xn - 0.005, 33.36, 33.60, -0.01, 0.182, cm)
-        box_xy(xc + 0.006, xn - 0.006, 32.045, 33.355, -0.01, 0.178, island_top)
-        xc = xn
-        idx += 1
-
-    # Low white modular guardrail along NE separator island (ly = 32.70, lx in [-8.0, +54.0]) per SYQ_01_facade!
-    gx = -8.0
-    while gx < 53.9:
-        gxn = min(54.0, gx + 2.40)
-        root.box((gx, 32.70, 0.21), (0.14, 0.22, 0.06), cast_iron)
-        root.box((gx, 32.70, 0.49), (0.06, 0.06, 0.58), white_rail)
-        root.cylinder((gx + 0.04, 32.70, 0.28), (gxn - 0.04, 32.70, 0.28), 0.018, white_rail, segments=8)
-        root.cylinder((gx + 0.04, 32.70, 0.74), (gxn - 0.04, 32.70, 0.74), 0.022, white_rail, segments=8)
-        n_pk = 6
-        for pk in range(n_pk):
-            px_k = gx + 0.24 + pk * ((gxn - gx - 0.48) / max(1, n_pk - 1))
-            root.cylinder((px_k, 32.70, 0.28), (px_k, 32.70, 0.73), 0.014, white_rail, segments=6)
-        gx = gxn
-    root.box((54.0, 32.70, 0.49), (0.06, 0.06, 0.58), white_rail)
-
-    # SW outer sidewalk (ly in [-11.5, -5.5], Z = 0.15) & NE IKEA-side sidewalk (ly in [41.5, 44.2], Z = 0.15)
-    xc = -145.0
-    while xc < 90.4:
-        xn = min(90.5, xc + 1.50)
-        cm = curb_conc if idx % 2 == 0 else curb_conc_alt
-        box_xy(xc + 0.005, xn - 0.005, -5.76, -5.50, -0.01, 0.154, cm)
-        box_xy(xc + 0.006, xn - 0.006, -11.50, -5.765, -0.01, 0.150, sw_pavers[idx % 3])
-        box_xy(xc + 0.005, xn - 0.005, 41.50, 41.76, -0.01, 0.154, cm)
-        box_xy(xc + 0.006, xn - 0.006, 41.765, 44.20, -0.01, 0.150, sw_pavers[(idx + 1) % 3])
-        xc = xn
-        idx += 1
-
-    # Continuous unbroken yellow tactile paving (盲道) on both SW and NE sidewalks
-    for ty_c in (-7.20, 42.85):
-        box_xy(-144.5, 90.0, ty_c - 0.18, ty_c + 0.18, 0.144, 0.154, tactile_yellow)
-        for ry in (-0.10, -0.033, 0.033, 0.10):
-            box_xy(-144.4, 89.9, ty_c + ry - 0.013, ty_c + ry + 0.013, 0.154, 0.1575, tactile_yellow)
-
-    # -------------------------------------------------------------------------
-    # 4. SIGNATURE #1A: UPPER MAIN SIYUANQIAO OVERPASS BRIDGE (lx in [+55.5, +72.5])
-    #    Spans ly in [-26.5, +79.2]; piers strictly on islands (ZERO lane blockage!)
-    # -------------------------------------------------------------------------
-    # Multi-cell concrete box-girder cross-section (x along ring-road axis, z elevation) extruded along ly:
-    # Bottom soffit Z = 7.45 m (x in [57.2, 70.8]); sloped side webs to (56.0, 8.55) & (72.0, 8.55);
-    # Cantilever wings to (55.5, 8.65..8.82) & (72.5, 8.65..8.82); precast crash parapets up to Z = 9.60.
-    upper_prof = (
-        (57.20, 7.45),  # 0: NW soffit edge
-        (70.80, 7.45),  # 1: SE soffit edge
-        (72.00, 8.55),  # 2: SE web top
-        (72.50, 8.64),  # 3: SE wing drip
-        (72.50, 8.85),  # 4: SE slab fascia
-        (72.42, 8.92),  # 5: SE dark reveal groove
-        (72.48, 9.02),  # 6: SE parapet lower
-        (72.48, 9.60),  # 7: SE parapet top outer
-        (72.16, 9.60),  # 8: SE parapet top inner
-        (72.16, 8.80),  # 9: SE deck inner
-        (55.84, 8.80),  # 10: NW deck inner
-        (55.84, 9.60),  # 11: NW parapet top inner
-        (55.52, 9.60),  # 12: NW parapet top outer
-        (55.52, 9.02),  # 13: NW parapet lower
-        (55.58, 8.92),  # 14: NW dark reveal groove
-        (55.50, 8.85),  # 15: NW slab fascia
-        (55.50, 8.64),  # 16: NW wing drip
-        (56.00, 8.55),  # 17: NW web top
+def local_to_world(lx: float, ly: float) -> tuple[float, float]:
+    return (
+        ORIGIN_XY[0] + _COS_R * lx - _SIN_R * ly,
+        ORIGIN_XY[1] + _SIN_R * lx + _COS_R * ly,
     )
-    upper_mats = (
-        br_soffit,  # 0->1 soffit
-        br_web,     # 1->2 SE web
-        br_soffit,  # 2->3 SE wing soffit
-        br_fascia,  # 3->4 SE fascia
-        br_groove,  # 4->5 groove
-        br_groove,  # 5->6 groove
-        br_fascia,  # 6->7 SE parapet
-        br_fascia,  # 7->8 SE coping
-        br_web,     # 8->9 inner wall
-        asphalt,    # 9->10 upper roadway deck
-        br_web,     # 10->11 inner wall
-        br_fascia,  # 11->12 NW coping
-        br_fascia,  # 12->13 NW parapet (camera-facing!)
-        br_groove,  # 13->14 NW dark shadow reveal
-        br_groove,  # 14->15 NW dark shadow reveal
-        br_fascia,  # 15->16 NW slab fascia
-        br_soffit,  # 16->17 NW wing soffit
-        br_web,     # 17->0 NW sloped web
+
+
+def world_rect_poly(wx0: float, wy0: float, wx1: float, wy1: float) -> Polygon:
+    return Polygon(
+        [
+            world_to_local(wx0, wy0),
+            world_to_local(wx1, wy0),
+            world_to_local(wx1, wy1),
+            world_to_local(wx0, wy1),
+        ]
     )
-    nu = len(upper_prof)
-    u_ys = [round(-26.5 + k * 3.9, 3) for k in range(28)]  # -26.5 .. +78.8
-    u_verts = [(px, yv, pz) for yv in u_ys for px, pz in upper_prof]
-    u_faces = []
-    u_fmats = []
+
+
+CORE_SAFE_POLY = world_rect_poly(-999.60, 7000.40, -0.35, 7999.60)
+
+
+def in_core(lx: float, ly: float, margin: float = 0.6) -> bool:
+    wx, wy = local_to_world(lx, ly)
+    return (-1000.0 + margin) <= wx <= (0.0 - margin) and (7000.0 + margin) <= wy <= (8000.0 - margin)
+
+
+def bridge_palette(ir, prefix: str = "SYQ_B_") -> dict[str, int]:
+    """Daylight physically-calibrated concrete overpass, folded stair-beam, PVC drain & railing materials."""
+
+    def mat(name: str, color: str, rough: float = 0.78, metal: float = 0.0, kind: str = "plain") -> int:
+        return ir.mat(f"{prefix}{name}", color, kind=kind, rough=rough, metal=metal)
+
+    return {
+        "asphalt": mat("DeckAsphalt", "#545658", rough=0.83, kind="asphalt"),
+        "soffit": mat("BridgeSoffit", "#6c7075", rough=0.83),
+        "web": mat("BridgeWeb", "#8d9196", rough=0.77),
+        "fascia": mat("BridgeFascia", "#a4a9ae", rough=0.73),
+        "groove": mat("BridgeGroove", "#4a4e53", rough=0.85),
+        "pier": mat("BridgePier", "#93979c", rough=0.78),
+        "plinth": mat("PierPlinth", "#9fa2a6", rough=0.76),
+        "cap": mat("BridgePierCap", "#84888d", rough=0.79),
+        "pedestal": mat("BearingPedestal", "#b2b6ba", rough=0.74),
+        "bearing": mat("ElastomericBearing", "#303338", rough=0.74, metal=0.12),
+        "rain": mat("BridgeRainWeather", "#5b5f65", rough=0.85),
+        "pvc_white": mat("DrainPVCWhite", "#dcdfe2", rough=0.36, metal=0.06),
+        "clamp": mat("PipeClampSteel", "#50565c", rough=0.44, metal=0.62, kind="metal"),
+        "top_rail": mat("BridgeTopRail", "#555b61", rough=0.42, metal=0.60, kind="metal"),
+        "stair_beam": mat("StairFoldedBeam", "#cfd3d7", rough=0.68),
+        "stair_soffit": mat("StairSoffit", "#878c92", rough=0.78),
+        "stair_tread": mat("StairTread", "#999790", rough=0.80),
+        "ped_rail": mat("PedBalustrade", "#c8cfd5", rough=0.32, metal=0.70, kind="metal"),
+        "mesh_fence": mat("IslandWireFence", "#2e4b3b", rough=0.52, metal=0.38, kind="metal"),
+    }
+
+
+def build_overpass_span(
+    root,
+    bm: dict[str, int],
+    x_center: float,
+    half_w: float,
+    y_min: float,
+    y_max: float,
+    pier_ys: tuple[float, ...],
+) -> None:
+    """Build multi-cell concrete box-girder overpass span (Z_soffit=7.45, Z_deck=8.85, parapet Z=9.62)
+    with island-landed cylindrical piers, bearing pedestals & bent white PVC drainage downspouts (C04-D!).
+    """
+    sw = half_w - 1.70  # soffit half-width
+    ww = half_w - 0.50  # web top half-width
+    prof = (
+        (x_center - sw, 7.45),      # 0: NW soffit
+        (x_center + sw, 7.45),      # 1: SE soffit
+        (x_center + ww, 8.56),      # 2: SE web top
+        (x_center + half_w, 8.65),  # 3: SE wing drip
+        (x_center + half_w, 8.86),  # 4: SE slab fascia
+        (x_center + half_w - 0.08, 8.93),  # 5: SE dark reveal
+        (x_center + half_w - 0.02, 9.02),  # 6: SE parapet base
+        (x_center + half_w - 0.02, 9.62),  # 7: SE parapet outer top
+        (x_center + half_w - 0.34, 9.62),  # 8: SE parapet inner top
+        (x_center + half_w - 0.34, 8.85),  # 9: SE roadway deck edge
+        (x_center - half_w + 0.34, 8.85),  # 10: NW roadway deck edge
+        (x_center - half_w + 0.34, 9.62),  # 11: NW parapet inner top
+        (x_center - half_w + 0.02, 9.62),  # 12: NW parapet outer top
+        (x_center - half_w + 0.02, 9.02),  # 13: NW parapet base
+        (x_center - half_w + 0.08, 8.93),  # 14: NW dark reveal
+        (x_center - half_w, 8.86),  # 15: NW slab fascia
+        (x_center - half_w, 8.65),  # 16: NW wing drip
+        (x_center - ww, 8.56),      # 17: NW web top
+    )
+    pmats = (
+        bm["soffit"], bm["web"], bm["soffit"], bm["fascia"], bm["groove"], bm["groove"],
+        bm["fascia"], bm["fascia"], bm["web"], bm["asphalt"], bm["web"], bm["fascia"],
+        bm["fascia"], bm["groove"], bm["groove"], bm["fascia"], bm["soffit"], bm["web"],
+    )
+    nu = len(prof)
+    n_steps = max(2, int(round((y_max - y_min) / 4.0)))
+    u_ys = [y_min + (y_max - y_min) * k / n_steps for k in range(n_steps + 1)]
+    u_verts = [(px, yv, pz) for yv in u_ys for px, pz in prof]
+    u_faces, u_fmats = [], []
     for k in range(len(u_ys) - 1):
         ba, bb = k * nu, (k + 1) * nu
         for i in range(nu):
             j = (i + 1) % nu
             u_faces.append((ba + i, ba + j, bb + j, bb + i))
-            u_fmats.append(upper_mats[i])
+            u_fmats.append(pmats[i])
     root.mesh(u_verts, u_faces, u_fmats)
 
-    # Precast parapet panel vertical relief joints & dark steel top safety rail on camera-facing NW side (x = 55.50)
-    yp_r = -25.0
-    while yp_r <= 77.5:
-        box_xy(55.47, 55.53, yp_r - 0.03, yp_r + 0.03, 8.85, 9.58, br_groove)
-        root.box((55.66, yp_r, 9.72), (0.06, 0.06, 0.25), br_rail_dark)
-        yp_r += 2.60
-    root.cylinder((55.66, -26.2, 9.83), (55.66, 78.6, 9.83), 0.035, br_rail_dark, segments=8)
-    root.cylinder((72.34, -26.2, 9.83), (72.34, 78.6, 9.83), 0.035, br_rail_dark, segments=8)
+    # Precast concrete parapet panel joints & top safety railing
+    yp_r = y_min + 1.2
+    while yp_r <= y_max - 1.0:
+        for s_side in (-1.0, 1.0):
+            xf = x_center + s_side * half_w
+            root.box((xf, yp_r, 9.24), (0.05, 0.05, 0.72), bm["groove"])
+            root.box((xf - s_side * 0.16, yp_r, 9.74), (0.05, 0.05, 0.24), bm["top_rail"])
+        yp_r += 2.65
+    for s_side in (-1.0, 1.0):
+        xr = x_center + s_side * (half_w - 0.16)
+        root.cylinder((xr, y_min + 0.3, 9.85), (xr, y_max - 0.3, 9.85), 0.032, bm["top_rail"], segments=8)
 
-    # Longitudinal soffit stiffening ribs under upper bridge (visible in underpass perspective!)
-    for rx_rib in (59.8, 64.0, 68.2):
-        box_xy(rx_rib - 0.24, rx_rib + 0.24, -26.2, 78.6, 7.28, 7.45, br_soffit)
+    # Longitudinal soffit stiffening ribs
+    for rx_rib in (x_center - sw * 0.62, x_center, x_center + sw * 0.62):
+        root.box((rx_rib, 0.5 * (y_min + y_max), 7.36), (0.44, y_max - y_min - 0.6, 0.18), bm["soffit"])
 
-    # Upper Overpass Pier Bents — STRICTLY landed on separator islands & verges (ZERO columns in driving lanes!)
-    island_pier_ys = (-8.2, 5.40, 19.30, 32.70, 45.20, 60.50, 75.20)
-    for py_b in island_pier_ys:
-        # Transverse concrete pier cap beam under soffit (lx in [57.0, 71.0], Z = 6.45 .. 7.42)
-        box_xy(57.0, 71.0, py_b - 0.62, py_b + 0.62, 6.48, 7.38, br_cap)
-        # Elastomeric bearing pads
-        for bx_p in (58.2, 62.0, 66.0, 69.8):
-            box_xy(bx_p - 0.34, bx_p + 0.34, py_b - 0.36, py_b + 0.36, 7.38, 7.45, br_groove)
-        # Paired cylindrical concrete pier columns (r = 0.56 m -> diameter 1.12 m, fits cleanly inside 1.8..2.4 m islands!)
-        for cx_p in (59.2, 64.0, 68.8):
-            root.cylinder((cx_p, py_b, 0.15), (cx_p, py_b, 6.50), 0.54, br_pier, segments=16)
-            root.cylinder((cx_p, py_b, 0.15), (cx_p, py_b, 0.42), 0.62, curb_conc_alt, segments=16)
-            # Subtle rainwater stain collar under pier cap
-            root.cylinder((cx_p, py_b, 5.85), (cx_p, py_b, 6.48), 0.546, br_rain, segments=16)
+    # Multi-column pier bents strictly on islands/verges + bearing pedestals + bent white PVC drainage pipe (C04-D!)
+    for py_b in pier_ys:
+        cap_w = 2.0 * sw + 0.40
+        root.box((x_center, py_b, 6.88), (cap_w, 1.26, 0.84), bm["cap"])
+        for bx_off in (-sw * 0.80, -sw * 0.27, sw * 0.27, sw * 0.80):
+            root.box((x_center + bx_off, py_b, 7.345), (0.68, 0.66, 0.09), bm["pedestal"])
+            root.box((x_center + bx_off, py_b, 7.420), (0.52, 0.50, 0.06), bm["bearing"])
+        col_xs = (x_center - sw * 0.72, x_center, x_center + sw * 0.72)
+        for ci, cx_p in enumerate(col_xs):
+            root.cylinder((cx_p, py_b, 0.15), (cx_p, py_b, 6.48), 0.53, bm["pier"], segments=16)
+            root.cylinder((cx_p, py_b, 0.15), (cx_p, py_b, 0.40), 0.64, bm["plinth"], segments=16)
+            root.cylinder((cx_p, py_b, 5.90), (cx_p, py_b, 6.46), 0.536, bm["rain"], segments=16)
+            # Bent white PVC drainage pipe hugging outer NW pier cap & column (C04-D signature detail!)
+            if ci == 0:
+                pvc_pts = (
+                    (cx_p - 1.15, py_b - 0.34, 7.46),
+                    (cx_p - 1.15, py_b - 0.34, 6.36),
+                    (cx_p - 0.61, py_b - 0.34, 6.24),
+                    (cx_p - 0.61, py_b - 0.34, 0.22),
+                )
+                for pa, pb in zip(pvc_pts, pvc_pts[1:]):
+                    root.cylinder(pa, pb, 0.072, bm["pvc_white"], segments=10)
+                for z_cl in (5.60, 4.35, 3.10, 1.85):
+                    root.box((cx_p - 0.55, py_b - 0.34, z_cl), (0.14, 0.20, 0.045), bm["clamp"])
+
+
+def build_pedestrian_folded_stairway(
+    root,
+    bm: dict[str, int],
+    y_center: float,
+    x_foot: float,
+    x_bridge: float,
+    corbel_dir_y: float,
+) -> None:
+    """Folded-beam pedestrian stair-ramp (斜向人行梯道折梁) supported on 3 independent circular-plinth
+    cylindrical piers & eccentric rectangular corbel caps (带圆形柱础圆柱墩与矩形牛腿, C04-F / C04-D!).
+
+    `x_foot` -> `x_bridge` climbs from Z = 0.20 m to Z = 8.85 m outside the main overpass box girder.
+    """
+    sgn = 1.0 if x_bridge >= x_foot else -1.0
+    span = abs(x_bridge - x_foot)
+    # 3 flights + 2 intermediate horizontal landings + upper bridge-side landing
+    knots_xz = [
+        (x_foot, 0.20),
+        (x_foot + sgn * 0.65, 0.20),
+        (x_foot + sgn * (0.29 * span), 3.10),
+        (x_foot + sgn * (0.39 * span), 3.10),
+        (x_foot + sgn * (0.65 * span), 6.00),
+        (x_foot + sgn * (0.75 * span), 6.00),
+        (x_foot + sgn * (0.95 * span), 8.85),
+        (x_bridge, 8.85),
+    ]
+    hw = 0.88  # 1.76 m pedestrian stair width (distinctly slimmer than any motor ramp!)
+    beam_d = 0.48
+    ya, yb = y_center - hw, y_center + hw
+
+    for (x0, z0), (x1, z1) in zip(knots_xz, knots_xz[1:]):
+        zb0 = max(0.15, z0 - beam_d)
+        zb1 = max(0.15, z1 - beam_d)
+        xa, xb = (x0, x1) if x1 >= x0 else (x1, x0)
+        za_t, zb_t = (z0, z1) if x1 >= x0 else (z1, z0)
+        za_b, zb_b = (zb0, zb1) if x1 >= x0 else (zb1, zb0)
+
+        f_verts = [
+            (xa, ya, za_t), (xb, ya, zb_t), (xb, ya, zb_b), (xa, ya, za_b),
+            (xa, yb, za_t), (xb, yb, zb_t), (xb, yb, zb_b), (xa, yb, za_b),
+        ]
+        f_faces = [
+            (0, 1, 5, 4),  # top deck
+            (3, 7, 6, 2),  # soffit
+            (0, 3, 2, 1),  # SW fascia (-Y, camera-facing!)
+            (4, 5, 6, 7),  # NE fascia (+Y)
+            (0, 4, 7, 3),  # end cap A
+            (1, 2, 6, 5),  # end cap B
+        ]
+        root.mesh(
+            f_verts,
+            f_faces,
+            [bm["stair_tread"], bm["stair_soffit"], bm["stair_beam"], bm["stair_beam"], bm["stair_beam"], bm["stair_beam"]],
+        )
+
+        # Stepped pedestrian stair treads along inclined flights
+        seg_dx = abs(x1 - x0)
+        seg_dz = z1 - z0
+        if seg_dz > 0.35 and seg_dx > 0.8:
+            n_steps = max(4, int(round(seg_dz / 0.165)))
+            step_l = seg_dx / n_steps
+            step_h = seg_dz / n_steps
+            for si in range(n_steps):
+                sx_c = x0 + sgn * (si + 0.5) * step_l
+                sz_top = z0 + (si + 1) * step_h
+                root.box((sx_c, y_center, sz_top - 0.04), (step_l * 0.96, 2.0 * hw - 0.24, 0.09), bm["stair_tread"])
+
+        # Dense vertical-picket metal pedestrian balustrades on both edges (C04-F & C04-D!)
+        seg_len = math.hypot(x1 - x0, z1 - z0)
+        n_pickets = max(2, int(round(seg_len / 0.24)))
+        for ry_r in (ya + 0.06, yb - 0.06):
+            for h_rail, r_rad in ((0.14, 0.015), (1.08, 0.026)):
+                root.cylinder((x0, ry_r, z0 + h_rail), (x1, ry_r, z1 + h_rail), r_rad, bm["ped_rail"], segments=8)
+            for pk in range(n_pickets + 1):
+                f = pk / n_pickets
+                px = x0 + (x1 - x0) * f
+                pz = z0 + (z1 - z0) * f
+                is_post = (pk == 0) or (pk == n_pickets) or (pk % 6 == 0)
+                root.box(
+                    (px, ry_r, pz + 0.56),
+                    (0.042 if is_post else 0.018, 0.042 if is_post else 0.018, 1.06 if is_post else 0.92),
+                    bm["ped_rail"],
+                )
+
+    # 3 Independent cylindrical concrete piers with circular base plinths & eccentric rectangular corbels (C04-D!)
+    for frac_x, z_land in ((0.34, 3.10), (0.70, 6.00), (0.94, 8.85)):
+        px_col = x_foot + sgn * (frac_x * span)
+        py_col = y_center + corbel_dir_y * 0.34
+        z_cap_top = z_land - beam_d + 0.02
+        # Circular base plinth (圆形柱础)
+        root.cylinder((px_col, py_col, 0.16), (px_col, py_col, 0.42), 0.50, bm["plinth"], segments=18)
+        # Cylindrical concrete pier column (圆柱墩)
+        root.cylinder((px_col, py_col, 0.40), (px_col, py_col, z_cap_top - 0.48), 0.35, bm["pier"], segments=16)
+        # Rectangular corbel / hammerhead cap block (矩形牛腿盖梁)
+        root.box((px_col, y_center + corbel_dir_y * 0.10, z_cap_top - 0.24), (0.78, 2.05, 0.48), bm["stair_beam"])
+        root.box((px_col, y_center, z_cap_top + 0.01), (0.52, 1.36, 0.05), bm["bearing"])
+
+
+def build_street(ir, root) -> None:
+    rng = Random(20401)
+    bm = bridge_palette(ir)
+
+    def mat(name: str, color: str, rough: float = 0.80, metal: float = 0.0, kind: str = "plain") -> int:
+        return ir.mat(f"SYQ_S_{name}", color, kind=kind, rough=rough, metal=metal)
+
+    asphalt = mat("AsphaltMain", "#555759", rough=0.83, kind="asphalt")
+    asphalt_parking = mat("AsphaltParking", "#4f5154", rough=0.85, kind="asphalt")
+    asphalt_patch = mat("AsphaltPatch", "#494b4d", rough=0.79, kind="asphalt")
+    asphalt_dust = mat("AsphaltDust", "#64625e", rough=0.87, kind="asphalt")
+    asphalt_wear = mat("AsphaltWear", "#434446", rough=0.72, kind="asphalt")
+    tar_seam = mat("TarSeam", "#2c2c2b", rough=0.55)
+    gutter_conc = mat("GutterConc", "#7f7c76", rough=0.82)
+    subgrade = mat("Subgrade", "#45423d", rough=0.92)
+    lot_apron = mat("LotApron", "#78756f", rough=0.86)
+    tree_earth = mat("TreeBeltEarth", "#595246", rough=0.90)
+    winter_turf = mat("WinterTurf", "#605c48", rough=0.89)
+
+    island_top = mat("IslandConcTop", "#a5a198", rough=0.76)
+    island_alt = mat("IslandConcAlt", "#9a968d", rough=0.78)
+    curb_conc = mat("CurbConc", "#959189", rough=0.77)
+    curb_conc_alt = mat("CurbConcAlt", "#88847c", rough=0.80)
+    sw_pavers = [
+        mat("Sidewalk0", "#97938c", rough=0.80),
+        mat("Sidewalk1", "#8d8982", rough=0.82),
+        mat("Sidewalk2", "#a09c95", rough=0.79),
+    ]
+    paint_white = mat("PaintWhiteLine", "#e2dfd4", rough=0.62, kind="paint")
+    paint_faded = mat("PaintFaded", "#bfbcb2", rough=0.70, kind="paint")
+    paint_yellow_stop = mat("WheelStopYellow", "#dfb028", rough=0.56, kind="paint")
+    tactile_yellow = mat("TactilePaving", "#d6a435", rough=0.64, kind="paint")
+
+    galv_wbeam = mat("GalvWBeam", "#999ea3", rough=0.40, metal=0.65, kind="metal")
+    galv_post = mat("GalvPost", "#7a7f84", rough=0.46, metal=0.60, kind="metal")
+    white_rail = mat("WhiteGuardrail", "#e7eaec", rough=0.35, metal=0.16, kind="paint")
+    barrel_yellow = mat("CrashBarrelYellow", "#e5b524", rough=0.42, kind="paint")
+    barrel_red = mat("CrashBarrelRed", "#c9352c", rough=0.42, kind="paint")
+    cast_iron = mat("CastIron", "#484441", rough=0.60, metal=0.52, kind="metal")
+    drain_pit = mat("DrainPit", "#202123", rough=0.90)
+
+    def clip_extrude(poly: Polygon, z0: float, z1: float, m: int) -> None:
+        clipped = CORE_SAFE_POLY.intersection(poly)
+        if not clipped.is_empty and clipped.area > 0.02:
+            root.extrude_shapely(clipped, z0, z1, wall_mat=m, top_mat=m)
+
+    def clip_paint(poly: Polygon, z: float, m: int) -> None:
+        clipped = CORE_SAFE_POLY.intersection(poly)
+        if not clipped.is_empty and clipped.area > 0.005:
+            root.paint_shapely(clipped, z, m)
 
     # -------------------------------------------------------------------------
-    # 5. SIGNATURE #1B: INTERMEDIATE SWEEPING CURVED INTERCHANGE RAMP VIADUCT
-    #    Grade-separated lower elevation Z_soffit = 3.95 -> 6.30 m (passes under upper bridge!)
+    # 1. FULL CORE GROUND SEAL, URBAN FLANK APRONS & IKEA FORECOURT PARKING LOT
     # -------------------------------------------------------------------------
-    # Quadratic Bezier centerline from NE ramp approach (30.5, 76.0, Z=3.95) across (58.0, 56.0, Z=5.12) to (87.8, 43.2, Z=6.30)
-    p0 = (30.5, 76.0, 3.95)
-    p1 = (58.0, 55.5, 5.12)
-    p2 = (87.8, 43.2, 6.30)
+    clip_extrude(sbox(-165.0, -45.0, 190.0, 125.0), -0.36, -0.045, subgrade)
+    clip_extrude(sbox(-160.0, 50.5, 165.0, 120.0), -0.04, 0.135, lot_apron)
+    clip_extrude(sbox(-160.0, -42.0, 185.0, -11.5), -0.04, 0.140, lot_apron)
+
+    # NE landscaped winter tree-belt ground bed (ly in [44.2, 48.2], broken at lx in [14.5, 20.8] for IKEA parking driveway!)
+    clip_extrude(sbox(-160.0, 44.2, 14.5, 48.2), -0.04, 0.150, tree_earth)
+    clip_extrude(sbox(20.8, 44.2, 165.0, 48.2), -0.04, 0.150, tree_earth)
+    for kt in range(22):
+        tx0 = -140.0 + kt * 13.0
+        if not (11.0 <= tx0 <= 21.0):
+            clip_paint(sbox(tx0, 44.5, tx0 + 9.2, 47.9), 0.153, winter_turf)
+
+    # IKEA Forecourt Surface Parking Lot & Entrance Driveway Organization (delegated to standalone `ikea_mall.py`)
+    ip = ikea_palette(ir)
+    build_ikea_parking_lot(
+        root.child((IKEA_PREVIEW_ANCHOR_XY[0], IKEA_PREVIEW_ANCHOR_XY[1], 0.0), 0.0),
+        ip,
+        sw_width=32.15,
+        include_pavement=True,
+        include_facilities=False,
+        include_vehicles=False,
+    )
+
+    # -------------------------------------------------------------------------
+    # 2. NORTH 4TH RING RD EAST 4-CARRIAGEWAY ASPHALT CROSS-SECTION (Z = 0.00 m)
+    #    Unbroken all the way to the exact X = 0 m tile boundary (covering Ref_SYQ_01_facade at lx=+105.5!)
+    # -------------------------------------------------------------------------
+    for cy0, cy1 in ((-5.50, 4.20), (6.60, 18.20), (20.40, 31.80), (33.60, 41.50)):
+        clip_extrude(sbox(-162.0, cy0, 185.0, cy1), -0.045, 0.0, asphalt)
+
+    # Under-bridge cross-road apron beneath Siyuan West Bridge (lx in [55.0, 73.0], Z = -0.002 m)
+    clip_extrude(sbox(55.0, -32.0, 73.0, 82.0), -0.044, -0.002, asphalt_patch)
+
+    for gy in (-5.36, 4.06, 6.74, 18.06, 20.54, 31.66, 33.74, 41.36):
+        clip_paint(sbox(-158.0, gy - 0.13, 182.0, gy + 0.13), 0.0012, gutter_conc)
+
+    for dy0, dy1 in ((-5.25, -4.40), (3.35, 4.05), (6.75, 7.45), (40.50, 41.35)):
+        clip_paint(sbox(-155.0, dy0, 180.0, dy1), 0.0008, asphalt_dust)
+    for _ in range(42):
+        px = rng.uniform(-132.0, 148.0)
+        py = rng.choice((rng.uniform(-4.8, 3.6), rng.uniform(7.2, 17.6), rng.uniform(21.0, 31.2), rng.uniform(34.2, 40.8)))
+        pw = rng.uniform(2.6, 9.0)
+        pl = rng.uniform(0.65, 2.2)
+        clip_paint(sbox(px - pw * 0.5, py - pl * 0.5, px + pw * 0.5, py + pl * 0.5), 0.0013, asphalt_patch)
+
+    # Shared `beijing_assets.road.worn_tracks`, `crack_seals`, and `iron_cover`
+    worn_tracks(
+        root,
+        -136.0,
+        138.0,
+        (-3.1, 1.6, 8.6, 12.3, 16.0, 22.5, 26.1, 29.7, 35.6, 39.4),
+        asphalt_wear,
+        seed=20402,
+    )
+    crack_seals(
+        root,
+        [
+            (-6.5, 0.8, 9.5, 1.3),
+            (1.2, -1.6, 14.8, -2.0),
+            (4.5, 2.4, 5.1, -1.8),
+            (10.0, 9.4, 28.0, 9.9),
+            (98.0, 0.9, 118.0, 1.4),
+            (102.0, -1.8, 121.0, -2.2),
+        ],
+        tar_seam,
+        seed=20403,
+    )
+    for mx, my in ((3.65, 1.95), (19.5, -1.8), (-16.0, 1.4), (14.2, 11.8), (38.0, 36.2), (109.2, 1.90), (122.0, -1.75)):
+        if in_core(mx, my, 1.0):
+            iron_cover(root, mx, my, cast_iron, drain_pit)
+
+    # Layered roadway paint markings (Z = 0.0032 m) + SW separator gore chevron stripes (C04-R foreground!)
+    for sy_line in (-5.20, 3.88, 6.90, 17.90, 20.70, 31.50, 33.90, 41.20):
+        clip_paint(sbox(-158.0, sy_line - 0.075, 182.0, sy_line + 0.075), 0.0032, paint_white)
+    xd = -150.0
+    while xd + 3.8 <= 178.0:
+        clip_paint(sbox(xd, -0.73, xd + 3.8, -0.57), 0.0032, paint_faded)
+        xd += 9.4
+    for dy_dash in (10.45, 14.15, 24.30, 27.95, 37.55):
+        xd = -150.0 + (2.5 if dy_dash > 20.0 else 0.0)
+        while xd + 4.0 <= 176.0:
+            clip_paint(sbox(xd, dy_dash - 0.075, xd + 4.0, dy_dash + 0.075), 0.0032, paint_white)
+            xd += 10.0
+
+    # Gore chevron markings & yellow-red crash cushion barrel on SW separator island merge nose (C04-R!)
+    for gx_b in (13.0, 118.0):
+        if in_core(gx_b + 3.0, 5.4, 2.0):
+            for ci in range(4):
+                cx_g = gx_b - 5.2 + ci * 1.35
+                root.poly3d(
+                    [
+                        (cx_g, 4.10, 0.0035),
+                        (cx_g + 0.45, 4.10, 0.0035),
+                        (cx_g + 1.15, 3.35, 0.0035),
+                        (cx_g + 0.70, 3.35, 0.0035),
+                    ],
+                    paint_white,
+                )
+            # Yellow-and-red checkered crash cushion barrel (主辅路导流防撞桶)
+            for ring_i in range(5):
+                zb0 = 0.22 + ring_i * 0.17
+                b_mat = barrel_red if ring_i % 2 == 1 else barrel_yellow
+                root.cylinder((gx_b, 4.90, zb0), (gx_b, 4.90, zb0 + 0.17), 0.42, b_mat, segments=16)
+
+    # Storm drain grates along island curbs
+    for sx, sy in ((-2.85, 4.02), (16.5, 4.02), (35.0, 4.02), (102.5, 4.02), (8.0, -5.32), (114.0, -5.32), (12.0, 41.32)):
+        if in_core(sx, sy, 1.0):
+            root.box((sx, sy, -0.01), (0.70, 0.30, 0.026), drain_pit)
+            for k in range(8):
+                root.box((sx - 0.245 + k * 0.07, sy, 0.006), (0.024, 0.26, 0.008), cast_iron)
+
+    # -------------------------------------------------------------------------
+    # 3. SEPARATOR ISLANDS, SIDEWALKS, W-BEAM BARRIER & WHITE BEIJING GUARDRAIL
+    # -------------------------------------------------------------------------
+    # SW concrete main-auxiliary separator island: ly in [+4.20, +6.60], Z = 0.0 .. 0.22 m
+    xc = -156.0
+    idx = 0
+    while xc < 178.0:
+        xn = xc + 1.20
+        cm = curb_conc if idx % 2 == 0 else curb_conc_alt
+        im = island_top if (idx // 2) % 2 == 0 else island_alt
+        clip_extrude(sbox(xc + 0.005, 4.20, xn - 0.005, 4.46), -0.01, 0.222, cm)
+        clip_extrude(sbox(xc + 0.005, 6.34, xn - 0.005, 6.60), -0.01, 0.222, cm)
+        clip_extrude(sbox(xc + 0.005, 4.465, xn - 0.005, 6.335), -0.01, 0.220, im)
+        xc = xn
+        idx += 1
+
+    # Green wire-mesh fence along SW separator island under the pedestrian stairway (C04-F & C04-D!)
+    fx = 31.0
+    while fx + 2.5 <= 73.0:
+        root.box((fx, 4.42, 0.76), (0.04, 0.04, 1.08), bm["mesh_fence"])
+        root.cylinder((fx, 4.42, 1.28), (fx + 2.5, 4.42, 1.28), 0.018, bm["mesh_fence"], segments=6)
+        root.cylinder((fx, 4.42, 0.36), (fx + 2.5, 4.42, 0.36), 0.015, bm["mesh_fence"], segments=6)
+        fx += 2.5
+
+    # Central expressway median (ly in [+18.20, +20.40], Z = 0.18 m) + Double-sided Galvanized W-Beam Barrier
+    clip_extrude(sbox(-156.0, 18.20, 168.0, 20.40), -0.01, 0.180, curb_conc_alt)
+    clip_extrude(sbox(-156.0, 18.46, 168.0, 20.14), 0.180, 0.186, island_alt)
+    xp = -152.0
+    while xp <= 162.0:
+        if in_core(xp, 19.30, 1.2):
+            root.box((xp, 19.30, 0.49), (0.09, 0.14, 0.62), galv_post)
+            root.box((xp, 19.30, 0.63), (0.11, 0.42, 0.12), galv_post)
+        xp += 2.50
+    for side_s in (-1.0, 1.0):
+        wy = 19.30 + side_s * 0.23
+        clip_extrude(sbox(-154.0, wy - 0.022, 164.0, wy + 0.022), 0.69, 0.77, galv_wbeam)
+        clip_extrude(sbox(-154.0, wy - 0.014 * side_s - 0.018, 164.0, wy - 0.014 * side_s + 0.018), 0.60, 0.69, galv_post)
+        clip_extrude(sbox(-154.0, wy - 0.022, 164.0, wy + 0.022), 0.51, 0.60, galv_wbeam)
+
+    # NE main-auxiliary separator island (ly in [+31.80, +33.60], Z = 0.18 m) + Low White Modular Guardrail
+    clip_extrude(sbox(-156.0, 31.80, 152.0, 33.60), -0.01, 0.180, island_top)
+    for gx_range in ((-8.0, 54.0), (74.0, 146.0)):
+        gx = gx_range[0]
+        while gx + 2.40 <= gx_range[1]:
+            if in_core(gx + 2.40, 32.70, 1.2):
+                root.box((gx, 32.70, 0.21), (0.14, 0.22, 0.06), cast_iron)
+                root.box((gx, 32.70, 0.49), (0.06, 0.06, 0.58), white_rail)
+                root.cylinder((gx + 0.04, 32.70, 0.28), (gx + 2.36, 32.70, 0.28), 0.018, white_rail, segments=8)
+                root.cylinder((gx + 0.04, 32.70, 0.74), (gx + 2.36, 32.70, 0.74), 0.022, white_rail, segments=8)
+                for pk in range(5):
+                    px_k = gx + 0.26 + pk * 0.47
+                    root.cylinder((px_k, 32.70, 0.28), (px_k, 32.70, 0.73), 0.013, white_rail, segments=6)
+            gx += 2.40
+
+    # SW outer sidewalk (ly in [-11.5, -5.5], Z = 0.15 m) & NE IKEA-side sidewalk (broken at parking entrance [14.5, 20.8])
+    clip_extrude(sbox(-156.0, -5.76, 182.0, -5.50), -0.01, 0.154, curb_conc)
+    clip_extrude(sbox(-156.0, -11.50, 182.0, -5.765), -0.01, 0.150, sw_pavers[0])
+    clip_extrude(sbox(-155.0, -7.38, 180.0, -7.02), 0.148, 0.155, tactile_yellow)
+
+    for ya_x, yb_x in ((-156.0, 14.5), (20.8, 146.0)):
+        clip_extrude(sbox(ya_x, 41.50, yb_x, 41.76), -0.01, 0.154, curb_conc)
+        clip_extrude(sbox(ya_x, 41.765, yb_x, 44.20), -0.01, 0.150, sw_pavers[1])
+        clip_extrude(sbox(ya_x + 0.4, 42.68, yb_x - 0.4, 43.02), 0.148, 0.155, tactile_yellow)
+
+    # -------------------------------------------------------------------------
+    # 4. SIYUAN WEST BRIDGE MAIN OVERPASS BOX GIRDER (lx in [+55.5, +72.5])
+    #    & INDEPENDENT FOLDED-BEAM PEDESTRIAN STAIR-RAMPS (梯道折梁 + 独立圆墩 + 矩形牛腿)
+    # -------------------------------------------------------------------------
+    island_pier_ys = (-8.20, 5.40, 19.30, 32.70, 45.20, 60.50, 75.20)
+    build_overpass_span(root, bm, x_center=64.0, half_w=8.50, y_min=-26.5, y_max=78.8, pier_ys=island_pier_ys)
+
+    # 1) NE-side folded-beam pedestrian stair-ramp (ly = 42.95, lx = 24.5 -> 55.5, separated from IKEA corner lx=9.7!)
+    build_pedestrian_folded_stairway(root, bm, y_center=42.95, x_foot=24.50, x_bridge=55.50, corbel_dir_y=1.0)
+    # 2) SW-island near-side folded-beam pedestrian stair-ramp (ly = 5.40, lx = 33.5 -> 55.5, C04-F / C04-R / C04-D!)
+    build_pedestrian_folded_stairway(root, bm, y_center=5.40, x_foot=33.50, x_bridge=55.50, corbel_dir_y=1.0)
+    # 3) Matching SE-side descending pedestrian stair-ramp visible through the dark underpass (C04-D background!)
+    build_pedestrian_folded_stairway(root, bm, y_center=42.95, x_foot=96.00, x_bridge=72.50, corbel_dir_y=1.0)
+
+    # -------------------------------------------------------------------------
+    # 5. INTERMEDIATE SWEEPING CURVED VEHICULAR INTERCHANGE RAMP (Z_soffit = 3.95 -> 6.35 m)
+    #    Distinct concrete box-girder vehicular ramp passing smoothly underneath upper overpass
+    # -------------------------------------------------------------------------
+    p0 = (28.5, 75.5, 3.95)
+    p1 = (60.0, 55.2, 5.15)
+    p2 = (94.0, 44.5, 6.35)
 
     def bezier_ramp(t: float) -> tuple[float, float, float, float, float]:
         u = 1.0 - t
@@ -361,26 +546,16 @@ def build_street(ir, root) -> None:
         tx = 2.0 * u * (p1[0] - p0[0]) + 2.0 * t * (p2[0] - p1[0])
         ty = 2.0 * u * (p1[1] - p0[1]) + 2.0 * t * (p2[1] - p1[1])
         tl = max(1e-6, math.hypot(tx, ty))
-        # Perpendicular horizontal normal (nx, ny)
         return bx, by, bz, -ty / tl, tx / tl
 
     ramp_ring = (
-        (-2.10, 0.00),  # 0: bottom soffit left
-        (2.10, 0.00),   # 1: bottom soffit right
-        (3.15, 0.92),   # 2: sloped web right
-        (3.55, 0.98),   # 3: wing drip right
-        (3.55, 1.56),   # 4: crash parapet outer right
-        (3.26, 1.56),   # 5: crash parapet inner right
-        (3.26, 1.02),   # 6: ramp roadway right
-        (-3.26, 1.02),  # 7: ramp roadway left
-        (-3.26, 1.56),  # 8: crash parapet inner left
-        (-3.55, 1.56),  # 9: crash parapet outer left
-        (-3.55, 0.98),  # 10: wing drip left
-        (-3.15, 0.92),  # 11: sloped web left
+        (-2.10, 0.00), (2.10, 0.00), (3.15, 0.92), (3.55, 0.98),
+        (3.55, 1.56), (3.26, 1.56), (3.26, 1.02), (-3.26, 1.02),
+        (-3.26, 1.56), (-3.55, 1.56), (-3.55, 0.98), (-3.15, 0.92),
     )
     ramp_rmats = (
-        br_soffit, br_web, br_soffit, br_fascia, br_fascia, br_web,
-        asphalt, br_web, br_fascia, br_fascia, br_soffit, br_web,
+        bm["soffit"], bm["web"], bm["soffit"], bm["fascia"], bm["fascia"], bm["web"],
+        bm["asphalt"], bm["web"], bm["fascia"], bm["fascia"], bm["soffit"], bm["web"],
     )
     nr = len(ramp_ring)
     n_rt = 24
@@ -388,11 +563,8 @@ def build_street(ir, root) -> None:
     for k in range(n_rt + 1):
         bx, by, bz, nx, ny = bezier_ramp(k / n_rt)
         for u_off, dz_off in ramp_ring:
-            vx = max(_LX_MIN + 0.2, min(_LX_MAX - 0.2, bx + nx * u_off))
-            vy = max(_LY_MIN + 0.2, min(_LY_MAX - 0.2, by + ny * u_off))
-            r_verts.append((vx, vy, bz + dz_off))
-    r_faces = []
-    r_fmats = []
+            r_verts.append((bx + nx * u_off, by + ny * u_off, bz + dz_off))
+    r_faces, r_fmats = [], []
     for k in range(n_rt):
         ba, bb = k * nr, (k + 1) * nr
         for i in range(nr):
@@ -401,73 +573,11 @@ def build_street(ir, root) -> None:
             r_fmats.append(ramp_rmats[i])
     root.mesh(r_verts, r_faces, r_fmats)
 
-    # Single-column flared piers under curved interchange ramp (all in NE verge ly >= 43.2, clear of all lanes & upper piers!)
-    for t_pier in (0.10, 0.30, 0.50, 0.74, 0.94):
+    for t_pier in (0.10, 0.28, 0.48, 0.74, 0.94):
         bx, by, bz, nx, ny = bezier_ramp(t_pier)
-        if 55.2 <= bx <= 72.8 and any(abs(by - py_u) < 3.2 for py_u in island_pier_ys):
+        if 54.8 <= bx <= 73.2 and any(abs(by - py_u) < 3.4 for py_u in island_pier_ys):
             continue
         yaw_p = math.atan2(ny, nx)
-        root.cylinder((bx, by, 0.14), (bx, by, bz - 0.68), 0.58, br_pier, segments=16)
-        root.box((bx, by, bz - 0.36), (4.30, 1.30, 0.66), br_cap, local_yaw=yaw_p)
-        root.box((bx, by, bz - 0.03), (3.40, 0.92, 0.06), br_groove, local_yaw=yaw_p)
-
-    # -------------------------------------------------------------------------
-    # 6. SIGNATURE #1C: TWO-STAGE SLOPED CONCRETE ACCESS RAMPS WITH WHITE RAILINGS
-    #    Climbing along ly in [41.95, 43.95] from lx=+9.5 (Z=0.16) -> landing -> upper bridge (lx=+55.5, Z=8.80)
-    # -------------------------------------------------------------------------
-    ry0, ry1 = 42.00, 43.90
-    ry_mid = 0.5 * (ry0 + ry1)
-
-    def add_inclined_ramp_flight(xa: float, za: float, xb: float, zb: float, thick: float = 0.44) -> None:
-        # Solid inclined concrete channel girder slab
-        f_verts = [
-            (xa, ry0, za),
-            (xb, ry0, zb),
-            (xb, ry0, max(0.15, zb - thick)),
-            (xa, ry0, max(0.15, za - thick)),
-            (xa, ry1, za),
-            (xb, ry1, zb),
-            (xb, ry1, max(0.15, zb - thick)),
-            (xa, ry1, max(0.15, za - thick)),
-        ]
-        f_faces = [
-            (0, 1, 5, 4),  # top deck
-            (3, 7, 6, 2),  # bottom soffit
-            (0, 3, 2, 1),  # camera-facing SW fascia (-Y)
-            (4, 5, 6, 7),  # NE fascia (+Y)
-            (0, 4, 7, 3),  # start cap
-            (1, 2, 6, 5),  # end cap
-        ]
-        root.mesh(f_verts, f_faces, [asphalt_dust, br_soffit, ramp_conc, ramp_conc, ramp_conc, ramp_conc])
-
-        # Crisp bright-white steel balustrades along both SW (ry0+0.07) and NE (ry1-0.07) edges (SYQ_01_facade anchor!)
-        span = xb - xa
-        n_posts = max(2, int(round(span / 1.35)))
-        for ry_r in (ry0 + 0.07, ry1 - 0.07):
-            for k in range(n_posts + 1):
-                f = k / n_posts
-                px = xa + span * f
-                pz = za + (zb - za) * f
-                root.box((px, ry_r, pz + 0.54), (0.055, 0.055, 1.08), ramp_rail_white)
-            for h_off, rad_r in ((0.26, 0.016), (0.62, 0.016), (1.06, 0.026)):
-                root.cylinder((xa, ry_r, za + h_off), (xb, ry_r, zb + h_off), rad_r, ramp_rail_white, segments=8)
-
-    # Lower Flight 1: lx = 9.5 (Z = 0.20) -> lx = 32.8 (Z = 4.65)
-    add_inclined_ramp_flight(9.50, 0.20, 32.80, 4.65, thick=0.42)
-    # Intermediate Horizontal Concrete Landing: lx in [32.80, 36.80], Z = 4.65
-    add_inclined_ramp_flight(32.80, 4.65, 36.80, 4.65, thick=0.46)
-    # Upper Flight 2: lx = 36.80 (Z = 4.65) -> lx = 55.52 (Z = 8.82, meeting upper main overpass deck!)
-    add_inclined_ramp_flight(36.80, 4.65, 55.52, 8.82, thick=0.46)
-
-    # Slender concrete support columns under the two-stage sloped access ramp (all at ly = 42.95 > 41.5 curb!)
-    for cx_r, z_top_r in (
-        (15.2, 1.02),
-        (21.0, 2.12),
-        (26.8, 3.24),
-        (32.8, 4.22),
-        (36.8, 4.22),
-        (42.8, 5.56),
-        (49.0, 6.94),
-    ):
-        box_xy(cx_r - 0.24, cx_r + 0.24, ry0 + 0.16, ry1 - 0.16, 0.15, z_top_r, ramp_conc)
-        box_xy(cx_r - 0.30, cx_r + 0.30, ry0 + 0.06, ry1 - 0.06, max(0.15, z_top_r - 0.22), z_top_r + 0.04, br_cap)
+        root.cylinder((bx, by, 0.14), (bx, by, bz - 0.68), 0.56, bm["pier"], segments=16)
+        root.box((bx, by, bz - 0.36), (4.30, 1.30, 0.66), bm["cap"], local_yaw=yaw_p)
+        root.box((bx, by, bz - 0.03), (3.40, 0.92, 0.06), bm["bearing"], local_yaw=yaw_p)

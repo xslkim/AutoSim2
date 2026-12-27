@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from time import monotonic
 from PIL import Image
+from beijing_review_paths import review_root
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs/beijing_local"
@@ -22,18 +23,21 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def run(job, blender, width, samples):
+def run(job, blender, width, samples, *, review_set=""):
     t = monotonic()
-    folder = OUT / job
+    folder = review_root(ROOT, review_set) / job
+    if folder.resolve().parent != review_root(ROOT, review_set).resolve():
+        raise ValueError("Unexpected local job folder")
+    flags = ["--local-review"] + (["--review-set", review_set] if review_set else [])
     folder.mkdir(parents=True, exist_ok=True)
     subprocess.run([sys.executable, "-B", ROOT/"districts/beijing"/job/"build.py",
-                    "--local-review"], cwd=ROOT, check=True)
+                    *flags], cwd=ROOT, check=True)
     build = monotonic()-t
     log = folder/"blender.log"
     with log.open("wb") as stream:
         result = subprocess.run([blender, "-b", "--factory-startup", "--python-exit-code", "1",
                                  "--python", ROOT/"tools/beijing_pack_preview.py", "--", job,
-                                 "--local-review", "--width", str(width), "--samples", str(samples)],
+                                 *flags, "--width", str(width), "--samples", str(samples)],
                                 stdout=stream, stderr=subprocess.STDOUT, cwd=ROOT)
     if result.returncode:
         raise SystemExit(log.read_text("utf8", errors="replace")[-1600:])
@@ -55,6 +59,7 @@ def panel(job, *, snapshot=False):
     refs = {v["id"]: v for v in ticket["reference_views"]}
     previous = {v["id"]: v for v in read(old/"views.json")} if (old/"views.json").is_file() else {}
     hashes = read(ROOT/ticket["code_dir"]/"handoff.json").get("preview_file_sha256", {})
+    supplement = ROOT/"outputs/beijing_refs"/job/"index.html"
     rows = []
     for shot, rendered in zip(shots, renders):
         key = shot["id"]
@@ -87,6 +92,7 @@ def panel(job, *, snapshot=False):
             elif fn in hashes and left.is_file() and hashlib.sha256(left.read_bytes()).hexdigest() != hashes[fn]:
                 left = None
         rows.append(dict(job=job, title=JOBS[job], label=label, key=key, photo=bool(photo),
+                         supplement=supplement.as_uri() if supplement.is_file() else "",
                          snapshot=snapshot, closeup=shot.get("closeup", False),
                          matched="frame_wh" in shot, pixels=pixels,
                          left=left.as_uri() if left and left.is_file() else "",

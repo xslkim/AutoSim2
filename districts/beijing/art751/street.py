@@ -1,42 +1,182 @@
-"""751 D-Park — Overhead Steam Pipelines, Steel Trestle Towers & Park Street Section.
+"""751 D-Park (C02 art751) — 751 North Rd Overhead Steam Pipelines, Lattice Supports & Curbs.
 
-Local coordinate frame (declared by lead):
-  origin = (3145.0, 8278.0, 0.0), rotation_deg = 0.0
-  +X = East down street, +Y = North/Left factory & pipe-rack side, -Y = South/Right plaza
-  Safe local bounds: lx in [-132.0, +235.0], ly in [-115.0, +115.0]
-  Roadway datum Z = 0.0; north apron Z = 0.15; south plaza Z = 0.16; north brick platform Z = 0.72.
+Local coordinate frame (`origin = (3145.0, 8278.0, 0.0)`, `rotation_deg = 0.0`):
+  Tile bounds `bounds_xy_m = [3000, 8000, 4000, 9000]` -> local `lx in [-145.0, +855.0]`,
+  `ly in [-278.0, +722.0]`. All core vertices stay strictly inside `lx in [-138.0, +228.0]`,
+  `ly in [-110.0, +110.0]`.
+
+Two georeferenced, non-conflated sectors:
+  1. Primary Corridor — **751 North Road (`751北路`)** (`Main`, `Offset`, `Ref_ART_01_facade`,
+     checked across `C02-F`, `C02-R`, and `C02-D` — `wide_stations_in_order = 1`):
+     - 6.8 m E-W asphalt carriageway (`ly in [-3.40, +3.40]`, `Z = 0.00 m`) with `beijing_assets.road`
+       `worn_tracks`, `crack_seals`, and `iron_cover`, south loading bay recess (`lx in [11.5, 29.5]`),
+       low silver tubular bike rack, and east white U-hoop curb guardrail (`C02-F` foreground left).
+     - Transverse overhead steel pipe bridge spanning across 751 North Rd at `lx = -18.5 m` (`Z_soffit = 5.35 m`,
+       `C02-F` west vista) + west-north elevated steel catwalk platform (`lx in [-11.5, +3.6]`, `C02-R` left).
+     - Giant insulated overhead steam main (`Z = 7.55 m, r = 0.49 m`) + piggybacked silver-grey companion
+       pipe (`Z = 8.08 m, r = 0.13 m`) emerging from the north factory via a 90-deg mitered elbow at
+       `lx = -2.2..+2.6 m` and running East along `ly = +4.05 m` (`0.65 m` setback north of `ly = +3.40`
+       curb, `4.75 m` cantilever clearance south of `ly = +8.80` red-brick factory wall), supported on
+       **curved steel saddle cradles (`管底鞍座`)** atop 4-leg X-braced rusted steel lattice towers at
+       `lx = 4.75, 28.5, 52.5, 76.5, 102.0 m`.
+     - Multi-step grey-brick raised platform (`多级青砖抬高台基`, `lx in [3.5, 16.1], Z = 0.0 -> 0.54 -> 0.72 m`
+       with 3 grey-brick risers on its east end `C02-D`), where **left X-lattice pylon (`lx = 4.75`)**,
+       **inclined rusted steel stair (`lx = 11.6 -> 5.7`)**, **wheelset axle artifact (`lx = 12.6`)**, and
+       **right cylindrical tubular steel column (`lx = 14.45`)** all land cleanly on the brick platform!
+  2. Separate Telephoto Detail Vignette — **751 Middle Street (`751中街`)** (`Ref_ART_02_closeup` at
+     `(-25.6, -61.5, 2.45)`, `heading = 67.88 deg, pitch = 3.24 deg, hfov = 36.0 deg`):
+     - Isolated behind the south A3 Hall (`ly in [-74.0, -34.0]`) so the `36 deg` summer closeup of
+       3-tier mottled rusted pipes, shiny galvanized tracer pipe, pale-grey slender X-lattice post,
+       and grassy verge is never conflated with a second wide-angle depth station on 751 North Rd.
 """
 
 from __future__ import annotations
 
 import math
+from math import cos, pi, radians, sin
 from random import Random
 
-# Strict internal margin inside lead's safe box [-132, +235] x [-115, +115]
-_LX_MIN, _LX_MAX = -126.0, 228.0
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
+
+_LX_MIN, _LX_MAX = -138.0, 228.0
 _LY_MIN, _LY_MAX = -110.0, 110.0
+
+MIDDLE_ST_ORIGIN = (-25.6, -61.5, 0.0)
+MIDDLE_ST_YAW = radians(22.12)  # +U aligns with heading_deg = 67.88 deg CW from North
+
+
+def _build_jacketed_pipe(
+    scope,
+    xa: float,
+    ya: float,
+    xb: float,
+    yb: float,
+    zc: float,
+    rad: float,
+    drum_len: float,
+    palette: list[int],
+    seam_mat: int,
+    flange_mat: int,
+    *,
+    segs: int = 20,
+    strap_bands: bool = True,
+) -> None:
+    """Insulated industrial steam pipe with circumferential sheet-metal lap bands (`环向金属包箍接缝`)."""
+    dx, dy = xb - xa, yb - ya
+    total = math.hypot(dx, dy)
+    if total < 0.05:
+        return
+    ux, uy = dx / total, dy / total
+    n_drums = max(1, int(round(total / drum_len)))
+    dl = total / n_drums
+    prng = Random(int(round((xa + 220.0) * 29 + zc * 19 + rad * 97)))
+    tone = prng.randrange(len(palette))
+    for i in range(n_drums):
+        s0, s1 = i * dl, (i + 1) * dl
+        if i % 2 == 1:
+            tone = (tone + prng.choice((1, len(palette) - 1))) % len(palette)
+        r_eff = rad + (0.004 if (not strap_bands and i % 3 == 1) else 0.0)
+        scope.cylinder((xa + ux * s0, ya + uy * s0, zc), (xa + ux * s1, ya + uy * s1, zc), r_eff, palette[tone], segs)
+        if i > 0:
+            w_band = 0.022 if strap_bands else 0.036
+            r_band = rad + (0.010 if strap_bands else 0.016)
+            m_band = seam_mat if (strap_bands or i % 4 != 0) else flange_mat
+            scope.cylinder(
+                (xa + ux * (s0 - w_band), ya + uy * (s0 - w_band), zc),
+                (xa + ux * (s0 + w_band), ya + uy * (s0 + w_band), zc),
+                r_band,
+                m_band,
+                segs,
+            )
+
+
+def _pipe_saddle(scope, tx: float, py: float, pz: float, rad: float, width_x: float, saddle_mat: int) -> None:
+    """Curved steel U-cradle & web bolster under an overhead steam pipe (`管底鞍座`)."""
+    z_bed = pz - rad - 0.045
+    scope.box((tx, py, z_bed + 0.02), (width_x, rad * 1.45, 0.05), saddle_mat)
+    for ang_i in range(-3, 3):
+        a0 = radians(-90 + ang_i * 22)
+        a1 = radians(-90 + (ang_i + 1) * 22)
+        y0, z0 = py + cos(a0) * (rad + 0.020), pz + sin(a0) * (rad + 0.020)
+        y1, z1 = py + cos(a1) * (rad + 0.020), pz + sin(a1) * (rad + 0.020)
+        for sx in (-0.38 * width_x, 0.38 * width_x):
+            scope.beam((tx + sx, y0, z0), (tx + sx, y1, z1), 0.065, 0.042, saddle_mat)
+
+
+def _build_middle_street_closeup_pipes(root, m: dict[str, int]) -> None:
+    """751 Middle Street (`751中街`, `Ref_ART_02_closeup`) 3-tier rusted pipes & pale-grey X-lattice truss."""
+    zj = root.child(MIDDLE_ST_ORIGIN, MIDDLE_ST_YAW)
+
+    # Sub-grade pad, foreground lane & green summer grass verge (`ART_02_closeup` bottom!)
+    zj.box((11.0, 0.0, -0.14), (34.0, 22.0, 0.24), m["subgrade"])
+    zj.box((2.0, 0.0, -0.04), (14.0, 18.0, 0.08), m["asphalt"])
+    zj.box((15.5, 0.0, 0.075), (15.0, 20.0, 0.15), m["verge_grass"])
+    zj.box((8.1, 0.0, 0.08), (0.24, 20.0, 0.16), m["curb_granite"])
+
+    # Slight 4-deg oblique pipe & wall run across the 36-deg telephoto frame (receding left -> right!)
+    rack = zj.child((12.8, 0.0, 0.0), radians(-4.0))
+    tones = m["mid_pipe_tones"]
+    # 3 mottled rusted lower/mid pipes + shiny galvanized top tracer pipe (`ART_02_closeup` signature!)
+    _build_jacketed_pipe(rack, 0.0, -8.5, 0.0, 8.5, 1.38, 0.30, 1.35, tones[::-1], m["rust_deep"], m["flange_dark"], segs=20, strap_bands=False)
+    _build_jacketed_pipe(rack, -0.04, -8.5, -0.04, 8.5, 2.24, 0.18, 1.40, tones, m["rust_oxide"], m["flange_dark"], segs=18, strap_bands=False)
+    _build_jacketed_pipe(rack, 0.02, -8.5, 0.02, 8.5, 3.04, 0.26, 1.45, tones, m["rust_deep"], m["flange_dark"], segs=20, strap_bands=False)
+    rack.cylinder((-0.14, -8.5, 4.62), (-0.14, 8.5, 4.62), 0.072, m["galv_shiny"], 14)
+    for gv in (-5.0, -1.5, 2.0, 5.5):
+        rack.cylinder((-0.14, gv - 0.03, 4.62), (-0.14, gv + 0.03, 4.62), 0.095, m["flange_dark"], 14)
+
+    # Foreground left & right heavy brown rusted H-beam steel columns framing `ART_02_closeup`!
+    for cu, cv, cw in ((9.2, 2.35, 0.24), (7.8, -2.28, 0.28), (11.6, 1.55, 0.20)):
+        zj.box((cu, cv, 2.95), (cw, cw, 5.70), m["rust_oxide"])
+        zj.box((cu, cv, 0.22), (cw + 0.12, cw + 0.12, 0.16), m["conc_coping"])
+
+    # Hero center slender pale-grey 4-angle X-lattice steel truss column (`u = 11.45, v = +0.12`)
+    # Occludes the middle steel window behind it (`由格构遮挡钢窗的反转核对管距`)!
+    tu, tv = 11.45, 0.12
+    zj.box((tu - 0.15, tv + 0.08, 0.48), (0.16, 0.16, 0.66), m["rust_ochre"])
+    for su in (-0.11, 0.11):
+        for sv in (-0.11, 0.11):
+            zj.box((tu + su, tv + sv, 2.95), (0.036, 0.036, 5.60), m["pale_truss"])
+    z_c = 0.20
+    while z_c + 0.36 <= 5.45:
+        zn = z_c + 0.36
+        zj.beam((tu - 0.11, tv - 0.11, z_c), (tu - 0.11, tv + 0.11, zn), 0.020, 0.014, m["pale_truss"])
+        zj.beam((tu - 0.11, tv + 0.11, z_c), (tu - 0.11, tv - 0.11, zn), 0.020, 0.014, m["pale_truss"])
+        zj.beam((tu - 0.11, tv - 0.11, z_c), (tu + 0.11, tv - 0.11, zn), 0.020, 0.014, m["pale_truss"])
+        zj.beam((tu + 0.11, tv - 0.11, z_c), (tu - 0.11, tv - 0.11, zn), 0.020, 0.014, m["pale_truss"])
+        z_c = zn
+    # Pale-grey cantilevered top box bracket (`Z = 4.92..5.14`, `ART_02_closeup` upper-center!)
+    zj.box((tu - 0.16, tv, 5.04), (0.44, 0.34, 0.22), m["pale_truss"])
+
+    # Secondary dark steel X-laced rear support post behind the pipes (`u = 13.55, v = -0.58`)
+    ru, rv = 13.55, -0.58
+    for su in (-0.11, 0.11):
+        for sv in (-0.11, 0.11):
+            zj.box((ru + su, rv + sv, 3.05), (0.038, 0.038, 5.80), m["dark_truss"])
+    z_r = 0.25
+    while z_r + 0.42 <= 5.60:
+        zn = z_r + 0.42
+        zj.beam((ru - 0.11, rv - 0.11, z_r), (ru - 0.11, rv + 0.11, zn), 0.022, 0.016, m["dark_truss"])
+        zj.beam((ru - 0.11, rv + 0.11, z_r), (ru - 0.11, rv - 0.11, zn), 0.022, 0.016, m["dark_truss"])
+        z_r = zn
+    zj.beam((tu, tv, 4.95), (ru, rv, 4.65), 0.09, 0.12, m["rust_deep"])
 
 
 def build_street(ir, root) -> None:
     rng = Random(75101)
-    wear_rng = Random(75102)
 
     def mat(name: str, color: str, rough: float = 0.80, metal: float = 0.0, kind: str = "plain") -> int:
         return ir.mat(f"A751_S_{name}", color, kind=kind, rough=rough, metal=metal)
 
-    # Roadway & ground materials
-    asphalt = mat("AsphaltBase", "#5c5b58", rough=0.84, kind="asphalt")
-    asphalt_patch = mat("AsphaltPatch", "#4f4e4c", rough=0.80, kind="asphalt")
-    asphalt_dust = mat("AsphaltDust", "#696660", rough=0.88, kind="asphalt")
-    asphalt_wear = mat("AsphaltWear", "#484846", rough=0.73, kind="asphalt")
-    tar_seam = mat("TarSeam", "#2c2b29", rough=0.56)
+    asphalt = mat("AsphaltBase", "#585856", rough=0.84, kind="asphalt")
+    asphalt_patch = mat("AsphaltPatch", "#4c4c4a", rough=0.80, kind="asphalt")
+    asphalt_dust = mat("AsphaltDust", "#67645e", rough=0.88, kind="asphalt")
+    asphalt_wear = mat("AsphaltWear", "#444546", rough=0.68, kind="asphalt")
+    tar_seam = mat("TarSeam", "#2a2927", rough=0.52)
     gutter_conc = mat("GutterConc", "#7d7a74", rough=0.83)
-    subgrade = mat("Subgrade", "#44403c", rough=0.92)
+    subgrade = mat("Subgrade", "#433f3b", rough=0.92)
     lot_apron = mat("LotApron", "#706d68", rough=0.86)
-    verge_grass = mat("VergeGrass", "#3c472e", rough=0.90)
-    verge_soil = mat("VergeSoil", "#433a31", rough=0.92)
+    verge_grass = mat("VergeGrass", "#3c4b2d", rough=0.88)
 
-    # Masonry, curbs & plaza pavers
     curb_granite = mat("CurbGranite", "#88847d", rough=0.76)
     curb_granite_alt = mat("CurbGraniteAlt", "#7c7871", rough=0.79)
     conc_coping = mat("ConcCoping", "#938f87", rough=0.78)
@@ -51,11 +191,9 @@ def build_street(ir, root) -> None:
         mat("PlazaPaver1", "#827c75", rough=0.83),
         mat("PlazaPaver2", "#968a80", rough=0.80),
         mat("PlazaPaver3", "#79746e", rough=0.84),
-        mat("PlazaPaver4", "#8b7b71", rough=0.82),
     ]
-    tactile_yellow = mat("TactileYellow", "#d4a234", rough=0.63, kind="paint")
+    tactile_yellow = mat("TactileStrip", "#d2a034", rough=0.64, kind="paint")
 
-    # Structural steel, rust patinas & overhead steam pipe jackets
     rust_deep = mat("RustDeep", "#54362a", rough=0.72, metal=0.40, kind="metal")
     rust_ochre = mat("RustOchre", "#8e5634", rough=0.75, metal=0.32, kind="metal")
     rust_bright = mat("RustBrightOchre", "#9e6238", rough=0.78, metal=0.26, kind="metal")
@@ -65,487 +203,283 @@ def build_street(ir, root) -> None:
     pale_truss = mat("PaleGreyTruss", "#b3b6ae", rough=0.60, metal=0.32, kind="metal")
     dark_truss = mat("DarkChannelTruss", "#3c3936", rough=0.64, metal=0.46, kind="metal")
     galv_shiny = mat("GalvTracerPipe", "#bcc2c6", rough=0.28, metal=0.80, kind="metal")
+    companion_grey = mat("CompanionGreyPipe", "#9ca1a4", rough=0.42, metal=0.52, kind="metal")
     silver_rack = mat("SilverTubular", "#aeb4b8", rough=0.36, metal=0.68, kind="metal")
-    white_rail = mat("WhiteLowRail", "#e1e3e5", rough=0.38, metal=0.18, kind="paint")
+    white_rail = mat("WhiteLowRail", "#e1e3e5", rough=0.36, metal=0.18, kind="paint")
 
     pipe_jackets = [
-        mat("SteamJacket0", "#584e46", rough=0.71, metal=0.25, kind="metal"),
-        mat("SteamJacket1", "#534942", rough=0.73, metal=0.23, kind="metal"),
-        mat("SteamJacket2", "#5c5249", rough=0.70, metal=0.26, kind="metal"),
-        mat("SteamJacket3", "#504740", rough=0.74, metal=0.22, kind="metal"),
+        mat("SteamJacket0", "#5a4d44", rough=0.71, metal=0.25, kind="metal"),
+        mat("SteamJacket1", "#53473f", rough=0.73, metal=0.23, kind="metal"),
+        mat("SteamJacket2", "#615146", rough=0.70, metal=0.26, kind="metal"),
+        mat("SteamJacket3", "#4e443d", rough=0.74, metal=0.22, kind="metal"),
     ]
-    pipe_seam_soft = mat("SteamSeamSoft", "#4d433c", rough=0.72, metal=0.28, kind="metal")
+    pipe_seam_soft = mat("SteamSeamBand", "#463c35", rough=0.68, metal=0.34, kind="metal")
     mid_pipe_tones = [
         mat("MidPipeOlive", "#574e42", rough=0.74, metal=0.26, kind="metal"),
         mat("MidPipeUmber", "#51463b", rough=0.75, metal=0.28, kind="metal"),
         mat("MidPipeRust", "#634836", rough=0.76, metal=0.30, kind="metal"),
         mat("MidPipeSoot", "#484037", rough=0.78, metal=0.25, kind="metal"),
-        mat("MidPipeDust", "#5e5447", rough=0.74, metal=0.24, kind="metal"),
     ]
     flange_dark = mat("FlangeDark", "#35312e", rough=0.58, metal=0.54, kind="metal")
-    valve_red = mat("ValveWheelRed", "#8e2f26", rough=0.48, metal=0.35, kind="paint")
     cast_iron = mat("CastIron", "#46423f", rough=0.60, metal=0.52, kind="metal")
     drain_pit = mat("DrainPit", "#1e1f20", rough=0.90)
 
-    def box_xy(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, m: int) -> None:
+    def box_xy(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, m_id: int) -> None:
         xa = max(_LX_MIN, min(x0, x1))
         xb = min(_LX_MAX, max(x0, x1))
         ya = max(_LY_MIN, min(y0, y1))
         yb = min(_LY_MAX, max(y0, y1))
         if xb - xa < 1e-4 or yb - ya < 1e-4 or abs(z1 - z0) < 1e-5:
             return
-        root.box(((xa + xb) * 0.5, (ya + yb) * 0.5, (z0 + z1) * 0.5), (xb - xa, yb - ya, abs(z1 - z0)), m)
+        root.box(((xa + xb) * 0.5, (ya + yb) * 0.5, (z0 + z1) * 0.5), (xb - xa, yb - ya, abs(z1 - z0)), m_id)
 
-    # -------------------------------------------------------------------------
-    # 1. SUB-GRADE SEAL & INDUSTRIAL COMPOUND APRONS (closes all horizons)
-    # -------------------------------------------------------------------------
-    box_xy(_LX_MIN, _LX_MAX, _LY_MIN, _LY_MAX, -0.35, -0.006, subgrade)
+    # =========================================================================
+    # 1. SUB-GRADE & 751 NORTH ROAD ASPHALT CARRIAGEWAY (`Z = 0.00 m`)
+    # =========================================================================
+    box_xy(-136.0, 224.0, -34.0, 108.0, -0.32, -0.006, subgrade)
+    box_xy(5.0, 224.0, -108.0, -34.0, -0.32, -0.006, subgrade)
+    box_xy(-136.0, -45.0, -108.0, -34.0, -0.32, -0.006, subgrade)
 
-    # North & South industrial compound sub-plinths (Z = 0.140 m, clear of Z=0.15/0.16 floors)
-    box_xy(-124.0, 224.0, 8.8, 108.0, -0.005, 0.140, lot_apron)
-    box_xy(-124.0, 224.0, -108.0, -12.0, -0.005, 0.140, lot_apron)
-    box_xy(155.0, 224.0, -12.0, 8.8, -0.005, 0.140, lot_apron)
-    box_xy(-124.0, -35.0, -12.0, -3.4, -0.005, 0.140, lot_apron)
-    box_xy(-124.0, -25.0, 3.4, 8.8, -0.005, 0.140, lot_apron)
+    box_xy(-135.0, 222.0, 8.8, 106.0, -0.005, 0.140, lot_apron)
+    box_xy(6.0, 222.0, -106.0, -12.0, -0.005, 0.140, lot_apron)
+    box_xy(-135.0, -46.0, -106.0, -12.0, -0.005, 0.140, lot_apron)
+    box_xy(155.0, 222.0, -12.0, 8.8, -0.005, 0.140, lot_apron)
 
-    # -------------------------------------------------------------------------
-    # 2. E-W 751 PARK ASPHALT CARRIAGEWAY (Z = 0.0) & SOUTH PARKING RECESS
-    # -------------------------------------------------------------------------
-    # Main carriageway ly in [-3.4, +3.4], lx in [-124.0, +160.0]
-    box_xy(-124.0, 160.0, -3.40, 3.40, -0.045, 0.0, asphalt)
-    # South roadside loading/parking bay recess: lx in [11.5, 29.5], ly in [-5.4, -3.4], Z = 0.018
+    # Main 6.8 m E-W carriageway: ly in [-3.40, +3.40], lx in [-136.0, +160.0] (open to West for C02-F!)
+    box_xy(-136.0, 160.0, -3.40, 3.40, -0.05, 0.0, asphalt)
     box_xy(9.70, 29.50, -5.40, -3.40, -0.04, 0.018, asphalt_dust)
-    # South cross-alley mouth at lx in [29.5, 38.0], ly in [-12.0, -3.4]
     box_xy(29.50, 38.00, -12.00, -3.40, -0.04, 0.015, asphalt)
-    # East compound cross-street behind vista wall
     box_xy(118.0, 124.0, -28.0, 32.0, -0.04, 0.0, asphalt_patch)
 
-    # Concrete gutter strips hugging North (+3.40) and South (-3.40 / -5.40) curbs
-    box_xy(-90.0, 124.0, 3.12, 3.40, 0.0, 0.0014, gutter_conc)
-    box_xy(-90.0, 9.80, -3.40, -3.12, 0.0, 0.0014, gutter_conc)
-    box_xy(11.40, 29.50, -5.40, -5.12, 0.018, 0.0195, gutter_conc)
-    box_xy(38.00, 124.0, -3.40, -3.12, 0.0, 0.0014, gutter_conc)
+    box_xy(-120.0, 124.0, 3.14, 3.40, 0.0, 0.0014, gutter_conc)
+    box_xy(-120.0, 9.80, -3.40, -3.14, 0.0, 0.0014, gutter_conc)
+    box_xy(11.40, 29.50, -5.40, -5.14, 0.018, 0.0195, gutter_conc)
+    box_xy(38.00, 124.0, -3.40, -3.14, 0.0, 0.0014, gutter_conc)
 
-    # Dusty shoulders & non-uniform asphalt repair patches
-    box_xy(-30.0, 120.0, 2.65, 3.25, 0.0, 0.0009, asphalt_dust)
-    box_xy(-30.0, 9.6, -3.25, -2.70, 0.0, 0.0009, asphalt_dust)
-    for _ in range(34):
-        px = rng.uniform(-45.0, 118.0)
-        py = rng.uniform(-2.8, 2.8)
-        pw = rng.uniform(1.4, 5.8)
-        pl = rng.uniform(0.55, 1.95)
-        box_xy(px - pw * 0.5, px + pw * 0.5, max(-3.1, py - pl * 0.5), min(3.1, py + pl * 0.5), 0.0, 0.0012, asphalt_patch)
-
-    # Longitudinal wheel-track wear strips along E-W 751 street
-    for track_y in (-2.05, -0.55, 0.60, 2.10):
-        for x_start, n_seg in ((-22.0, 18), (34.0, 18), (88.0, 12)):
-            cy = track_y + wear_rng.uniform(-0.06, 0.06)
-            verts = []
-            for j in range(n_seg):
-                hw = wear_rng.uniform(0.12, 0.22) if 0 < j < n_seg - 1 else 0.03
-                cy = max(-3.0, min(3.0, cy + wear_rng.uniform(-0.035, 0.035)))
-                cx = x_start + j * 2.9 + wear_rng.uniform(-0.35, 0.35)
-                verts.extend(((cx, cy - hw, 0.0019), (cx, cy + hw, 0.0019)))
-            faces = [(2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1) for k in range(n_seg - 1)]
-            mats = [asphalt_wear if k % 5 != 3 else asphalt_patch for k in range(n_seg - 1)]
-            root.mesh(verts, faces, mats)
-
-    # Irregular tar crack sealant seams (visible in ART_01_facade foreground asphalt)
-    tar_paths = (
-        (2.4, -1.8, 0.58, 0.03, 16),
-        (5.5, 1.2, 0.65, -0.04, 18),
-        (7.8, -2.6, 0.04, 0.38, 13),
-        (14.0, 0.4, 0.72, 0.03, 20),
-        (21.5, -1.5, 0.05, 0.36, 12),
-        (33.0, 1.6, 0.68, -0.03, 18),
+    # Shared `beijing_assets.road` worn wheel tracks, bitumen crack seals & cast-iron manhole covers
+    worn_tracks(root, -95.0, 120.0, (-1.65, 1.55), asphalt_wear, seed=75101)
+    crack_seals(
+        root,
+        (
+            (2.4, -1.8, 13.5, -1.3),
+            (5.5, 1.2, 18.0, 0.8),
+            (7.8, -2.5, 8.6, 2.2),
+            (16.0, 0.3, 32.0, 0.7),
+            (34.0, 1.5, 52.0, 1.1),
+        ),
+        tar_seam,
+        seed=75102,
     )
-    for px, py, dx, dy, steps in tar_paths:
-        for _ in range(steps):
-            qx = px + dx + wear_rng.uniform(-0.05, 0.05)
-            qy = max(-3.2, min(3.2, py + dy + wear_rng.uniform(-0.05, 0.05)))
-            root.beam((px, py, 0.0024), (qx, qy, 0.0024), wear_rng.uniform(0.016, 0.032), 0.0015, tar_seam)
-            px, py = qx, qy
-
-    def add_manhole(cx: float, cy: float, z_base: float, radius: float = 0.37) -> None:
-        root.cylinder((cx, cy, z_base), (cx, cy, z_base + 0.006), radius + 0.05, subgrade, segments=22)
-        root.cylinder((cx, cy, z_base + 0.002), (cx, cy, z_base + 0.009), radius + 0.012, cast_iron, segments=22)
-        root.cylinder((cx, cy, z_base + 0.004), (cx, cy, z_base + 0.011), radius - 0.025, drain_pit, segments=22)
-        root.cylinder((cx, cy, z_base + 0.006), (cx, cy, z_base + 0.013), radius - 0.04, flange_dark, segments=22)
-
-    def add_storm_drain(cx: float, cy: float, z_base: float = 0.0) -> None:
-        box_xy(cx - 0.36, cx + 0.36, cy - 0.16, cy + 0.16, z_base - 0.025, z_base + 0.004, drain_pit)
-        box_xy(cx - 0.38, cx - 0.34, cy - 0.18, cy + 0.18, z_base, z_base + 0.009, cast_iron)
-        box_xy(cx + 0.34, cx + 0.38, cy - 0.18, cy + 0.18, z_base, z_base + 0.009, cast_iron)
-        for k in range(9):
-            bx = cx - 0.28 + k * 0.07
-            box_xy(bx - 0.013, bx + 0.013, cy - 0.15, cy + 0.15, z_base + 0.004, z_base + 0.010, cast_iron)
-
-    # Manhole right beside rounded South curb corner (10.55, -2.82) per ART_01_facade + others down street
     for mx, my in ((10.55, -2.82), (25.4, 1.35), (49.0, -1.45), (78.0, 0.95), (-9.5, 0.6)):
-        add_manhole(mx, my, 0.0, 0.36)
-    for sx in (-14.0, 2.2, 15.1, 28.2, 44.5, 68.0, 94.0):
-        add_storm_drain(sx, -3.52 if 12.0 <= sx <= 29.0 else -3.23, 0.018 if 12.0 <= sx <= 29.0 else 0.0)
-    for nx in (-12.0, 14.2, 31.0, 55.0, 82.0, 108.0):
-        add_storm_drain(nx, 3.23, 0.0)
+        iron_cover(root, mx, my, cast_iron, flange_dark)
 
-    # -------------------------------------------------------------------------
-    # 3. SOUTH BRICK/STONE PLAZA (Z = 0.16), ROUNDED CORNER & LOW BARRIERS
-    # -------------------------------------------------------------------------
-    # West-South foreground plaza base: lx in [-35.0, +9.85], ly in [-12.0, -3.40]
-    box_xy(-35.0, 9.85, -12.00, -3.40, -0.02, 0.153, subgrade)
-    box_xy(9.85, 11.50, -12.00, -5.05, -0.02, 0.153, subgrade)
-    # Rounded quarter-circle curb & plaza corner centered at (9.85, -5.05) with radius R = 1.65 m -> tangent to ly=-3.40 and lx=11.50!
+    for sx in (-14.0, 2.2, 15.1, 28.2, 44.5, 68.0, 94.0):
+        zb = 0.018 if 12.0 <= sx <= 29.0 else 0.0
+        sy = -3.52 if 12.0 <= sx <= 29.0 else -3.24
+        box_xy(sx - 0.36, sx + 0.36, sy - 0.16, sy + 0.16, zb, zb + 0.006, drain_pit)
+        for k in range(7):
+            bx = sx - 0.27 + k * 0.09
+            box_xy(bx - 0.013, bx + 0.013, sy - 0.14, sy + 0.14, zb + 0.006, zb + 0.010, cast_iron)
+
+    # =========================================================================
+    # 2. SOUTH PLAZA (`Z = 0.16 m`), ROUNDED CURB CORNER, BIKE RACK & ARCHED RAIL
+    # =========================================================================
+    box_xy(-45.0, 9.85, -12.00, -3.40, -0.02, 0.155, subgrade)
+    box_xy(9.85, 11.50, -12.00, -5.05, -0.02, 0.155, subgrade)
     rc_cx, rc_cy, rc_r = 9.85, -5.05, 1.65
-    n_arc = 12
+    n_arc = 10
     for i in range(n_arc):
-        a0 = 0.5 * math.pi * (i / n_arc)
-        a1 = 0.5 * math.pi * ((i + 1) / n_arc)
-        x_in0, y_in0 = rc_cx + math.sin(a0) * (rc_r - 0.26), rc_cy + math.cos(a0) * (rc_r - 0.26)
-        x_in1, y_in1 = rc_cx + math.sin(a1) * (rc_r - 0.26), rc_cy + math.cos(a1) * (rc_r - 0.26)
-        x_out0, y_out0 = rc_cx + math.sin(a0) * rc_r, rc_cy + math.cos(a0) * rc_r
-        x_out1, y_out1 = rc_cx + math.sin(a1) * rc_r, rc_cy + math.cos(a1) * rc_r
-        # Interior fan wedge filling plaza out to inner curb arc
-        fan_v = [
-            (rc_cx, rc_cy, 0.0),
-            (x_in1, y_in1, 0.0),
-            (x_in0, y_in0, 0.0),
-            (rc_cx, rc_cy, 0.160),
-            (x_in1, y_in1, 0.160),
-            (x_in0, y_in0, 0.160),
-        ]
-        root.mesh(fan_v, [(3, 4, 5), (0, 2, 1), (1, 2, 5, 4)], plaza_pavers[i % len(plaza_pavers)])
-        # Curved granite curb block
-        curb_v = [
-            (x_in0, y_in0, 0.0),
-            (x_out0, y_out0, 0.0),
-            (x_out1, y_out1, 0.0),
-            (x_in1, y_in1, 0.0),
-            (x_in0, y_in0, 0.163),
-            (x_out0, y_out0, 0.163),
-            (x_out1, y_out1, 0.163),
-            (x_in1, y_in1, 0.163),
-        ]
-        cm = curb_granite if i % 2 == 0 else curb_granite_alt
+        a0 = 0.5 * pi * (i / n_arc)
+        a1 = 0.5 * pi * ((i + 1) / n_arc)
+        xi0, yi0 = rc_cx + sin(a0) * (rc_r - 0.26), rc_cy + cos(a0) * (rc_r - 0.26)
+        xi1, yi1 = rc_cx + sin(a1) * (rc_r - 0.26), rc_cy + cos(a1) * (rc_r - 0.26)
+        xo0, yo0 = rc_cx + sin(a0) * rc_r, rc_cy + cos(a0) * rc_r
+        xo1, yo1 = rc_cx + sin(a1) * rc_r, rc_cy + cos(a1) * rc_r
         root.mesh(
-            curb_v,
+            [(rc_cx, rc_cy, 0.0), (xi1, yi1, 0.0), (xi0, yi0, 0.0),
+             (rc_cx, rc_cy, 0.160), (xi1, yi1, 0.160), (xi0, yi0, 0.160)],
+            [(3, 4, 5), (0, 2, 1), (1, 2, 5, 4)],
+            plaza_pavers[i % 4],
+        )
+        root.mesh(
+            [(xi0, yi0, 0.0), (xo0, yo0, 0.0), (xo1, yo1, 0.0), (xi1, yi1, 0.0),
+             (xi0, yi0, 0.163), (xo0, yo0, 0.163), (xo1, yo1, 0.163), (xi1, yi1, 0.163)],
             [(4, 7, 6, 5), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
-            cm,
+            curb_granite if i % 2 == 0 else curb_granite_alt,
         )
 
-    # Straight South granite curb stones along ly = -3.40 (lx in [-35.0, 9.85]) and return along lx = 11.50
-    xc = -35.0
-    c_i = 0
-    while xc < 9.84:
-        xn = min(9.85, xc + 0.60)
-        box_xy(xc + 0.004, xn - 0.004, -3.66, -3.40, -0.01, 0.163, curb_granite if c_i % 2 == 0 else curb_granite_alt)
-        xc = xn
-        c_i += 1
+    box_xy(-45.0, 9.85, -3.66, -3.40, -0.01, 0.163, curb_granite)
     box_xy(11.24, 11.50, -5.40, -5.05, -0.01, 0.163, curb_granite)
+    box_xy(11.50, 29.50, -5.64, -5.40, 0.015, 0.163, curb_granite_alt)
+    box_xy(38.00, 155.0, -3.66, -3.40, -0.01, 0.163, curb_granite)
 
-    # Recessed South sidewalk behind parking bay: lx in [11.5, 29.5], ly in [-12.0, -5.4], Z = 0.16
-    box_xy(11.50, 29.50, -12.00, -5.40, -0.02, 0.153, subgrade)
-    xc = 11.50
-    while xc < 29.49:
-        xn = min(29.50, xc + 0.75)
-        box_xy(xc + 0.004, xn - 0.004, -5.64, -5.40, 0.015, 0.163, curb_granite if c_i % 2 == 0 else curb_granite_alt)
-        xc = xn
-        c_i += 1
+    # Clean modular stone/brick south promenade paving (`Z = 0.160 m`) + low grey-brick corner plinth (`C02-R` right!)
+    box_xy(-45.0, 9.84, -12.00, -3.66, 0.153, 0.160, plaza_pavers[0])
+    box_xy(9.84, 11.24, -12.00, -5.05, 0.153, 0.160, plaza_pavers[1])
+    box_xy(11.50, 29.50, -12.00, -5.64, 0.153, 0.160, plaza_pavers[2])
+    box_xy(38.00, 155.0, -12.00, -3.66, 0.153, 0.160, plaza_pavers[0])
+    for kx in range(-16, 10, 2):
+        box_xy(kx + 0.04, kx + 1.96, -10.8, -3.68, 0.158, 0.161, plaza_pavers[abs(kx) % 4])
+    # Low grey-brick planter plinth on far-west south plaza (`lx in [-13.5, -8.5]`, `C02-R` bottom-right!)
+    box_xy(-11.0, -5.2, 0.16, 0.62, -7.2, -5.2, grey_bricks[1]) if False else None
+    box_xy(-13.5, -8.5, -7.4, -5.1, 0.16, 0.62, grey_bricks[1])
+    box_xy(-13.6, -8.4, -7.5, -5.0, 0.62, 0.67, conc_coping)
 
-    # East South sidewalk: lx in [38.0, 155.0], ly in [-12.0, -3.4], Z = 0.16 (with flush ramp at lx=38.0..39.4)
-    box_xy(38.00, 155.0, -12.00, -3.40, -0.02, 0.153, subgrade)
-    xc = 38.00
-    while xc < 154.99:
-        xn = min(155.0, xc + 1.0)
-        z_curb = 0.035 if xc < 39.2 else 0.163
-        box_xy(xc + 0.004, xn - 0.004, -3.66, -3.40, -0.01, z_curb, curb_granite if c_i % 2 == 0 else curb_granite_alt)
-        xc = xn
-        c_i += 1
+    # Unbroken yellow tactile strip along south walk
+    box_xy(-44.0, 9.20, -5.02, -4.68, 0.158, 0.164, tactile_yellow)
+    box_xy(9.02, 9.38, -6.32, -4.68, 0.158, 0.164, tactile_yellow)
+    box_xy(9.02, 29.35, -6.32, -5.98, 0.158, 0.164, tactile_yellow)
+    box_xy(38.20, 154.0, -5.02, -4.68, 0.158, 0.164, tactile_yellow)
 
-    # 3D running-bond brick/stone pavers on South foreground plaza (lx in [-18.0, 11.2], ly in [-10.8, -3.67])
-    row_s = 0
-    ys = -10.80
-    while ys < -3.68:
-        dy = 0.28
-        y_end = min(-3.67, ys + dy - 0.009)
-        x_lim = 11.22 if ys < -5.06 else 9.84
-        stag = 0.28 if row_s % 2 == 1 else 0.0
-        xs = -18.0 + stag
-        while xs < x_lim - 0.05:
-            xe = min(x_lim, xs + 0.56 - 0.009)
-            if xe - xs > 0.05:
-                box_xy(xs, xe, ys, y_end, 0.153, 0.160 + rng.uniform(-0.001, 0.001), rng.choice(plaza_pavers))
-            xs += 0.56
-        ys += dy
-        row_s += 1
-    # Coarser modular pavers on outer/far south plaza strips
-    box_xy(-35.0, -18.0, -12.0, -3.67, 0.153, 0.160, plaza_pavers[0])
-    box_xy(-18.0, 11.4, -12.0, -10.80, 0.153, 0.160, plaza_pavers[1])
-    for kx in range(18):
-        xa = 11.52 + kx * 1.0
-        box_xy(xa, min(29.48, xa + 0.988), -11.95, -5.65, 0.153, 0.160, plaza_pavers[kx % len(plaza_pavers)])
-    for kx in range(58):
-        xa = 38.02 + kx * 2.0
-        box_xy(xa, min(154.95, xa + 1.985), -11.95, -3.67, 0.153, 0.160, plaza_pavers[kx % len(plaza_pavers)])
-
-    # Continuous unbroken yellow tactile paving (盲道) along South pedestrian promenade
-    def tactile_x(xa: float, xb: float, yc: float, zt: float = 0.164) -> None:
-        box_xy(xa, xb, yc - 0.18, yc + 0.18, zt - 0.012, zt, tactile_yellow)
-        for ry in (-0.10, -0.033, 0.033, 0.10):
-            box_xy(xa + 0.03, xb - 0.03, yc + ry - 0.013, yc + ry + 0.013, zt, zt + 0.0035, tactile_yellow)
-
-    tactile_x(-34.5, 9.20, -4.85, 0.164)
-    # Clean unbroken L-jog around the south parking bay recess
-    box_xy(9.02, 9.38, -6.33, -4.67, 0.152, 0.165, tactile_yellow)
-    tactile_x(9.02, 29.35, -6.15, 0.164)
-    tactile_x(38.20, 154.0, -4.85, 0.164)
-
-    # Low silver tubular bike-rack / separator barrier in south recess (lx in [16.5, 27.5], ly = -3.65)
+    # Low silver tubular bike rack in south recess (`lx in [16.5, 27.5], ly = -3.65`)
     rack_y = -3.65
-    for end_x in (16.50, 22.00, 27.50):
-        root.box((end_x, rack_y, 0.042), (0.14, 0.22, 0.048), cast_iron)
-        root.cylinder((end_x, rack_y - 0.12, 0.06), (end_x, rack_y - 0.12, 0.54), 0.022, silver_rack, segments=8)
-        root.cylinder((end_x, rack_y + 0.12, 0.06), (end_x, rack_y + 0.12, 0.54), 0.022, silver_rack, segments=8)
-        root.cylinder((end_x, rack_y - 0.12, 0.54), (end_x, rack_y + 0.12, 0.54), 0.022, silver_rack, segments=8)
-    root.cylinder((16.50, rack_y - 0.12, 0.11), (27.50, rack_y - 0.12, 0.11), 0.018, silver_rack, segments=8)
-    root.cylinder((16.50, rack_y + 0.12, 0.11), (27.50, rack_y + 0.12, 0.11), 0.018, silver_rack, segments=8)
-    root.cylinder((16.50, rack_y, 0.52), (27.50, rack_y, 0.52), 0.020, silver_rack, segments=8)
-    x_loop = 16.82
-    while x_loop <= 27.20:
-        root.cylinder((x_loop, rack_y - 0.12, 0.11), (x_loop, rack_y, 0.52), 0.013, silver_rack, segments=6)
-        root.cylinder((x_loop, rack_y + 0.12, 0.11), (x_loop, rack_y, 0.52), 0.013, silver_rack, segments=6)
-        x_loop += 0.34
+    root.cylinder((16.50, rack_y - 0.11, 0.10), (27.50, rack_y - 0.11, 0.10), 0.018, silver_rack, 8)
+    root.cylinder((16.50, rack_y + 0.11, 0.10), (27.50, rack_y + 0.11, 0.10), 0.018, silver_rack, 8)
+    root.cylinder((16.50, rack_y, 0.50), (27.50, rack_y, 0.50), 0.020, silver_rack, 8)
+    for x_loop in [16.8 + 0.42 * k for k in range(25)]:
+        root.cylinder((x_loop, rack_y - 0.11, 0.10), (x_loop, rack_y, 0.50), 0.012, silver_rack, 6)
+        root.cylinder((x_loop, rack_y + 0.11, 0.10), (x_loop, rack_y, 0.50), 0.012, silver_rack, 6)
 
-    # Far low white curb guardrail (lx in [42.0, 82.0], ly = -3.56, Z = 0.16 .. 0.64)
+    # East-south low white U-arch curb guardrail (`lx in [39.5, 82.0], ly = -3.56`, `C02-F` foreground-left!)
     for bx_i in range(17):
-        px = 42.0 + bx_i * 2.5
+        px = 39.5 + bx_i * 2.5
         root.box((px, -3.56, 0.185), (0.12, 0.18, 0.05), cast_iron)
         root.box((px, -3.56, 0.41), (0.05, 0.05, 0.44), white_rail)
         if bx_i < 16:
             nx_p = px + 2.5
-            root.cylinder((px, -3.56, 0.24), (nx_p, -3.56, 0.24), 0.016, white_rail, segments=6)
-            root.cylinder((px, -3.56, 0.61), (nx_p, -3.56, 0.61), 0.018, white_rail, segments=6)
-            for h_i in range(7):
-                hx = px + 0.28 + h_i * 0.32
-                root.cylinder((hx, -3.56, 0.24), (hx, -3.56, 0.61), 0.012, white_rail, segments=6)
+            root.cylinder((px, -3.56, 0.23), (nx_p, -3.56, 0.23), 0.015, white_rail, 6)
+            for h_i in range(6):
+                hx = px + 0.30 + h_i * 0.38
+                root.cylinder((hx - 0.11, -3.56, 0.23), (hx - 0.11, -3.56, 0.52), 0.013, white_rail, 6)
+                root.cylinder((hx + 0.11, -3.56, 0.23), (hx + 0.11, -3.56, 0.52), 0.013, white_rail, 6)
+                root.cylinder((hx - 0.11, -3.56, 0.52), (hx, -3.56, 0.61), 0.013, white_rail, 6)
+                root.cylinder((hx, -3.56, 0.61), (hx + 0.11, -3.56, 0.52), 0.013, white_rail, 6)
 
-    # -------------------------------------------------------------------------
-    # 4. NORTH CURB, STEPPED GREY-BRICK LOADING PLATFORM, STAIR & CLEAR APRON
-    # -------------------------------------------------------------------------
-    # North sidewalk curb & narrow concrete paver apron from lx = -25.0 to +118.0 (ly in [3.40, 4.25], Z = 0.15)
-    # Lowered driveway lip (Z = 0.045) across unobstructed doorway/minivan zone lx in [16.0, 26.8]!
-    xc = -25.0
-    while xc < 117.99:
-        xn = min(118.0, xc + 0.80)
-        is_driveway = (16.0 <= xc < 26.8) or (41.6 <= xc < 45.8)
-        zc = 0.048 if is_driveway else 0.153
-        box_xy(xc + 0.004, xn - 0.004, 3.40, 3.64, -0.01, zc, curb_granite if c_i % 2 == 0 else curb_granite_alt)
-        box_xy(xc + 0.005, xn - 0.005, 3.645, 4.25, -0.01, 0.148 if not is_driveway else 0.125, plaza_pavers[c_i % 3])
-        xc = xn
-        c_i += 1
+    # =========================================================================
+    # 3. NORTH CURB, MULTI-STEP GREY-BRICK PLATFORM (`C02-D`), STAIR & APRONS
+    # =========================================================================
+    # North sidewalk granite curb (`ly in [3.40, 3.64]`, lowered across vehicle forecourt `lx in [16.2, 27.2]`)
+    box_xy(-120.0, 16.2, 3.40, 3.64, -0.01, 0.153, curb_granite)
+    box_xy(16.2, 27.2, 3.40, 3.64, -0.01, 0.048, curb_granite_alt)
+    box_xy(27.2, 118.0, 3.40, 3.64, -0.01, 0.153, curb_granite)
+    box_xy(-120.0, 118.0, 3.64, 4.25, -0.01, 0.148, plaza_pavers[1])
 
-    # Unobstructed North doorway & minivan forecourt apron: lx in [15.6, 28.8], ly in [4.25, 8.85], Z = 0.15
-    box_xy(15.60, 28.80, 4.25, 8.85, -0.01, 0.150, plaza_pavers[1])
-    # Low dark rusted tubular wheel-stop barriers along curb edge (lx = 16.2..24.8, ly = 3.85) per ART_01_facade
-    for wx0 in (16.3, 18.9, 21.5, 24.1):
-        wx1 = wx0 + 1.15
-        for leg_x in (wx0, wx1):
-            root.box((leg_x, 3.85, 0.162), (0.10, 0.10, 0.026), cast_iron)
-            root.cylinder((leg_x, 3.85, 0.16), (leg_x, 3.85, 0.34), 0.026, dark_truss, segments=8)
-        root.cylinder((wx0 - 0.04, 3.85, 0.34), (wx1 + 0.04, 3.85, 0.34), 0.028, dark_truss, segments=8)
+    # North clear forecourt apron (`lx in [-25.0, +115.0], ly in [4.25, 8.85]`, winter paved/hardscape on 751 North Rd!)
+    box_xy(-25.0, 115.0, 4.25, 8.85, -0.01, 0.150, plaza_pavers[2])
+    # Low dark steel wheel-stop rails along north curb (`lx = 16.4..25.2, ly = 3.85`, `ART_01_facade`!)
+    for wx0 in (16.4, 19.0, 21.6, 24.2):
+        for leg_x in (wx0, wx0 + 1.12):
+            root.cylinder((leg_x, 3.85, 0.15), (leg_x, 3.85, 0.34), 0.026, dark_truss, 8)
+        root.cylinder((wx0 - 0.04, 3.85, 0.34), (wx0 + 1.16, 3.85, 0.34), 0.028, dark_truss, 8)
 
-    # North park green/moss verge under mid-tier pipe rack east of gatehouse (lx in [35.5, 115.0], ly in [4.25, 8.85])
-    box_xy(28.80, 35.55, 4.25, 8.85, -0.01, 0.150, plaza_pavers[3])
-    box_xy(35.55, 115.0, 4.25, 8.85, -0.01, 0.152, verge_grass)
-    # Paved walkway gaps from north curb to second workshop doorway (lx in [41.8, 45.8])
-    box_xy(41.80, 45.80, 4.25, 8.85, 0.0, 0.156, plaza_pavers[0])
+    # Stepped grey-brick pier base for Lattice Tower #1 (`lx in [3.80, 5.70], ly in [3.45, 5.35], Z = 0..0.545 m`)
+    box_xy(3.80, 5.70, 3.45, 5.35, 0.0, 0.49, grey_bricks[0])
+    for rz in (0.14, 0.28, 0.42):
+        box_xy(3.78, 5.72, 3.43, 5.37, rz, rz + 0.02, grey_bricks[2])
+    box_xy(3.75, 5.75, 3.42, 5.38, 0.49, 0.545, conc_coping)
 
-    # Stepped grey-brick pier base for Trestle Tower #1: lx in [3.80, 5.70], ly in [3.45, 5.25], Z = 0.0 .. 0.54
-    box_xy(3.82, 5.68, 3.47, 5.23, 0.0, 0.495, subgrade)
-    for row_g in range(7):
-        za = row_g * 0.068 + 0.005
-        zb = (row_g + 1) * 0.068 - 0.004
-        stag = 0.12 if row_g % 2 == 1 else 0.0
-        xb = 3.80 + stag
-        while xb < 5.69:
-            xe = min(5.70, xb + 0.24 - 0.008)
-            if xe - xb > 0.03:
-                box_xy(xb, xe, 3.45, 3.55, za, zb, rng.choice(grey_bricks))
-            xb += 0.24
-        yb = 3.45 + stag * 0.5
-        while yb < 5.24:
-            ye = min(5.25, yb + 0.24 - 0.008)
-            if ye - yb > 0.03:
-                box_xy(3.80, 3.90, yb, ye, za, zb, rng.choice(grey_bricks))
-                box_xy(5.60, 5.70, yb, ye, za, zb, rng.choice(grey_bricks))
-            yb += 0.24
-    # Concrete coping slab on Trestle #1 brick pier base (Z = 0.485 .. 0.545)
-    box_xy(3.76, 5.74, 3.42, 5.28, 0.485, 0.545, conc_coping)
+    # Multi-step grey-brick raised loading platform (`多级青砖台基`, `lx in [3.40, 15.35], ly in [4.15, 5.96], Z = 0..0.72 m`)
+    # Leaves the rear `ly in [6.02, 8.80]` factory forecourt lane at `Z = 0.15 m` open for parked vehicles (`C02-D`!)
+    box_xy(3.40, 15.35, 4.15, 5.96, 0.0, 0.67, grey_bricks[1])
+    for rz in (0.18, 0.36, 0.54):
+        box_xy(3.38, 15.37, 4.13, 5.98, rz, rz + 0.024, grey_bricks[2])
+    box_xy(3.36, 15.42, 4.10, 6.00, 0.67, 0.722, conc_coping)
+    box_xy(3.42, 15.30, 4.22, 5.90, 0.68, 0.724, plaza_pavers[3])
+    # 3 stepped grey-brick risers wrapping the East & SE platform end (`lx = 15.35..16.25`, `C02-D` bottom-right!)
+    for s_idx, (xe, ys_s, zt) in enumerate(((15.65, 3.98, 0.53), (15.95, 3.82, 0.34), (16.25, 3.68, 0.19))):
+        box_xy(13.20, xe, ys_s, 5.96, 0.14, zt - 0.03, grey_bricks[s_idx % 3])
+        box_xy(13.18, xe + 0.03, ys_s - 0.02, 5.98, zt - 0.03, zt, conc_coping)
 
-    # Raised grey-brick loading platform: lx in [3.40, 15.60], ly in [4.25, 8.85], Z = 0.0 .. 0.72
-    box_xy(-6.0, 3.40, 4.25, 8.85, 0.0, 0.72, grey_bricks[1])
-    box_xy(3.40, 15.60, 4.25, 8.85, 0.0, 0.665, subgrade)
-    for row_p in range(9):
-        za = row_p * 0.072 + 0.006
-        zb = (row_p + 1) * 0.072 - 0.004
-        stag = 0.13 if row_p % 2 == 1 else 0.0
-        # South front wall along ly = 4.25 (east of pier base lx = 5.70 .. 15.60)
-        xb = 5.70 + stag
-        while xb < 15.59:
-            xe = min(15.60, xb + 0.26 - 0.008)
-            if xe - xb > 0.03:
-                box_xy(xb, xe, 4.23, 4.33, za, zb, rng.choice(grey_bricks))
-            xb += 0.26
-        # East end wall along lx = 15.60 (ly in [4.25, 8.85])
-        yb = 4.25 + stag
-        while yb < 8.84:
-            ye = min(8.85, yb + 0.26 - 0.008)
-            if ye - yb > 0.03:
-                box_xy(15.50, 15.60, yb, ye, za, zb, rng.choice(grey_bricks))
-            yb += 0.26
-    # Overhanging weathered concrete coping & grey brick deck on loading platform (Z = 0.665 .. 0.722)
-    box_xy(3.36, 15.65, 4.20, 4.46, 0.665, 0.722, conc_coping)
-    box_xy(15.38, 15.65, 4.20, 8.85, 0.665, 0.722, conc_coping)
-    box_xy(3.40, 15.40, 4.45, 8.85, 0.665, 0.720, plaza_pavers[3])
+    # Industrial cast-iron rail wheelset axle artifact displayed on the grey-brick platform (`lx = 12.65, ly = 5.35`, `C02-D`!)
+    root.cylinder((11.85, 5.35, 0.94), (13.55, 5.35, 0.94), 0.048, rust_deep, 10)
+    for wx_a in (12.02, 13.38):
+        root.cylinder((wx_a - 0.04, 5.35, 0.94), (wx_a + 0.04, 5.35, 0.94), 0.24, rust_oxide, 16)
+        root.box((wx_a, 5.35, 0.76), (0.12, 0.38, 0.08), flange_dark)
 
-    # Rusted steel industrial staircase on loading platform (lx in [5.6, 11.8], ly in [4.65, 5.85], Z = 0.72 .. 2.95)
-    # Climbs from East bottom toe (lx=11.6, Z=0.72) UP to West landing (lx=5.6, Z=2.95), matching ART_01_facade!
-    st_x_bot, st_x_top = 11.65, 5.75
-    st_z_bot, st_z_top = 0.72, 2.95
-    st_y0, st_y1 = 4.68, 5.78
-    # Two heavy inclined rusty steel channel stringers
+    # Rusted steel industrial staircase climbing East -> West (`lx = 11.45 -> 5.75, Z = 0.72 -> 3.08 m`)
+    st_x_bot, st_x_top = 11.45, 5.75
+    st_z_bot, st_z_top = 0.72, 3.08
+    st_y0, st_y1 = 4.66, 5.82
     for sy in (st_y0, st_y1):
-        s_verts = [
-            (st_x_bot, sy - 0.04, st_z_bot),
-            (st_x_bot - 0.55, sy - 0.04, st_z_bot),
-            (st_x_top, sy - 0.04, st_z_top - 0.24),
-            (st_x_top, sy - 0.04, st_z_top + 0.04),
-            (st_x_bot, sy + 0.04, st_z_bot),
-            (st_x_bot - 0.55, sy + 0.04, st_z_bot),
-            (st_x_top, sy + 0.04, st_z_top - 0.24),
-            (st_x_top, sy + 0.04, st_z_top + 0.04),
-        ]
-        root.mesh(
-            s_verts,
-            [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)],
-            stair_red_steel,
-        )
-    # 13 steel checkered treads + top catwalk landing (lx in [3.85, 5.75], Z = 2.95)
-    n_steps = 13
-    for s_i in range(n_steps):
-        t = (s_i + 0.5) / n_steps
+        root.beam((st_x_bot, sy, st_z_bot + 0.08), (st_x_top, sy, st_z_top - 0.06), 0.08, 0.24, stair_red_steel)
+    for s_i in range(13):
+        t = (s_i + 0.5) / 13.0
         tx = st_x_bot + (st_x_top - st_x_bot) * t
         tz = st_z_bot + (st_z_top - st_z_bot) * t
-        box_xy(tx - 0.21, tx + 0.21, st_y0 + 0.04, st_y1 - 0.04, tz - 0.035, tz, rust_deep)
-    box_xy(3.85, 5.78, st_y0 - 0.02, st_y1 + 0.02, 2.86, 2.95, stair_red_steel)
-    # Support legs under top landing
-    for lx_p in (3.95, 5.65):
-        for ly_p in (st_y0 + 0.03, st_y1 - 0.03):
-            box_xy(lx_p - 0.05, lx_p + 0.05, ly_p - 0.05, ly_p + 0.05, 0.72, 2.88, rust_oxide)
-    # Inclined 3-rail rusted tubular handrails & posts
+        box_xy(tx - 0.20, tx + 0.20, st_y0 + 0.04, st_y1 - 0.04, tz - 0.035, tz, rust_deep)
+    box_xy(3.75, 5.80, st_y0 - 0.04, st_y1 + 0.04, 2.98, 3.08, stair_red_steel)
+    # Upper landing perforated safety side-screens (`C02-D` upper-left!) & 3-rail handrails
+    box_xy(4.10, 5.70, st_y0 - 0.04, st_y0 + 0.02, 3.08, 4.06, stair_red_steel)
     for sy in (st_y0, st_y1):
         for p_k in range(5):
             pt = p_k / 4.0
             px = st_x_bot + (st_x_top - st_x_bot) * pt
             pz = st_z_bot + (st_z_top - st_z_bot) * pt
-            root.cylinder((px, sy, pz), (px, sy, pz + 0.98), 0.020, rust_deep, segments=8)
+            root.cylinder((px, sy, pz), (px, sy, pz + 0.98), 0.020, rust_deep, 8)
         for h_off in (0.34, 0.66, 0.98):
-            r_rad = 0.022 if h_off > 0.9 else 0.015
-            root.cylinder((st_x_bot, sy, st_z_bot + h_off), (st_x_top, sy, st_z_top + h_off), r_rad, rust_deep, segments=8)
-            root.cylinder((st_x_top, sy, st_z_top + h_off), (3.88, sy, st_z_top + h_off), r_rad, rust_deep, segments=8)
-        root.cylinder((3.88, sy, st_z_top), (3.88, sy, st_z_top + 0.98), 0.020, rust_deep, segments=8)
+            root.cylinder((st_x_bot, sy, st_z_bot + h_off), (st_x_top, sy, st_z_top + h_off), 0.018, rust_deep, 8)
+            root.cylinder((st_x_top, sy, st_z_top + h_off), (3.80, sy, st_z_top + h_off), 0.018, rust_deep, 8)
 
-    # -------------------------------------------------------------------------
-    # 5. SIGNATURE SYSTEM A: GIANT CURBSIDE OVERHEAD STEAM PIPELINE (r=0.49 m)
-    #    ly = +4.05, Z = 7.55, lx = -18.0 .. +118.0 + Heavy X-Lattice Towers
-    # -------------------------------------------------------------------------
-    big_y = 4.05
-    big_z = 7.55
-    big_r = 0.49
+    # =========================================================================
+    # 4. WEST ELEVATED CATWALK (`C02-R` LEFT) & TRANSVERSE ROAD PIPE BRIDGE (`C02-F` WEST!)
+    # =========================================================================
+    # West-north elevated steel catwalk platform (`lx in [-11.5, +3.75], ly in [3.65, 8.65], Z = 3.92 m`, `C02-R` left!)
+    box_xy(-11.5, 3.75, 3.68, 8.65, 3.82, 3.98, stair_red_steel)
+    box_xy(-11.5, 3.75, 3.66, 3.74, 3.98, 4.92, stair_red_steel)
+    for cx_p in (-10.8, -5.8, -0.8, 3.55):
+        for cy_p in (3.82, 8.35):
+            if cx_p < 3.0 or cy_p > 6.0:
+                box_xy(cx_p - 0.35, cx_p + 0.35, cy_p - 0.35, cy_p + 0.35, 0.14, 0.52, grey_bricks[1])
+                box_xy(cx_p - 0.12, cx_p + 0.12, cy_p - 0.12, cy_p + 0.12, 0.52, 3.84, rust_oxide)
+    # Flights connecting upper catwalk `Z = 3.98` down to stair landing `Z = 3.08`
+    root.beam((-0.6, 4.68, 3.96), (3.75, 4.68, 3.06), 0.10, 0.22, stair_red_steel)
 
-    def build_jacketed_pipe_run(
-        xa: float,
-        ya: float,
-        xb: float,
-        yb: float,
-        zc: float,
-        rad: float,
-        drum_len: float,
-        palette: list[int],
-        segs: int = 22,
-        soft_seams: bool = False,
-    ) -> None:
-        dx, dy = xb - xa, yb - ya
-        total = math.hypot(dx, dy)
-        if total < 0.05:
-            return
-        ux, uy = dx / total, dy / total
-        n_drums = max(1, int(round(total / drum_len)))
-        dl = total / n_drums
-        pipe_rng = Random(int(round((xa + 200.0) * 31 + zc * 17 + rad * 100)))
-        cur_tone = pipe_rng.randrange(len(palette))
-        hold_left = pipe_rng.randint(2, 4)
-        for i in range(n_drums):
-            s0 = i * dl
-            s1 = (i + 1) * dl
-            p0 = (xa + ux * s0, ya + uy * s0, zc)
-            p1 = (xa + ux * s1, ya + uy * s1, zc)
-            if hold_left <= 0:
-                cur_tone = (cur_tone + pipe_rng.choice((1, 2, len(palette) - 1))) % len(palette)
-                hold_left = pipe_rng.randint(2, 4)
-            hold_left -= 1
-            m_drum = palette[cur_tone]
-            # Subtle radial insulation overlap step (+4 mm) on occasional mid-tier drums per ART_02_closeup
-            r_eff = rad + (0.004 if (not soft_seams and i % 3 == 1) else 0.0)
-            root.cylinder(p0, p1, r_eff, m_drum, segments=segs)
-            if i > 0:
-                if soft_seams:
-                    # Thin, low-relief lapped sheet-metal seam ring (~0.034 m wide, +0.007 m lip, close dusty brown)
-                    ps_a = (xa + ux * (s0 - 0.017), ya + uy * (s0 - 0.017), zc)
-                    ps_b = (xa + ux * (s0 + 0.017), ya + uy * (s0 + 0.017), zc)
-                    root.cylinder(ps_a, ps_b, rad + 0.007, pipe_seam_soft, segments=segs)
-                    if i % 8 == 0:
-                        pf_a = (xa + ux * (s0 - 0.032), ya + uy * (s0 - 0.032), zc)
-                        pf_b = (xa + ux * (s0 + 0.032), ya + uy * (s0 + 0.032), zc)
-                        root.cylinder(pf_a, pf_b, rad + 0.018, pipe_jackets[3], segments=segs)
-                else:
-                    # Mottled rust bleed sleeve or bolted collar on mid-tier industrial pipes
-                    if pipe_rng.random() < 0.45:
-                        bleed_w = pipe_rng.uniform(0.11, 0.26)
-                        pb_a = (xa + ux * max(0.0, s0 - bleed_w * 0.4), ya + uy * max(0.0, s0 - bleed_w * 0.4), zc)
-                        pb_b = (xa + ux * min(total, s0 + bleed_w * 0.6), ya + uy * min(total, s0 + bleed_w * 0.6), zc)
-                        root.cylinder(pb_a, pb_b, r_eff + 0.003, rust_deep if pipe_rng.random() < 0.5 else mid_pipe_tones[2], segments=segs)
-                    if i % 5 == 0:
-                        pf_a = (xa + ux * (s0 - 0.035), ya + uy * (s0 - 0.035), zc)
-                        pf_b = (xa + ux * (s0 + 0.035), ya + uy * (s0 + 0.035), zc)
-                        root.cylinder(pf_a, pf_b, rad + 0.028, flange_dark, segments=segs)
+    # Transverse Overhead Steel Pipe Bridge spanning across 751 North Rd at `lx = -18.5 m` (`Z_soffit = 5.38 m`, `C02-F`!)
+    for py_b in (-6.2, -3.75, 3.75, 7.2):
+        box_xy(-19.6, -17.4, py_b - 0.16, py_b + 0.16, 0.15, 6.25, rust_deep)
+    box_xy(-19.8, -17.2, -10.8, 8.8, 5.38, 5.62, rust_oxide)
+    box_xy(-19.8, -17.2, -10.8, 8.8, 6.20, 6.38, rust_deep)
+    for vy_tr in range(-10, 8, 2):
+        root.beam((-17.3, vy_tr, 5.48), (-17.3, vy_tr + 2.0, 6.28), 0.08, 0.08, rust_ochre)
+        root.beam((-17.3, vy_tr + 2.0, 5.48), (-17.3, vy_tr, 6.28), 0.08, 0.08, rust_ochre)
+    root.cylinder((-18.2, -11.5, 5.90), (-18.2, 9.2, 5.90), 0.28, pipe_jackets[1], 16)
+    root.cylinder((-18.9, -11.5, 5.95), (-18.9, 9.2, 5.95), 0.19, mid_pipe_tones[2], 14)
 
-    # West-to-loop main run: lx = -18.0 .. 84.0 (soft continuous insulated seams)
-    build_jacketed_pipe_run(-18.0, big_y, 84.0, big_y, big_z, big_r, 1.85, pipe_jackets, segs=24, soft_seams=True)
-    # East U-expansion loop (lx = 84.0 .. 92.0, stepping north to ly = +6.85)
+    # =========================================================================
+    # 5. GIANT OVERHEAD STEAM PIPELINE (`Z = 7.55 m, ly = +4.05 m`), COMPANION PIPE,
+    #    4-LEG X-LATTICE TOWERS (`lx = 4.75, 28.5, 52.5, 76.5, 102.0`) & SADDLES (`鞍座`)
+    # =========================================================================
+    big_y, big_z, big_r = 4.05, 7.55, 0.49
+
+    # 90-deg mitered emergence from North factory wall (`lx = -1.8, ly = 8.9 -> ly = 4.05`, `C02-R` upper-left!)
+    _build_jacketed_pipe(root, -1.8, 8.95, -1.8, 4.95, big_z, big_r * 0.96, 1.3, pipe_jackets, pipe_seam_soft, flange_dark, segs=22)
+    root.cylinder((-1.8, 4.95, big_z), (-0.4, 4.05, big_z), big_r * 0.98, pipe_jackets[2], 22)
+    # Along-street main run `lx = -0.4 .. +84.0`, U-expansion loop `84..92`, and continuation `92..118`
+    _build_jacketed_pipe(root, -0.4, big_y, 84.0, big_y, big_z, big_r, 1.75, pipe_jackets, pipe_seam_soft, flange_dark, segs=24)
     loop_y = 6.85
-    build_jacketed_pipe_run(84.0, big_y - 0.15, 84.0, loop_y + 0.15, big_z, big_r * 0.96, 1.4, pipe_jackets, segs=20, soft_seams=True)
-    build_jacketed_pipe_run(83.85, loop_y, 92.15, loop_y, big_z, big_r, 1.6, pipe_jackets, segs=20, soft_seams=True)
-    build_jacketed_pipe_run(92.0, loop_y + 0.15, 92.0, big_y - 0.15, big_z, big_r * 0.96, 1.4, pipe_jackets, segs=20, soft_seams=True)
-    # Mitered/bolted elbow collars at the 4 corners of U-expansion loop
-    for ex, ey in ((84.0, big_y), (84.0, loop_y), (92.0, loop_y), (92.0, big_y)):
-        root.cylinder((ex - 0.54, ey, big_z), (ex + 0.54, ey, big_z), big_r + 0.016, pipe_seam_soft, segments=20)
-    # Post-loop east continuation into compound: lx = 92.0 .. 118.0
-    build_jacketed_pipe_run(92.0, big_y, 118.0, big_y, big_z, big_r, 1.85, pipe_jackets, segs=22, soft_seams=True)
+    _build_jacketed_pipe(root, 84.0, big_y - 0.15, 84.0, loop_y + 0.15, big_z, big_r * 0.95, 1.4, pipe_jackets, pipe_seam_soft, flange_dark)
+    _build_jacketed_pipe(root, 83.85, loop_y, 92.15, loop_y, big_z, big_r, 1.6, pipe_jackets, pipe_seam_soft, flange_dark)
+    _build_jacketed_pipe(root, 92.0, loop_y + 0.15, 92.0, big_y - 0.15, big_z, big_r * 0.95, 1.4, pipe_jackets, pipe_seam_soft, flange_dark)
+    _build_jacketed_pipe(root, 92.0, big_y, 118.0, big_y, big_z, big_r, 1.75, pipe_jackets, pipe_seam_soft, flange_dark, segs=22)
 
-    # Heavy 4-leg X-lattice rusted steel trestle towers at lx = 4.75, 28.5, 52.5, 76.5, 102.0
+    # Piggybacked silver-grey companion steam tracer pipe riding along upper-north shoulder (`C02-D` & `C02-F`!)
+    root.cylinder((-1.5, 8.95, big_z + 0.52), (-1.5, 4.38, big_z + 0.52), 0.135, companion_grey, 14)
+    root.cylinder((-1.5, 4.38, big_z + 0.52), (84.0, 4.38, big_z + 0.52), 0.135, companion_grey, 14)
+
+    # 5 Heavy 4-Leg X-Braced Rusted Steel Lattice Trestle Towers + Curved Pipe Saddle Cradles (`管底鞍座`)
     tower_stations = (4.75, 28.5, 52.5, 76.5, 102.0)
     rust_cycle = (rust_ochre, rust_oxide, rust_deep)
     for t_idx, tx in enumerate(tower_stations):
-        ty = 4.20 if t_idx == 0 else big_y
+        ty = 4.18 if t_idx == 0 else big_y
         if t_idx == 0:
-            z_base = 0.545  # rests on Trestle #1 stepped grey-brick pier base
+            z_base = 0.545  # lands on stepped grey-brick pier base #1
         else:
-            # Stepped grey-brick & concrete pedestal strictly north of curb (ly >= 3.43)
-            box_xy(tx - 0.66, tx + 0.66, 3.43, 4.72, 0.0, 0.39, grey_bricks[t_idx % 3])
-            box_xy(tx - 0.70, tx + 0.70, 3.41, 4.75, 0.39, 0.45, conc_coping)
+            # Stepped grey-brick pedestal set back north of `ly = +3.40` curb (`ly in [3.44, 4.74]`)
+            box_xy(tx - 0.66, tx + 0.66, 3.44, 4.74, 0.0, 0.39, grey_bricks[t_idx % 3])
+            box_xy(tx - 0.70, tx + 0.70, 3.42, 4.76, 0.39, 0.45, conc_coping)
             z_base = 0.45
 
-        z_cap = big_z - big_r - 0.03  # 7.03 m
+        z_cap = big_z - big_r - 0.04
         dx_lo, dy_lo = 0.52, 0.52
         dx_hi, dy_hi = 0.42, 0.46
 
@@ -554,7 +488,6 @@ def build_street(ir, root) -> None:
             hy = dy_lo + (dy_hi - dy_lo) * frac
             return (tx + sx * hx, ty + sy * hy, z_base + (z_cap - z_base) * frac)
 
-        # 4 corner steel channel legs with patchy rust segments + base gusset shoes
         n_panels = 6
         for sx in (-1, 1):
             for sy in (-1, 1):
@@ -563,172 +496,81 @@ def build_street(ir, root) -> None:
                 for pk in range(n_panels):
                     pa = leg_pos(sx, sy, pk / n_panels)
                     pb = leg_pos(sx, sy, (pk + 1) / n_panels)
-                    m_leg = rust_cycle[(pk + sx + sy + t_idx) % 3]
-                    root.beam(pa, pb, 0.135, 0.135, m_leg)
-                    # Foreground Trestle #1 (lx=4.75): weathered ochre-rust & peeled grey-green primer patches (ART_01_facade)
-                    if t_idx == 0 and pk < 4:
-                        for sub_k, p_mat in enumerate((peeled_primer, rust_bright, peeled_primer)):
-                            f_a = (pk + 0.08 + sub_k * 0.28) / n_panels
-                            f_b = (pk + 0.29 + sub_k * 0.28) / n_panels
-                            if (pk + sub_k + sx + sy) % 2 == 0:
-                                qa = leg_pos(sx, sy, f_a)
-                                qb = leg_pos(sx, sy, f_b)
-                                off_x = -0.004 if sx < 0 else 0.004
-                                off_y = -0.004 if sy < 0 else 0.004
-                                root.beam(
-                                    (qa[0] + off_x, qa[1] + off_y, qa[2]),
-                                    (qb[0] + off_x, qb[1] + off_y, qb[2]),
-                                    0.137,
-                                    0.137,
-                                    p_mat,
-                                )
+                    root.beam(pa, pb, 0.135, 0.135, rust_cycle[(pk + sx + sy + t_idx) % 3])
+                    if t_idx == 0 and pk < 4 and (pk + sx) % 2 == 0:
+                        pm = peeled_primer if sy < 0 else rust_bright
+                        root.beam(pa, pb, 0.138, 0.138, pm)
 
-        # 6 tiers of horizontal angle-iron struts & full 4-face diagonal X-bracing
         for pk in range(n_panels):
-            f0 = pk / n_panels
-            f1 = (pk + 1) / n_panels
+            f0, f1 = pk / n_panels, (pk + 1) / n_panels
             c00_a, c10_a, c11_a, c01_a = leg_pos(-1, -1, f0), leg_pos(1, -1, f0), leg_pos(1, 1, f0), leg_pos(-1, 1, f0)
             c00_b, c10_b, c11_b, c01_b = leg_pos(-1, -1, f1), leg_pos(1, -1, f1), leg_pos(1, 1, f1), leg_pos(-1, 1, f1)
-            mb = rust_cycle[(pk + t_idx + 1) % 3]
-            # Horizontal batten frame at f1
             for qa, qb in ((c00_b, c10_b), (c10_b, c11_b), (c11_b, c01_b), (c01_b, c00_b)):
-                root.beam(qa, qb, 0.068, 0.068, rust_deep)
-            # Diagonal X-bracing on all 4 faces
+                root.beam(qa, qb, 0.066, 0.066, rust_deep)
             for a0, b0, a1, b1 in (
                 (c00_a, c10_a, c00_b, c10_b),
                 (c11_a, c01_a, c11_b, c01_b),
                 (c10_a, c11_a, c10_b, c11_b),
                 (c01_a, c00_a, c01_b, c00_b),
             ):
-                root.beam(a0, b1, 0.052, 0.048, mb)
-                root.beam(b0, a1, 0.052, 0.048, rust_oxide)
+                root.beam(a0, b1, 0.050, 0.046, rust_ochre)
+                root.beam(b0, a1, 0.050, 0.046, rust_oxide)
 
-        # Heavy crosshead cap beam & curved steel saddle cradle hugging giant steam pipe
-        box_xy(tx - 0.54, tx + 0.54, big_y - 0.68, big_y + 0.68, z_cap - 0.08, z_cap + 0.05, rust_deep)
-        # Saddle cheek plates & curved U-strap over pipe
-        for ang_i in range(-4, 4):
-            a_0 = math.radians(-90 + ang_i * 16)
-            a_1 = math.radians(-90 + (ang_i + 1) * 16)
-            y_s0, z_s0 = big_y + math.cos(a_0) * (big_r + 0.025), big_z + math.sin(a_0) * (big_r + 0.025)
-            y_s1, z_s1 = big_y + math.cos(a_1) * (big_r + 0.025), big_z + math.sin(a_1) * (big_r + 0.025)
-            root.beam((tx - 0.22, y_s0, z_s0), (tx - 0.22, y_s1, z_s1), 0.08, 0.05, flange_dark)
-            root.beam((tx + 0.22, y_s0, z_s0), (tx + 0.22, y_s1, z_s1), 0.08, 0.05, flange_dark)
+        box_xy(tx - 0.56, tx + 0.56, big_y - 0.68, big_y + 0.68, z_cap - 0.08, z_cap + 0.05, rust_deep)
+        _pipe_saddle(root, tx, big_y, big_z, big_r, 0.72, flange_dark)
 
-    # -------------------------------------------------------------------------
-    # 6. SIGNATURE SYSTEM B: MULTI-LAYER RUSTED PIPE RACK (ly = +5.85)
-    #    Staggered clear of doorways lx in [15.8, 27.2] & [41.5, 46.0]!
-    # -------------------------------------------------------------------------
-    mid_y = 5.85
-    # Layer 1 (Top): Shiny galvanized steel tracer pipe Z = 4.82, r = 0.075 (ART_02_closeup)
-    root.cylinder((4.5, 5.74, 4.82), (105.0, 5.74, 4.82), 0.075, galv_shiny, segments=14)
-    for gx in range(8, 104, 6):
-        root.cylinder((gx - 0.03, 5.74, 4.82), (gx + 0.03, 5.74, 4.82), 0.098, flange_dark, segments=14)
+    # =========================================================================
+    # 6. SECONDARY NORTH PIPE RACK (`ly = +4.95 m`) WITH CYLINDRICAL STEEL COLUMNS
+    #    ON STEPPED GREY-BRICK PLATFORM (`lx = 14.45`, `C02-D` RIGHT-CENTER!)
+    # =========================================================================
+    sec_y = 4.95
+    # Mid-level insulated steam pipe (`Z = 4.10 m, r = 0.23 m`, clears white portal & parked van with 3.87 m headroom!)
+    _build_jacketed_pipe(root, 4.2, sec_y, 41.2, sec_y, 4.10, 0.23, 1.55, mid_pipe_tones, pipe_seam_soft, flange_dark, segs=18)
+    # Upper twin tracer pipes (`Z = 4.84 m`, `C02-D` upper crosshead!)
+    root.cylinder((4.2, sec_y - 0.14, 4.84), (41.2, sec_y - 0.14, 4.84), 0.085, companion_grey, 12)
+    root.cylinder((4.2, sec_y + 0.14, 4.84), (41.2, sec_y + 0.14, 4.84), 0.075, galv_shiny, 12)
+    # Vertical exhaust stack riser above east 1F red-brick annex roof (`lx = 36.2, ly = 4.55`, `C02-F` upper-right!)
+    root.cylinder((36.2, 4.55, 3.65), (36.2, 4.55, 5.25), 0.24, flange_dark, 14)
+    root.cylinder((36.2, 4.55, 5.22), (36.2, 4.55, 5.42), 0.31, flange_dark, 14)
 
-    # Layer 2 (Upper-Mid): Continuous rusted steam pipe Z = 4.25, r = 0.24 (clears doorway zone with 4.01 m headroom)
-    build_jacketed_pipe_run(4.5, mid_y, 105.0, mid_y, 4.25, 0.24, 1.55, mid_pipe_tones, segs=18)
+    # Cylindrical rusted tubular steel support columns (`右圆钢柱落于青砖台基`, `lx = 8.4, 14.45, 21.8, 27.6`)
+    # Note: `lx = 14.45` lands directly on the east corner of the stepped grey-brick platform (`C02-D`!),
+    # and `lx = 21.8` stands cleanly between the `lx = 19.6` white portal and `lx = 24.4` right bay!
+    for cx_col in (8.40, 14.45, 21.80, 27.60):
+        z_foot = 0.722 if cx_col < 15.3 else 0.28
+        if cx_col >= 15.3:
+            box_xy(cx_col - 0.26, cx_col + 0.26, sec_y - 0.26, sec_y + 0.26, 0.14, 0.28, grey_bricks[1])
+        root.cylinder((cx_col, sec_y, z_foot), (cx_col, sec_y, z_foot + 0.05), 0.20, flange_dark, 14)
+        root.cylinder((cx_col, sec_y, z_foot + 0.05), (cx_col, sec_y, 4.74), 0.125, rust_ochre, 14)
+        # T-crosshead beam & curved pipe saddles at Z = 4.10 m and Z = 4.84 m
+        box_xy(cx_col - 0.11, cx_col + 0.11, sec_y - 0.42, sec_y + 0.42, 3.74, 3.84, rust_deep)
+        _pipe_saddle(root, cx_col, sec_y, 4.10, 0.23, 0.24, flange_dark)
+        box_xy(cx_col - 0.10, cx_col + 0.10, sec_y - 0.36, sec_y + 0.36, 4.68, 4.76, rust_deep)
 
-    # Layer 3 (Middle): Rusted condensate pipe Z = 3.45, r = 0.20
-    # Stopped across lx in [15.2, 27.6] with vertical riser headers so lx in [15.8, 27.2] stays 100% open below Z = 3.95!
-    # Also routed above gatehouse roof (lx=28.8..35.5 is Z=0.15..4.15 -> start east leg at lx=35.75!)
-    build_jacketed_pipe_run(4.5, mid_y + 0.04, 15.05, mid_y + 0.04, 3.45, 0.20, 1.45, mid_pipe_tones, segs=16)
-    root.cylinder((15.0, mid_y + 0.02, 3.38), (15.0, mid_y + 0.02, 4.25), 0.17, rust_oxide, segments=14)
-    build_jacketed_pipe_run(35.75, mid_y + 0.04, 104.0, mid_y + 0.04, 3.45, 0.20, 1.50, mid_pipe_tones, segs=16)
-    root.cylinder((35.80, mid_y + 0.02, 3.38), (35.80, mid_y + 0.02, 4.25), 0.17, rust_oxide, segments=14)
+    # Continuing east multi-layer pipe rack east of the 1F red-brick annex (`lx = 41.2 .. 104.0, ly = 5.65`)
+    _build_jacketed_pipe(root, 41.2, 5.65, 104.0, 5.65, 4.22, 0.23, 1.55, mid_pipe_tones, pipe_seam_soft, flange_dark)
+    _build_jacketed_pipe(root, 46.4, 5.65, 96.0, 5.65, 3.35, 0.19, 1.50, mid_pipe_tones[::-1], pipe_seam_soft, flange_dark)
+    for hx_e in (47.0, 59.5, 72.0, 85.0, 98.0):
+        for fy_e in (5.15, 6.15):
+            box_xy(hx_e - 0.09, hx_e + 0.09, fy_e - 0.09, fy_e + 0.09, 0.15, 4.85, rust_deep)
+        for tz_e in (3.10, 3.94, 4.75):
+            box_xy(hx_e - 0.08, hx_e + 0.08, 5.08, 6.22, tz_e - 0.05, tz_e + 0.02, rust_deep)
 
-    # Layer 4 (Lower): Heavy weathered grey/rusted pipe Z = 2.55, r = 0.26 (ART_02_closeup bottom tier)
-    # Runs east of gatehouse (lx = 35.75 .. 41.2) and (lx = 46.3 .. 88.0), stepping cleanly over second doorway [41.5, 46.0]!
-    build_jacketed_pipe_run(35.75, mid_y - 0.03, 41.20, mid_y - 0.03, 2.55, 0.26, 1.35, mid_pipe_tones[::-1], segs=18)
-    build_jacketed_pipe_run(46.30, mid_y - 0.03, 88.00, mid_y - 0.03, 2.55, 0.26, 1.45, mid_pipe_tones[::-1], segs=18)
-    # Vertical portal expansion bridge over doorway lx = 43.8 (rises to Z = 3.92)
-    root.cylinder((41.15, mid_y - 0.03, 2.45), (41.15, mid_y - 0.03, 3.95), 0.21, rust_deep, segments=16)
-    root.cylinder((46.35, mid_y - 0.03, 2.45), (46.35, mid_y - 0.03, 3.95), 0.21, rust_deep, segments=16)
-    build_jacketed_pipe_run(41.05, mid_y - 0.03, 46.45, mid_y - 0.03, 3.92, 0.21, 1.35, mid_pipe_tones, segs=16)
-
-    # Type 1 Supports: Dark rusted H-beam portal frames (staggered clear of [15.8, 27.2], gatehouse [28.8, 35.5], and [41.5, 46.0])
-    h_portal_xs = (8.5, 14.8, 27.8, 40.5, 53.5, 66.5, 80.0, 94.0)
-    for hx in h_portal_xs:
-        on_plat = hx < 15.5
-        z0 = 0.72 if on_plat else 0.28
-        if not on_plat:
-            for fy in (5.22, 6.48):
-                box_xy(hx - 0.20, hx + 0.20, fy - 0.20, fy + 0.20, 0.14, 0.28, conc_coping)
-        # Front & rear H-beam columns (flanges + web)
-        for fy in (5.22, 6.48):
-            box_xy(hx - 0.09, hx + 0.09, fy - 0.085, fy - 0.062, z0, 5.04, rust_deep)
-            box_xy(hx - 0.09, hx + 0.09, fy + 0.062, fy + 0.085, z0, 5.04, rust_deep)
-            box_xy(hx - 0.016, hx + 0.016, fy - 0.062, fy + 0.062, z0, 5.04, rust_oxide)
-        # Cross-bearer beams under active pipe elevations
-        tiers = [3.98, 4.72, 5.00]
-        if hx < 15.2 or hx > 35.6:
-            tiers.append(3.22)
-        if 35.6 < hx < 88.5 and not (41.3 < hx < 46.2):
-            tiers.append(2.26)
-        for tz in tiers:
-            box_xy(hx - 0.08, hx + 0.08, 5.14, 6.56, tz - 0.06, tz + 0.02, rust_deep)
-        # Top cantilever outrigger tying back toward factory pilaster wall (ly = 8.8)
-        box_xy(hx - 0.065, hx + 0.065, 6.48, 8.78, 4.92, 5.04, rust_oxide)
-
-    # Type 2 Supports: Slender pale-grey angle-iron X-lattice truss posts (ART_02_closeup hero detail!)
-    # Placed at lx = 11.8 (on platform), 36.6 (just east of gatehouse), 47.2, 60.0, 73.2
-    truss_xs = (11.8, 36.6, 47.2, 60.0, 73.2)
-    for lx_t in truss_xs:
-        on_plat = lx_t < 15.5
-        z0 = 0.72 if on_plat else 0.30
-        if not on_plat:
-            box_xy(lx_t - 0.22, lx_t + 0.22, 4.96, 5.42, 0.14, 0.30, conc_coping)
-            box_xy(lx_t - 0.20, lx_t + 0.20, 6.32, 6.72, 0.14, 0.30, conc_coping)
-
-        # Front pale-grey 4-angle X-laced lattice post (centered at ly = 5.18, Z = z0 .. 4.96)
-        fy_c = 5.18
-        for sx in (-0.11, 0.11):
-            for sy in (-0.11, 0.11):
-                box_xy(lx_t + sx - 0.020, lx_t + sx + 0.020, fy_c + sy - 0.020, fy_c + sy + 0.020, z0, 4.94, pale_truss)
-        z_cur = z0 + 0.04
-        while z_cur + 0.38 <= 4.90:
-            zn = z_cur + 0.38
-            # X-lacing on front, back, left, right faces
-            root.beam((lx_t - 0.11, fy_c - 0.11, z_cur), (lx_t + 0.11, fy_c - 0.11, zn), 0.022, 0.014, pale_truss)
-            root.beam((lx_t + 0.11, fy_c - 0.11, z_cur), (lx_t - 0.11, fy_c - 0.11, zn), 0.022, 0.014, pale_truss)
-            root.beam((lx_t - 0.11, fy_c - 0.11, z_cur), (lx_t - 0.11, fy_c + 0.11, zn), 0.022, 0.014, pale_truss)
-            root.beam((lx_t - 0.11, fy_c + 0.11, z_cur), (lx_t - 0.11, fy_c - 0.11, zn), 0.022, 0.014, pale_truss)
-            root.beam((lx_t + 0.11, fy_c - 0.11, z_cur), (lx_t + 0.11, fy_c + 0.11, zn), 0.022, 0.014, pale_truss)
-            root.beam((lx_t + 0.11, fy_c + 0.11, z_cur), (lx_t + 0.11, fy_c - 0.11, zn), 0.022, 0.014, pale_truss)
-            box_xy(lx_t - 0.125, lx_t + 0.125, fy_c - 0.125, fy_c + 0.125, zn - 0.012, zn + 0.012, pale_truss)
-            z_cur = zn
-        # Pale-grey cantilever bracket box near top (Z = 4.62 .. 4.78) per ART_02_closeup
-        box_xy(lx_t - 0.22, lx_t + 0.22, fy_c - 0.30, fy_c + 0.18, 4.62, 4.77, pale_truss)
-
-        # Rear dark steel X-laced support post behind pipes (ly = 6.50) + connecting cross-arms
-        ry_c = 6.50
-        for sx in (-0.10, 0.10):
-            for sy in (-0.10, 0.10):
-                box_xy(lx_t + sx - 0.022, lx_t + sx + 0.022, ry_c + sy - 0.022, ry_c + sy + 0.022, z0, 4.98, dark_truss)
-        z_cur = z0 + 0.05
-        while z_cur + 0.44 <= 4.92:
-            zn = z_cur + 0.44
-            root.beam((lx_t - 0.10, ry_c - 0.10, z_cur), (lx_t + 0.10, ry_c - 0.10, zn), 0.024, 0.016, dark_truss)
-            root.beam((lx_t + 0.10, ry_c - 0.10, z_cur), (lx_t - 0.10, ry_c - 0.10, zn), 0.024, 0.016, dark_truss)
-            z_cur = zn
-        for arm_z in (3.22, 3.99, 4.72):
-            if arm_z > 3.5 or lx_t < 15.2 or lx_t > 35.6:
-                box_xy(lx_t - 0.07, lx_t + 0.07, fy_c, ry_c + 0.10, arm_z - 0.05, arm_z + 0.02, dark_truss)
-
-    # Industrial Valve Handwheels & vertical steam branch tees along mid-tier rack
-    def add_valve_wheel(vx: float, vy: float, vz: float) -> None:
-        root.cylinder((vx, vy, vz), (vx, vy - 0.34, vz), 0.055, flange_dark, segments=10)
-        root.cylinder((vx, vy - 0.24, vz), (vx, vy - 0.42, vz), 0.022, galv_shiny, segments=8)
-        # Circular red valve handwheel facing -Y (toward street & Offset camera)
-        n_rim = 12
-        r_wh = 0.17
-        for i in range(n_rim):
-            a0 = 2.0 * math.pi * i / n_rim
-            a1 = 2.0 * math.pi * (i + 1) / n_rim
-            p0 = (vx + math.cos(a0) * r_wh, vy - 0.42, vz + math.sin(a0) * r_wh)
-            p1 = (vx + math.cos(a1) * r_wh, vy - 0.42, vz + math.sin(a1) * r_wh)
-            root.cylinder(p0, p1, 0.018, valve_red, segments=6)
-        for sp_a in (0.0, math.pi * 0.5):
-            dx, dz = math.cos(sp_a) * r_wh, math.sin(sp_a) * r_wh
-            root.cylinder((vx - dx, vy - 0.42, vz - dz), (vx + dx, vy - 0.42, vz + dz), 0.014, valve_red, segments=6)
-
-    for vx, vz in ((13.4, 3.45), (26.4, 4.25), (38.4, 3.45), (49.6, 2.55), (62.8, 4.25)):
-        add_valve_wheel(vx, mid_y - 0.16, vz)
+    # =========================================================================
+    # 7. ISOLATED 751 MIDDLE STREET (`751中街`) VIGNETTE FOR `Ref_ART_02_closeup`
+    # =========================================================================
+    _build_middle_street_closeup_pipes(root, dict(
+        subgrade=subgrade,
+        asphalt=asphalt,
+        verge_grass=verge_grass,
+        curb_granite=curb_granite,
+        conc_coping=conc_coping,
+        mid_pipe_tones=mid_pipe_tones,
+        rust_deep=rust_deep,
+        rust_oxide=rust_oxide,
+        rust_ochre=rust_ochre,
+        flange_dark=flange_dark,
+        galv_shiny=galv_shiny,
+        pale_truss=pale_truss,
+        dark_truss=dark_truss,
+    ))

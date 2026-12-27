@@ -18,21 +18,23 @@ figcaption a{font-size:12px;padding:3px 10px}section.overlay{position:relative;d
 .overlay figcaption{display:none}.tools{margin:12px 0;color:#c8d7d8;font-size:14px}.tools button{font-size:13px}
 input{flex:1;accent-color:#97e3c7;cursor:ew-resize}footer{margin-top:15px;border-top:1px solid #344247;padding-top:13px;justify-content:space-between}
 #measure{font-variant-numeric:tabular-nums;color:#9ae0c8}#measure.bad{color:#ffc77a}#detail{margin-left:auto}
+@media(min-width:881px){section:not(.overlay) img{max-height:61vh;object-fit:contain;background:#0b1215}section.overlay{width:min(100%,calc(68vh * var(--aspect)))}}
 [hidden]{display:none!important}@media(max-width:880px){section{grid-template-columns:1fr}nav{gap:5px}#detail{margin-left:0}}
 </style>
 <main>
 <header><h1>北京街段对照 <small>　海淀 / 本机验证</small></h1><small>Blender Cycles　·　估算补景仅供预览　·　未验收 UE</small></header>
 <nav id="sites"></nav><nav id="views"><b>同机位</b></nav><nav id="refs"><b>对街景</b></nav>
+<nav id="supplements" hidden><a id="supplement" target="_blank" rel="noopener">补拍街景与建模要点 ↗</a><small>双点遮挡核对 · 无实测相机坐标</small></nav>
+<div class="tools"><button id="toggle">滑动对照</button><button id="street" hidden>查看实景</button><span id="hint"></span><input type="range" id="slider" aria-label="原图占比" min="0" max="100" value="45" hidden><small id="detail"></small></div>
 <section id="pair">
 <figure id="left"><figcaption><span id="first"></span><a id="old" target="_blank">打开原图 ↗</a></figcaption><img alt="原图" id="before"></figure>
 <figure><figcaption><span id="second"></span><a id="new" target="_blank">打开原图 ↗</a></figcaption><img alt="本轮预览" id="after"></figure>
 </section>
-<div class="tools"><button id="toggle">滑动对照</button><span id="hint"></span><input type="range" id="slider" aria-label="原图占比" min="0" max="100" value="45" hidden><small id="detail"></small></div>
 <footer><span id="measure"></span><span>向下抽样仅检查 75 米内有无几何遮挡，不判断道路是否可行驶。方向键可切图。</span></footer>
 </main>
 <script>
 const rows=__REVIEWS__, el=id=>document.getElementById(id);
-let current=0, sliding=false;
+let current=0, sliding=false, street=false;
 function button(parent,title,active,fn){
  let b=document.createElement('button');b.textContent=title;b.onclick=fn;
  b.classList.toggle('on',active);el(parent).append(b)
@@ -40,13 +42,16 @@ function button(parent,title,active,fn){
 function choose(i){
  current=i;
  const v=rows[i]; location.hash=v.job+'-'+v.key;
+ el('pair').style.setProperty('--aspect',v.pixels[0]/v.pixels[1]);
+ el('supplements').hidden=!v.supplement;
+ if(v.supplement)el('supplement').href=v.supplement;
  el('sites').replaceChildren();
  for(const j of new Set(rows.map(x=>x.job))){
    let k=rows.findIndex(x=>x.job===j);
    button('sites',rows[k].title+(rows[k].snapshot?' · 参照':''),j===v.job,()=>choose(k))
  }
  for(const n of ['views','refs'])el(n).replaceChildren(el(n).firstElementChild);
- rows.forEach((r,k)=>{if(r.job===v.job)button(r.photo?'refs':'views',r.label,k===i,()=>choose(k))});
+ rows.forEach((r,k)=>{if(r.job===v.job)button(r.photo||r.source?'refs':'views',r.label,k===i,()=>choose(k))});
  el('left').hidden=!v.left;
  if(v.left)el('before').src=el('old').href=v.left;
  el('after').src=el('new').href=v.src;
@@ -59,12 +64,18 @@ function choose(i){
  layout()
 }
 function layout(){
- const v=rows[current], on=sliding&&!v.photo&&v.left;
+ const v=rows[current], actual=street&&!!v.source, on=sliding&&!v.photo&&v.left&&!actual;
+ el('street').hidden=!v.source;
+ el('street').textContent=actual?'查看返修前':'查看实景';
+ el('toggle').hidden=actual||v.photo||!v.left;
+ if(v.left)el('before').src=el('old').href=actual?v.source:v.left;
+ el('first').textContent=actual?v.sourceLabel:v.leftLabel;
  el('pair').classList.toggle('overlay',!!on);el('slider').hidden=!on;
  el('toggle').textContent=on?'并排对照':'滑动对照';
  const note = v.closeup?'近照按估算视场重建，仅核对细节。':v.matched?'按原图宽高比和登记方向复拍，机高和视场为估算。':'按登记方位、俯仰与估算视场重建，保留原图完整边缘。';
- el('hint').textContent=!v.left?'本地缺少可信原图，仅展示本轮。':v.photo?note:on?'左侧原交付　右侧复核图':'沿用原交付的相机，分辨率与采样可能不同。'
+ el('hint').textContent=!v.left?'本地缺少可信原图，仅展示本轮。':v.photo||actual?note:on?'左侧原交付　右侧复核图':'沿用原交付的相机，分辨率与采样可能不同。'
 }
+el('street').onclick=()=>{street=!street;layout()};
 el('toggle').onclick=()=>{sliding=!sliding;layout()};
 el('slider').oninput=()=>el('pair').style.setProperty('--cut',el('slider').value+'%');
 el('slider').oninput();

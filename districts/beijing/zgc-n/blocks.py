@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.storefront import display
 
 
 def _palette(ir):
@@ -167,15 +168,16 @@ def _build_parcel_grounds(root, p):
     root.box((-73.2, -91.0, 0.156), (50.8, 4.6, 0.02), p["service_road"])
 
     # SE parcel ground: x in [-22.45, +284.4], y in [-137.8, -28.04]
-    root.box((130.975, -82.92, -0.05), (306.85, 109.76, 0.40), p["plaza"])
+    for lo,hi in ((-22.45,208.),(238.,284.4)):
+        root.box(((lo+hi)*.5,-82.92,-.05),(hi-lo,109.76,.4),p["plaza"])
     root.box((130.9, -28.15, -0.14), (306.5, 0.60, 0.24), p["plaza_dark"])
     root.box((-22.30, -82.9, -0.14), (0.60, 109.5, 0.24), p["plaza_dark"])
     # Internal east-west tech park campus lane & north-south court connectors
-    root.box((131.0, -92.5, 0.156), (304.0, 5.4, 0.02), p["service_road"])
+    root.box((93., -92.5, 0.156), (228., 5.4, 0.02), p["service_road"])
     for cx in (13.8, 65.0, 134.0, 196.5):
         root.box((cx, -62.0, 0.156), (6.2, 56.0, 0.02), p["service_road"])
     # Landscaped evergreen planting beds along south building forecourts
-    for x0, x1 in ((-19.5, 10.0), (20.0, 56.0), (74.0, 124.0), (144.0, 186.0), (207.0, 270.0)):
+    for x0, x1 in ((-19.5, 10.0), (20.0, 56.0), (74.0, 124.0), (144.0, 186.0), (242.0, 270.0)):
         cx, w = 0.5 * (x0 + x1), x1 - x0
         root.box((cx, -29.35, 0.26), (w, 1.75, 0.22), p["curb_stone"])
         root.box((cx, -29.35, 0.62), (w - 0.28, 1.42, 0.62), p["hedge"])
@@ -332,6 +334,17 @@ def _build_ideal_plaza(root, p):
     _quad_face(east_show, 0.0, 0.0, 0.25, d - 11.4, 4.75, p["clear_glass"])
     for my in range(-19, 20, 3):
         east_show.box((float(my), -0.04, 2.62), (0.07, 0.12, 4.78), p["charcoal_metal"])
+    # Recessed retail display bays only on the visible north and east
+    # sides. Glass to core is 4.10 - 1.65 m on either elevation.
+    for wall, stations in ((north_show, (-11.8, -5.9, 5.9, 11.8)),
+                           (east_show, (-10., -3.3, 3.3, 10.))):
+        for i,u in enumerate(stations):
+            display(wall.child((u,.27,.02)),5.2,i+2,p["dark_frame"],p["interior_lit"],
+                    p["slab_strip"],(p["silver_fin"],p["blue_fascia"],p["blind"]),clear_depth=2.18)
+        wall.box((0., .68, 4.25), (28., .22, .085), p["interior_lit"])
+        for u in (-2.1,0.,2.1):
+            wall.box((u,-.06,1.68),(.083,.13,3.36),p["silver_mullion"])
+        wall.box((0.,-.07,3.36),(4.31,.14,.074),p["silver_mullion"])
     # South & West ground podium cladding
     root.box((cx, y0 + 1.2, z_ground + 0.5 * podium_h), (w - 11.2, 2.4, podium_h), p["dark_granite"])
     root.box((x0 + 1.2, cy, z_ground + 0.5 * podium_h), (2.4, d - 10.4, podium_h), p["dark_granite"])
@@ -913,7 +926,7 @@ def _tech_office_block(root, p, x0, x1, y0, y1, floors, f_h, body_key, glass_key
 def _build_south_and_east_background(root, p):
     """Distant East skyline blocks [205..272] and South second-row tech park blocks [-18..180]."""
     # East horizon stepped 16F & 12F office blocks along North 4th Ring
-    _tech_office_block(root, p, 205.0, 237.0, -85.0, -35.0, 16, 3.86, "warm_stone", "sky", ribbon=False, seed=601)
+    _tech_office_block(root, p, 184.0, 205.0, -129.0, -97.0, 16, 3.86, "warm_stone", "sky", ribbon=False, seed=601)
     _tech_office_block(root, p, 241.0, 272.0, -88.0, -37.0, 12, 3.95, "grey_stone", "ideal", ribbon=True, seed=602)
 
     # South second-row mid-rise tech park buildings closing side-street & oblique gaps (y in [-134, -96])
@@ -1170,8 +1183,7 @@ def build_blocks(ir, root):
     _build_silver_fin_skyscraper(root, p)
     _build_south_and_east_background(root, p)
     _build_north_residential_and_pagoda(root, p)
-    # Far-south cross-street backdrop block closing the T-junction vista inside y >= -137.4 m
-    _tech_office_block(root, p, -53.0, -19.0, -137.4, -126.2, 10, 3.55, "grey_stone", "ideal", ribbon=True, seed=799)
+
 
 
 build = build_blocks

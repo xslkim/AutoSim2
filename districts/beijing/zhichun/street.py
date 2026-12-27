@@ -8,6 +8,8 @@ All geometry stays strictly inside x in [-355, +165], y in [-75, +68].
 from math import cos, pi, sin, tau
 from random import Random
 
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
+
 
 def _smoothstep(t):
     if t <= 0.0:
@@ -31,12 +33,12 @@ def service_road_z(x):
 
 
 def main_road_z(x):
-    """East-sector sunken North Main Road elevation: -0.55m under bridges -> +0.62m sunlit ramp."""
-    if x <= 56.0:
+    """East-sector sunken North Main Road elevation: -0.55m under bridges -> +0.65m sunlit ramp."""
+    if x <= 48.0:
         return -0.55
-    if x < 104.0:
-        return -0.55 + 1.05 * _smoothstep((x - 56.0) / 48.0)
-    return 0.50 + 0.15 * _smoothstep((x - 104.0) / 58.0)
+    if x < 78.0:
+        return -0.55 + 1.08 * _smoothstep((x - 48.0) / 30.0)
+    return 0.53 + 0.14 * _smoothstep((x - 78.0) / 64.0)
 
 
 def south_walk_z(x):
@@ -47,21 +49,33 @@ def south_walk_z(x):
 
 
 def _strip_deck(root, xs, y0, y1, z_fn, thick, mat_top, mat_side=None):
-    """Build a smooth profile-following quad/box ribbon along X from station list xs."""
+    """Build a smooth profile-following quad/box ribbon along X, merging coplanar flat runs."""
     ms = mat_top if mat_side is None else mat_side
     yc = 0.5 * (y0 + y1)
     yw = y1 - y0
+    flat_start = None
+    flat_z = None
     for xa, xb in zip(xs, xs[1:]):
         za, zb = z_fn(xa), z_fn(xb)
         if abs(za - zb) < 1e-4:
-            root.box((0.5 * (xa + xb), yc, za - 0.5 * thick), (xb - xa, yw, thick), mat_top)
+            if flat_start is None:
+                flat_start, flat_z = xa, za
+            elif abs(za - flat_z) >= 1e-4:
+                root.box((0.5 * (flat_start + xa), yc, flat_z - 0.5 * thick), (xa - flat_start, yw, thick), mat_top)
+                flat_start, flat_z = xa, za
         else:
+            if flat_start is not None:
+                root.box((0.5 * (flat_start + xa), yc, flat_z - 0.5 * thick), (xa - flat_start, yw, thick), mat_top)
+                flat_start = None
             pts = (
                 (xa, y0, za - thick), (xb, y0, zb - thick), (xb, y1, zb - thick), (xa, y1, za - thick),
                 (xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za),
             )
             root.mesh(pts, ((4, 5, 6, 7), (0, 3, 2, 1)), mat_top)
             root.mesh(pts, ((0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)), ms)
+    if flat_start is not None:
+        xb = xs[-1]
+        root.box((0.5 * (flat_start + xb), yc, flat_z - 0.5 * thick), (xb - flat_start, yw, thick), mat_top)
 
 
 def _teal_divider_fence(root, x0, x1, y, z_fn, fence_mat, post_mat, ring_detail_max_x=28.0):
@@ -224,21 +238,15 @@ def build_street(ir, root):
     # South Service Road carriageway (y in [-4.2, +3.2])
     _strip_deck(root, xs_east, -4.20, 3.20, service_road_z, 0.22, asphalt)
 
-    # Subtle tire-track wear ribbons & tar crack sealant threads on service road
-    for lane_y in (-1.95, 0.95):
-        for dy in (-0.76, 0.76):
-            _strip_deck(root, [float(x) for x in range(-36, 92, 4)],
-                        lane_y + dy - 0.16, lane_y + dy + 0.16,
-                        lambda u: service_road_z(u) + 0.0018, 0.0015, asphalt_wear)
-    crack_rng = Random(408)
-    for px, py, dx, dy, steps in ((1.5, -0.4, 0.42, -0.03, 28), (3.0, 1.2, 0.38, 0.02, 24),
-                                  (6.2, -2.1, 0.03, 0.28, 12)):
-        for _ in range(steps):
-            qx = px + dx + crack_rng.uniform(-0.03, 0.03)
-            qy = py + dy + crack_rng.uniform(-0.04, 0.04)
-            root.beam((px, py, service_road_z(px) + 0.0025),
-                      (qx, qy, service_road_z(qx) + 0.0025), 0.022, 0.0015, crack)
-            px, py = qx, qy
+    # Interrupted tire-polish wear patches & irregular crack seals on flat foreground approach
+    worn_tracks(root, -44.0, 9.5, (-1.95, 0.85), asphalt_wear, seed=1302)
+    crack_seals(
+        root,
+        ((-12.0, -0.5, 7.6, -0.8), (-6.0, 1.3, 8.2, 1.55), (3.8, -2.6, 5.4, 0.9)),
+        crack,
+        seed=408,
+    )
+    iron_cover(root, 4.6, -2.65, steel_grate, iron_dark)
 
     # Service road white edge lines
     for ly in (-3.96, 2.98):
@@ -322,9 +330,13 @@ def build_street(ir, root):
     root.box((-120.0, 45.4, 0.0), (140.2, 43.2, 0.30), divider_paver)
     # Zhichun Rd South Service Road & main carriageway apron (y in [-1.80, +38.0], Z_top = 0.00m)
     root.box((-272.0, 18.1, -0.09), (164.0, 39.8, 0.18), asphalt)
-    for wy in (1.6, 5.2, 8.8):
-        root.box((-272.0, wy - 0.72, 0.0018), (160.0, 0.34, 0.002), asphalt_wear)
-        root.box((-272.0, wy + 0.72, 0.0018), (160.0, 0.34, 0.002), asphalt_wear)
+    worn_tracks(root, -348.0, -194.0, (0.95, 4.95, 8.80), asphalt_wear, seed=2408)
+    crack_seals(
+        root,
+        ((-284.0, 0.2, -261.0, -0.35), (-276.0, 2.3, -252.0, 2.05), (-271.5, -1.2, -270.4, 2.8)),
+        crack,
+        seed=2409,
+    )
     root.box((-272.0, -1.52, 0.003), (160.0, 0.11, 0.003), white_line)
     for k in range(18):
         root.box((-346.0 + k * 8.8, 3.45, 0.003), (3.8, 0.13, 0.003), white_line)
@@ -341,32 +353,35 @@ def build_street(ir, root):
         xc = -353.0 + k * 1.50
         root.box((xc, -1.91, 0.078), (1.47, 0.22, 0.156), curb_granite if k % 3 else divider_paver)
 
-    # Wide brick-paved South Sidewalk & courtyard apron (y in [-14.0, -1.80], Z_top = +0.15m)
-    root.box((-272.0, -8.0, 0.0), (164.0, 12.0, 0.30), west_bricks[0])
-    # South building plot ground pad (y in [-74.0, -14.0], Z_top = +0.15m)
-    root.box((-272.0, -44.0, 0.0), (164.0, 60.0, 0.30), divider_paver)
+    # Wide brick-paved South Sidewalk & courtyard apron (y in [-18.5, -1.80], Z_top = +0.15m)
+    root.box((-272.0, -10.15, 0.0), (164.0, 16.7, 0.30), west_bricks[0])
+    # South building plot ground pad (y in [-74.0, -18.5], Z_top = +0.15m)
+    root.box((-272.0, -46.25, 0.0), (164.0, 55.5, 0.30), divider_paver)
 
-    # Brick paving texture bands & transverse seams across foreground sidewalk (x in [-290, -215])
-    pits_x = (-274.2, -264.5, -253.0, -239.5, -226.0)
-    for k in range(54):
-        xb = -288.0 + k * 1.40
-        for r_i, yb in enumerate((-2.85, -4.15, -5.35, -7.15)):
+    # Brick paving texture bands & transverse seams across foreground sidewalk (x in [-294, -208])
+    pits_x = (-286.8, -275.0, -264.8, -253.5, -241.5, -229.0, -216.0)
+    for k in range(62):
+        xb = -294.0 + k * 1.40
+        for r_i, yb in enumerate((-2.75, -4.05, -5.25, -6.75)):
             if r_i == 0 and any(abs(xb - px) < 0.95 for px in pits_x):
                 continue
             root.box((xb, yb, 0.1515), (1.36, 1.18, 0.003), west_bricks[(k + r_i) % 3])
 
-    # Yellow grooved tactile blind path along y = -6.20
-    root.box((-272.0, -6.20, 0.154), (160.0, 0.38, 0.006), tactile)
+    # Cast-iron manhole cover on brick sidewalk right foreground (matching ZGC_04_facade!)
+    iron_cover(root.child((0.0, 0.0, 0.152)), -273.0, -4.80, steel_grate, iron_dark)
 
-    # Recessed curb tree pits at y = -2.85 (ZGC_04_facade foreground & curb line!)
+    # Clear walking line between the curb trees and parked scooters
+    root.box((-272.0, -4.21, 0.154), (160.0, 0.38, 0.006), tactile)
+
+    # Recessed curb tree pits at y = -2.75 (ZGC_04_facade foreground & curb line!)
     for px in pits_x:
-        root.box((px, -2.85, 0.146), (1.34, 1.24, 0.016), soil)
+        root.box((px, -2.75, 0.146), (1.34, 1.24, 0.016), soil)
         for sx in (-0.71, 0.71):
-            root.box((px + sx, -2.85, 0.160), (0.09, 1.38, 0.028), curb_granite)
+            root.box((px + sx, -2.75, 0.160), (0.09, 1.38, 0.028), curb_granite)
         for sy in (-0.65, 0.65):
-            root.box((px, -2.85 + sy, 0.160), (1.32, 0.09, 0.028), curb_granite)
+            root.box((px, -2.75 + sy, 0.160), (1.32, 0.09, 0.028), curb_granite)
 
     # Weathered concrete municipal utility plinth behind curb motorcycles (ZGC_04_facade left-center)
-    root.box((-269.6, -4.65, 0.24), (1.28, 0.96, 0.18), curb_granite)
-    root.box((-269.6, -4.65, 0.60), (1.08, 0.78, 0.56), wall_conc)
-    root.box((-269.6, -4.65, 0.90), (1.16, 0.86, 0.05), curb_granite)
+    root.box((-267.53, -5.92, 0.24), (1.24, 0.92, 0.18), curb_granite)
+    root.box((-267.53, -5.92, 0.58), (1.04, 0.74, 0.52), wall_conc)
+    root.box((-267.53, -5.92, 0.86), (1.12, 0.82, 0.05), curb_granite)

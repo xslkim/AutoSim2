@@ -279,14 +279,23 @@ def _build_pangu_plaza(root, p):
     podium_h = 17.30  # Z = +0.15 .. +17.45 m
 
     # Recessed dark podium backing volume
-    root.box((-45.6, col_cy, Z0 + 0.5 * (podium_h - 1.1)), (34.8, col_y1 - col_y0 - 1.2, podium_h - 1.1), p["attic_dark"])
+    # Keep the north portico open behind its columns.
+    for lo,hi,x in ((-125.4,24.4,-28.2),(24.4,36.4,-37.5),(36.4,111.4,-28.2)):
+        root.box(((-63+x)/2,(lo+hi)/2,8.25),(63+x,hi-lo,16.2),p["attic_dark"])
+    root.box((-31.6,30.4,.105),(13.6,11.98,.09),p["west_plaza"])
+    for y in (26.5,30.4,34.3):
+        root.box((-37.24,y,3.0),(.10,3.7,5.68),p["clear_glass"])
+        root.box((-37.14,y,2.8),(.09,3.75,.094),p["silver_mullion"])
+        root.box((-37.14,y-1.88,3.),(.09,.12,5.7),p["silver_mullion"])
 
     # Continuous sculpted white granite entablature frieze & multi-stepped cornice (Z = +16.15 .. +17.55 m)
     root.box((-43.9, col_cy, 16.55), (38.2, col_y1 - col_y0 + 0.4, 0.80), p["pangu_granite"])
     root.box((-43.75, col_cy, 17.15), (38.6, col_y1 - col_y0 + 0.9, 0.44), p["pangu_trim"])
     root.box((-43.65, col_cy, 17.47), (38.9, col_y1 - col_y0 + 1.2, 0.22), p["pangu_trim"])
     # Continuous granite base stylobate sill along x = -25.8
-    root.box((-25.9, col_cy, Z0 + 0.20), (2.4, col_y1 - col_y0 + 0.4, 0.40), p["pangu_granite"])
+    for lo,hi in ((-126.,24.4),(36.4,112.)):
+        for x,w,z in ((-25.9,2.4,.4),(-24.48,.45,.27),(-24.04,.45,.13)):
+            root.box((x,(lo+hi)/2,Z0+.5*z),(w,hi-lo,z),p["pangu_granite"])
 
     # Massive chamfered/fluted ivory-white granite colonnade piers every 6.80 m (35 bays = 238.0 m)
     n_bays = 35
@@ -574,13 +583,16 @@ def _build_water_cube(root, p):
 
     # Pale architectural concrete plinth, dry moat kerb & recessed louvered ventilation clerestory band
     # Leave threshold break at East 1 Gate portal (y in [-14.8, +16.0] on East side)
-    root.box((cx, cy, Z0 + 0.5 * (z_plinth_top - Z0)), (w_x + 3.0, l_y + 3.0, z_plinth_top - Z0), p["wc_plinth"])
+    # Solid base and ETFE backing stop behind the entrance glazing.
+    for ya,yb,right in ((y0-1.5,-14.8,233.5),(-14.8,15.5,228.),(15.5,y1+1.5,233.5)):
+        root.box(((108.5+right)/2,(ya+yb)/2,.535),(right-108.5,yb-ya,.77),p["wc_plinth"])
     for my0, my1 in ((y0 - 1.5, -14.8), (15.5, y1 + 1.5)):
         ym, yl = 0.5 * (my0 + my1), my1 - my0
         root.box((x1 + 1.35, ym, Z0 + 0.42), (0.52, yl, 0.84), p["wc_plinth"])
         root.box((x1 + 1.35, ym, Z0 + 0.84), (0.68, yl + 0.1, 0.12), p["pangu_trim"])
     # Recessed dark vertical-louver clerestory band (Z = +0.92 .. +1.45 m)
-    root.box((cx, cy, 0.5 * (z_plinth_top + z_etfe0)), (w_x - 0.1, l_y - 0.1, z_etfe0 - z_plinth_top), p["wc_louver"])
+    for lo,hi,right in ((y0,-14.8,231.95),(-14.8,15.5,228.),(15.5,y1,231.95)):
+        root.box(((110.+right)/2,(lo+hi)/2,1.185),(right-110.,hi-lo,.53),p["wc_louver"])
     for ly in range(-130, 17, 2):
         if -15 <= ly <= 16:
             continue
@@ -588,7 +600,9 @@ def _build_water_cube(root, p):
 
     # Main space-frame backing core (Z = +1.45 .. +31.20 m) + subtle stepped southern roof skylight ridge
     etfe_h = z_etfe1 - z_etfe0
-    root.box((cx, cy, z_etfe0 + 0.5 * etfe_h), (w_x - 0.12, l_y - 0.12, etfe_h), p["etfe_backing"])
+    root.box((cx,cy,(4.1+z_etfe1)/2),(w_x-.12,l_y-.12,z_etfe1-4.1),p["etfe_backing"])
+    for lo,hi,right in ((y0,-14.8,231.94),(-14.8,15.5,228.),(15.5,y1,231.94)):
+        root.box(((110.+right)/2,(lo+hi)/2,2.775),(right-110.,hi-lo,2.65),p["etfe_backing"])
     root.box((x1 - 14.0, -58.0, z_etfe1 + 0.42), (26.5, 84.0, 0.84), p["etfe"][1])
 
     # --- Signature C: Genuine 3D Voronoi / Weaire-Phelan Puffed ETFE Bubble Pillows ---
@@ -650,8 +664,12 @@ def _build_water_cube(root, p):
     root.box((235.50, 6.8, 2.55), (0.06, 0.36, 0.52), p["etfe_rib"])
 
     # Recessed dark glazed turnstile vestibule (y in [-12.5, +6.2]) & dark teal glass lobby wing (y in [+7.4, +14.8])
-    root.box((229.6, 1.2, Z0 + 2.05), (4.6, 28.0, 4.10), p["attic_dark"])
-    vest_s = root.child((231.85, 0.0, 0.0), 0.5 * math.pi)
+    root.box((228.28, 1.2, Z0 + 2.05), (.64, 28.0, 4.10), p["attic_dark"])
+    root.box((230.1,1.2,.141),(4.3,28.,.043),p["wc_plinth"])
+    for y in (-10.4,-7.3,-4.2,-1.1,2.,5.1):
+        root.box((230.,y,1.12),(1.35,.27,1.89),p["silver_mullion"])
+        root.box((230.,y,3.91),(2.,.1,.08),p["portico_warm"])
+    vest_s = root.child((232.79, 0.0, 0.0), 0.5 * math.pi)
     _quad_face(vest_s, -3.15, 0.0, Z0 + 0.10, 18.4, 3.85, p["clear_glass"])
     for dy in (-10.5, -7.4, -4.3, -1.2, 1.9, 5.0):
         vest_s.box((dy, -0.06, Z0 + 1.95), (0.10, 0.14, 3.85), p["etfe_rib"])

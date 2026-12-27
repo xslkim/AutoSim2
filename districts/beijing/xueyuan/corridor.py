@@ -1,43 +1,52 @@
 """Xueyuan Rd (Sector 1) & Qinghua East Rd (Sector 2) winter tree rows, shrubs, cars & cyclists.
 
-Implements both avenue botanical signatures from Jan 2023 streetview evidence:
-  1. Xueyuan Rd (WDK_02_axis & WDK_02_facade): mature multi-order bare winter sophoras (10.6m pitch)
-     alternating with rounded olive-green winter boxwood shrub mounds, metallic-silver foreground VW
-     sedan visible across Main & Gate, olive-coat cyclist on blue folding bicycle, and southbound SUVs.
-  2. Qinghua East Rd (WDK_02_bonus): calibrated 10.0m winter sophora spacing on both divider verges
-     with dark winter seed-pod clusters & south lime-washed trunks, continuous low juniper hedge beds,
-     6.0m pale-barked south poplar greenway row, and center eastbound black VW sedan.
+Upgraded with shared `beijing_assets.traffic` & `beijing_assets.foliage` components:
+  1. Xueyuan Rd (WDK_02_axis & WDK_02_facade): fine-branched winter sophoras (10.6m pitch)
+     alternating with lush clipped winter boxwood shrub domes, shared clearcoat VW silver
+     sedan across Main/Offset/Gate, olive-coat cyclist on compact blue folding bicycle,
+     southbound white SUVs/sedans, and distant green electric city bus.
+  2. Qinghua East Rd (WDK_02_bonus): calibrated 10.0m fine-branched winter sophora rows
+     on both divider verges (with hanging winter seed-pod clusters on north trees & white
+     lime-washed lower trunks on south trees), feathered juniper verge shrubs (`hedge_fringe`),
+     6.0m pale-barked south poplar greenway row, and center eastbound dark clearcoat sedan.
 """
 from math import cos, pi, radians, sin, tau
 from random import Random
 
+from beijing_assets.foliage import hedge_fringe, winter_street_tree
+from beijing_assets.traffic import bus as shared_bus
+from beijing_assets.traffic import car as shared_car
+from beijing_assets.traffic import cycle as shared_cycle
+from beijing_assets.traffic import palette as traffic_palette
+from beijing_assets.traffic import pedestrian as shared_pedestrian
 
-def _leaf_spray(scope, centre, radius, az, rng, twig_mat, leaf_mats, count=10):
-    """Organic folded pentagonal leaf-sprig cluster for winter boxwood/juniper evergreen shrubs."""
+
+def _leaf_spray(scope, centre, radius, az, rng, twig_mat, leaf_mats, count=12):
+    """Organic folded pentagonal leaf-sprig cluster for winter boxwood/juniper shrubs."""
     cx, cy, cz = centre
     verts, faces, tones = [], [], []
     phase = rng.random() * tau
     for i in range(count):
         a = phase + i * 2.399 + rng.uniform(-0.30, 0.30)
         u, v = cos(a), sin(a)
-        reach = radius * rng.uniform(0.45, 0.98)
+        reach = radius * rng.uniform(0.45, 1.02)
         dx = reach * u + 0.10 * radius * cos(az)
         dy = reach * v + 0.10 * radius * sin(az)
-        dz = radius * rng.uniform(-0.22, 0.36)
+        dz = radius * rng.uniform(-0.24, 0.38)
         k = len(verts)
-        verts.extend(((cx - 0.008 * v, cy + 0.008 * u, cz),
-                      (cx + 0.008 * v, cy - 0.008 * u, cz),
-                      (cx, cy, cz - 0.008),
-                      (cx, cy, cz + 0.008),
+        verts.extend(((cx - 0.007 * v, cy + 0.007 * u, cz),
+                      (cx + 0.007 * v, cy - 0.007 * u, cz),
+                      (cx, cy, cz - 0.007),
+                      (cx, cy, cz + 0.007),
                       (cx + dx, cy + dy, cz + dz)))
         faces.extend(((k, k + 1, k + 4), (k + 2, k + 3, k + 4)))
         tones.extend((twig_mat, twig_mat))
-        for j in range(4):
-            t = (j + rng.uniform(0.20, 0.95)) / 4
+        for j in range(5):
+            t = (j + rng.uniform(0.18, 0.95)) / 5
             px, py, pz = cx + dx * t, cy + dy * t, cz + dz * t
             b = a + (-1 if j % 2 else 1) * rng.uniform(0.42, 1.40)
-            span = radius * rng.uniform(0.26, 0.44)
-            slope = rng.uniform(-0.35, 0.55)
+            span = radius * rng.uniform(0.22, 0.38)
+            slope = rng.uniform(-0.38, 0.56)
             tilt = rng.uniform(-0.62, 0.62)
             ex, ey = span * cos(b), span * sin(b)
             wx, wy = -0.32 * span * sin(b), 0.32 * span * cos(b)
@@ -53,202 +62,70 @@ def _leaf_spray(scope, centre, radius, az, rng, twig_mat, leaf_mats, count=10):
     scope.mesh(verts, faces, tones, smooth=False)
 
 
-def _rounded_boxwood_mound(scope, rng, core_mat, twig_mat, shrub_mats, radius=0.72, height=0.96):
-    """Rounded winter olive-green boxwood shrub mound (WDK_02_axis right foreground & divider!)."""
-    # Multi-tier octagonal/cylindrical core dome + organic leafy surface sprigs
-    scope.cylinder((0.0, 0.0, 0.04), (0.0, 0.0, height * 0.45), radius * 0.86, core_mat, 10,
-                   r2=radius * 0.94)
-    scope.cylinder((0.0, 0.0, height * 0.45), (0.0, 0.0, height * 0.82), radius * 0.94, core_mat, 10,
-                   r2=radius * 0.56)
-    _leaf_spray(scope, (0.0, 0.0, height * 0.72), radius * 0.85, rng.random() * tau,
-                rng, twig_mat, shrub_mats, count=11)
-    for k in range(5):
-        ak = k * tau / 5 + rng.uniform(-0.2, 0.2)
-        _leaf_spray(scope, (0.48 * radius * cos(ak), 0.48 * radius * sin(ak), height * 0.46),
-                    radius * 0.62, ak, rng, twig_mat, shrub_mats, count=7)
+def _rounded_boxwood_mound(scope, rng, core_mat, twig_mat, shrub_mats, radius=0.74, height=0.98):
+    """Lush clipped rounded winter olive-green boxwood shrub dome (zero drum look!)."""
+    # Small inner dark shadow core recessed well inside dense outer leaf sprays
+    scope.cylinder((0.0, 0.0, 0.04), (0.0, 0.0, height * 0.44), radius * 0.64, core_mat, 10,
+                   r2=radius * 0.68)
+    scope.cylinder((0.0, 0.0, height * 0.44), (0.0, 0.0, height * 0.72), radius * 0.68, core_mat, 10,
+                   r2=radius * 0.38)
+    _leaf_spray(scope, (0.0, 0.0, height * 0.70), radius * 0.88, rng.random() * tau,
+                rng, twig_mat, shrub_mats, count=16)
+    for k in range(8):
+        ak = k * tau / 8 + rng.uniform(-0.18, 0.18)
+        _leaf_spray(scope, (0.50 * radius * cos(ak), 0.50 * radius * sin(ak), height * 0.48),
+                    radius * 0.62, ak, rng, twig_mat, shrub_mats, count=10)
+        _leaf_spray(scope, (0.62 * radius * cos(ak + 0.35), 0.62 * radius * sin(ak + 0.35), height * 0.24),
+                    radius * 0.52, ak + 0.35, rng, twig_mat, shrub_mats, count=8)
 
 
-def _mature_winter_sophora(scope, rng, bark, twig, scale=1.0, lime_mat=None, pod_mat=None, lean_bias=(0.0, 0.0)):
-    """Tall mature bare winter Beijing sophora (国槐) with furrowed trunk & 4th-order crooked twigs."""
-    lx = lean_bias[0] + rng.uniform(-0.18, 0.18)
-    ly = lean_bias[1] + rng.uniform(-0.18, 0.18)
-    h_fork = rng.uniform(2.85, 3.45) * scale
-    mid = (lx * 0.46, ly * 0.46, 1.35 * scale)
-    crotch = (lx, ly, h_fork)
-    if lime_mat is not None:
-        scope.cylinder((0.0, 0.0, 0.0), (lx * 0.36, ly * 0.36, 1.12),
-                       0.22 * scale, lime_mat, 9, r2=0.195 * scale)
-        scope.cylinder((lx * 0.36, ly * 0.36, 1.12), crotch,
-                       0.195 * scale, bark, 9, r2=0.16 * scale)
-    else:
-        scope.cylinder((0.0, 0.0, 0.0), mid, 0.23 * scale, bark, 10, r2=0.195 * scale)
-        scope.cylinder(mid, crotch, 0.195 * scale, bark, 9, r2=0.16 * scale)
-
-    n_leaders = 6
-    base_a = rng.random() * tau
-    for i in range(n_leaders):
-        a = base_a + i * tau / n_leaders + rng.uniform(-0.22, 0.22)
-        joint = (crotch[0] + 0.08 * cos(a), crotch[1] + 0.08 * sin(a),
-                 h_fork + (i % 3) * 0.38 * scale)
-        if i % 3 > 0:
-            scope.cylinder(crotch, joint, 0.145 * scale, bark, 8, r2=0.12 * scale)
-        r1 = rng.uniform(1.45, 2.25) * scale
-        z1 = joint[2] + rng.uniform(2.10, 3.10) * scale
-        p1 = (joint[0] + r1 * cos(a) + lean_bias[0] * 0.35,
-              joint[1] + r1 * sin(a) + lean_bias[1] * 0.35, z1)
-        scope.cylinder(joint, p1, 0.105 * scale, bark, 7, r2=0.064 * scale)
-        for s1 in (-1, 1):
-            b = a + s1 * rng.uniform(0.28, 0.66)
-            r2 = rng.uniform(1.15, 1.85) * scale
-            p2 = (p1[0] + r2 * cos(b), p1[1] + r2 * sin(b),
-                  z1 + rng.uniform(1.65, 2.45) * scale)
-            scope.cylinder(p1, p2, 0.060 * scale, twig, 6, r2=0.030 * scale)
-            for s2 in (-1, 0, 1):
-                c = b + s2 * rng.uniform(0.25, 0.56) + rng.uniform(-0.10, 0.10)
-                r3 = rng.uniform(0.85, 1.45) * scale
-                p3 = (p2[0] + r3 * cos(c), p2[1] + r3 * sin(c),
-                      p2[2] + rng.uniform(1.05, 1.75) * scale)
-                scope.cylinder(p2, p3, 0.028 * scale, twig, 5, r2=0.012 * scale)
-                for s3 in (-1, 1):
-                    d_ang = c + s3 * rng.uniform(0.24, 0.50)
-                    p4 = (p3[0] + 0.62 * scale * cos(d_ang),
-                          p3[1] + 0.62 * scale * sin(d_ang),
-                          p3[2] + 0.76 * scale)
-                    scope.cylinder(p3, p4, 0.011 * scale, twig, 4, r2=0.005 * scale)
-                    if pod_mat is not None and (i + s2) % 2 == 0:
-                        scope.cylinder(p4, (p4[0], p4[1], p4[2] - 0.16), 0.022, pod_mat, 5, r2=0.008)
+def _seed_pod_clusters(scope, rng, pod_mat, scale=1.0):
+    """Hanging dark winter sophora seed-pod strings (`槐豆`) in upper crown (WDK_02_bonus left!)."""
+    for i in range(36):
+        a = rng.random() * tau
+        r = rng.uniform(1.1, 2.9) * scale
+        z = rng.uniform(4.2, 7.6) * scale
+        px, py = r * cos(a), r * sin(a)
+        scope.cylinder((px, py, z), (px + rng.uniform(-0.04, 0.04), py, z - rng.uniform(0.16, 0.28)),
+                       0.018, pod_mat, 5, r2=0.007)
 
 
 def _winter_poplar(scope, rng, pale_bark, twig, height=15.2):
-    """Tall straight pale-silver-barked winter poplar (毛白杨) along Qinghua East Rd south greenway."""
+    """Tall straight pale-silver-barked winter poplar (`毛白杨`) with fine upper twigs."""
     lean_x = rng.uniform(-0.12, 0.12)
     lean_y = rng.uniform(-0.12, 0.12)
     scope.cylinder((0.0, 0.0, 0.0), (lean_x * 0.4, lean_y * 0.4, height * 0.45),
                    0.19, pale_bark, 8, r2=0.14)
-    scope.cylinder((lean_x * 0.4, lean_y * 0.4, height * 0.45), (lean_x, lean_y, height * 0.92),
-                   0.14, pale_bark, 7, r2=0.045)
-    for k in range(11):
-        zk = height * (0.26 + 0.062 * k)
-        a = k * 2.35 + rng.uniform(-0.2, 0.2)
-        span = (1.65 - 0.08 * k) * rng.uniform(0.85, 1.15)
+    scope.cylinder((lean_x * 0.4, lean_y * 0.4, height * 0.45), (lean_x, lean_y, height * 0.94),
+                   0.14, pale_bark, 7, r2=0.036)
+    for k in range(13):
+        zk = height * (0.24 + 0.056 * k)
+        a = k * 2.38 + rng.uniform(-0.22, 0.22)
+        span = (1.75 - 0.08 * k) * rng.uniform(0.85, 1.15)
         bx = lean_x * (zk / height)
         by = lean_y * (zk / height)
-        tip = (bx + span * cos(a), by + span * sin(a), zk + rng.uniform(1.8, 2.7))
-        scope.cylinder((bx, by, zk), tip, 0.042, twig, 5, r2=0.010)
+        mid = (bx + 0.55 * span * cos(a), by + 0.55 * span * sin(a), zk + 1.15)
+        tip = (bx + span * cos(a), by + span * sin(a), zk + rng.uniform(2.0, 2.9))
+        scope.cylinder((bx, by, zk), mid, 0.042, twig, 5, r2=0.022)
+        scope.cylinder(mid, tip, 0.022, twig, 4, r2=0.007)
+        for s in (-1, 1):
+            b = a + s * 0.48
+            sub = (mid[0] + 0.55 * cos(b), mid[1] + 0.55 * sin(b), mid[2] + 0.85)
+            scope.cylinder(mid, sub, 0.014, twig, 4, r2=0.005)
 
 
-def _sedan_greenhouse(scope, len_b, len_t, wid_b, wid_t, z0, z1, body_mat, glass_mat, inner_mat):
-    hb, ht = len_b * 0.5, len_t * 0.5
-    wb, wt = wid_b * 0.5, wid_t * 0.5
-    ib, it, iwb, iwt = hb - 0.14, ht - 0.12, wb - 0.12, wt - 0.12
-    iv = ((-ib, -iwb, z0), (ib, -iwb, z0), (ib, iwb, z0), (-ib, iwb, z0),
-          (-it, -iwt, z1 - 0.05), (it, -iwt, z1 - 0.05), (it, iwt, z1 - 0.05), (-it, iwt, z1 - 0.05))
-    scope.mesh(iv, ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)), inner_mat)
-    gv = ((-hb, -wb, z0), (hb, -wb, z0), (hb, wb, z0), (-hb, wb, z0),
-          (-ht, -wt, z1), (ht, -wt, z1), (ht, wt, z1), (-ht, wt, z1))
-    scope.mesh(gv, ((0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)), glass_mat)
-    scope.box((-0.03, 0.0, z1 + 0.025), (len_t + 0.04, wid_t + 0.04, 0.052), body_mat)
-    for sv in (-1, 1):
-        scope.beam((hb, sv * wb, z0), (ht, sv * wt, z1), 0.072, 0.070, body_mat)
-        scope.beam((-hb, sv * wb, z0), (-ht, sv * wt, z1), 0.082, 0.070, body_mat)
-        scope.beam((-0.05, sv * (wb - 0.02), z0), (-0.05, sv * (wt - 0.01), z1), 0.075, 0.045, body_mat)
-
-
-def _car(scope, body_mat, mats, suv=False):
-    """Grounded passenger sedan or crossover SUV (+X_local = front hood/headlights, -X_local = rear)."""
-    L = 4.64 if suv else 4.58
-    W = 1.84 if suv else 1.79
-    bh = 0.56 if suv else 0.48
-    z0, z1 = (0.84, 1.58) if suv else (0.75, 1.40)
-    scope.box((0.0, 0.0, 0.22), (L - 0.20, W - 0.14, 0.12), mats["dark_metal"])
-    scope.box((0.0, 0.0, 0.28 + 0.5 * bh), (L, W, bh), body_mat)
-    if not suv:
-        scope.box((1.50, 0.0, 0.77), (1.36, W - 0.20, 0.06), body_mat)
-        scope.box((-1.70, 0.0, 0.78), (0.96, W - 0.22, 0.07), body_mat)
-    _sedan_greenhouse(scope, 2.86 if suv else 2.50, 2.05 if suv else 1.56,
-                      W - 0.20, W - 0.38, z0, z1,
-                      body_mat, mats["car_glass"], mats["cabin_dark"])
-    for sv in (-0.5 * W + 0.02, 0.5 * W - 0.02):
-        scope.box((-0.05, sv, z0 + 0.015), (2.44 if not suv else 2.78, 0.02, 0.024), mats["alloy"])
-    for sv in (-0.5 * W - 0.05, 0.5 * W + 0.05):
-        scope.box((0.76, sv, z0 + 0.10), (0.16, 0.14, 0.10), body_mat)
-    # Chrome grille, headlights, red tail lamps & blue license plates
-    scope.box((0.5 * L - 0.01, 0.0, 0.52), (0.04, 0.86, 0.20), mats["dark_metal"])
-    scope.box((0.5 * L + 0.005, 0.0, 0.55), (0.02, 0.82, 0.03), mats["alloy"])
-    scope.box((0.5 * L + 0.005, 0.0, 0.36), (0.02, 0.42, 0.12), mats["blue_plate"])
-    scope.box((-0.5 * L - 0.005, 0.0, 0.54), (0.02, 0.42, 0.12), mats["blue_plate"])
-    for sv in (-0.64, 0.64):
-        scope.box((0.5 * L - 0.02, sv, 0.58), (0.08, 0.36, 0.14), mats["headlight"])
-        scope.box((-0.5 * L + 0.02, sv, 0.65), (0.08, 0.40, 0.15), mats["taillight"])
-    rw = 0.35 if suv else 0.33
-    for ux in (-1.38, 1.38):
-        for sv in (-0.5 * W + 0.05, 0.5 * W - 0.05):
-            scope.cylinder((ux, sv - 0.105, rw), (ux, sv + 0.105, rw), rw, mats["tire"], 18)
-            scope.cylinder((ux, sv - 0.112, rw), (ux, sv + 0.112, rw), rw * 0.62, mats["alloy"], 14)
-
-
-def _city_bus_green(scope, mats):
-    """Distant green-and-white Beijing electric city bus ahead on Xueyuan Rd (WDK_02_axis!)."""
-    scope.box((0.0, 0.0, 1.56), (11.6, 2.52, 2.52), mats["car_white"])
-    scope.box((0.0, 0.0, 0.72), (11.64, 2.54, 0.82), mats["bus_green"])
-    scope.box((0.0, 0.0, 2.66), (11.56, 2.48, 0.28), mats["bus_green"])
-    scope.box((0.2, 0.0, 1.88), (10.6, 2.55, 1.05), mats["car_glass"])
-    for ux in (-3.4, 3.4):
-        for sv in (-1.16, 1.16):
-            scope.cylinder((ux, sv - 0.12, 0.48), (ux, sv + 0.12, 0.48), 0.48, mats["tire"], 16)
-
-
-def _folding_bike_cyclist(scope, coat_mat, bike_mat, mats):
-    """Cyclist in long olive-green winter coat on compact 20-inch blue folding bike (WDK_02_facade!)."""
-    r_w = 0.22
-    for ux in (-0.42, 0.42):
-        for i in range(12):
-            a0 = i * tau / 12
-            a1 = (i + 1) * tau / 12
-            scope.beam((ux + (r_w - 0.015) * cos(a0), 0.0, r_w + (r_w - 0.015) * sin(a0)),
-                       (ux + (r_w - 0.015) * cos(a1), 0.0, r_w + (r_w - 0.015) * sin(a1)),
-                       0.034, 0.032, mats["tire"])
-        scope.cylinder((ux, -0.03, r_w), (ux, 0.03, r_w), 0.03, mats["alloy"], 8)
-    scope.beam((-0.42, 0.0, r_w), (0.38, 0.0, 0.42), 0.032, 0.036, bike_mat)
-    scope.beam((-0.08, 0.0, 0.32), (-0.12, 0.0, 0.74), 0.028, 0.028, mats["alloy"])
-    scope.beam((0.42, 0.0, r_w), (0.34, 0.0, 0.96), 0.026, 0.026, mats["alloy"])
-    scope.box((0.34, 0.0, 0.97), (0.05, 0.46, 0.026), mats["dark_metal"])
-    scope.box((-0.42, 0.0, 0.48), (0.28, 0.16, 0.03), mats["dark_metal"])
-    # Rider in long olive-green winter coat & knit cap
-    for sv in (-0.12, 0.12):
-        scope.cylinder((0.02, sv, 0.24), (-0.04, sv, 0.68), 0.064, mats["cabin_dark"], 7)
-        scope.box((0.04, sv, 0.20), (0.20, 0.09, 0.08), mats["tire"])
-    scope.box((-0.08, 0.0, 0.88), (0.34, 0.44, 0.82), coat_mat)
-    for sv in (-0.22, 0.22):
-        scope.beam((-0.02, sv, 1.18), (0.32, sv * 1.02, 0.96), 0.095, 0.095, coat_mat)
-    scope.cylinder((-0.02, 0.0, 1.32), (0.0, 0.0, 1.50), 0.092, mats["skin"], 10)
-    scope.cylinder((-0.02, 0.0, 1.43), (0.0, 0.0, 1.54), 0.102, mats["bark"], 10)
-
-
-def _scooter_rider(scope, coat_mat, mats, box_mat=None):
-    for ux in (-0.54, 0.54):
-        scope.cylinder((ux, -0.05, 0.23), (ux, 0.05, 0.23), 0.23, mats["tire"], 12)
-    scope.box((-0.05, 0.0, 0.44), (1.06, 0.36, 0.26), mats["cabin_dark"])
-    scope.beam((0.36, 0.0, 0.30), (0.27, 0.0, 0.92), 0.13, 0.16, mats["cabin_dark"])
-    scope.box((-0.06, 0.0, 0.98), (0.30, 0.42, 0.54), coat_mat)
-    scope.cylinder((-0.04, 0.0, 1.30), (-0.04, 0.0, 1.48), 0.11, mats["cabin_dark"], 10)
-    if box_mat is not None:
-        scope.box((-0.56, 0.0, 0.84), (0.40, 0.42, 0.34), box_mat)
-
-
-def _pedestrian(scope, coat_mat, trouser_mat, mats):
-    for sv in (-0.09, 0.09):
-        scope.box((0.02, sv, 0.035), (0.24, 0.10, 0.07), mats["tire"])
-        scope.cylinder((0.0, sv, 0.07), (0.0, sv, 0.80), 0.065, trouser_mat, 8)
-    scope.box((0.0, 0.0, 1.12), (0.26, 0.42, 0.65), coat_mat)
-    for sv in (-0.23, 0.23):
-        scope.cylinder((0.0, sv, 1.36), (0.03, sv * 1.04, 0.86), 0.050, coat_mat, 7)
-    scope.cylinder((0.0, 0.0, 1.46), (0.0, 0.0, 1.64), 0.092, mats["skin"], 10)
-    scope.cylinder((-0.01, 0.0, 1.55), (-0.01, 0.0, 1.68), 0.102, mats["cabin_dark"], 10)
+def _folding_bike_cyclist(scope, tp, coat_mat, bike_mat):
+    """Cyclist in long olive-green winter coat on compact blue folding bicycle (WDK_02_facade!)."""
+    # Use shared cycle rider/wheel quality scaled slightly for compact folding frame + long coat skirt
+    shared_cycle(scope, tp, bike_mat, electric=False, rider=coat_mat, summer=False, basket=False)
+    # Long winter trench-coat lower skirt & rear rack characteristic of WDK_02_facade foreground cyclist
+    scope.box((-0.14, 0.0, 0.64), (0.34, 0.36, 0.36), coat_mat)
+    scope.box((-0.46, 0.0, 0.56), (0.28, 0.16, 0.03), tp["alloy"])
 
 
 def build_corridor(ir, root):
     rng = Random(60106)
+    tp = traffic_palette(ir, "XY_T_")
 
     def mat(name, color, kind="plain", rough=.68, metal=0., emit=0.):
         return ir.mat("XY_C_" + name, color, kind=kind, rough=rough, metal=metal, emit=emit)
@@ -257,142 +134,193 @@ def build_corridor(ir, root):
         "bark": mat("Bark", "#4d4439", "plain", .91),
         "twig": mat("Twig", "#63594c", "plain", .87),
         "poplar_bark": mat("PoplarBark", "#9b9991", "plain", .84),
-        "lime_wash": mat("LimeWash", "#d2d0c8", "plain", .82),
-        "seed_pod": mat("SeedPod", "#3b352c", "plain", .88),
-        "shrub_a": mat("ShrubA", "#394d29", "leaf", .75),
-        "shrub_b": mat("ShrubB", "#4c6234", "leaf", .74),
-        "shrub_c": mat("ShrubC", "#5d713f", "leaf", .75),
-        "vw_silver": mat("VwSilver", "#a9aeb4", "paint", .24, .46),
-        "car_white": mat("CarWhite", "#e4e2dc", "paint", .29, .14),
-        "car_black": mat("CarBlack", "#1d2025", "paint", .22, .32),
-        "car_grey": mat("CarGrey", "#525860", "paint", .28, .34),
-        "bus_green": mat("BusGreen", "#266a47", "paint", .34, .18),
-        "car_glass": mat("CarGlass", "#243640", "glass", .09, .08),
-        "cabin_dark": mat("CabinDark", "#21252a", "plain", .78),
-        "dark_metal": mat("DarkMetal", "#2f343a", "metal", .44, .48),
-        "alloy": mat("Alloy", "#adb2b8", "metal", .30, .68),
-        "tire": mat("Tire", "#222427", "plain", .82),
-        "headlight": mat("Headlight", "#ece8dc", "plain", .28, emit=.34),
-        "taillight": mat("Taillight", "#c42420", "paint", .24, .10, emit=.36),
-        "blue_plate": mat("BluePlate", "#1e5194", "paint", .38, .10),
-        "olive_coat": mat("OliveCoat", "#2e3924", "plain", .78),
-        "fold_blue": mat("FoldBlue", "#4a84a8", "paint", .34, .22),
+        "lime_wash": mat("LimeWash", "#d5d3cb", "plain", .82),
+        "seed_pod": mat("SeedPod", "#352f27", "plain", .88),
+        "shrub_a": mat("ShrubA", "#334525", "leaf", .76),
+        "shrub_b": mat("ShrubB", "#465a31", "leaf", .74),
+        "shrub_c": mat("ShrubC", "#596d3d", "leaf", .75),
+        "juniper_a": mat("JuniperA", "#3e4b2c", "leaf", .78),
+        "juniper_b": mat("JuniperB", "#525e39", "leaf", .76),
+        "juniper_c": mat("JuniperC", "#656d46", "leaf", .77),
+        "bus_green": mat("BusGreen", "#266a47", "paint", .32, .18),
+        "olive_coat": mat("OliveCoat", "#2e3a24", "plain", .78),
+        "fold_blue": mat("FoldBlue", "#4882a6", "paint", .34, .22),
         "box_yellow": mat("BoxYellow", "#daa224", "paint", .36, .12),
-        "skin": mat("Skin", "#c9a387", "plain", .68),
     }
     shrub_leaves = (mats["shrub_a"], mats["shrub_b"], mats["shrub_c"])
+    juniper_leaves = (mats["juniper_a"], mats["juniper_b"], mats["juniper_c"])
 
     # =========================================================================
     # 1. SECTOR 1 — XUEYUAN ROAD (WDK_02_axis & WDK_02_facade)
     # =========================================================================
     xy = root.child((0.0, 0.0, 0.0), radians(11.98))
 
-    # Signature Xueyuan Rd Main-Auxiliary Divider Tree Row (10.6m pitch, x_xy = +4.65)
-    # & Alternating Rounded Winter Boxwood Shrub Mounds!
+    # Signature Xueyuan Rd Main-Auxiliary Divider Fine-Branched Winter Sophoras (10.6m pitch)
+    # & Alternating Lush Rounded Winter Boxwood Shrub Domes!
     for k in range(16):
         ty = -25.0 + k * 10.6
-        is_hero = abs(ty - 6.8) < 1.0
-        _mature_winter_sophora(
-            xy.child((4.65, ty, 0.15)), rng, mats["bark"], mats["twig"],
-            scale=1.18 if is_hero else rng.uniform(0.96, 1.14),
-            lean_bias=(-0.22, 0.0) if is_hero else (0.0, 0.0),
-        )
+        is_hero = abs(ty - 6.8) < 1.5
+        sc_xy = 1.28 if is_hero else rng.uniform(1.02, 1.18)
+        # The shelter occupies the full centre strip at y=35.6..42.
+        if not 34.0 < ty < 43.6:
+            t_sc = xy.child((4.65, ty, 0.15), rng.random() * tau)
+            winter_street_tree(t_sc,rng,mats["bark"],mats["twig"],scale=sc_xy,
+                               fine_branches=(ty < 55.0),trunk_sides=16)
         sy = ty - 5.1
         if not (34.0 < sy < 44.0):
             _rounded_boxwood_mound(
                 xy.child((4.42, sy, 0.15)), rng, mats["shrub_a"], mats["twig"], shrub_leaves,
-                radius=0.82 if abs(sy - 1.7) < 2.0 else 0.72,
-                height=1.08 if abs(sy - 1.7) < 2.0 else 0.96,
+                radius=0.84 if abs(sy - 1.7) < 2.0 else 0.74,
+                height=1.10 if abs(sy - 1.7) < 2.0 else 0.96,
             )
-    # Prominent bottom-right foreground boxwood shrub mound in front of hero tree (WDK_02_axis!)
-    _rounded_boxwood_mound(xy.child((4.28, 4.15, 0.15)), rng, mats["shrub_a"], mats["twig"],
-                           shrub_leaves, radius=0.88, height=1.16)
+    # Prominent bottom-right foreground boxwood shrub dome in front of hero tree (WDK_02_axis!)
+    _rounded_boxwood_mound(xy.child((4.26, 3.85, 0.15)), rng, mats["shrub_a"], mats["twig"],
+                           shrub_leaves, radius=0.92, height=1.18)
 
-    # West campus sidewalk bare winter trees (in front of 8F CUMT research building!) & east trees
-    for wy in (-25.0, 14.8, 25.4, 36.0, 46.6, 58.0, 70.0):
-        _mature_winter_sophora(xy.child((-5.85, wy, 0.15)), rng, mats["bark"], mats["twig"],
-                               scale=rng.uniform(0.84, 1.02))
+    # West campus sidewalk fine-branched winter trees & parked bikes in bike shed
+    for wy in (-25.0, 20.8, 28.0, 38.6, 49.2, 60.5, 72.0):
+        winter_street_tree(xy.child((-5.85, wy, 0.15), rng.random() * tau),
+                           rng, mats["bark"], mats["twig"],
+                           scale=rng.uniform(0.92, 1.08), fine_branches=(wy < 45.0), trunk_sides=16)
     for ey in (-12.0, 4.0, 20.0, 36.0, 52.0, 68.0, 84.0, 100.0):
-        _mature_winter_sophora(xy.child((29.6, ey, 0.15)), rng, mats["bark"], mats["twig"],
-                               scale=rng.uniform(0.85, 1.0))
+        winter_street_tree(xy.child((29.6, ey, 0.15), rng.random() * tau),
+                           rng, mats["bark"], mats["twig"],
+                           scale=rng.uniform(0.90, 1.05), fine_branches=(ey < 40.0))
 
-    # Inner campus trees behind CUMT arch (pine + bare deciduous tree seen under the arch!)
-    _mature_winter_sophora(xy.child((-34.5, -2.5, 0.16)), rng, mats["bark"], mats["twig"], scale=0.95)
+    # Parked bicycles inside/beside the CUMT green-roofed bicycle shed (`y_xy in [19.5, 30.5]`)
+    for bk_i, by_s in enumerate((13.0, 14.4, 16.2, 18.5, 20.8, 22.6)):
+        shared_cycle(xy.child((-9.8, by_s + 7.0, 0.15), 0.15),
+                     tp, (tp["ink"], tp["blue"], tp["sun"])[bk_i % 3], electric=(bk_i % 2 == 1))
+
+    # Inner campus bare winter sophora behind CUMT arch (seen above guard booth in WDK_02_facade!)
+    winter_street_tree(xy.child((-28.5, 5.3, 0.16), 0.8),
+                       rng, mats["bark"], mats["twig"], scale=1.16, fine_branches=True)
+
+    # Campus screening behind the north gate, clear of the arch lettering.
+    extra = Random(616)
+    for tx, ty, scale in ((-15.9,21.3,1.48),(-11.8,33.8,1.38),(-21.8,33.9,1.67)):
+        winter_street_tree(xy.child((tx,ty,.15),extra.random()*tau),extra,
+                           mats["bark"],mats["twig"],scale=scale,
+                           fine_branches=True,trunk_sides=16)
+    # Roadside skirt of clipping, broken at the actual shelter entry.
+    for start,run in ((-3.5,10.1),(7.4,8.6),(18.2,5.),(24.4,8.3),(44.,14.9),(60.8,11.)):
+        hedge_fringe(xy.child((4.29,start+run,.15),-pi*.5),extra,
+                     mats["twig"],shrub_leaves,run,1.19,extra.uniform(.57,.82))
+        for i in range(round(run/1.28)):
+            _rounded_boxwood_mound(xy.child((4.53,start+.6+i*1.28,.15)),
+                extra,mats["shrub_b"],mats["twig"],shrub_leaves,
+                radius=extra.uniform(.48,.73),height=extra.uniform(.56,.89))
+    for i,(x,y,angle) in enumerate(((-6.1,16.34,1.18),(-7.19,17.13,-.8),
+            (-7.12,24.6,.72),(4.78,36.52,-.15),(4.95,39.25,.18),(4.89,40.47,-.69))):
+        shared_pedestrian(xy.child((x,y,.15),angle),tp,
+                          (tp["clay"],tp["slate"],tp["ink"],mats["olive_coat"])[i%4],
+                          tp["denim"],index=i+1,stride=.04,winter=True)
+    for i,y in enumerate((21.48,22.58,28.85,29.66)):
+        shared_cycle(xy.child((-7.05,y,.15),.16*i),tp,
+                     (tp["ink"],tp["blue"],tp["sun"])[i%3],electric=i==0)
+    shared_cycle(xy.child((-1.32,11.64,.0),1.45),tp,tp["blue"],
+                 rider=tp["slate"],electric=True,summer=False)
 
     # Hero metallic-silver VW sedan at (-2.45, +3.15) facing SSW (-pi/2 - 0.22) so BOTH Main
-    # (rear door, rear-right alloy wheel & red tail lamp) AND Gate (front headlight & hood) match 1:1!
-    _car(xy.child((-2.45, 3.15, 0.0), -pi * 0.5 - 0.22), mats["vw_silver"], mats)
+    # (rear flank, alloy rim & red tail lamp) AND Gate (front headlamp & hood) match 1:1!
+    shared_car(xy.child((-2.45, 3.15, 0.0), -pi * 0.5 - 0.22), tp, tp["silver_warm"])
 
-    # Cyclist in long olive-green winter coat riding blue 20-inch folding bike (WDK_02_facade bottom-left!)
+    # Cyclist in long olive-green winter coat riding blue folding bike (WDK_02_facade bottom-left!)
     _folding_bike_cyclist(xy.child((-3.25, -3.55, 0.0), pi * 0.5 + 0.55),
-                          mats["olive_coat"], mats["fold_blue"], mats)
+                          tp, mats["olive_coat"], mats["fold_blue"])
 
-    # Auxiliary-lane northbound traffic (+Y_xy => yaw = +pi * 0.5!): scooter rider, white sedan & green bus!
-    _scooter_rider(xy.child((0.45, 19.5, 0.0), pi * 0.5), mats["cabin_dark"], mats)
-    _car(xy.child((-0.55, 42.5, 0.0), pi * 0.5), mats["car_white"], mats)
-    _city_bus_green(xy.child((0.25, 72.0, 0.0), pi * 0.5), mats)
+    # Auxiliary-lane northbound traffic (+Y_xy => yaw = +pi/2): winter e-bike rider, white sedan & green bus!
+    shared_cycle(xy.child((0.45, 19.5, 0.0), pi * 0.5),
+                 tp, tp["charcoal_car"], electric=True, rider=tp["ink"], summer=False)
+    shared_car(xy.child((-0.55, 42.5, 0.0), pi * 0.5), tp, tp["pearl"])
+    shared_bus(xy.child((0.25, 76.0, 0.0), pi * 0.5),
+               tp, mats["bus_green"], tp["pearl"], mats["bus_green"])
 
-    # Pedestrian in black winter coat & white mask walking by CUMT bike shed (WDK_02_axis left!)
-    _pedestrian(xy.child((-5.65, 12.2, 0.15), -pi * 0.5 + 0.2),
-                mats["cabin_dark"], mats["cabin_dark"], mats)
+    # Winter pedestrians walking by CUMT bike shed & bus shelter (WDK_02_axis!)
+    shared_pedestrian(xy.child((-5.65, 13.8, 0.15), -pi * 0.5 + 0.2),
+                      tp, tp["ink"], tp["ink"], index=2, winter=True)
+    shared_pedestrian(xy.child((-5.95, 29.5, 0.15), pi * 0.5),
+                      tp, tp["slate"], tp["denim"], index=4, winter=True)
+    shared_pedestrian(xy.child((4.35, 37.2, 0.15), 0.0),
+                      tp, tp["clay"], tp["ink"], index=1, winter=True)
 
-    # Main-road southbound (-Y_xy => yaw = -pi * 0.5!) white Nissan SUV & white sedans (WDK_02_axis right!)
-    _car(xy.child((9.2, 12.4, 0.0), -pi * 0.5 + 0.07), mats["car_white"], mats, suv=True)
-    _car(xy.child((12.8, 26.5, 0.0), -pi * 0.5), mats["car_white"], mats)
-    _car(xy.child((9.6, 62.0, 0.0), -pi * 0.5), mats["car_white"], mats)
-    _car(xy.child((21.2, 54.0, 0.0), pi * 0.5), mats["vw_silver"], mats)
+    # Main-road southbound (-Y_xy => yaw = -pi/2) white Nissan SUV & white sedans (WDK_02_axis right!)
+    shared_car(xy.child((9.2, 12.6, 0.0), -pi * 0.5 + 0.07), tp, tp["pearl"], tall=True)
+    shared_car(xy.child((12.8, 27.0, 0.0), -pi * 0.5), tp, tp["pearl"])
+    shared_car(xy.child((9.6, 62.0, 0.0), -pi * 0.5), tp, tp["bone"])
+    shared_car(xy.child((21.2, 54.0, 0.0), pi * 0.5), tp, tp["silver_warm"])
 
     # =========================================================================
     # 2. SECTOR 2 — QINGHUA EAST ROAD (WDK_02_bonus, calibrated 10.0m tree pitch!)
     # =========================================================================
     qh = root.child((-440.3, 461.5, 0.0), radians(1.51))
 
-    # Continuous low winter olive-green juniper/boxwood shrub beds along both divider verges (v_qh = +-8.0)
+    # Feathered winter olive-sage juniper shrub beds along BOTH divider verges (v_qh = +-8.0)
+    # Recessed dark inner core + rich `hedge_fringe` & irregular top plumes (zero blocky green box!)
     for sv in (-1.0, 1.0):
-        qh.box((40.0, sv * 8.00, 0.48), (210.0, 1.95, 0.66), mats["shrub_a"])
-        for k in range(38):
-            su = -36.0 + k * 3.6
-            _leaf_spray(qh, (su, sv * 7.85 + rng.uniform(-0.25, 0.25), 0.78),
-                        0.68, k * 1.3, rng, mats["twig"], shrub_leaves, count=6)
+        # Edge foliage faces the camera from the road side. The small soil
+        # backing sits below the crown. Interrupted beds allow maintenance access.
+        for lo, hi in ((-17., 24.), (25.35, 52.), (54., 80.), (83., 127.)):
+            depth = rng.uniform(1.24, 1.44)
+            height = rng.uniform(.35, .51)
+            qh.box(((lo+hi)/2, sv*8., .23), (hi-lo-.15,depth-.34,.16), mats["juniper_a"])
+            hedge_fringe(qh.child((lo if sv > 0 else hi, sv*8., .15), 0. if sv > 0 else pi),
+                         rng, mats["twig"], juniper_leaves, hi-lo, depth, height)
+        for k in range(34):
+            su = -28.0 + k * 3.4
+            _leaf_spray(qh, (su, sv * 7.95 + rng.uniform(-0.3, 0.3), 0.56),
+                        0.64, k * 1.3, rng, mats["twig"], juniper_leaves, count=9)
 
-    # Calibrated 10.0m Winter Sophora Street-Tree Row along BOTH North (+7.95) & South (-7.95) Verges!
-    for k in range(16):
-        tu = -35.0 + k * 10.0
-        # North verge sophoras: lean slightly over carriageway (-V_qh) with winter seed-pod clusters!
-        _mature_winter_sophora(
-            qh.child((tu, 7.95, 0.15)), rng, mats["bark"], mats["twig"],
-            scale=1.08 if abs(tu - 15.0) < 6.0 else rng.uniform(0.94, 1.08),
-            pod_mat=mats["seed_pod"],
-            lean_bias=(0.08, -0.34),
-        )
-        # South verge sophoras: subtle white lime-washed lower trunks (Z=0.15..1.25m) & winter crowns!
-        _mature_winter_sophora(
-            qh.child((tu + 0.5, -7.95, 0.15)), rng, mats["bark"], mats["twig"],
-            scale=rng.uniform(0.96, 1.12),
-            lime_mat=mats["lime_wash"],
-            lean_bias=(0.06, 0.28),
-        )
+    # Calibrated 10.0m Fine-Branched Winter Sophora Rows along North (+7.95) & South (-7.95) Verges!
+    for k in range(17):
+        tu = -28.0 + k * 10.0 + rng.uniform(-1.35, 1.35)
+        # North verge sophoras with hanging winter seed-pod clusters (`槐豆`, WDK_02_bonus foreground-left!)
+        nt = qh.child((tu, 7.95, 0.15), rng.random() * tau)
+        sc_n = 1.18 if abs(tu - 12.0) < 6.0 else rng.uniform(0.96, 1.12)
+        winter_street_tree(nt, rng, mats["bark"], mats["twig"],
+                           scale=sc_n, fine_branches=(tu < 55.0), trunk_sides=16)
+        if -5.0 <= tu <= 35.0:
+            _seed_pod_clusters(nt, rng, mats["seed_pod"], scale=sc_n)
 
-    # Second dense row of straight pale-barked winter poplars along South Park Greenway (6.0m pitch!)
-    qh.box((40.0, -19.8, 0.58), (206.0, 1.10, 0.86), mats["shrub_b"])
-    for k in range(26):
-        pu = -32.0 + k * 6.0
-        _winter_poplar(qh.child((pu, -15.6 + rng.uniform(-0.3, 0.3), 0.15)),
-                       rng, mats["poplar_bark"], mats["twig"], height=rng.uniform(14.0, 17.2))
+        # South verge sophoras with white lime-washed lower trunks (`涂白`, Z=0.15..1.20m)!
+        st_pos = (tu + rng.uniform(-1.5, 2.3), -7.95, 0.15)
+        sc_s = rng.uniform(1.00, 1.16)
+        st = qh.child(st_pos, rng.random() * tau)
+        winter_street_tree(st, rng, mats["bark"], mats["twig"],
+                           scale=sc_s, fine_branches=(tu < 55.0),
+                           trunk_sides=16, lime=mats["lime_wash"])
+
+    # Second dense row of tall pale-barked winter poplars along South Park Greenway (6.0m pitch!)
+    qh.box((30.0, -19.8, 0.27), (63.8, 0.72, 0.24), mats["shrub_b"])
+    hedge_fringe(qh.child((62.0, -19.8, 0.15), pi), rng, mats["twig"], shrub_leaves, 64.0, 1.05, 0.68)
+    for k in range(28):
+        pu = -28.0 + k * 6.0
+        _winter_poplar(qh.child((pu, -15.8 + rng.uniform(-0.4, 0.4), 0.15)),
+                       rng, mats["poplar_bark"], mats["twig"], height=rng.uniform(14.2, 17.6))
 
     # Clipped green campus hedge along North BJFU Xueyan Center sidewalk (v_qh = +17.8)
-    qh.box((36.0, 17.8, 0.62), (196.0, 0.95, 0.94), mats["shrub_b"])
 
-    # Center eastbound (+U_qh => yaw = 0.0!) glossy black VW sedan & distant traffic (WDK_02_bonus!)
-    _car(qh.child((21.5, 0.25, 0.0), 0.0), mats["car_black"], mats)
-    _car(qh.child((47.5, 1.65, 0.0), 0.0), mats["car_grey"], mats)
-    _car(qh.child((62.0, -1.65, 0.0), 0.0), mats["car_black"], mats)
-    _car(qh.child((82.0, 1.65, 0.0), 0.0), mats["car_white"], mats)
-    _city_bus_green(qh.child((118.0, -1.65, 0.0), 0.0), mats)
-    for du_far, dv_far in ((132.0, 7.6), (134.0, -7.6), (144.0, 5.2), (144.0, -5.2)):
-        _mature_winter_sophora(qh.child((du_far, dv_far, 0.15)), rng, mats["bark"], mats["twig"], scale=1.12)
+    for a, b in ((-10., 18.), (19., 23.5), (34., 45.), (51., 72.)):
+        qh.box(((a+b)/2, 17.8, .29), (b-a-.18,.65,.28), mats["shrub_b"])
+        hedge_fringe(qh.child((a, 17.8, .15)), rng, mats["twig"], shrub_leaves, b-a, .96, .68)
 
-    # Sidewalk pedestrians & south bike-lane yellow-box delivery rider (WDK_02_bonus!)
-    _pedestrian(qh.child((14.5, 15.6, 0.15), 0.05), mats["cabin_dark"], mats["cabin_dark"], mats)
-    _pedestrian(qh.child((22.0, 16.0, 0.15), pi), mats["cabin_dark"], mats["cabin_dark"], mats)
-    _scooter_rider(qh.child((32.5, -11.2, 0.0), 0.0), mats["cabin_dark"], mats, box_mat=mats["box_yellow"])
+    for idx, u in enumerate((24.5, 25.44, 26.7, 35.2, 36.1)):
+        shared_cycle(qh.child((u, 16.41, .15), 1.23+.07*idx), tp,
+                     (tp["blue"],tp["ink"],tp["sun"])[idx%3], electric=idx==4)
+    for idx, u in enumerate((30.4, 31.35, 44.)):
+        shared_pedestrian(qh.child((u,15.65,.15),1.42 if idx<2 else .08), tp,
+                          (tp["ink"],tp["clay"],tp["slate"])[idx],tp["ink"],index=idx+2,winter=True)
+    # Center eastbound (+U_qh => yaw = 0.0) dark clearcoat VW sedan & distant traffic (WDK_02_bonus!)
+    shared_car(qh.child((21.5, 0.22, 0.0), 0.0), tp, tp["charcoal_car"])
+    shared_car(qh.child((48.0, 1.65, 0.0), 0.0), tp, tp["slate"])
+    shared_car(qh.child((63.0, -1.65, 0.0), 0.0), tp, tp["charcoal_car"], tall=True)
+    shared_car(qh.child((84.0, 1.65, 0.0), 0.0), tp, tp["pearl"])
+    shared_bus(qh.child((122.0, -1.65, 0.0), 0.0),
+               tp, mats["bus_green"], tp["pearl"], mats["bus_green"])
+
+    # Winter sidewalk pedestrians & south bike-lane yellow-box delivery e-bike rider (WDK_02_bonus!)
+    shared_pedestrian(qh.child((14.5, 15.6, 0.15), 0.05), tp, tp["ink"], tp["ink"], index=1, winter=True)
+    shared_pedestrian(qh.child((22.0, 16.0, 0.15), pi), tp, tp["slate"], tp["denim"], index=3, winter=True)
+    eb_s = qh.child((31.5, -11.2, 0.0), 0.0)
+    shared_cycle(eb_s, tp, tp["charcoal_car"], electric=True, rider=tp["ink"], summer=False)
+    eb_s.box((-0.60, 0.0, 0.90), (0.40, 0.42, 0.34), mats["box_yellow"])

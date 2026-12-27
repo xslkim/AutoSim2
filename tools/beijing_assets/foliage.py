@@ -64,17 +64,46 @@ class _Sprigs:
                 self.m.extend((face,face,self.leaves[min(tone+1,len(self.leaves)-1)]))
 
 
-def _trunk(scope, rng, bark, scale, height):
+def _stem_mesh(scope, rings, sides, bark):
+    """Continuous cambium through bends, with a material break for limewash."""
+    verts, faces, mats = [], [], []
+    for i, ((x, y, z), radius, mat) in enumerate(rings):
+        for j in range(sides):
+            a = tau*j/sides
+            r = radius*(1+.038*sin(5*a+.27*i)+.022*cos(3*a))
+            verts.append((x+r*cos(a), y+r*sin(a), z))
+            if i:
+                k = (i-1)*sides
+                u, v = k+j, k+(j+1)%sides
+                faces.append((u, v, v+sides, u+sides))
+                mats.append(mat)
+    faces.append(tuple(range(len(verts)-sides, len(verts))))
+    mats.append(bark)
+    scope.mesh(verts, faces, mats, smooth=[True]*(len(faces)-1)+[False])
+
+
+def _trunk(scope, rng, bark, scale, height, *, sides=9, lime=None, rings=None):
+    if sides < 3:
+        raise ValueError("A trunk requires at least three sides")
     foot = (0.,0.,.23*scale)
     waist = (rng.uniform(-.06,.06),rng.uniform(-.05,.05),1.46*scale)
     fork = (rng.uniform(-.23,.23),rng.uniform(-.2,.2),height)
-    scope.cylinder((0,0,0), foot, .252*scale, bark, 9, r2=.196*scale)
-    scope.cylinder(foot, waist, .20*scale, bark, 9, r2=.163*scale)
-    scope.cylinder(waist, fork, .165*scale, bark, 9, r2=.135*scale)
+    base = bark if lime is None else lime
+    if rings is None:
+        scope.cylinder((0,0,0), foot, .252*scale, bark, sides, r2=.196*scale)
+        scope.cylinder(foot, waist, .20*scale, bark, sides, r2=.163*scale)
+        scope.cylinder(waist, fork, .165*scale, bark, sides, r2=.135*scale)
+    else:
+        rings.extend([((0.,0.,0.),.252*scale,base), (foot,.196*scale,base)])
+        if lime is not None:
+            t = min(.96, max(.04, (1.07-foot[2])/(waist[2]-foot[2])))
+            cut = tuple(a+t*(b-a) for a,b in zip(foot,waist))
+            rings.append((cut, (.196-.033*t)*scale, lime))
+        rings.extend([(waist,.163*scale,bark), (fork,.135*scale,bark)])
     for i in range(5):
         a = i*tau/5+rng.random()*.38
         toe = _offset((0,0,0), a, rng.uniform(.31,.55)*scale, .022*scale)
-        scope.cylinder(toe, foot, .021*scale, bark, 5, r2=.095*scale)
+        scope.cylinder(toe, foot, .021*scale, base, 5, r2=.095*scale)
     return fork
 
 
@@ -134,10 +163,12 @@ def summer_sophora(scope, rng, bark, twig, leaf_mats, scale=1., overhang_se=Fals
     sprigs.flush(scope)
 
 
-def winter_street_tree(scope, rng, bark, twig, scale=1., *, fine_branches=False):
+def winter_street_tree(scope, rng, bark, twig, scale=1., *, fine_branches=False,
+                       trunk_sides=9, lime=None):
     """Pollarded broadleaf: staggered leaders with open fine tracery."""
     r = rng.uniform
-    fork = _trunk(scope,rng,bark,scale,r(2.63,3.18)*scale)
+    rings = [] if trunk_sides != 9 or lime is not None else None
+    fork = _trunk(scope,rng,bark,scale,r(2.63,3.18)*scale, sides=trunk_sides, lime=lime, rings=rings)
     seed = rng.getrandbits(32)
     shoots = _Sprigs(Random(seed),twig)
     fine = _Sprigs(Random(seed+1), twig) if fine_branches else None
@@ -146,7 +177,10 @@ def winter_street_tree(scope, rng, bark, twig, scale=1., *, fine_branches=False)
     for i in range(7):
         a = a0+2.4*i+r(-.25,.25)
         joint = _offset(fork,a*.13,.12*scale,(.15+.34*i)*scale)
-        scope.cylinder(last,joint,.132-.012*i,bark,7,r2=.116-.011*i)
+        if rings is None:
+            scope.cylinder(last,joint,.132-.012*i,bark,7,r2=.116-.011*i)
+        else:
+            rings.append((joint,(.123-.012*i)*scale,bark))
         last = joint
         upper = joint
         for j in range(3):
@@ -179,6 +213,8 @@ def winter_street_tree(scope, rng, bark, twig, scale=1., *, fine_branches=False)
                                 bud_tip = _offset(shoot, axis+offset, rand(.10,.32)*scale,
                                                   rand(.09,.33)*scale)
                                 fine.twig_to(shoot, bud_tip, .006*scale)
+    if rings is not None:
+        _stem_mesh(scope, rings, trunk_sides, bark)
     shoots.flush(scope)
     if fine:
         fine.flush(scope)

@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北京 · 城市建模工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#172f37;font:15px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1510px;margin:auto;padding:24px 3vw 50px}header,nav,.row,.split,.metrics,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.split{justify-content:space-between}a{color:#006b71;text-decoration:none}a:hover{text-decoration:underline}nav a,button{border:1px solid #cddbdd;padding:6px 12px;background:white;color:#19585e;border-radius:6px;cursor:pointer;font-size:14px}
+h1{font-size:28px;line-height:1.2;margin:4px 0 7px}small,.fine{font-size:13px;color:#546872}h2{font-size:18px;margin:0}
+.metrics{margin:16px 0;align-items:stretch}.metrics div,.box{background:white;padding:16px 20px;border:1px solid #dfe5e6;border-radius:10px}.metrics div{flex:1;min-width:175px;padding:12px 18px}.metrics b{font:600 27px/1.3 "Segoe UI",sans-serif;display:block}.columns{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:16px;align-items:start}.box{margin-bottom:16px}.map{background:#102935;border-radius:8px;padding:12px;color:white;position:relative;margin-top:10px}.map canvas{display:block;margin:auto;max-width:100%;width:min(100%,54vh);aspect-ratio:1;cursor:crosshair}
+#info{font-size:13px;text-align:center;margin-top:5px;min-height:24px}.legend{display:flex;gap:8px 16px;flex-wrap:wrap;margin:10px 0 0;font-size:13px}
+i{display:inline-block;height:10px;width:10px;border-radius:2px;margin-right:5px}button.on{background:#145364;color:white;border-color:#145364}
+#work{max-height:61vh;overflow:auto;margin-top:10px}.task{display:grid;grid-template-columns:112px 1fr;gap:13px;padding:10px 4px;border-top:1px solid #e6ebeb;align-items:center}
+.task img,.stub{display:block;width:112px;height:69px;border-radius:5px;object-fit:cover;background:#eaf1f3}.stub{display:grid;place-items:center;color:#66868c;font-size:21px}
+.task b{font-size:14px}.task a.link{font-weight:600;color:#152d37}.tag{color:#167064;font-size:13px;margin-right:10px}.error,.blocked,.alert{color:#a14b24}.filters{gap:5px}button{padding:5px 9px}
+table{width:100%;font-size:13px;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:5px 3px;border-bottom:1px solid #edf1f3}td:first-child,th:first-child{text-align:left}
+.hero{width:100%;display:block;border-radius:6px;margin:12px 0}.foot{font-size:13px;line-height:1.8}p{margin:9px 0}.em{background:#fff6e9;border-radius:5px;padding:9px 12px;font-size:13px}.code{font:600 13px "Segoe UI",sans-serif;color:#657b82}
+@media(max-width:940px){.columns{grid-template-columns:1fr}.box{padding:13px}.metrics div{min-width:42%}#work{max-height:unset}}
+</style>
+<main><header><div><h1>北京城市建模</h1><div class="fine" id="time"></div></div>
+<nav><a href="../beijing_local/BJ04.html">街景与渲染对照</a><a href="../beijing_local/samples/r1/index.html">画质参考</a><a href="../beijing_refs/index.html">街景库</a><a href="grid.csv">工作格清单</a></nav></header>
+<div class="metrics" id="metrics"></div>
+<div class="box split" id="trial" hidden><h2>BJ05 · 望京跨格试验</h2><nav>
+<a href="huacai/index.html">华彩北接 · 148 米</a><a href="siyuan_audit.svg">四元桥定位检查</a>
+<a href="../beijing_local/BJ05.html">四段返修</a><a href="../../docs/parallel/BJ05-modeler.md">建模工单</a></nav></div>
+<div class="columns"><div>
+<div class="box"><div class="split"><h2>全市可用数据</h2><div class="filters" id="scope"><button class="on">全市</button><button>放大北部街段</button></div></div>
+<div class="map"><canvas id="grid" width="1160" height="1160" aria-label="北京建模数据覆盖范围"></canvas><div id="info">移动查看工作格 · 点击有编号的街段查看交付</div></div>
+<div id="legend" class="legend"></div><p class="fine">每格 1 km × 1 km，含跨界部分。格子颜色只代表数据记录，不代表街景精度或通车状态。无记录可能是水域、山区或数据缺失。</p></div>
+<div class="box"><h2>各区资料缺口</h2><p class="fine">按工作格与各区相交的最大面积归属。路长包含多幅路和内部路，单位为公里。</p>
+<table><thead><tr><th>工作区</th><th>格数</th><th>路和楼</th><th>仅路</th><th>仅楼</th><th>均缺</th><th>路长</th></tr></thead><tbody id="areas"></tbody></table></div>
+</div><div>
+<div class="box"><div class="split"><h2>精建与复核</h2><div class="filters" id="tabs"><button>全部</button><button>A 参考</button><button class="on">B 在制</button><button>C 独立</button></div></div>
+<p class="fine" id="progress"></p><div id="work"></div>
+<p class="em">在制街段独立出图。北沙滩与东辅路暂不可连开，水立方原机位朝向待核。<a id="seam" href="g6_seam.svg">查看接缝图 ↗</a></p></div>
+<div class="box"><div class="split"><h2>海淀底模抽查</h2><a href="mass_check.json">网格检查记录</a></div>
+<a href="massing.png"><img src="massing.png" class="hero" alt="四个相邻分块的实际几何预览"></a><div id="mass" class="fine"></div></div>
+<div class="box"><h2>采集进度</h2><div id="refs"></div><p class="fine">原图供内部目视。单边新图须配对后才计入可用图。</p>
+<p><a href="backlog.csv">24 个候选格与 39 张未分配图</a>　·　<a href="../../docs/parallel/BJ04-capture.md">下一批采集</a></p>
+<p><a href="../../docs/parallel/BJ04-city.md">全市方案</a>　·　<a href="../../docs/parallel/BJ04-modeler.md">独立建模工单</a>　·　<a href="../beijing_local/queue.json">队列状态</a></p></div>
+</div></div>
+<div class="foot">建模工作范围采用项目局部东、北坐标。市界和西城存在同一组缺失边线，仅供内部排产。数据源为 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>，由 <a href="https://download.geofabrik.de/asia/china/beijing.html">Geofabrik</a> 提供。</div>
+</main>
+<script>
+const d=__DATA__,el=id=>document.getElementById(id),num=n=>n.toLocaleString('zh-CN'),s=d.stats,m=d.mass, jobs=d.jobs;
+const cols=['#38515f','#7598ab','#b19a77','#38b6a6','#ffbf58'], labels=['均缺','仅路','仅楼','道路和建筑','街景工单'];
+el('time').textContent='本机工作区  /  BJ04　·　更新于 '+d.created;
+el('metrics').innerHTML=[[s.cells,'全市工作格 · 16 区'],[s.by_input.both,'同时有道路和建筑的格数'],[m.counts.buildings,'底模建筑记录 · 含估高'],[m.nonempty,'非空底模块 · 每块 4 km 见方'],[jobs.filter(j=>j.views).length+' / 16','B、C 本轮已有渲染的街段']].map(([v,k])=>'<div><b>'+num(v)+'</b><small>'+k+'</small></div>').join('');
+el('legend').innerHTML=labels.map((t,i)=>'<span><i style="background:'+cols[i]+'"></i>'+t+' '+num([s.by_input.unmapped,s.by_input.roads,s.by_input.buildings,s.by_input.both,s.assigned][i])+'</span>').join('');
+el('areas').innerHTML=Object.entries(d.areas).sort((a,b)=>b[1].both-a[1].both).map(([k,v])=>'<tr>'+[k,v.total,v.both,v.roads,v.buildings,v.unmapped,Math.round(v.road_m/1000)].map(n=>'<td>'+num(n||0)+'</td>').join('')+'</tr>').join('');
+el('mass').textContent='从相邻四块加载的实际几何。'+num(m.counts.explicit_m)+' 条采用高度标签，'+num(m.counts.estimated_levels)+' 条按楼层估高，'+num(m.counts.estimated_default)+' 条暂用默认高度。桥隧及非零层道路另建，缺少地形、细立面和驾驶碰撞。网格检查 '+d.quality.checked+' 块，异常 '+d.quality.flagged+' 块。';
+el('refs').innerHTML=d.batches.map(b=>'<p>'+b.batch+'　'+(b.statuses.ok||0)+' 张登记合格　·　'+b.published+' 张已接入　·　'+b.positions+' 个站位</p>').join('');
+el('seam').hidden=!d.seam;
+el('trial').style.display=d.trial?'flex':'none';
+const state={pending:'已出图，待复核',error:'技术复核',missing:'未交图',previous:'上轮样本',ready:'等渲染',blocked:'有阻塞',cpu:'组装中'};
+function on(id,i){[...el(id).children].forEach((a,j)=>a.classList.toggle('on',i===j))}
+function show(i){on('tabs',i);let js=jobs.filter(j=>!i||j.code[0]===' ABC'[i]);el('progress').textContent='共 '+js.length+' 段 · '+js.reduce((n,j)=>n+j.views,0)+' 张本轮渲染 · 点击标题看图';
+el('work').innerHTML=js.map(j=>'<div class="task"><a href="'+j.href+'">'+(j.pic?'<img src="'+j.pic+'" alt="'+j.code+'">':'<div class="stub">'+j.code+'</div>')+'</a><div><span class="code">'+j.code+'　</span><a class="link" href="'+j.href+'">'+j.title+'</a><br><span class="tag '+j.status+'">'+state[j.status]+'</span><a href="'+j.ref+'">看参考</a>'+(j.job==='oly'?'<small class="alert">　方向待核</small>':'')+'</div></div>').join(''); el('work').scrollTop=0}
+const c=el('grid'),ctx=c.getContext('2d'),cells=new Map(d.cells.map(a=>[a[0]+','+a[1],a])),tickets=new Map(jobs.map(j=>[j.job,j]));
+let minx,maxy,u;
+function draw(i){on('scope',i);let xs=d.cells.map(a=>a[0]),ys=d.cells.map(a=>a[1]),n=i?23:Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys))+6;
+minx=i?-17:Math.floor((Math.max(...xs)+Math.min(...xs)-n)/2);maxy=i?21:Math.ceil((Math.max(...ys)+Math.min(...ys)+n)/2);u=c.width/n;ctx.clearRect(0,0,c.width,c.height);
+for(const [x,y,k,t,rd,bu,ht,j] of d.cells){if(x<minx||x>=minx+n||y>maxy||y<=maxy-n)continue;ctx.fillStyle=cols[j?4:t];let a=(x-minx)*u,b=(maxy-y)*u;ctx.fillRect(a,b,u-(i?2:.4),u-(i?2:.4));if(i&&j){ctx.fillStyle='#0d303c';ctx.font='bold 19px Arial';ctx.fillText(tickets.get(j).code,a+5,b+31)}}
+ctx.fillStyle='white';ctx.font='26px Arial';ctx.fillText('↑ N',24,45);ctx.fillText(i?'2 km':'20 km',24,1110);ctx.fillRect(24,1125,(i?2:20)*u,4)}
+function lookup(ev){let r=c.getBoundingClientRect();return cells.get((Math.floor((ev.clientX-r.left)*c.width/r.width/u)+minx)+','+(maxy-Math.floor((ev.clientY-r.top)*c.height/r.height/u)))}
+c.onpointermove=e=>{const a=lookup(e);if(a)el('info').textContent=a[2]+'  ['+a[0]+', '+a[1]+']　'+(a[4]/1000).toFixed(1)+' km 道路 · '+a[5]+' 条建筑 · '+a[6]+' 有高度或层数　'+(a[7]||'')};
+c.onclick=e=>{const a=lookup(e);if(a&&a[7])location.href=tickets.get(a[7]).href};
+[...el('tabs').children].forEach((b,i)=>b.onclick=()=>show(i));[...el('scope').children].forEach((b,i)=>b.onclick=()=>draw(i));show(d.trial?3:2);draw(0);
+</script></html>

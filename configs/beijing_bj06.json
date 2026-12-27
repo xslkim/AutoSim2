@@ -1,0 +1,17 @@
+[
+  {"agent":2,"code":"H01","id":"shangdi-info","topic":"信息路与实创大厦","cell":[-14,13],"edge":"north","refs":["SD_01_axis","SD_01_facade"],"goal":"主线先锁 Y=14000 的双幅断面。弧楼靠近东、北界，楼体越界先提交跨格归属和独立放置提案。"},
+  {"agent":2,"code":"H02","id":"shangdi-five","topic":"上地四街至五街、研发园区","cell":[-14,14],"edge":"south","refs":["SD_03_axis","SD_03_facade","SD_detail_02"],"goal":"从 H01 端口沿信息路接至五街东口再转入园区，保留真实路口夹角、门岗和退距。"},
+  {"agent":2,"code":"H03","id":"shangdi-ten","topic":"上地十街辉煌国际广场","cell":[-14,15],"edge":"south","refs":["SD_02_axis","SD_02_facade","SD_detail_03"],"goal":"单独做十街通勤带、商场分层和角部入口。不要以直线补完五街到十街的缺口。"},
+  {"agent":2,"code":"H04","id":"fushi-brt","topic":"阜石路高架 BRT","cell":[-19,1],"edge":"east","refs":["W21_axis"],"goal":"检查双柱墩、站箱、桥下主辅路的净空与东端，单图保留纵深估算。"},
+  {"agent":2,"code":"H05","id":"tiancun","topic":"田村路京粮广场","cell":[-18,1],"edge":"west","refs":["W21_facade"],"goal":"先做田村路住商。京粮轮廓在北格且原机位朝向冲突，只交邻格定位提案。与阜石路不同路。"},
+  {"agent":3,"code":"C09","id":"taiyanggong","topic":"太阳宫中路与凯德","cell":[-2,6],"edge":"east","refs":["TYG_02_axis","TYG_02_facade"],"goal":"先锁街道、住宅和蓝色玻璃商业体遮挡，独立复核退距。"},
+  {"agent":3,"code":"C11","id":"gaobeidian","topic":"高碑店京通快速与古家具街","cell":[5,-2],"edge":"west","refs":["E12_axis","E12_facade"],"goal":"分两处做轨道并行走廊和传统商街。两个眼点相距约 912 m，绝不合并成同一断面。"},
+  {"agent":3,"code":"C12","id":"guangqu","topic":"广渠快速与百子湾南一路","cell":[3,-3],"edge":"south","refs":["E13_axis","E13_facade"],"goal":"桥下辅路和公寓底商分开做，约 500 m 间隔。桥轴靠南格线，跨界桥墩报端口。"},
+  {"agent":3,"code":"C13","id":"jinchan","topic":"金蝉西路入口及过街天桥","cell":[3,-6],"edge":"north","refs":["E14_axis","E14_facade"],"goal":"优先识别入口广场、红色轨道和天桥轮廓，核对两站位视差及行车净空，限定街道可见外景。"},
+  {"agent":3,"code":"C10","id":"chaoyang-joy","topic":"朝阳北路与青年路定位核查","cell":[3,0],"edge":"north","refs":["E11_axis","E11_facade"],"goal":"定位核查单。只交登记点、候选道路、商场轮廓所属格、朝向和冲突证据，不在旧格建楼。","survey":true},
+  {"agent":4,"code":"F01","id":"nanyuan-brt","topic":"南苑路 BRT 岛站","cell":[-6,-11],"edge":"south","refs":["S16_axis"],"goal":"2023 年北段。按分幅路网留南界四条道路端口，分清岛台、无轨线网和路侧。"},
+  {"agent":4,"code":"F02","id":"nanyuan-heyi","topic":"南苑路和义底商","cell":[-6,-12],"edge":"north","refs":["S16_facade"],"goal":"2020 年南段。接 F01 四幅路，旧底商作年代参考，缺轮廓时不硬套超市或高度。"},
+  {"agent":4,"code":"F03","id":"fengke","topic":"丰科路商务轴","cell":[-15,-10],"edge":"west","refs":["S18_axis"],"goal":"商务轴、塔间距和街道前场。排除地下建筑误拉伸，外环西路连接只按真实路口。"},
+  {"agent":4,"code":"F04","id":"fengtai-abp","topic":"外环西路总部基地","cell":[-16,-10],"edge":"east","refs":["S18_facade"],"goal":"总部楼群前后与入户庭院变化，交东界端口，与 F03 保留实际转向关系。"},
+  {"agent":4,"code":"F05","id":"xingong","topic":"槐房西路新宫站与万达","cell":[-9,-11],"edge":"north","refs":["S17_axis","S17_facade"],"goal":"优先建道路及站口。商场方向与原登记有冲突，核图后再放置；不确定则交道路和商场定位待核。"}
+]

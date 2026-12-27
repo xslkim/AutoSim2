@@ -16,10 +16,10 @@ Key landmarks (matching QH_02_facade):
        (KOHLER 科勒, 国际家居馆, 睡眠中心, 智能卫浴), clear-glass showrooms with lit interiors,
        bright white/blue main mall entrance portal, projecting steel-and-glass canopy (u in
        [+21.5, +27.2], s in [+10.0, +46.0]) with sky-blue 3D canopy fascia characters, and
-       projecting 1-story warm tan-beige travertine showroom wing on the SE end.
-     - True 3D sculptural faceted pearl-white diamond-quilted upper facade (2.4 m x 2.4 m
-       diagonal diamond grid of 4-triangle off-center low-relief pyramids projecting 0.34 m
-       outward + dark recessed triangular vents + serrated diamond-tip parapet crest), with
+       projecting dark OPPEIN showroom wing on the SE end.
+     - True 3D sculptural faceted pearl-white diamond-quilted upper facade (approx. 1.86 m
+       diagonal diamond grid of folded off-centre rhombuses projecting 0.28 m
+       outward + recessed diamond apertures + serrated diamond-tip parapet crest), with
        royal-blue & champagne-bronze upper-frieze 3D signage.
   2. NNW Background Residential High-Rise Skyline (s in [+92, +174]):
      - 2-story red/charcoal retail street podium (s in [+92, +138], u in [+25.5, +36.0]).
@@ -31,6 +31,7 @@ Key landmarks (matching QH_02_facade):
 from __future__ import annotations
 
 import math
+from beijing_assets.storefront import display
 from random import Random
 
 from shapely.geometry import Polygon, box as shapely_box
@@ -54,7 +55,7 @@ def _palette(ir):
         "dia_lit": m("diamond_pearl_lit", "#f0efe9", "metal", 0.40, 0.18),
         "dia_mid": m("diamond_pearl_mid", "#e7e5dd", "metal", 0.42, 0.18),
         "dia_shade": m("diamond_warm_shade", "#dfddd5", "metal", 0.44, 0.18),
-        "dia_vent": m("diamond_vent_dark", "#586068", "metal", 0.48, 0.36),
+        "dia_vent": m("diamond_vent_dark", "#8596a2", "metal", 0.48, 0.36),
         "dia_frame": m("diamond_trim_frame", "#d5d4cc", "metal", 0.36, 0.28),
         # Macalline podium, travertine wing, canopy & showrooms
         "travertine": m("tan_travertine", "#c8b89e", "stone", 0.64),
@@ -99,13 +100,10 @@ def _quad_face(scope, x, y, z, w, h, mat):
 
 def _build_clipped_parcel_ground(root, corridor, p):
     """Ground parcel slab at Z = +0.14 m strictly clipped inside tile [-57.5..208] x [-29.5..258]."""
-    raw_corners = [
-        corridor.to_world((25.2, -16.0, 0.0))[:2],
-        corridor.to_world((134.0, -16.0, 0.0))[:2],
-        corridor.to_world((134.0, 198.0, 0.0))[:2],
-        corridor.to_world((42.0, 198.0, 0.0))[:2],
-        corridor.to_world((25.2, 142.0, 0.0))[:2],
-    ]
+    # The clipping rectangle is in local ENU, not transformed world coordinates.
+    a=math.radians(24.)
+    raw_corners=[(u*math.cos(a)-v*math.sin(a),u*math.sin(a)+v*math.cos(a))
+                 for u,v in ((27.5,-16.),(134.,-16.),(134.,198.),(42.5,198.),(27.5,142.))]
     clipped = Polygon(raw_corners).intersection(shapely_box(-57.5, -29.5, 208.0, 258.0))
     root.extrude_shapely(clipped, -0.22, Z0, wall_mat=p["parcel_dark"], top_mat=p["parcel_pave"])
 
@@ -118,11 +116,11 @@ def _build_clipped_parcel_ground(root, corridor, p):
 def _sculpted_diamond_wall(scope, x0, x1, z0, z1, p, *, crest_peaks=False):
     """True 3D faceted diamond-pyramid lattice on a -Y-facing scope over [x0, x1] x [z0, z1].
 
-    Each 2.4 m x 2.4 m diagonal diamond cell is an asymmetric 4-triangle pyramid with apex
+    Each approx. 1.86 m diagonal diamond cell is an asymmetric 4-triangle pyramid with apex
     projecting 0.34 m outward (-Y) plus a small recessed dark triangular shadow vent,
     reproducing the sparkling sunlit diamond matrix of Red Star Macalline in QH_02_facade.
     """
-    hw, hh = 1.20, 1.20  # 2.40 m x 2.40 m full diamond diagonal span
+    hw, hh = (.93, .93) if crest_peaks else (1.2,1.2)  # 2.40 m x 2.40 m full diamond diagonal span
     span_x = x1 - x0
     span_z = z1 - z0
     n_half_x = max(2, round(span_x / hw))
@@ -159,25 +157,23 @@ def _sculpted_diamond_wall(scope, x0, x1, z0, z1, p, *, crest_peaks=False):
             pt_b = (xc, 0.0, zc - hh)
             pt_t = (xc, 0.0, zc + hh)
 
-            # Emit only triangles whose base vertices lie inside [x0, x1] x [z0, z1]
-            # Winding is verified CCW when viewed from -Y (outward normal = -Y):
-            if xc - hw >= x0 - eps and zc + hh <= z1 + eps:
-                # Top-Left sunlit facet (T -> L -> A)
-                add_tri(verts_lit, faces_lit, pt_t, pt_l, pt_a)
-            if xc + hw <= x1 + eps and zc + hh <= z1 + eps:
-                # Top-Right bright facet (R -> T -> A)
-                add_tri(verts_mid, faces_mid, pt_r, pt_t, pt_a)
-            if xc - hw >= x0 - eps and zc - hh >= z0 - eps:
-                # Bottom-Left mid-shade facet (L -> B -> A)
-                add_tri(verts_mid, faces_mid, pt_l, pt_b, pt_a)
-            if xc + hw <= x1 + eps and zc - hh >= z0 - eps:
-                # Bottom-Right shadow-raked facet (B -> R -> A) + small dark triangular vent
-                add_tri(verts_shd, faces_shd, pt_b, pt_r, pt_a)
-                if not on_edge:
-                    vb = (xc + 0.14 * hw, -0.05, zc - 0.66 * hh)
-                    vr = (xc + 0.68 * hw, -0.05, zc - 0.12 * hh)
-                    va = (xc + 0.18 * hw, -0.18, zc - 0.18 * hh)
-                    add_tri(verts_vnt, faces_vnt, vb, vr, va)
+            # Four folded pearl panels frame a recessed blue-grey diamond.
+            # Keep the seam at the crest; only edge cells taper to a flat point.
+            corners = (pt_t,pt_l,pt_b,pt_r)
+            finishes = ((verts_lit,faces_lit),(verts_mid,faces_mid),
+                        (verts_shd,faces_shd),(verts_mid,faces_mid))
+            rim = [(xc+.34*(x-xc)+.12*hw, -.28, zc+.34*(z-zc)-.066*hh)
+                   for x,y,z in corners]
+            for i,(verts,faces) in enumerate(finishes):
+                j=(i+1)%4
+                a,b = corners[i],corners[j]
+                if on_edge:
+                    if all(x0-eps<=x<=x1+eps and z0-eps<=z<=z1+eps for x,y,z in (a,b)):
+                        add_tri(verts,faces,a,b,pt_a)
+                    continue
+                add_tri(verts,faces,a,b,rim[j])
+                add_tri(verts,faces,a,rim[j],rim[i])
+                add_tri(verts_vnt,faces_vnt,rim[i],rim[j],(xc+.09*hw,-.018,zc-.045*hh))
 
             # Serrated diamond-tip parapet peaks rising above z1 against the sky (seen in QH_02_facade!)
             if crest_peaks and r == n_half_z and (x0 + 0.5 * hw <= xc <= x1 - 0.5 * hw):
@@ -231,11 +227,13 @@ def _build_red_star_macalline(corridor, p):
     # Recessed showroom facade at u_front = +27.2, s in [+4.0, +84.5] facing -X_c
     # Note: local_yaw = -pi/2 aligns -Y outward toward -X_c and +X from large s (left) to small s (right)!
     arcade_s = corridor.child((27.2, 44.0, 0.0), -0.5 * math.pi)
-    # Warm-lit interior showroom display backdrops & wood feature partitions behind clear glass
-    for bx in (-32.0, -18.0, -5.0, 26.0):
-        arcade_s.box((bx, 2.35, Z0 + 2.15), (10.5, 0.25, 4.10), p["interior_warm"])
-        arcade_s.box((bx + 2.2, 1.85, Z0 + 1.40), (2.4, 0.85, 2.50), p["interior_wood"])
-        arcade_s.box((bx, 1.40, 4.15), (9.8, 1.6, 0.12), p["interior_warm"])
+    # Rack faces remain well ahead of the rear hall at u=30.5.
+    for i,bx in enumerate((-35.,-26.,-17.,-8.,1.6,28.,35.6)):
+        bay = arcade_s.child((bx,.14,Z0))
+        bay.box((0.,2.36,1.99),(7.47,.12,3.98),p["interior_warm"])
+        display(bay,6.1,i,p["arcade_dark"],p["sign_white"],p["interior_wood"],
+                [p["sign_gold"],p["retail_red"],p["travertine"],p["sign_royal_blue"]],
+                clear_depth=2.15)
 
     # Showroom clear glass panes (s in [4..20] -> x_local in [+24..+40]; s in [36..84] -> x_local in [-40..+8])
     for seg_x0, seg_x1 in ((-40.0, 8.0), (24.0, 39.5)):
@@ -264,17 +262,30 @@ def _build_red_star_macalline(corridor, p):
     arcade_s.box((portal_cx, -2.16, 5.42), (16.4, 0.16, 0.16), p["portal_blue"])
     for px in (8.3, 12.2, 19.8, 23.7):
         arcade_s.box((px, -1.05, Z0 + 2.02), (0.55, 2.15, 4.04), p["portal_white"])
-    _quad_face(arcade_s, portal_cx, -1.95, Z0 + 0.12, 14.8, 3.95, p["clear_glass"])
-    # Entrance glass vestibule frame at u in [+24.6, +26.2], s = 31.5 (keeping u < 24.5 clear for forecourt!)
-    corridor.box((25.4, 31.5, Z0 + 1.55), (1.6, 5.2, 3.10), p["portal_blue"])
-    kiosk_s = corridor.child((24.58, 31.5, 0.0), -0.5 * math.pi)
-    _quad_face(kiosk_s, 0.0, 0.0, Z0 + 0.25, 4.4, 2.45, p["clear_glass"])
+    # Three bays of recessed sliding doors behind the broad white surround.
+    for x0,x1 in ((8.6,11.91),(12.49,19.51),(20.09,23.4)):
+        wc=.5*(x0+x1)
+        _quad_face(arcade_s,wc,-.13,Z0+.015,x1-x0,3.99,p["clear_glass"])
+        for k in range(5):
+            arcade_s.box((x0+k*(x1-x0)/4,-.174,2.06),(.062,.09,3.81),p["bronze_mullion"])
+        for z in (.25,1.23,3.18):
+            arcade_s.box((wc,-.192,z),(x1-x0,.115,.074),p["canopy_steel"])
+        arcade_s.box((wc,.92,3.48),(x1-x0,.29,.06),p["interior_warm"])
+        arcade_s.box((wc,2.47,1.88),(x1-x0,.09,3.34),p["win_slate"])
+    for v in (8.69,23.33):
+        arcade_s.box((v,-2.18,2.13),(.53,.09,2.56),p["portal_blue"])
 
     # Projecting Steel-and-Glass Entrance Canopy (雨棚: u in [+21.5, +27.2], s in [+10.0, +46.0], Z = 5.35..5.95 m)
     can_u0, can_u1 = 21.5, 27.2
     can_s0, can_s1 = 10.0, 46.0
     can_uc, can_sc = 0.5 * (can_u0 + can_u1), 0.5 * (can_s0 + can_s1)  # (24.35, 28.0)
     corridor.box((can_uc, can_sc, 5.66), (can_u1 - can_u0, can_s1 - can_s0, 0.14), p["canopy_glass"])
+    for station in range(11,46,2):
+        corridor.box((can_uc,station,5.765),(5.72,.045,.067),p["canopy_steel"])
+    for u in (22.87,24.27,25.75):
+        corridor.box((u,can_sc,5.76),(.049,36.,.065),p["canopy_steel"])
+    for station in range(13,44,5):
+        corridor.box((21.64,station,6.42),(.079,.075,1.31),p["canopy_steel"])
     # Transverse structural steel ribs & inclined stainless tension rods
     for rs in range(10, 47, 4):
         corridor.box((can_uc, float(rs), 5.52), (can_u1 - can_u0 + 0.15, 0.18, 0.24), p["canopy_steel"])
@@ -294,21 +305,28 @@ def _build_red_star_macalline(corridor, p):
         depth=0.10,
     )
 
-    # Projecting Right/SE 1-Story Warm Tan-Beige Travertine Stone Wing (s in [-14.0, +6.0], u in [+23.8, +48.0], Z = 0.14..6.8 m)
-    tw_u0, tw_u1 = 23.8, 48.0
-    tw_s0, tw_s1 = -14.0, 6.0
-    tw_uc, tw_sc = 0.5 * (tw_u0 + tw_u1), 0.5 * (tw_s0 + tw_s1)  # (35.9, -4.0)
-    tw_h = 6.66  # Z = 0.14 .. 6.80 m
-    corridor.box((tw_uc, tw_sc, Z0 + 0.5 * tw_h), (tw_u1 - tw_u0, tw_s1 - tw_s0, tw_h), p["travertine"])
-    corridor.box((tw_uc, tw_sc, Z0 + tw_h - 0.22), (tw_u1 - tw_u0 + 0.45, tw_s1 - tw_s0 + 0.45, 0.44), p["travertine_trim"])
-    corridor.box((tw_uc, tw_sc, Z0 + 4.95), (tw_u1 - tw_u0 + 0.24, tw_s1 - tw_s0 + 0.24, 0.22), p["travertine_trim"])
-    tw_front = corridor.child((tw_u0, tw_sc, 0.0), -0.5 * math.pi)
-    for wx in (-5.2, 4.4):
-        tw_front.box((wx, 0.25, Z0 + 2.55), (6.6, 0.35, 3.90), p["interior_dark"])
-        _quad_face(tw_front, wx, -0.03, Z0 + 0.65, 6.4, 3.80, p["clear_glass"])
-        tw_front.box((wx, -0.08, Z0 + 2.55), (6.6, 0.16, 0.14), p["bronze_mullion"])
-        for mx in (-3.2, 0.0, 3.2):
-            tw_front.box((wx + mx, -0.08, Z0 + 2.55), (0.14, 0.16, 3.84), p["bronze_mullion"])
+    # Dark OPPEIN return projects forward below the straight lower edge.
+    # Its glazing is detached from the backing rather than pressed into a solid.
+    tw_front = corridor.child((23.8,-2.,0.),-.5*math.pi)
+    tw_front.box((0.,11.37,3.10),(24.,17.7,5.92),p["arcade_dark"])
+    tw_front.box((0.,.76,5.67),(24.4,3.88,.99),p["bronze_mullion"])
+    tw_front.box((0.,-1.23,5.15),(24.42,.16,.12),p["sign_champagne"])
+    tw_front.box((0.,-1.2,6.16),(24.39,.20,.079),p["arcade_dark"])
+    tw_front.text_3d("OPPEIN  欧派",(-4.,-1.27,5.67),.60,p["sign_white"],
+                     max_width=7.8,depth=.05)
+    for i in range(6):
+        u=-10.+4.*i
+        tw_front.box((u-1.93,.94,2.64),(.14,2.77,4.98),p["bronze_mullion"])
+        if i in (1,2,4):
+            _quad_face(tw_front,u,.035,.21,3.87,4.99,p["clear_glass"])
+            tw_front.box((u,-.025,2.64),(.076,.144,4.93),p["bronze_mullion"])
+            tw_front.box((u,.76,3.98),(3.36,.41,.074),p["interior_warm"])
+            tw_front.box((u,1.28,.68),(2.73,.75,1.04),p["interior_wood"])
+        else:
+            tw_front.box((u,1.21,2.65),(3.84,2.66,5.),p["arcade_dark"])
+            for z in (1.23,2.63,4.03):
+                tw_front.box((u,-.143,z),(3.85,.064,.037),p["bronze_mullion"])
+    tw_front.box((11.94,.98,2.65),(.14,3.,5.),p["arcade_dark"])
 
     # --- Signature Upper 3D White Diamond-Quilted Facade (Z = +6.20 .. +27.65 m) ---
     mac_front = corridor.child((u0, sc, 0.0), -0.5 * math.pi)
@@ -329,18 +347,18 @@ def _build_red_star_macalline(corridor, p):
     #   s in [+12.5, +42.5] -> x_local in [-4.5, +25.5] (center +10.5)
     mac_front.text_3d(
         "红星美凯龙全球家居博览中心",
-        (-25.5, -0.44, 22.55),
+        (-25.5, -0.44, 25.09),
         2.10,
         p["sign_royal_blue"],
         max_width=33.5,
         depth=0.22,
     )
     # Faceted royal-blue & gold diamond emblem between Chinese & English titles
-    mac_front.box((-6.5, -0.48, 22.75), (1.75, 0.22, 1.75), p["sign_royal_blue"], local_yaw=0.25 * math.pi)
-    mac_front.box((-6.5, -0.58, 22.75), (0.95, 0.14, 0.95), p["sign_gold"], local_yaw=0.25 * math.pi)
+    mac_front.box((-6.5, -0.48, 25.12), (1.75, 0.22, 1.75), p["sign_royal_blue"], local_yaw=0.0)
+    mac_front.box((-6.5, -0.58, 25.12), (0.95, 0.14, 0.95), p["sign_gold"], local_yaw=0.0)
     mac_front.text_3d(
         "MACALLINE",
-        (10.5, -0.46, 23.35),
+        (10.5, -0.46, 25.42),
         2.50,
         p["sign_champagne"],
         max_width=28.5,
@@ -348,7 +366,7 @@ def _build_red_star_macalline(corridor, p):
     )
     mac_front.text_3d(
         "Furnishing Exhibition Center",
-        (10.5, -0.42, 21.05),
+        (10.5, -0.42, 23.5),
         0.92,
         p["sign_champagne"],
         max_width=27.0,

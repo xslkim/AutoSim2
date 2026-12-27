@@ -11,6 +11,8 @@ Local ENU coordinate contract (`origin = (-9406.4, 10702.7, 0.0)`, `rotation_deg
 from math import pi
 from random import Random
 
+from beijing_assets.storefront import display as storefront_display
+
 
 def _rooftop_truss_run(root, x0, x1, y_front, z0, z1, step, mats, along_y=False):
     """Open galvanized-silver 3D steel space-frame rooftop billboard/screen truss."""
@@ -48,16 +50,13 @@ def _rooftop_truss_run(root, x0, x1, y_front, z0, z1, step, mats, along_y=False)
             root.beam((xf, x0, zr), (xf, x1, zr), 0.09, 0.09, mats["truss_silver"])
 
 
-def _south_shopfront_bay(root, x0, x1, y_wall, fascia_mat, label, txt_mat, mats):
+def _south_shopfront_bay(root, x0, x1, y_wall, fascia_mat, label, txt_mat, mats, idx=0):
     """Human-scale 1F retail shopfront (Z = 0.16..4.35m) contrasting with 14.9m upper stone wall."""
     cx = 0.5 * (x0 + x1)
     w = x1 - x0
-    # Dividing stone/charcoal piers
     root.box((x0 + 0.22, y_wall + 0.20, 2.25), (0.44, 0.52, 4.18), mats["charcoal"])
-    # Fascia signboard band (Z = 3.35..4.32m)
     root.box((cx, y_wall + 0.04, 3.83), (w - 0.36, 0.24, 0.96), fascia_mat)
     if label:
-        # local_yaw = 0.0 faces South (-Y) cleanly without mirroring!
         root.text_3d(
             label,
             (cx, y_wall - 0.09, 3.82),
@@ -68,12 +67,26 @@ def _south_shopfront_bay(root, x0, x1, y_wall, fascia_mat, label, txt_mat, mats)
             bold=True,
             depth=0.035,
         )
-    # Recessed clear-glass storefront showcase & doors (Z = 0.16..3.34m) + lit retail interior
-    root.box((cx, y_wall + 0.52, 1.75), (w - 0.48, 0.08, 3.16), mats["clear_glass"])
-    root.box((cx, y_wall + 1.85, 3.18), (w - 1.10, 1.40, 0.06), mats["warm_led"])
-    root.box((cx, y_wall + 2.35, 1.10), (w - 1.30, 0.75, 1.80), mats["retail_back"])
-    # Mullion doorframe bars
-    for dm in (-0.22 * w, 0.0, 0.22 * w):
+    # Recessed clear-glass storefront showcase & 3D interior retail shelves (`storefront.display`)!
+    root.box((cx, y_wall + 0.52, 1.75), (w - 0.48, 0.05, 3.16), mats["clear_glass"])
+    # Enclose each bay, including the two set forward under the central mural.
+    root.box((cx, y_wall + 1.33, .155), (w, 2.68, .05), mats["plaza_grey"])
+    for side in (x0 + .12, x1 - .12):
+        root.box((side, y_wall + 1.43, 1.88), (.24, 2.49, 3.44), mats["charcoal"])
+    root.box((cx, y_wall + 1.31, 3.61), (w, 2.64, .17), mats["retail_back"])
+    root.box((cx, y_wall + 1.55, 3.20), (w - 1.00, .085, .045), mats["warm_led"])
+    root.box((cx, y_wall + 2.55, 1.80), (w - 0.52, 0.25, 3.28), mats["retail_back"])
+    storefront_display(
+        root.child((cx, y_wall + 0.56, 0.18), 0.0),
+        min(6.4, w - 0.95),
+        idx + 1,
+        mats["charcoal"],
+        mats["warm_led"],
+        mats["stone_cream_dk"],
+        (mats["brand_orange"], mats["brand_red"], mats["parking_blue"], mats["sign_white"]),
+        clear_depth=2.55 - .125 - .56,
+    )
+    for dm in (-0.25 * w, 0.0, 0.25 * w):
         root.box((cx + dm, y_wall + 0.48, 1.75), (0.07, 0.10, 3.16), mats["silver_trim"])
 
 
@@ -114,13 +127,13 @@ def _build_south_forecourt(root, mats):
     root.box((bx, by, 2.76), (2.92, 2.30, 0.12), mats["charcoal"])
     root.box((bx, by - 1.09, 1.46), (1.95, 0.04, 1.65), mats["brand_orange"])
 
-    # 3. Dark-framed glass underpass/elevator pavilion & blue 'P' parking sign (QH_01_facade right-center!)
-    gx, gy = 128.0, -36.15
-    root.box((gx, gy, 1.68), (3.10, 2.25, 3.04), mats["clear_glass"])
-    root.box((gx, gy, 3.24), (3.36, 2.48, 0.14), mats["charcoal"])
-    for cx_p in (-1.50, 0.0, 1.50):
-        root.box((gx + cx_p, gy - 1.12, 1.68), (0.10, 0.10, 3.04), mats["charcoal"])
-    # Blue circular/rectangular 'P' parking guide totem at (133.5, -36.3)
+    # 3. Compact dark-framed glass underpass/elevator kiosk & blue 'P' parking sign (QH_01_facade center-right!)
+    gx, gy = 119.8, -34.8
+    root.box((gx, gy, 1.52), (2.25, 1.85, 2.72), mats["clear_glass"])
+    root.box((gx, gy, 2.92), (2.46, 2.04, 0.12), mats["charcoal"])
+    for cx_p in (-1.08, 0.0, 1.08):
+        root.box((gx + cx_p, gy - 0.92, 1.52), (0.08, 0.08, 2.72), mats["charcoal"])
+    # Blue 'P' parking guide totem at (133.5, -36.3)
     root.cylinder((133.5, -36.3, 0.16), (133.5, -36.3, 2.75), 0.055, mats["silver_trim"], 8)
     root.box((133.5, -36.3, 2.95), (0.68, 0.08, 0.82), mats["parking_blue"])
     root.text_3d("P", (133.5, -36.36, 2.98), 0.46, mats["sign_white"], local_yaw=0.0, bold=True, depth=0.02)
@@ -138,14 +151,16 @@ def build_landmark(ir, root):
         "stall_white": ir.mat("XQ_L_StallLine", "#dad8d0", kind="plain", rough=0.62, metal=0.0),
         "charcoal": ir.mat("XQ_L_Charcoal", "#282c31", kind="metal", rough=0.40, metal=0.38),
         "led_matrix": ir.mat("XQ_L_LEDMatrix", "#3c3b38", kind="plain", rough=0.34, metal=0.14),
-        "truss_silver": ir.mat("XQ_L_TrussSilver", "#bcc3c9", kind="metal", rough=0.32, metal=0.64),
-        "truss_dark": ir.mat("XQ_L_TrussDark", "#6e767e", kind="metal", rough=0.44, metal=0.48),
+        "truss_silver": ir.mat("XQ_L_TrussSilver", "#8c96a0", kind="metal", rough=0.36, metal=0.62),
+        "truss_dark": ir.mat("XQ_L_TrussDark", "#586068", kind="metal", rough=0.44, metal=0.48),
         "silver_trim": ir.mat("XQ_L_SilverTrim", "#aeb5bc", kind="metal", rough=0.30, metal=0.66),
         "clear_glass": ir.mat("XQ_L_ShopGlass", "#748f99", kind="glass", rough=0.08, metal=0.08),
         "retail_back": ir.mat("XQ_L_RetailInterior", "#24282e", kind="plain", rough=0.72, metal=0.03),
         "warm_led": ir.mat("XQ_L_InteriorLED", "#efe2c6", kind="plain", rough=0.32, emit=0.52),
-        # Brand fascias, rooftop channel letters & festive pink mural
-        "roof_letter": ir.mat("XQ_L_RoofLetter", "#cfd6dc", kind="paint", rough=0.28, metal=0.24),
+        # Brand fascias, crisp white/dark-return rooftop channel letters & festive pink mural
+        "roof_letter": ir.mat("XQ_L_RoofLetter", "#f4f3ee", kind="paint", rough=0.24, metal=0.06, emit=0.14),
+        "roof_shadow": ir.mat("XQ_L_RoofShadow", "#394149", kind="metal", rough=0.44, metal=0.42),
+        "roof_screen": ir.mat("XQ_L_RoofScreen", "#6d7782", kind="metal", rough=0.54, metal=0.36),
         "xinchen_red": ir.mat("XQ_L_XinchenCrimson", "#bd2b4c", kind="paint", rough=0.30, metal=0.08),
         "brand_red": ir.mat("XQ_L_BrandRed", "#c42927", kind="paint", rough=0.30, metal=0.08),
         "brand_orange": ir.mat("XQ_L_BrandOrange", "#dc6a26", kind="paint", rough=0.32, metal=0.08),
@@ -170,8 +185,10 @@ def build_landmark(ir, root):
 
     # Core upper stone-wall backing block (Z = z_1f..z_wall, leaving 1F glass arcade open!)
     root.box((0.5 * (mx0 + mx1), 0.5 * (my0 + my1), 0.5 * (z_1f + z_wall)), (mx1 - mx0 - 0.06, my1 - my0 - 0.06, z_wall - z_1f), mats["stone_seam"])
-    # 1F dark interior retail hall perimeter backing (Z = 0.16..4.35m, recessed 0.85m behind glass)
-    root.box((0.5 * (mx0 + mx1), 0.5 * (my0 + my1), 2.25), (mx1 - mx0 - 1.70, my1 - my0 - 1.70, 4.16), mats["retail_back"])
+    # Leave the western/eastern limits alone; recess the southern edge only.
+    core_south, core_north = my0 + 3.80, my1 - .85
+    root.box((.5 * (mx0 + mx1), .5 * (core_south + core_north), 2.25),
+             (mx1 - mx0 - 1.70, core_north - core_south, 4.16), mats["retail_back"])
 
     rng = Random(808)
     stone_tones = (mats["stone_cream"], mats["stone_cream_lt"], mats["stone_cream"], mats["stone_cream_dk"])
@@ -208,16 +225,27 @@ def build_landmark(ir, root):
     )
 
     # SW Rooftop silver steel space-frame truss & giant '圣熙8号购物中心' channel letters (Z = 19.25..22.9m)
-    _rooftop_truss_run(root, 26.2, 90.0, my0 + 0.12, z_wall, 22.90, 2.45, mats)
+    _rooftop_truss_run(root, 26.2, 90.0, my0 + 0.16, z_wall, 22.90, 2.45, mats)
+    root.box((46.5, my0 + 0.22, 21.05), (29.6, 0.08, 3.15), mats["roof_screen"])
     root.text_3d(
-        "圣熙 8 号 购 物 中 心",
-        (46.5, my0 - 0.02, 21.05),
-        2.15,
+        "圣熙8号购物中心",
+        (46.54, my0 + 0.02, 21.00),
+        2.45,
+        mats["roof_shadow"],
+        local_yaw=0.0,
+        max_width=27.8,
+        bold=True,
+        depth=0.22,
+    )
+    root.text_3d(
+        "圣熙8号购物中心",
+        (46.5, my0 - 0.14, 21.04),
+        2.45,
         mats["roof_letter"],
         local_yaw=0.0,
-        max_width=33.5,
+        max_width=27.8,
         bold=True,
-        depth=0.16,
+        depth=0.14,
     )
 
     # 2. South-Center Slightly Projecting Portal Section (x in [90.0, 124.5], y = -19.20, Z = 4.35..19.45m)
@@ -234,29 +262,37 @@ def build_landmark(ir, root):
             root.box((xc, yc_port - 0.02, zc), (ct_dx - 0.035, 0.08, ct_dz - 0.032), stone_tones[(ci + 2 * ri) % 4])
     root.box((107.25, yc_port - 0.10, 19.34), (34.7, 0.24, 0.24), mats["stone_cream_dk"])
 
-    # Framed festive rose-pink & white geometric lightbox mural (x in [94.0, 120.5], Z = 6.55..13.85m)
+    # Framed festive rose-pink & white illustration lightbox mural (x in [94.0, 120.5], Z = 6.55..13.85m)
     root.box((107.25, yc_port - 0.12, 10.20), (26.8, 0.22, 7.46), mats["stone_cream_dk"])
     root.box((107.25, yc_port - 0.25, 10.20), (25.8, 0.06, 6.76), mats["mural_pink"])
-    # Geometric white/coral festive arches & medallions across the 8 mural panels
+    # Layered festive coral/cream cloud medallions, arches & fine grid mullions matching QH_01_facade!
     for mp_i in range(8):
         xm_p = 94.35 + (mp_i + 0.5) * (25.8 / 8.0)
-        root.box((xm_p + 0.5 * (25.8 / 8.0), yc_port - 0.29, 10.20), (0.06, 0.04, 6.76), mats["silver_trim"])
-        if mp_i in (1, 6):
-            root.box((xm_p, yc_port - 0.29, 9.8), (2.2, 0.03, 4.8), mats["mural_white"])
-        if mp_i in (2, 5):
-            root.cylinder((xm_p, yc_port - 0.26, 10.4), (xm_p, yc_port - 0.31, 10.4), 1.45, mats["mural_coral"], 16)
-    root.cylinder((107.25, yc_port - 0.27, 10.30), (107.25, yc_port - 0.33, 10.30), 2.55, mats["mural_white"], 22)
+        if mp_i < 7:
+            root.box((xm_p + 0.5 * (25.8 / 8.0), yc_port - 0.31, 10.20), (0.055, 0.04, 6.76), mats["silver_trim"])
+        for c_off, c_z, c_r, c_m in (
+            (-0.4, 8.2 + (mp_i % 3) * 0.6, 1.05, mats["mural_coral"]),
+            (0.3, 11.8 - (mp_i % 2) * 0.7, 0.92, mats["mural_white"]),
+            (0.0, 9.8 + ((mp_i + 1) % 3) * 0.5, 0.74, mats["mural_coral" if mp_i % 2 else "mural_white"]),
+        ):
+            root.cylinder((xm_p + c_off, yc_port - 0.26, c_z),
+                          (xm_p + c_off, yc_port - 0.295, c_z), c_r, c_m, 16)
+    for hz_m in (8.80, 11.55):
+        root.box((107.25, yc_port - 0.31, hz_m), (25.8, 0.03, 0.045), mats["silver_trim"])
+    root.cylinder((107.25, yc_port - 0.27, 10.30), (107.25, yc_port - 0.32, 10.30), 2.55, mats["mural_white"], 28)
+    root.cylinder((107.25, yc_port - 0.29, 10.30), (107.25, yc_port - 0.335, 10.30), 2.28, mats["mural_pink"], 28)
+    root.cylinder((107.25, yc_port - 0.30, 10.30), (107.25, yc_port - 0.345, 10.30), 2.08, mats["mural_white"], 28)
     root.text_3d(
         "新辰里",
-        (107.25, yc_port - 0.35, 10.35),
-        1.25,
-        mats["mural_coral"],
+        (107.25, yc_port - 0.36, 10.38),
+        1.22,
+        mats["xinchen_red"],
         local_yaw=0.0,
-        max_width=4.4,
+        max_width=3.9,
         bold=True,
         depth=0.04,
     )
-    _rooftop_truss_run(root, 90.0, 124.5, yc_port + 0.12, 19.45, 22.65, 2.30, mats)
+    _rooftop_truss_run(root, 90.0, 124.5, yc_port + 0.16, 19.45, 22.65, 2.30, mats)
 
     # 3. South-East Section (x in [124.5, 166.5], y = -18.5, Z = 4.35..19.25m)
     se_cols = 13
@@ -271,23 +307,36 @@ def build_landmark(ir, root):
         root.box((x_exp, my0 - 0.08, 0.5 * (z_1f + z_wall)), (0.28, 0.18, z_wall - z_1f), mats["stone_seam"])
     root.box((145.5, my0 - 0.10, z_wall - 0.12), (42.1, 0.24, 0.26), mats["stone_cream_dk"])
 
-    # 3 Tall slender white flagpoles in front of SE wall (x in (140, 143, 146), y = -20.6, Z = 0.16..18.5m)
-    root.box((143.0, -20.6, 0.34), (7.6, 0.95, 0.36), mats["stone_cream_dk"])
-    for fx in (140.0, 143.0, 146.0):
-        root.cylinder((fx, -20.6, 0.52), (fx, -20.6, 18.55), 0.078, mats["sign_white"], 10, r2=0.036)
-        root.cylinder((fx, -20.6, 18.55), (fx, -20.6, 18.68), 0.055, mats["silver_trim"], 8)
+    # A07-F/R constrain the parallax, not surveyed distances. From the east
+    # the poles overlap the mural; from the west they clear its eastern edge.
+    root.box((119.0, -30.65, .34), (6.8, 1.12, .36), mats["stone_cream_dk"])
+    for fx, top in ((116.6, 14.2), (119., 14.9), (121.4, 14.2)):
+        root.cylinder((fx, -30.65, .52), (fx, -30.65, .85), .152, mats["silver_trim"], 12)
+        root.cylinder((fx, -30.65, .85), (fx, -30.65, top), .083, mats["sign_white"], 12, r2=.042)
+        root.cylinder((fx, -30.65, top), (fx, -30.65, top + .12), .066, mats["silver_trim"], 10)
 
     # SE Rooftop silver steel space-frame truss & '美廉美超市' channel letters (Z = 19.25..22.55m)
-    _rooftop_truss_run(root, 124.5, 165.8, my0 + 0.12, z_wall, 22.55, 2.45, mats)
+    _rooftop_truss_run(root, 124.5, 165.8, my0 + 0.16, z_wall, 22.55, 2.45, mats)
+    root.box((153.5, my0 + 0.22, 20.90), (19.2, 0.08, 2.95), mats["roof_screen"])
     root.text_3d(
-        "美 廉 美 超 市",
-        (153.5, my0 - 0.02, 20.92),
-        1.95,
+        "美廉美超市",
+        (153.54, my0 + 0.02, 20.88),
+        2.22,
+        mats["roof_shadow"],
+        local_yaw=0.0,
+        max_width=17.4,
+        bold=True,
+        depth=0.20,
+    )
+    root.text_3d(
+        "美廉美超市",
+        (153.5, my0 - 0.14, 20.92),
+        2.22,
         mats["roof_letter"],
         local_yaw=0.0,
-        max_width=19.5,
+        max_width=17.4,
         bold=True,
-        depth=0.15,
+        depth=0.14,
     )
 
     # 4. Continuous 141m South 1F Retail Storefront Ribbon (Z = 0.16..4.35m, left-to-right per QH_01_facade!)
@@ -306,8 +355,8 @@ def build_landmark(ir, root):
         (152.5, 160.8, my0, mats["brand_red"], "美廉美超市", mats["sign_white"]),
         (160.8, 166.3, my0, mats["brand_orange"], "茶百道 鲜果", mats["sign_white"]),
     )
-    for sx0, sx1, sy_w, f_mat, lbl, t_mat in south_shops:
-        _south_shopfront_bay(root, sx0, sx1, sy_w, f_mat, lbl, t_mat, mats)
+    for s_idx, (sx0, sx1, sy_w, f_mat, lbl, t_mat) in enumerate(south_shops):
+        _south_shopfront_bay(root, sx0, sx1, sy_w, f_mat, lbl, t_mat, mats, idx=s_idx)
 
     # Central Main Entrance Projecting Crimson-Pink Marquee Canopy ('新辰里', x in [102.2, 113.8])
     root.box((108.0, yc_port - 1.15, 4.18), (11.6, 2.55, 0.72), mats["xinchen_red"])
@@ -322,11 +371,32 @@ def build_landmark(ir, root):
         bold=True,
         depth=0.04,
     )
-    root.box((108.0, yc_port + 0.35, 1.98), (10.8, 0.12, 3.62), mats["clear_glass"])
+    # Sheltered double entry. Outer doors slide behind the fixed lites.
+    root.box((108., -17.40, .151), (11.6, 5.0, .054), mats["plaza_dark"])
+    root.box((108., -17.29, 3.91), (11.6, 4.76, .32), mats["charcoal"])
+    for x in (102.46, 113.54):
+        root.box((x, -17.18, 1.98), (.50, 4.92, 3.63), mats["silver_trim"])
+        root.cylinder((x, -21.22, .16), (x, -21.22, 3.82), .137, mats["silver_trim"], 14)
+    for x in (104.5, 108., 111.5):
+        root.box((x, -17.3, 3.718), (2.35, .14, .082), mats["warm_led"])
+        root.box((x, -20.53, .178), (2.8, 1.43, .03), mats["charcoal"])
+        for y in (-18.85, -15.65):
+            for side in (-1, 1):
+                u = x + side * 1.22
+                root.box((u, y, 1.46), (1.01, .048, 2.55), mats["clear_glass"])
+                root.box((u, y - .035, 1.15), (1., .023, .09), mats["xinchen_red"])
+                root.box((x + side * .72, y, 1.46), (.065, .10, 2.55), mats["silver_trim"])
+            root.box((x, y, 2.76), (3.5, .17, .14), mats["charcoal"])
+            root.box((x, y, 3.28), (3.5, .06, .90), mats["clear_glass"])
+            root.box((x - 1.75, y, 1.95), (.092, .13, 3.61), mats["charcoal"])
     # Sloped red-and-white striped cafe awning over left portal bay (x in [90.4, 101.8])
     root.beam((96.1, yc_port - 0.05, 4.32), (96.1, yc_port - 1.15, 3.72), 11.0, 0.09, mats["mural_coral"])
     # Blue mall directory board standing in front of central entrance (112.5, -22.2)
     root.box((112.5, -22.2, 1.55), (2.45, 0.18, 1.75), mats["parking_blue"])
+    for x in (111.53, 113.47):
+        root.box((x, -22.2, .46), (.08, .12, .6), mats["silver_trim"])
+    for z in (1.15, 1.40, 1.65, 1.95):
+        root.box((112.35, -22.303, z), (1.54, .03, .044), mats["sign_white"])
 
     # -------------------------------------------------------------------------
     # B. WEST AVENUE ELEVATION along Xueqing Road (x = +25.5, y in [-18.5, +80.0])

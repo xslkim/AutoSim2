@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 from random import Random
+from beijing_assets.road import worn_tracks, iron_cover
 
 
 def _dashed_x(
@@ -228,8 +229,8 @@ def build_road(ir, root) -> None:
     # --- Materials ---
     sub_base = ir.mat("DT_R_SubBase", "#585752", kind="concrete", rough=0.90)
     asphalt_main = ir.mat("DT_R_AsphaltMain", "#43474d", kind="asphalt", rough=0.82)
-    asphalt_dark = ir.mat("DT_R_AsphaltDark", "#393d43", kind="asphalt", rough=0.85)
-    asphalt_light = ir.mat("DT_R_AsphaltLight", "#50545b", kind="asphalt", rough=0.85)
+    asphalt_dark = ir.mat("DT_R_AsphaltDark", "#404348", kind="asphalt", rough=0.85)
+    asphalt_light = ir.mat("DT_R_AsphaltLight", "#484b50", kind="asphalt", rough=0.85)
     asphalt_polish = ir.mat("DT_R_AsphaltPolish", "#3c4046", kind="asphalt", rough=0.68)
     asphalt_sanded = ir.mat("DT_R_AsphaltSanded", "#4d5158", kind="asphalt", rough=0.76)
     tar_seam = ir.mat("DT_R_TarSeam", "#23262a", kind="asphalt", rough=0.62)
@@ -246,7 +247,7 @@ def build_road(ir, root) -> None:
     )
     tactile_yellow = ir.mat("DT_R_TactileYellow", "#c59b39", kind="stone", rough=0.65)
 
-    fence_white = ir.mat("DT_R_FenceWhite", "#eceae4", kind="paint", rough=0.30, metal=0.18)
+    fence_white = ir.mat("DT_R_FenceWhite", "#d4d3ce", kind="paint", rough=0.30, metal=0.18)
     hazard_grey = ir.mat("DT_R_HazardGrey", "#54585e", kind="paint", rough=0.46)
     pole_silver = ir.mat("DT_R_PoleSilver", "#acb3ba", kind="metal", rough=0.35, metal=0.66)
     metal_dark = ir.mat("DT_R_MetalDark", "#2c3138", kind="metal", rough=0.42, metal=0.58)
@@ -300,20 +301,8 @@ def build_road(ir, root) -> None:
     ):
         root.box((px, py, 0.0007), (pl, pw, 0.0014), pmat)
 
-    for yc in (-10.9, -7.4, -3.8, -0.3, 3.6, 7.3, 11.2):
-        for dy_r in (-0.82, 0.82):
-            for x_s in (-62.0, -14.0, 26.0, 122.0):
-                yy = yc + dy_r + wear.uniform(-0.045, 0.045)
-                verts = []
-                n_pts = 11
-                for j in range(n_pts):
-                    hw = wear.uniform(0.08, 0.18) if 0 < j < n_pts - 1 else 0.02
-                    yy += wear.uniform(-0.024, 0.024)
-                    xx = x_s + j * 3.1 + wear.uniform(-0.35, 0.35)
-                    verts.extend(((xx, yy - hw, 0.0018), (xx, yy + hw, 0.0018)))
-                faces = [(k, k + 2, k + 3, k + 1) for k in range(0, 2 * (n_pts - 1), 2)]
-                rmats = [wear.choice((asphalt_polish, asphalt_polish, asphalt_sanded)) for _ in faces]
-                root.mesh(verts, faces, rmats)
+    worn_tracks(root.child((0.,0.,.0007)),-65.,246.,
+                (-10.9,-7.4,-3.8,-.3,3.6,7.3,11.2),asphalt_polish,seed=307)
 
     for px, py, dx, dy, steps in (
         (2.0, -1.8, 0.50, 0.018, 28),
@@ -329,9 +318,7 @@ def build_road(ir, root) -> None:
 
     # Foreground manhole at (x = +4.2, y = +3.2) (YYC_02_axis & YYC_02_facade!) + corridor manholes
     for mx, my in ((4.2, 3.2), (19.5, -2.1), (38.0, 6.4), (55.0, -5.6), (-12.0, -3.8)):
-        root.cylinder((mx, my, 0.001), (mx, my, 0.004), 0.42, asphalt_dark, 18)
-        root.cylinder((mx, my, 0.004), (mx, my, 0.0075), 0.35, cast_iron, 18)
-        root.cylinder((mx, my, 0.0075), (mx, my, 0.009), 0.23, metal_dark, 12)
+        iron_cover(root,mx,my,cast_iron,metal_dark)
 
     # =========================================================================
     # 1. DATUN RD LANES, SIGNATURE 1A EARLY-ENDING U-ARCH MEDIAN & NORTH ISLAND
@@ -359,7 +346,7 @@ def build_road(ir, root) -> None:
     # E-W zebra crosswalks across Beiyuan West Rd north & south mouths
     for y_xw_ns in (-18.0, 22.8):
         for zx_i in range(70, 114, 2):
-            if 75 <= zx_i <= 80:
+            if 75 <= zx_i <= 80 or (y_xw_ns>0 and 90<=zx_i<=92):
                 continue
             root.box((float(zx_i), y_xw_ns, 0.0044), (0.52, 3.40, 0.0020), paint_white)
 
@@ -367,6 +354,17 @@ def build_road(ir, root) -> None:
     for x_ns_d in (85.0, 91.5, 98.0, 104.5):
         _dashed_y(root, x_ns_d, -97.0, -21.0, 4.0, 6.0, 0.15, 0.0044, paint_white)
         _dashed_y(root, x_ns_d, 26.0, 207.0, 4.0, 6.0, 0.15, 0.0044, paint_white)
+    # Two curbside landing islands beneath the north return. End the
+    # crossing approach before the passenger access, not through its feet.
+    for x0,x1 in ((116.5,126.8),(143.,149.)):
+        root.box(((x0+x1)*.5,17.65,.082),(x1-x0,5.41,.164),kerb_a)
+    for x in (118.,124.,144.):
+        for y in (15.46,19.67):
+            root.cylinder((x,y,.16),(x,y,.89),.075,hazard_grey,9)
+            root.cylinder((x,y,.69),(x,y,.82),.08,paint_yellow,9)
+    for x in range(127,143,3):
+        root.box((x,17.68,.002),(.104,5.08,.004),paint_white)
+    root.box((134.5,15.19,.002),(15.2,.10,.004),paint_white)
     root.box((77.5, -57.2, 0.08), (2.40, 82.0, 0.16), kerb_b)
     root.box((77.5, 112.5, 0.08), (2.40, 191.0, 0.16), kerb_b)
 
@@ -418,7 +416,7 @@ def build_road(ir, root) -> None:
     # Vertical 3-aspect traffic signal head + tilted blue road-name sign "大屯路" facing SE toward Offset
     sig_sc = root.child((lx_p, 9.20, 6.18), 0.32)
     sig_sc.box((0.0, -0.14, -0.05), (0.38, 0.24, 1.16), metal_dark)
-    for dz_l, lmat in ((0.34, sig_red), (0.0, sig_amber), (-0.34, sig_green)):
+    for dz_l, lmat in ((0.34,metal_dark),(0.,metal_dark),(-.34,sig_green)):
         sig_sc.cylinder((0.0, -0.27, dz_l - 0.05), (0.0, -0.24, dz_l - 0.05), 0.125, lmat, 14)
     sign_sc = root.child((lx_p, 11.85, 6.12), 0.34)
     sign_sc.box((0.0, -0.10, 0.0), (2.25, 0.05, 0.72), sign_blue)
@@ -450,7 +448,10 @@ def build_road(ir, root) -> None:
             if i % 9 == 4:
                 root.box((kx, -14.98, 0.004), (0.68, 0.34, 0.006), cast_iron)
     root.box((-5.0, -18.6, 0.1525), (144.0, 0.38, 0.003), tactile_yellow)
-    root.box((190.0, -18.6, 0.1525), (148.0, 0.38, 0.003), tactile_yellow)
+    root.box((215.0, -18.6, .1525),(98.,.38,.003),tactile_yellow)
+    for x in range(13,18,2):
+        root.box((x,20.96,.51),(.14,.15,.72),pole_silver)
+        root.box((x,20.96,.76),(.155,.164,.12),paint_yellow)
 
     # Trash bin at (60.5, -16.2), pedestrian signal at (58.5, -15.8), & curved silver streetlights
     root.box((60.5, -16.2, 0.56), (0.86, 0.38, 0.82), pole_silver)
@@ -460,9 +461,9 @@ def build_road(ir, root) -> None:
     root.cylinder((58.5, -15.8, 0.15), (58.5, -15.8, 3.42), 0.085, metal_dark, 8, smooth=False)
     root.box((58.35, -15.8, 2.86), (0.24, 0.30, 0.68), metal_dark)
     root.box((58.22, -15.8, 3.02), (0.02, 0.20, 0.20), sig_red)
-    root.box((58.22, -15.8, 2.70), (0.02, 0.20, 0.20), sig_green)
+    root.box((58.22, -15.8, 2.70), (0.02, 0.20, 0.20), metal_dark)
 
-    for sl_x in (-42.0, -12.0, 19.5, 52.0, 134.0, 174.0):
+    for sl_x in (-42.,-12.,17.83,37.0,185.,224.):
         _curved_streetlight_ew(root, sl_x, 20.75, 0.15, -2.45, pole_silver, metal_dark, lamp_lens)
     for sl_xs in (-36.0, 0.5, 34.0, 63.0, 130.0, 170.0):
         _curved_streetlight_ew(root, sl_xs, -15.80, 0.15, 2.45, pole_silver, metal_dark, lamp_lens)
@@ -500,6 +501,10 @@ def build_road(ir, root) -> None:
     v_ym = 0.5 * (vy0 + vy1)
     for x_edge in (72.88, 82.12):
         # Continuous top/mid/bottom silver rails & translucent lower acoustic wind-screen strip
+        # Double top rail and fine safety fence, visible against the sky.
+        for h in (11.27,11.51):
+            root.box((x_edge, v_ym, h),(.045,v_len,.037),viaduct_rail)
+        root.box((x_edge, 0., 12.49),(.045,104.,.037),viaduct_rail)
         root.box((x_edge, v_ym, 11.67), (0.075, v_len, 0.06), viaduct_rail)
         root.box((x_edge, v_ym, 10.98), (0.060, v_len, 0.05), viaduct_rail)
         root.box((x_edge, v_ym, 10.42), (0.060, v_len, 0.05), viaduct_rail)
@@ -511,6 +516,8 @@ def build_road(ir, root) -> None:
         for i in range(n_vp + 1):
             ry = vy0 + i * step_vp
             root.box((x_edge, ry, 11.025), (0.10, 0.10, 1.35), viaduct_rail)
+            if abs(ry)<53.0:
+                root.box((x_edge,ry,12.07),(.047,.047,.85),viaduct_rail)
             if i < n_vp:
                 for p_k in range(1, 6):
                     py_k = ry + step_vp * (p_k / 6.0)
