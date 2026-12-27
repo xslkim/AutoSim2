@@ -14,7 +14,7 @@
   ],
   "edge": "east",
   "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
-  "minutes": 26.0,
+  "minutes": 50.0,
   "references": [
     "ART_03_798Bauhaus",
     "ART_04_798GallerySt",
@@ -22,7 +22,7 @@
   ],
   "status": "needs-input",
   "boundary": [],
-  "reason": "缺少东侧 X=3000m 与 art751 共享格界的同源实测道路中心线与高程控制点，厂房西北背立面与园区内部支路待实景与 UE 实机核验",
+  "reason": "Missing surveyed cross-tile road centerline and elevation control points across shared east boundary X=3000m (to art751), unphotographed northwest rear factory yard, and UE runtime replay verification",
   "ue_verified": false,
   "preview": [
     {
@@ -40,41 +40,41 @@
         ],
         "hfov": 88.0
       },
-      "seconds": 3.93,
+      "seconds": 9.5,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     },
     {
       "camera": {
         "id": "Offset",
         "eye": [
-          2885.8,
-          8262.8,
-          1.68
+          2899.6,
+          8254.6,
+          1.82
         ],
         "target": [
-          2902.5,
-          8291.0,
-          4.4
+          2883.0,
+          8287.0,
+          5.1
         ],
-        "hfov": 82.0
+        "hfov": 85.0
       },
-      "seconds": 3.07,
+      "seconds": 9.0,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     }
   ],
   "preview_file_sha256": {
-    "Main.png": "8538ae97b401b4a6309514aa36c45e13fad26e356f2d33eef95015bc415b5370",
-    "Offset.png": "9bf0cb69a70d75ea36c46905607ee0859dbe64c03c48d57a4bf046a743bc43cb"
+    "Main.png": "367341e226cb94a350e052e4be6a441d185be714f97d7ae3d339d599e2346fd2",
+    "Offset.png": "1b16e2c3dc2d84c3e5d222aa54192aedf127fe38cc5eecb6d34c465d9e3d7908"
   },
   "geometry": {
     "batches": 4,
-    "vertices": 163488,
-    "polygons": 118358
+    "vertices": 652538,
+    "polygons": 438905
   }
 }
