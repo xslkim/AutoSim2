@@ -1,4 +1,4 @@
-"""Rebuild the independent BJ03 C08 Guangshun North St & Wangjing Huacai Center package."""
+"""Rebuild the independent BJ03 C08 Guangshun North St & Wangjing Huacai Center GTA/R72 1080p64 package."""
 from pathlib import Path
 import sys
 
@@ -10,8 +10,8 @@ from landmark import build_landmark
 from street import build_street
 
 VIEWS = [
-    dict(id="Main", eye=[0.0, 0.0, 2.50], target=[0.48, 60.0, 18.58], hfov=90.0),
-    dict(id="Offset", eye=[8.2, 3.2, 1.95], target=[-2.0, 58.0, 19.20], hfov=88.0),
+    dict(id="Main", eye=[0.0, -2.1, 2.38], target=[0.48, 60.0, 16.90], hfov=90.5),
+    dict(id="Offset", eye=[-13.2, -1.8, 2.20], target=[-1.2, 60.0, 16.90], hfov=90.0),
 ]
 
 if __name__ == "__main__":

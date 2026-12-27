@@ -14,65 +14,65 @@
   ],
   "edge": "north",
   "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
-  "minutes": 19.0,
+  "minutes": 41.0,
   "references": [
     "WJ_03_facade"
   ],
   "status": "needs-input",
   "boundary": [],
-  "reason": "Missing surveyed cross-tile road control points across north boundary Y=11000m and south boundary Y=10000m (to wj) along Guangshun North St, unphotographed east rear facades of Wangjing Huacai Center & Donghuwan residential courtyard (single wide station, no closeup), and UE runtime replay verification",
+  "reason": "Missing surveyed cross-tile road control points across north boundary Y=11000m and south boundary Y=10000m (to wj) along Guangshun North St; unphotographed east rear facades and UE runtime replay.",
   "ue_verified": false,
   "preview": [
     {
       "camera": {
         "id": "Main",
         "eye": [
-          399.2,
+          397.09999999999997,
           10947.9,
-          2.5
+          2.38
         ],
         "target": [
           459.2,
           10947.42,
-          18.58
+          16.9
         ],
-        "hfov": 90.0
+        "hfov": 90.5
       },
-      "seconds": 3.7,
+      "seconds": 9.43,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     },
     {
       "camera": {
         "id": "Offset",
         "eye": [
-          402.4,
-          10939.699999999999,
-          1.95
+          397.4,
+          10961.1,
+          2.2
         ],
         "target": [
-          457.2,
-          10949.9,
-          19.2
+          459.2,
+          10949.1,
+          16.9
         ],
-        "hfov": 88.0
+        "hfov": 90.0
       },
-      "seconds": 2.94,
+      "seconds": 8.59,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     }
   ],
   "preview_file_sha256": {
-    "Main.png": "007d20fa7ab86b7d6c4db2556c195f503689e4a641541f4bc79090711af25a72",
-    "Offset.png": "5da08c89fc1f79a6777047c10a9f95f9175d34c1f42127f0dcf39ee9093f84ce"
+    "Main.png": "e6d1ed8e422935a8e69b9ba97233173d6685fe0fba63786bbdc13be8160a2a7a",
+    "Offset.png": "2ce27c66c647be5583608049b08b010cb9c89fd44d47c97f7d5ffa46fbda534b"
   },
   "geometry": {
     "batches": 4,
-    "vertices": 168654,
-    "polygons": 110528
+    "vertices": 670945,
+    "polygons": 426161
   }
 }
