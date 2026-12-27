@@ -14,13 +14,13 @@
   ],
   "edge": "east",
   "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
-  "minutes": 14.0,
+  "minutes": 35.0,
   "references": [
     "SYQ_01_facade"
   ],
   "status": "needs-input",
   "boundary": [],
-  "reason": "缺少东界 X=0m 与 jingmi 共享边界的四元桥互通主线与匝道实测三维控制点，本格仅单站位广角且未经 UE 实机运行核验",
+  "reason": "Missing surveyed cross-tile mainline and interchange ramp 3D control points along shared east boundary X=0m with jingmi; single bound wide-angle station without UE runtime replay verification",
   "ue_verified": false,
   "preview": [
     {
@@ -38,41 +38,41 @@
         ],
         "hfov": 86.0
       },
-      "seconds": 3.73,
+      "seconds": 11.78,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     },
     {
       "camera": {
         "id": "Offset",
         "eye": [
-          -122.49886277101005,
-          7186.202962582805,
-          1.8
+          -121.75571794553267,
+          7185.533831976447,
+          1.82
         ],
         "target": [
-          -73.45199475215318,
-          7205.554829095906,
-          4.2
+          -72.96940101073668,
+          7203.101850644972,
+          4.25
         ],
         "hfov": 80.0
       },
-      "seconds": 2.96,
+      "seconds": 11.46,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     }
   ],
   "preview_file_sha256": {
-    "Main.png": "3085fdb039af990591715ffd4bb136f234e7a8991c7fe7e171d3f49aeb714fc3",
-    "Offset.png": "f870ccacc2a230aa9457f56141a3301407f59e133f362ecf80f585eabcb06e1b"
+    "Main.png": "fc9cb723f63c518fbf495a952d9e753b8a689c13348043afd15ea89d2eaf01ad",
+    "Offset.png": "b42170032f5a8fca29e01185aa6c69afca1e445d1aefb3a2067216635299a956"
   },
   "geometry": {
     "batches": 4,
-    "vertices": 88904,
-    "polygons": 64831
+    "vertices": 655648,
+    "polygons": 419525
   }
 }
