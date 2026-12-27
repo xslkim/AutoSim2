@@ -14,7 +14,7 @@
   ],
   "edge": "east",
   "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
-  "minutes": 15.0,
+  "minutes": 31.0,
   "references": [
     "WJ_04_facade",
     "WJ_04_axis",
@@ -23,7 +23,7 @@
   ],
   "status": "needs-input",
   "boundary": [],
-  "reason": "缺少东界 X=1000m 与 wj-soho、北界 Y=10000m 与 wj-huacai 衔接的同源实测道路控制点，小区内院立面与 UE 实机运行待补验",
+  "reason": "Missing surveyed cross-tile road intersection control points along shared east boundary X=1000m with wj-soho and north boundary Y=10000m with wj-huacai; inner residential courtyard facades and UE runtime replay unverified",
   "ue_verified": false,
   "preview": [
     {
@@ -41,10 +41,10 @@
         ],
         "hfov": 86.0
       },
-      "seconds": 3.77,
+      "seconds": 9.95,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     },
     {
@@ -62,20 +62,20 @@
         ],
         "hfov": 84.0
       },
-      "seconds": 3.05,
+      "seconds": 9.28,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     }
   ],
   "preview_file_sha256": {
-    "Main.png": "d4c6983c1e4d5bea3a4ca2fa075b644bff820800c60e0987365c40420e283729",
-    "Offset.png": "22f92cab00ae1f70c842ee1e459a4bd90bab3b2a9ecbf40212de176151e26273"
+    "Main.png": "a26a36e9c5cece43fd40d28cb886d3416c1e2b1f3f01e237672ae9573bc375c6",
+    "Offset.png": "4349546b2971b1a13d48496d9fcda6e49b9777669ea586b2d4dc7585d506ea61"
   },
   "geometry": {
     "batches": 4,
-    "vertices": 131022,
-    "polygons": 98604
+    "vertices": 619620,
+    "polygons": 407716
   }
 }
