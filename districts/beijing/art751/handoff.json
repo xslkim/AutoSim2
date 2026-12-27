@@ -1,0 +1,79 @@
+{
+  "id": "art751",
+  "machine": "C",
+  "wave": "bj03",
+  "cell": [
+    3,
+    8
+  ],
+  "bounds_xy_m": [
+    3000,
+    8000,
+    4000,
+    9000
+  ],
+  "edge": "west",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 17.0,
+  "references": [
+    "ART_01_facade",
+    "ART_02_closeup"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "缺少西侧 X=3000m 与 art798 共享格界的同源实测道路中心线与高程控制点，本格仅单一广角站位，东端路口背向视角与 UE 实机运行待补验",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          3144.7,
+          8277.9,
+          2.45
+        ],
+        "target": [
+          3191.0,
+          8277.2,
+          3.85
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 3.72,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          3153.5,
+          8275.6,
+          1.72
+        ],
+        "target": [
+          3179.0,
+          8287.8,
+          4.35
+        ],
+        "hfov": 76.0
+      },
+      "seconds": 2.98,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "3f7b14356b4ab4b00a5548e52dae7684eb289822ea27820d482dc98bea92d26f",
+    "Offset.png": "1b0f181d9765f768816f0baac580462bcf9892bb469649903dc5ecd8099e81ed"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 141610,
+    "polygons": 100776
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "id": "wj",
+  "machine": "C",
+  "wave": "bj03",
+  "cell": [
+    0,
+    9
+  ],
+  "bounds_xy_m": [
+    0,
+    9000,
+    1000,
+    10000
+  ],
+  "edge": "east",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 15.0,
+  "references": [
+    "WJ_04_facade",
+    "WJ_04_axis",
+    "WJ_detail_03",
+    "WJ_04_bikelane"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "缺少东界 X=1000m 与 wj-soho、北界 Y=10000m 与 wj-huacai 衔接的同源实测道路控制点，小区内院立面与 UE 实机运行待补验",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          908.5,
+          9661.8,
+          2.48
+        ],
+        "target": [
+          848.9440066407476,
+          9654.713135037784,
+          19.46
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 3.77,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          914.9179043653086,
+          9659.37090478619,
+          2.15
+        ],
+        "target": [
+          860.945018102787,
+          9679.541862832175,
+          10.5
+        ],
+        "hfov": 84.0
+      },
+      "seconds": 3.05,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "d4c6983c1e4d5bea3a4ca2fa075b644bff820800c60e0987365c40420e283729",
+    "Offset.png": "22f92cab00ae1f70c842ee1e459a4bd90bab3b2a9ecbf40212de176151e26273"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 131022,
+    "polygons": 98604
+  }
+}

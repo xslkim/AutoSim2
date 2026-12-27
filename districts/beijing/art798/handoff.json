@@ -1,0 +1,80 @@
+{
+  "id": "art798",
+  "machine": "C",
+  "wave": "bj03",
+  "cell": [
+    2,
+    8
+  ],
+  "bounds_xy_m": [
+    2000,
+    8000,
+    3000,
+    9000
+  ],
+  "edge": "east",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 50.0,
+  "references": [
+    "ART_03_798Bauhaus",
+    "ART_04_798GallerySt",
+    "ART_01_axis"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "Missing surveyed cross-tile road centerline and elevation control points across shared east boundary X=3000m (to art751), unphotographed northwest rear factory yard, and UE runtime replay verification",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          2893.9,
+          8257.1,
+          2.45
+        ],
+        "target": [
+          2877.1,
+          8293.4,
+          5.1
+        ],
+        "hfov": 88.0
+      },
+      "seconds": 9.5,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 64,
+      "width": 1920,
+      "version": "5.3.0"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          2899.6,
+          8254.6,
+          1.82
+        ],
+        "target": [
+          2883.0,
+          8287.0,
+          5.1
+        ],
+        "hfov": 85.0
+      },
+      "seconds": 9.0,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 64,
+      "width": 1920,
+      "version": "5.3.0"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "367341e226cb94a350e052e4be6a441d185be714f97d7ae3d339d599e2346fd2",
+    "Offset.png": "1b16e2c3dc2d84c3e5d222aa54192aedf127fe38cc5eecb6d34c465d9e3d7908"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 652538,
+    "polygons": 438905
+  }
+}

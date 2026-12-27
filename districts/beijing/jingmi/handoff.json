@@ -1,0 +1,79 @@
+{
+  "id": "jingmi",
+  "machine": "C",
+  "wave": "bj03",
+  "cell": [
+    0,
+    7
+  ],
+  "bounds_xy_m": [
+    0,
+    7000,
+    1000,
+    8000
+  ],
+  "edge": "east",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 14.0,
+  "references": [
+    "SYQ_01_axis",
+    "SYQ_01_closeup"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "缺少东界 X=1000m 京密路与机场线高架延伸控制点、南界 Y=7000m 及西界 X=0m 与 syq-ikea 衔接的同源实测端点，本格仅单站位且未经 UE 实机核验",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          861.7834300875726,
+          7038.653831852383,
+          2.48
+        ],
+        "target": [
+          900.5348814011606,
+          7084.461309638118,
+          3.35
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 3.75,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          880.3968316669354,
+          7051.985796510504,
+          1.82
+        ],
+        "target": [
+          899.0520548340235,
+          7058.8642155575035,
+          5.85
+        ],
+        "hfov": 60.0
+      },
+      "seconds": 2.97,
+      "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
+      "samples": 16,
+      "width": 1280,
+      "version": "5.3.0"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "a42958a64244b8756f4701bfc4a09d894a2e8d75a13c9a25fd65d9911d5b294d",
+    "Offset.png": "d7214e8fcf43396c325f3e6e08fb09ef1f4c2224c24464dff77fb0ef50aeb000"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 86185,
+    "polygons": 56574
+  }
+}
