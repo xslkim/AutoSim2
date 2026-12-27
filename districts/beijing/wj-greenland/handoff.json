@@ -14,7 +14,7 @@
   ],
   "edge": "west",
   "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
-  "minutes": 17.0,
+  "minutes": 41.0,
   "references": [
     "WJ_02_facade",
     "WJ_02_axis",
@@ -22,7 +22,7 @@
   ],
   "status": "needs-input",
   "boundary": [],
-  "reason": "Missing surveyed cross-tile road control points across west boundary X=2000m (to wj-soho) on Hongtai East St / Futong East St, unphotographed northeast rear commercial court of Wangjing Greenland Center (single wide station), and UE runtime replay verification",
+  "reason": "Missing surveyed cross-tile road control points across west boundary X=2000m (to wj-soho) and south boundary Y=9000m on Hongtai East St; unphotographed northeast rear commercial court and UE runtime replay.",
   "ue_verified": false,
   "preview": [
     {
@@ -40,41 +40,41 @@
         ],
         "hfov": 88.5
       },
-      "seconds": 3.72,
+      "seconds": 9.62,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     },
     {
       "camera": {
         "id": "Offset",
         "eye": [
-          2056.1104309885086,
-          9711.073919817987,
-          1.96
+          2069.5122909458246,
+          9697.441599777565,
+          2.25
         ],
         "target": [
-          2109.7026627355795,
-          9729.133617943047,
-          22.8
+          2124.4918691928856,
+          9726.938311048065,
+          23.8
         ],
-        "hfov": 86.0
+        "hfov": 88.0
       },
-      "seconds": 2.94,
+      "seconds": 9.23,
       "device": "OPTIX (NVIDIA GeForce RTX 3080 Ti)",
-      "samples": 16,
-      "width": 1280,
+      "samples": 64,
+      "width": 1920,
       "version": "5.3.0"
     }
   ],
   "preview_file_sha256": {
-    "Main.png": "0fffaaa67f0da7fafdf965ca751da4c16d16b3ee4b558b06ef13a6b5f67c984d",
-    "Offset.png": "2a2ad3bbfa3e4f7ed2379ba13b28a157d80849b823fcae10c51b93b7f79daca7"
+    "Main.png": "f4e9875028c90c3131f60519dae9aba9848d8df41e9b136bbd3ee38bdc88394f",
+    "Offset.png": "e3df27f1e77d5055986f1edad2cbf94d331de5f8de7458689b7c15f10d17288c"
   },
   "geometry": {
     "batches": 4,
-    "vertices": 139369,
-    "polygons": 100814
+    "vertices": 641983,
+    "polygons": 408327
   }
 }
