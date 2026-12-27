@@ -6,12 +6,14 @@ Shared rotated coordinate contract:
   Tile bounds [-13000, 13000, -12000, 14000] verified across all 4 rotated corners (>60m margin).
 """
 from math import cos, pi, sin, tau
+from random import Random
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
 
 
 def _curved_streetlight_x(root, x, y, arm_dir_x, pole_mat, head_mat, lens_mat,
                           solar_kit=False, sign_plate_mat=None):
     """Galvanized curved single-arm streetlight along Shangdi East 2nd Rd (`SD_04_axis` & `SD_04_facade`)."""
-    root.cylinder((x, y, 0.14), (x, y, 0.28), 0.17, head_mat, 10)
+    root.cylinder((x, y, .0 if x < 0 else .14), (x, y, 0.28), 0.17, head_mat, 10)
     root.cylinder((x, y, 0.28), (x, y, 7.35), 0.112, pole_mat, 12, r2=0.068)
     pts = (
         (x, y, 7.30),
@@ -76,6 +78,16 @@ def _warning_triangle_sign(root, x, y, pole_mat, yellow_mat, dark_mat):
         (x + nx * 0.030 + tx * r * 0.66, y + ny * 0.030 + ty * r * 0.66, z_c - r * 0.45),
     )
     root.mesh(iv2, ((0, 1, 2),), yellow_mat, smooth=False)
+    # Figure and zebra markings on the street-facing side of the warning sign.
+    def point(u, h, depth=.035):
+        return (x+nx*depth+tx*u, y+ny*depth+ty*u, z_c+h)
+    root.cylinder(point(-.027, .086), point(-.027, .086, .043), .028, dark_mat, 10)
+    for a, b in (((-.021,.049),(.009,-.028)), ((-.011,.02),(-.077,-.014)),
+                 ((-.011,.02),(.055,.01)), ((.009,-.028),(-.063,-.105)),
+                 ((.009,-.028),(.085,-.10))):
+        root.beam(point(*a), point(*b), .022, .006, dark_mat)
+    for k in range(-2, 3):
+        root.beam(point(k*.065-.022,-.126), point(k*.065+.022,-.126), .014, .005, dark_mat)
 
 
 def _painted_bike_lane_marking(root, x, y, mat):
@@ -151,16 +163,15 @@ def build_street(ir, root):
     root.box((0.0, 88.5, -0.08), (14.60, 327.0, 0.16), asphalt)
 
     # Longitudinal wheel-track polish ribbons along southbound (-2.05) & northbound (+2.10) lanes
-    for lx in (-2.05, 2.10):
-        for dx in (-0.68, 0.68):
-            root.box((lx + dx, 88.5, 0.0018), (0.34, 320.0, 0.002), asphalt_wear)
-    root.box((5.65, 88.5, 0.0015), (0.85, 320.0, 0.002), asphalt_wear)
+    worn_tracks(root.child((0, 0, 0), pi/2), -72., 248., (2.05, -2.10), asphalt_wear, seed=804)
 
     # Subtle foreground asphalt patches & tar crack-sealant threads
-    root.box((-1.45, 9.5, 0.0012), (2.10, 5.80, 0.0018), asphalt_patch)
-    root.box((2.30, 18.0, 0.0012), (1.95, 6.50, 0.0018), asphalt_patch)
-    for px, py, qx, qy in ((-0.8, 3.5, 2.2, 4.3), (1.2, 8.4, 3.5, 9.1), (4.6, 1.2, 6.8, 1.9)):
-        root.beam((px, py, 0.0024), (qx, qy, 0.0024), 0.020, 0.0015, crack)
+    for x, y, size in ((-1.45, 9.5, .72), (2.30, 18., 1.1)):
+        patch = root.child((x, y, .00085), .04)
+        patch.poly3d([(a*size, b*size, 0.) for a, b in (
+            (-.83,-1.3), (.92,-1.24), (.88,1.5), (.56,1.65), (-.95,1.47))], asphalt_patch)
+    crack_seals(root, ((-.8, 3.5, 2.2, 4.3), (1.2, 8.4, 3.5, 9.1),
+                       (4.6, 1.2, 6.8, 1.9)), crack, seed=805)
 
     # Signature Continuous Single Solid Amber-Yellow Centerline (`SD_04_axis`!)
     root.box((0.16, 88.0, 0.0032), (0.15, 320.0, 0.0032), amber_line)
@@ -181,10 +192,8 @@ def build_street(ir, root):
 
     # Foreground White Bicycle Pavement Icon + Arrow & Round Cast-Iron Manhole (`SD_04_facade` bottom-right!)
     _painted_bike_lane_marking(root, 5.82, 0.85, white_line)
-    for mx, my in ((5.38, 0.32), (5.10, -1.60), (5.20, 26.5), (-2.15, 19.0)):
-        root.cylinder((mx, my, 0.002), (mx, my, 0.007), 0.40, iron_dark, 24)
-        root.cylinder((mx, my, 0.007), (mx, my, 0.011), 0.34, steel_grate, 24)
-        root.cylinder((mx, my, 0.011), (mx, my, 0.013), 0.16, iron_dark, 18)
+    for mx, my in ((4.85, .32), (5.10, -1.60), (5.20, 26.5), (-2.15, 19.0)):
+        iron_cover(root, mx, my, iron_dark, steel_grate)
 
     # Twin cast-iron gutter storm-drain grates right against the yellow curb (`SD_04_facade` right!)
     for gy in (-0.15, 0.60, -18.0, 22.0, 44.0, 68.0):
@@ -224,18 +233,28 @@ def build_street(ir, root):
     # =========================================================================
     # 4. WEST CURB DARK-GREEN WINTER HEDGE BOXES & WEST SIDEWALK (`SD_04_axis` left!)
     # =========================================================================
-    # Segmented dark-green canvas-wrapped winter protective hedge planter boxes (x = -4.38, Z = 0..0.80m)
-    yh = -48.0
-    seg_idx = 0
-    while yh < 164.0:
-        seg_len = 3.50
-        yc = yh + 0.5 * seg_len
-        root.box((-4.38, yc, 0.40), (0.62, seg_len, 0.80), hedge_wrap)
-        root.box((-4.38, yc, 0.78), (0.54, seg_len - 0.08, 0.05), hedge_top)
-        for sz in (0.22, 0.58):
-            root.box((-4.38, yc, sz), (0.635, seg_len + 0.01, 0.045), hedge_strap)
-        seg_idx += 1
-        yh += seg_len + (0.85 if seg_idx % 3 == 0 else 0.16)
+    # Canvas-wrapped winter shrubs with short twig tips. Reserve a gap at
+    # each lamp and keep the wrap entirely between the lane and parked cars.
+    west_lamps = (-28., 7.2, 42., 78., 114., 150., 186.)
+    rng = Random(813)
+    for a, b in zip((-48.,)+west_lamps[:-1], west_lamps):
+        start, stop = a+.53, min(164., b-.53)
+        while start < stop-.85:
+            length = min(stop-start, rng.uniform(2.9, 4.25))
+            height = rng.uniform(.66, .79)
+            base = root.child((-4.38, start+length/2, 0.))
+            base.box((0., 0., height/2), (.595, length, height), hedge_wrap)
+            base.box((0., 0., height), (.52, length-.08, .022), hedge_top)
+            for y in (-length*.46, 0., length*.46):
+                base.box((0., y, height*.52), (.616, .028, height), hedge_strap)
+            for side in (-1, 1):
+                base.box((side*.302, 0., height-.036), (.02, length, .041), hedge_strap)
+            if -17 < start < 65:
+                for k in range(round(length*9)):
+                    x, y = rng.uniform(-.14,.14), rng.uniform(-.46,.46)*length
+                    base.beam((x,y,height), (x+rng.uniform(-.08,.08),y+.08,
+                              height+rng.uniform(.05,.21)), .013, .014, hedge_top)
+            start += length+rng.choice((.16, .24, .69))
 
     # West granite sidewalk (x in [-13.50, -7.30], Z_top = +0.148m)
     root.box((-10.40, 88.5, -0.001), (6.20, 327.0, 0.298), brick_light)
@@ -245,7 +264,7 @@ def build_street(ir, root):
     # =========================================================================
     # 5. GALVANIZED STREETLIGHTS, HERO SOLAR/WARNING POLE & WHITE CCTV DOME POLE
     # =========================================================================
-    for wy_lamp in (-28.0, 7.2, 42.0, 78.0, 114.0, 150.0, 186.0):
+    for wy_lamp in west_lamps:
         _curved_streetlight_x(root, -4.42, wy_lamp, 1.0, pole_silver, iron_dark, lamp_lens,
                               sign_plate_mat=pole_white if wy_lamp in (7.2, 42.0) else None)
 

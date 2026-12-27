@@ -9,8 +9,7 @@ Authored in the rotated local metric frame (`origin = (-12205.6, 13423.0, 0.0)`,
 
 Strict spatial & sightline exclusions honored:
   1. Shangdi East 2nd Road & curbside scooter hub (`x in [-13.5, +10.5]`) kept 100%
-     clear across `y in [-72.0, +245.5]` (only distant horizon closure blocks sit beyond
-     `y >= +246.0` at `Z >= 0.16 m`).
+     clear across the road continuation. Background buildings stand off the road.
   2. Line 13 Shangdi Station & Exit A plot (`x in [+7.8, +42.5], y in [-42.5, +56.5]`)
      left completely open for `landmark.py`.
   3. Telecom monopole & Jingxin cable-stayed bridge zone (`x in [+8.0, +68.5]`,
@@ -21,6 +20,8 @@ Strict spatial & sightline exclusions honored:
 
 from math import pi
 from random import Random
+
+from beijing_assets import storefront
 
 
 def _palette(ir):
@@ -101,8 +102,17 @@ def _storefront_bay(bay, p, pitch, idx, label, fascia_key, *, z_base=0.15):
         ww = max(0.84, half - 1.12)
         bay.box((wx, 0.14, z_base + 0.22), (ww, 0.28, 0.44), p["granite_dark"])
         _pane(bay, wx, 0.10, z_base + 0.46, ww, 3.14, p["shop_glass"])
-        bay.box((wx, 1.36, z_base + 0.44), (ww * 0.74, 0.46, 0.80), p["wood_counter"])
+        storefront.display(bay.child((wx,.19,z_base+.09)),ww,2*idx+int(sgn>0),
+                           p["iron_dark"],p["cove_lamp"],p["wood_counter"],
+                           (p["sign_navy"],p["it_beige"],p["sign_noodle"],
+                            p["sign_pharm"],p["blind_linen"]))
+        for edge in (-1,1):
+            bay.box((wx+edge*(ww*.5-.07),.12,z_base+2.01),(.062,.133,3.16),p["alloy"])
         _pane(bay, sgn * 0.43, 0.58, z_base + 0.04, 0.82, 2.50, p["shop_glass"])
+        bay.cylinder((sgn*.115,.50,z_base+.86),(sgn*.115,.50,z_base+1.42),
+                     .019,p["alloy"],7)
+        for level in (.89,1.39):
+            bay.box((sgn*.115,.54,z_base+level),(.029,.09,.029),p["alloy"])
         bay.box((sgn * 0.86, 0.33, z_base + 1.78), (0.07, 0.60, 3.56), p["iron_dark"])
 
     _pane(bay, 0.0, 0.10, z_base + 2.60, 1.68, 0.96, p["shop_glass"])
@@ -200,7 +210,7 @@ def _build_west_shangdi_frontage(root, p):
     pod_y0, pod_y1 = -44.0, 76.0
     pod_ym, pod_span = 0.5 * (pod_y0 + pod_y1), pod_y1 - pod_y0  # +16.0, 120.0 m
     pod_h = 8.90
-    root.box((-29.8, pod_ym, 0.15 + pod_h * 0.5), (28.0, pod_span, pod_h), p["podium_terra"])
+    root.box((-30.55, pod_ym, 0.15 + pod_h * 0.5), (26.5, pod_span, pod_h), p["podium_terra"])
     root.box((-15.8, pod_ym, 6.75), (2.8, pod_span - 0.5, 4.10), p["interior_dark"])
 
     # East-facing commercial street wall (`x = -14.25`, facing `+X` East toward road, yaw = +pi/2)
@@ -227,8 +237,14 @@ def _build_west_shangdi_frontage(root, p):
         u = (i + 0.5) * pitch - 0.5 * pod_span
         _storefront_bay(wf.child((u, 0.0, 0.0)), p, pitch, i, nm, fk)
         # 2F dark blue-teal commercial glass ribbon (`Z = 5.15..8.55 m`, visible in `SD_04_axis` left!)
-        for sub in (-0.25, 0.25):
-            _pane(wf, u + sub * pitch, -0.02, 5.20, pitch * 0.46, 3.25, p["podium_teal"][(i + (sub > 0)) % 4])
+        for k in range(4):
+            x = u+(k-1.5)*pitch*.25
+            _pane(wf, x, -0.02, 5.20, pitch * .246, 3.25, p["podium_teal"][(i*7+k//2)%4])
+            wf.box((x+.125*pitch,-.045,6.82),(.059,.10,3.32),p["iron_dark"])
+            if (i+k)%5==1:
+                wf.box((x,.09,7.88),(.236*pitch,.026,1.12),p["blind_linen"])
+        wf.box((u,-.065,7.79),(pitch,.139,.072),p["alloy"])
+        wf.box((u,-.14,4.99),(pitch,.66,.106),p["granite_dark"])
         wf.box((u - 0.5 * pitch, -0.06, 6.82), (0.14, 0.20, 3.35), p["alloy"])
     wf.box((0.0, -0.14, 8.85), (pod_span + 0.4, 0.44, 0.36), p["jiayuan_white"])
 
@@ -256,13 +272,10 @@ def _build_west_shangdi_frontage(root, p):
         root, p, -34.0, 198.0, 30.0, 36.0, 6, "jiayuan_white", "res_win", curtain_wall=False, step=3.40, seed=913
     )
 
-    # Distant Northern Road Horizon Closure (`y in [+246.2, +251.6], x in [-30.0, +5.5], Z = 0.16..15.2 m`)
-    # Leaves `x > +6.0` open sky for the telecom mast & cable-stayed bridge!
+    # Keep the northern shop block west of the road. The old second slab
+    # crossed the centreline and closed the view straight through the carriageway.
     _apartment_or_office_slab(
-        root, p, -21.0, 248.8, 16.0, 4.8, 5, "horizon_cream", "res_win", base=0.16, step=2.95, seed=915
-    )
-    _apartment_or_office_slab(
-        root, p, -3.5, 249.0, 16.5, 4.6, 4, "horizon_cream", "res_win", base=0.16, step=2.95, seed=916
+        root, p, -26.0, 243., 20., 16., 5, "horizon_cream", "res_win", base=0.142, step=2.95, seed=915
     )
 
 

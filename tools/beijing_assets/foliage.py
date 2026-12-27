@@ -134,11 +134,13 @@ def summer_sophora(scope, rng, bark, twig, leaf_mats, scale=1., overhang_se=Fals
     sprigs.flush(scope)
 
 
-def winter_street_tree(scope, rng, bark, twig, scale=1.):
+def winter_street_tree(scope, rng, bark, twig, scale=1., *, fine_branches=False):
     """Pollarded broadleaf: staggered leaders with open fine tracery."""
     r = rng.uniform
     fork = _trunk(scope,rng,bark,scale,r(2.63,3.18)*scale)
-    shoots = _Sprigs(Random(rng.getrandbits(32)),twig)
+    seed = rng.getrandbits(32)
+    shoots = _Sprigs(Random(seed),twig)
+    fine = _Sprigs(Random(seed+1), twig) if fine_branches else None
     a0 = rng.random()*tau
     last = fork
     for i in range(7):
@@ -166,7 +168,20 @@ def winter_street_tree(scope, rng, bark, twig, scale=1.):
                         for e in (-.67,.71):
                             shoots.twig_to(end,_offset(end,d+e+sign*.91,
                                                        r(.12,.32),r(.13,.35)),.0058*scale)
+                        if fine:
+                            # Long unpruned tips for close winter views. Use a separate
+                            # stream so distant and detailed trees share a silhouette.
+                            rand = fine.rng.uniform
+                            axis = d + sign*rand(.18, .83)
+                            shoot = _offset(end, axis, rand(.21,.62)*scale, rand(.14,.47)*scale)
+                            fine.twig_to(end, shoot, .012*scale)
+                            for offset in (-1., 0., .87):
+                                bud_tip = _offset(shoot, axis+offset, rand(.10,.32)*scale,
+                                                  rand(.09,.33)*scale)
+                                fine.twig_to(shoot, bud_tip, .006*scale)
     shoots.flush(scope)
+    if fine:
+        fine.flush(scope)
 
 
 def evergreen_cypress(scope, rng, bark, pine_mats, height=8.2, radius=1.55):

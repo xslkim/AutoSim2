@@ -26,239 +26,148 @@ def _cbox(root, x0, x1, y0, y1, z0, z1, mat):
     )
 
 
-def _build_tower_a_pale_silver(root, mats):
-    """Left pale-silver curtain-wall Tower A (x in [-16.2, +4.2], y in [17.8, 34.60], Z=0.15..78.0m)."""
-    tx0, tx1 = -16.20, 4.20
-    ty0, ty1 = 17.80, _Y_NORTH_CLIP
-    z_pod = 12.60
-    z_top = 77.95
-
-    # 1. Three-story stone/aluminum podium colonnade (Z = 0.15..12.60m)
-    # Recessed dark podium interior core & watertight north closure wall
-    _cbox(root, tx0 + 0.55, tx1 - 0.55, ty0 + 0.65, ty1, 0.15, z_pod, mats["interior_dark"])
-    _cbox(root, tx0, tx1, ty1 - 0.25, ty1, 0.15, z_top, mats["silver_stone_dk"])
-    # Podium floor slabs visible behind clear glass
-    for zp_f in (4.35, 8.45):
-        _cbox(root, tx0 + 0.35, tx1 - 0.35, ty0 + 0.25, ty1 - 0.25, zp_f - 0.18, zp_f + 0.18, mats["silver_stone"])
-    # Recessed 3F podium glass facade on South (y = 18.35) & East return (x = 3.72)
-    _cbox(root, tx0 + 0.55, tx1 - 0.45, ty0 + 0.52, ty0 + 0.60, 0.15, z_pod - 0.35, mats["clear_glass"])
-    _cbox(root, tx1 - 0.52, tx1 - 0.44, ty0 + 0.55, ty1 - 0.30, 0.15, z_pod - 0.35, mats["clear_glass"])
-    # Dark window mullions & 2F/3F yellow/crimson commercial tenant fascia bands (right bays!)
-    _cbox(root, -5.60, -0.95, ty0 + 0.46, ty0 + 0.54, 7.85, 8.55, mats["tenant_gold"])
-    _cbox(root, -0.55, 3.45, ty0 + 0.46, ty0 + 0.54, 7.85, 8.55, mats["silver_stone_lt"])
-    _cbox(root, -0.55, 3.45, ty0 + 0.46, ty0 + 0.54, 3.95, 4.55, mats["tenant_red"])
-
-    # 5 monumental podium colonnade piers across South face + East return piers + bold podium cornice
-    n_bays = 4
-    bay_w = (tx1 - tx0 - 0.84) / n_bays
-    for bi in range(n_bays + 1):
-        px = tx0 + 0.42 + bi * bay_w
-        _cbox(root, px - 0.42, px + 0.42, ty0 - 0.08, ty0 + 0.68, 0.15, z_pod - 0.25, mats["silver_stone"])
-        if bi < n_bays:
-            xm_sub = px + 0.5 * bay_w
-            _cbox(root, xm_sub - 0.06, xm_sub + 0.06, ty0 + 0.44, ty0 + 0.58, 0.15, z_pod - 0.30, mats["charcoal"])
-    for py in (22.6, 27.4, 32.2):
-        _cbox(root, tx1 - 0.65, tx1 + 0.08, py - 0.40, py + 0.40, 0.15, z_pod - 0.25, mats["silver_stone"])
-    # Bold projecting podium transition cornice (Z = 12.25..12.80m)
-    _cbox(root, tx0 - 0.38, tx1 + 0.38, ty0 - 0.42, ty1, 12.25, 12.80, mats["silver_stone_lt"])
-    _cbox(root, tx0 - 0.44, tx1 + 0.44, ty0 - 0.48, ty1, 12.56, 12.74, mats["silver_mullion"])
-
-    # 2. Upper Pale-Silver Curtain-Wall Tower (Z = 12.80..77.95m) with SW 3-story sky-loggia cutouts!
-    cut_x = -10.85  # SW corner cutout spans x in [-16.20, -10.85], y in [17.80, 23.10]
-    cut_y = 23.10
-
-    # Main L-shaped opaque interior core & floor slabs behind pale-silver curtain glass
-    _cbox(root, cut_x + 0.35, tx1 - 0.40, ty0 + 0.45, ty1 - 0.25, z_pod, z_top - 0.3, mats["tower_a_back"])
-    _cbox(root, tx0 + 0.45, cut_x + 0.40, cut_y + 0.45, ty1 - 0.25, z_pod, z_top - 0.3, mats["tower_a_back"])
-
-    # Full-height SW corner structural column at (-15.72, 18.28) framing the 5 stacked sky-loggias!
-    _cbox(root, tx0 - 0.04, tx0 + 0.94, ty0 - 0.04, ty0 + 0.94, z_pod, z_top, mats["silver_stone_lt"])
-    # Framing pilasters along cutout boundary (x = cut_x on south face, y = cut_y on west face)
-    _cbox(root, cut_x - 0.34, cut_x + 0.34, ty0 - 0.06, ty0 + 0.55, z_pod, z_top, mats["silver_stone_lt"])
-    _cbox(root, tx0 - 0.06, tx0 + 0.55, cut_y - 0.34, cut_y + 0.34, z_pod, z_top, mats["silver_stone_lt"])
-
-    # Outer pale-silver reflective glass planes:
-    # South main wing (x in [cut_x, tx1], y = ty0), West rear wing (x = tx0, y in [cut_y, ty1]),
-    # East flank (x = tx1, y in [ty0, ty1]), plus recessed inner sky-loggia glass walls!
-    _cbox(root, cut_x + 0.20, tx1 - 0.05, ty0 + 0.04, ty0 + 0.14, z_pod + 0.1, z_top - 0.5, mats["pale_glass"])
-    _cbox(root, tx0 + 0.04, tx0 + 0.14, cut_y + 0.20, ty1 - 0.25, z_pod + 0.1, z_top - 0.5, mats["pale_glass"])
-    _cbox(root, tx1 - 0.14, tx1 - 0.04, ty0 + 0.15, ty1 - 0.25, z_pod + 0.1, z_top - 0.5, mats["pale_glass"])
-    # Inner recessed glass walls inside SW sky-loggia cutouts (x = cut_x, y in [ty0, cut_y] & y = cut_y, x in [tx0, cut_x])
-    _cbox(root, cut_x - 0.12, cut_x - 0.02, ty0 + 0.45, cut_y, z_pod + 0.1, z_top - 0.5, mats["pale_glass_in"])
-    _cbox(root, tx0 + 0.45, cut_x, cut_y - 0.12, cut_y - 0.02, z_pod + 0.1, z_top - 0.5, mats["pale_glass_in"])
-
-    # 17 tower stories (step = 3.80m): interior slabs, fine horizontal louver pinstripes & 3-story loggia beams!
-    n_floors = 17
-    fh = 3.80
-    for fi in range(n_floors + 1):
-        zf = z_pod + 0.20 + fi * fh
-        is_major_3f = (fi % 3 == 0) or (fi == n_floors)
-        if is_major_3f:
-            # Thick double-beam horizontal structural band bridging across SW corner sky-loggia!
-            _cbox(root, tx0 - 0.32, tx1 + 0.32, ty0 - 0.34, ty1, zf - 0.42, zf + 0.48, mats["silver_stone_lt"])
-            _cbox(root, tx0 - 0.38, tx1 + 0.38, ty0 - 0.40, ty1, zf - 0.34, zf - 0.18, mats["silver_mullion"])
-            _cbox(root, tx0 - 0.38, tx1 + 0.38, ty0 - 0.40, ty1, zf + 0.24, zf + 0.40, mats["silver_mullion"])
-            # Sky-loggia terrace slab & soffit inside the cutout
-            _cbox(root, tx0 + 0.10, cut_x + 0.10, ty0 + 0.10, cut_y + 0.10, zf - 0.38, zf + 0.42, mats["silver_stone"])
-        else:
-            # Standard floor spandrel band on main facades (open at SW loggia!)
-            _cbox(root, cut_x - 0.10, tx1 + 0.14, ty0 - 0.14, ty0 + 0.20, zf - 0.16, zf + 0.16, mats["silver_mullion"])
-            _cbox(root, tx0 - 0.14, tx0 + 0.20, cut_y - 0.10, ty1, zf - 0.16, zf + 0.16, mats["silver_mullion"])
-            _cbox(root, tx1 - 0.20, tx1 + 0.14, ty0 - 0.10, ty1, zf - 0.16, zf + 0.16, mats["silver_mullion"])
-            # Glass safety balustrade inside loggia only on intermediate floors if needed (keep airy!)
-        if fi < n_floors:
-            # 3 fine horizontal aluminum louver/frit lines per story (signature pale texture in WDK_01_facade!)
-            for sub in (0.95, 1.90, 2.85):
-                zs = zf + sub
-                if zs < z_top - 0.6:
-                    _cbox(root, cut_x + 0.05, tx1 + 0.05, ty0 - 0.04, ty0 + 0.06, zs - 0.025, zs + 0.025, mats["silver_mullion"])
-                    _cbox(root, tx1 - 0.06, tx1 + 0.04, ty0 + 0.05, ty1 - 0.2, zs - 0.025, zs + 0.025, mats["silver_mullion"])
-                    _cbox(root, tx0 - 0.04, tx0 + 0.06, cut_y + 0.05, ty1 - 0.2, zs - 0.025, zs + 0.025, mats["silver_mullion"])
-
-    # Vertical silver curtain-wall mullions across South, East, and West wings
-    for xv in (-9.1, -7.4, -5.75, -4.1, -2.4, -0.75, 0.9, 2.55, 4.12):
-        w_m = 0.11 if xv in (-5.75, -0.75, 4.12) else 0.045
-        _cbox(root, xv - w_m, xv + w_m, ty0 - 0.10, ty0 + 0.14, z_pod + 0.2, z_top - 0.2, mats["silver_mullion"])
-    for yv in (19.6, 21.4, 23.2, 25.0, 26.8, 28.6, 30.4, 32.2, 34.0):
-        _cbox(root, tx1 - 0.14, tx1 + 0.10, yv - 0.05, yv + 0.05, z_pod + 0.2, z_top - 0.2, mats["silver_mullion"])
-        if yv > cut_y + 0.3:
-            _cbox(root, tx0 - 0.10, tx0 + 0.14, yv - 0.05, yv + 0.05, z_pod + 0.2, z_top - 0.2, mats["silver_mullion"])
+def _curtain(root, m, x0, x1, front, base, levels, pitch, bays, *, pale=False, seed):
+    """Three closed returns. Office-sized groups of shades alternate with open lights."""
+    north = _Y_NORTH_CLIP
+    top = base + levels * pitch
+    rng = Random(seed)
+    edge = m["silver_stone_dk" if pale else "charcoal"]
+    trim = m["silver_mullion" if pale else "charcoal_lip"]
+    core = m["tower_a_back" if pale else "dark_back"]
+    _cbox(root, x0 + .12, x1 - .12, front + .12, north, base, top, core)
+    _cbox(root, x0, x1, north - .12, north, base, top, edge)
+    if base > .16:
+        _cbox(root, x0, x1, front + .22, north, .15, base, m["interior_dark"])
+    for side, (x, y, yaw, length, count) in enumerate((
+        (x0, front, 0., x1-x0, bays),
+        (x0, north, -pi/2, north-front, max(2, round((north-front)/1.5))),
+        (x1, front, pi/2, north-front, max(2, round((north-front)/1.5))),
+    )):
+        face = root.child((x,y,0.),yaw)
+        # The north-facing ends are flush to the tile cut, including the coping.
+        step = length / count
+        tones = m["pearl" if pale else ("sky" if side == 0 else "shade")]
+        for j in range(count + 1):
+            major = j % 3 == 0 or j == count
+            width = .125 if major else .042
+            u = max(width/2, min(length-width/2, step*j))
+            face.box((u,-.042, (top+base)/2), (width, .19 if major else .092, top-base),
+                     edge if major else trim)
+        for f in range(levels):
+            z = base + pitch*f
+            for j in range(count):
+                if j % 3 == 0 or rng.random() < .12:
+                    tone = rng.choice(tones[:3])
+                    drop = rng.choice((0., 0., 0., .22, .42, .65))
+                u = step*(j+.5)
+                face.box((u,.042,z+pitch/2),(step-.016,.064,pitch-.06),tone)
+                if drop:
+                    h = drop*pitch
+                    face.box((u,-.005,z+pitch-h*.5),(step-.067,.018,h),tones[3])
+                    face.box((u,-.022,z+pitch-h),(step-.072,.025,.037),trim)
+            for frac in (.26, .54, .80):
+                face.box((length/2,-.029,z+frac*pitch),
+                         (length,.06,.048 if frac == .54 else .022),trim)
+        for f in range(levels+1):
+            z = base + pitch*f
+            strong = f % 3 == 0 or f == levels
+            depth = (.36 if pale else .56) if strong else (.15 if side != 1 else .29)
+            face.box((length/2,-depth/2+.07,z),(length,depth,.205 if strong else .105),edge)
+            face.box((length/2,.067-depth,z+.041),(length,.04,.047),trim)
+            if strong:
+                face.box((length/2,.01-depth*.5,z-.124),(length-.05,depth*.65,.048),edge)
+    _cbox(root,x0-.30,x1+.30,front-.40,north,top+.1,top+.24,edge)
+    return top
 
 
-def _build_tower_d_sunshine(root, mats):
-    """Right-center dark charcoal protruding-slab Tower D ('阳光保险', x in [15.6, 35.6], y in [21.6, 34.60])."""
-    dx0, dx1 = 15.60, 35.60
-    dy0, dy1 = 21.60, _Y_NORTH_CLIP
-    z_base = 0.15
-    z_f0 = 11.10
-    z_frieze = 68.70
-    z_top = 73.75
-
-    rng = Random(404)
-    # Dark interior core, watertight north closure wall at y=34.60m, and deep blue-slate curtain glass
-    _cbox(root, dx0 + 0.55, dx1 - 0.55, dy0 + 0.55, dy1 - 0.20, z_base, z_top - 0.4, mats["dark_back"])
-    _cbox(root, dx0, dx1, dy1 - 0.28, dy1, z_base, z_top, mats["charcoal"])
-    # Podium 1F-2F dark colonnade & lobby glazing (Z = 0.15..11.10m)
-    _cbox(root, dx0 + 0.20, dx1 - 0.20, dy0 + 0.20, dy1 - 0.25, z_base, z_f0, mats["dark_glass"])
-    _cbox(root, dx0 - 0.55, dx1 + 0.55, dy0 - 0.55, dy1, 7.30, 7.68, mats["charcoal"])
-
-    # Upper curtain-wall glass envelope (Z = 11.10..68.70m)
-    _cbox(root, dx0 + 0.06, dx1 - 0.06, dy0 + 0.06, dy0 + 0.18, z_f0, z_frieze, mats["dark_glass"])
-    _cbox(root, dx0 + 0.06, dx0 + 0.18, dy0 + 0.06, dy1 - 0.25, z_f0, z_frieze, mats["dark_glass"])
-    _cbox(root, dx1 - 0.18, dx1 - 0.06, dy0 + 0.06, dy1 - 0.25, z_f0, z_frieze, mats["dark_glass"])
-
-    # 16 tower stories with SIGNATURE 0.92m CANTILEVERED FLOOR-SLAB LEDGES (楼板边沿突出)!
-    n_fl = 16
-    fh = (z_frieze - z_f0) / n_fl  # 3.60 m
-    cant = 0.92
-    for fi in range(n_fl + 1):
-        zf = z_f0 + fi * fh
-        # Main cantilevered dark charcoal floor-slab eyebrow wrapping West, South & East (clipped at y<=34.60!)
-        _cbox(root, dx0 - cant, dx1 + cant, dy0 - cant, dy1, zf - 0.19, zf + 0.21, mats["charcoal"])
-        # Crisp metallic-anthracite leading nose trim along cantilevered slab edges
-        _cbox(root, dx0 - cant - 0.03, dx1 + cant + 0.03, dy0 - cant - 0.03, dy0 - cant + 0.09, zf + 0.04, zf + 0.22, mats["charcoal_lip"])
-        _cbox(root, dx0 - cant - 0.03, dx0 - cant + 0.09, dy0 - cant, dy1, zf + 0.04, zf + 0.22, mats["charcoal_lip"])
-        _cbox(root, dx1 + cant - 0.09, dx1 + cant + 0.03, dy0 - cant, dy1, zf + 0.04, zf + 0.22, mats["charcoal_lip"])
-        # Interior office ceiling/blind variation behind glass (cool sky-lit blinds on mid floors matching photo!)
-        if fi < n_fl:
-            blind_mat = mats["blind_cyan"] if (5 <= fi <= 8 and rng.random() < 0.72) else mats["dark_slab_in"]
-            _cbox(root, dx0 + 0.36, dx1 - 0.36, dy0 + 0.36, dy1 - 0.35, zf + 0.22, zf + fh - 0.22, blind_mat)
-            # Horizontal mid-story window transom mullion
-            zm = zf + 0.52 * fh
-            _cbox(root, dx0 - 0.04, dx1 + 0.04, dy0 - 0.05, dy0 + 0.08, zm - 0.035, zm + 0.035, mats["charcoal_lip"])
-            _cbox(root, dx0 - 0.05, dx0 + 0.08, dy0 - 0.04, dy1 - 0.15, zm - 0.035, zm + 0.035, mats["charcoal_lip"])
-
-    # 4-bay primary dark vertical structural columns on South face (20.0m) + intermediate mullions
-    for bi in range(5):
-        xc = dx0 + 0.32 + bi * ((dx1 - dx0 - 0.64) / 4.0)
-        _cbox(root, xc - 0.30, xc + 0.30, dy0 - 0.32, dy0 + 0.22, z_base, z_top - 0.35, mats["charcoal"])
-        if bi < 4:
-            bay_s = (dx1 - dx0 - 0.64) / 4.0
-            for sub in (1, 2):
-                xs = xc + bay_s * sub / 3.0
-                _cbox(root, xs - 0.055, xs + 0.055, dy0 - 0.10, dy0 + 0.12, z_f0, z_frieze, mats["charcoal_lip"])
-    # 3-bay primary dark vertical structural columns on West face (x = 15.60) & East face (x = 35.60)
-    for bj in range(4):
-        yc = dy0 + 0.32 + bj * ((dy1 - dy0 - 0.64) / 3.0)
-        for x_side, s_dir in ((dx0, -1), (dx1, 1)):
-            _cbox(
-                root,
-                x_side - 0.22 if s_dir > 0 else x_side - 0.32,
-                x_side + 0.32 if s_dir > 0 else x_side + 0.22,
-                yc - 0.28,
-                yc + 0.28,
-                z_base,
-                z_top - 0.35,
-                mats["charcoal"],
-            )
-        if bj < 3:
-            bay_w_y = (dy1 - dy0 - 0.64) / 3.0
-            for sub in (1, 2):
-                ys = yc + bay_w_y * sub / 3.0
-                _cbox(root, dx0 - 0.10, dx0 + 0.12, ys - 0.055, ys + 0.055, z_f0, z_frieze, mats["charcoal_lip"])
-
-    # Top crown spandrel frieze (Z = 68.70..73.15m) + bold cantilevered flat roof cornice (Z = 73.15..73.75m)
-    _cbox(root, dx0 - 0.12, dx1 + 0.12, dy0 - 0.12, dy1, z_frieze, 73.15, mats["charcoal"])
-    _cbox(root, dx0 - 1.38, dx1 + 1.38, dy0 - 1.38, dy1, 73.15, z_top, mats["charcoal"])
-    _cbox(root, dx0 - 1.42, dx1 + 1.42, dy0 - 1.42, dy0 - 1.26, 73.32, z_top + 0.04, mats["charcoal_lip"])
-    _cbox(root, dx0 - 1.42, dx0 - 1.26, dy0 - 1.42, dy1, 73.32, z_top + 0.04, mats["charcoal_lip"])
-
-    # Signature South Crown Emblem & Unmirrored 3D Channel Letters: [Sun Disc] 阳光保险 (local_yaw = 0.0 -> -Y!)
-    root.cylinder((21.15, dy0 - 0.12, 70.95), (21.15, dy0 - 0.28, 70.95), 0.96, mats["sun_gold"], 22)
-    root.cylinder((21.15, dy0 - 0.25, 70.95), (21.15, dy0 - 0.34, 70.95), 0.64, mats["sun_core"], 18)
-    root.text_3d(
-        "阳光保险",
-        (27.10, dy0 - 0.22, 70.92),
-        1.64,
-        mats["sign_white"],
-        local_yaw=0.0,
-        max_width=8.5,
-        bold=True,
-        depth=0.14,
-    )
+def _silver(root,m):
+    """Southwest recessed glazing and stacked three-storey terraces."""
+    front, start, pitch = 25.8, 8.25, 2.88
+    top = _curtain(root,m,-.54,7.37,front,start,13,pitch,6,pale=True,seed=315)
+    _cbox(root,-3.22,-.55,front+2.16,34.6,start,top,m["pale_glass_in"])
+    for x in (-3.16,-2.15,-1.13,-.58):
+        _cbox(root,x-.032,x+.032,27.88,28.03,start,top,m["silver_stone_dk"])
+    for j in range(13):
+        z = start+j*pitch
+        for dz in (.0, .9, 1.8):
+            _cbox(root,-3.15,-.55,27.91,28.02,z+dz,z+dz+.047,m["silver_mullion"])
+        if j % 3 == 0:
+            _cbox(root,-3.5,-.54,front-.29,28.05,z-.105,z+.105,m["silver_stone_dk"])
+            _cbox(root,-3.52,-.54,front-.31,front-.26,z+.02,z+.08,m["silver_mullion"])
+    _cbox(root,-3.56,-.54,25.43,28.03,top-.09,top+.21,m["silver_stone_dk"])
+    for x in (-3.15,-.53):
+        _cbox(root,x-.16,x+.16,25.64,25.98,start,top,m["silver_stone_lt"])
+    # Double-height stone piers, tenant bands and recessed light boxes at foot level.
+    _cbox(root,-3.25,-.53,26.51,34.6,.15,start,m["interior_dark"])
+    _cbox(root,-3.53,7.65,25.35,34.6,8.03,8.3,m["silver_stone_dk"])
+    for j in range(5):
+        x = -3.07+j*2.56
+        _cbox(root,x-.19,x+.19,25.50,26.46,.15,8.05,m["silver_stone"])
+        for h in (1.18,2.38,3.58,4.78,5.98,7.18):
+            _cbox(root,x-.19,x+.19,25.48,25.51,h,h+.023,m["silver_stone_dk"])
+        if j == 4:
+            break
+        scope = root.child((x+1.28,25.99,0.))
+        for i in range(3):
+            scope.box(((i-1)*.73,.001,4.12),(.707,.048,7.7),m["shade"][i])
+            scope.box(((i-1.5)*.73,-.046,4.12),(.04,.10,7.7),m["charcoal_lip"])
+        for z in (2.32,3.02,5.11,5.62,7.43):
+            scope.box((0,-.036,z),(2.24,.12,.068),m["charcoal_lip"])
+        scope.box((0,-.04,.66),(2.26,.16,1.0),m["granite_dark"])
+        if j > 1:
+            scope.box((0,-.082,5.32),(2.23,.15,.38),m["tenant_gold" if j==2 else "silver_stone_lt"])
+            scope.text_3d(("园区","启迪")[j-2],(0,-.168,5.32),.246,m["charcoal"],depth=.016)
+        if j == 3:
+            scope.box((0,-.08,2.68),(2.22,.13,.54),m["tenant_red"])
+            scope.text_3d("园区服务",(0,-.162,2.68),.24,m["sign_white"],depth=.018)
 
 
-def _build_recessed_center_and_east_wings(root, mats):
-    """Recessed 14F dark grid tower + open steel spire mast (Z=65m) + 12F east dark wing."""
-    # 1. Center recessed 14F dark exoskeleton tower (x in [4.5, 15.3], y in [25.6, 34.60], Z = 0.15..56.6m)
-    cx0, cx1 = 4.50, 15.30
-    cy0, cy1 = 25.60, _Y_NORTH_CLIP
-    cz_top = 56.60
-    _cbox(root, cx0 + 0.3, cx1 - 0.3, cy0 + 0.3, cy1 - 0.2, 0.15, cz_top - 0.3, mats["dark_back"])
-    _cbox(root, cx0, cx1, cy1 - 0.25, cy1, 0.15, cz_top, mats["charcoal"])
-    _cbox(root, cx0 + 0.08, cx1 - 0.08, cy0 + 0.06, cy0 + 0.16, 3.65, cz_top - 0.3, mats["dark_glass"])
-    for fi in range(15):
-        zf = 3.65 + fi * 3.76
-        _cbox(root, cx0 - 0.45, cx1 + 0.25, cy0 - 0.58, cy1, zf - 0.18, zf + 0.18, mats["charcoal"])
-    for bx in (4.75, 8.20, 11.65, 15.05):
-        _cbox(root, bx - 0.26, bx + 0.26, cy0 - 0.26, cy0 + 0.20, 3.65, cz_top, mats["charcoal"])
-    _cbox(root, cx0 - 0.85, cx1 + 0.35, cy0 - 0.90, cy1, cz_top - 0.45, cz_top + 0.10, mats["charcoal"])
-
-    # Signature tall slender open dark-steel vertical spire/frame rising to Z = 65.2m (WDK_01_facade center!)
-    sx0, sx1 = 12.55, 15.10
-    sy0, sy1 = 24.05, 26.55
-    for px in (sx0, sx1):
-        for py in (sy0, sy1):
-            _cbox(root, px - 0.18, px + 0.18, py - 0.18, py + 0.18, 22.0, 65.20, mats["charcoal"])
-    for z_br in range(26, 66, 3):
-        _cbox(root, sx0 - 0.20, sx1 + 0.20, sy0 - 0.20, sy0 + 0.16, z_br - 0.14, z_br + 0.14, mats["charcoal_lip"])
-        _cbox(root, sx0 - 0.20, sx0 + 0.16, sy0 - 0.20, sy1 + 0.20, z_br - 0.14, z_br + 0.14, mats["charcoal_lip"])
-
-    # 2. East 12F dark sister wing with wide cantilevered flat roof hood (x in [35.8, 49.0], y in [25.8, 34.60])
-    ex0, ex1 = 35.80, 49.00
-    ey0, ey1 = 25.80, _Y_NORTH_CLIP
-    ez_top = 48.55
-    _cbox(root, ex0 + 0.3, ex1 - 0.3, ey0 + 0.3, ey1 - 0.2, 0.15, ez_top - 0.3, mats["dark_back"])
-    _cbox(root, ex0, ex1, ey1 - 0.25, ey1, 0.15, ez_top, mats["charcoal"])
-    _cbox(root, ex0 + 0.08, ex1 - 0.08, ey0 + 0.06, ey0 + 0.16, 0.15, ez_top - 0.4, mats["dark_glass"])
-    _cbox(root, ex1 - 0.16, ex1 - 0.06, ey0 + 0.08, ey1 - 0.2, 0.15, ez_top - 0.4, mats["dark_glass"])
-    for fi in range(13):
-        zf = 3.60 + fi * 3.72
-        _cbox(root, ex0, ex1 + 0.72, ey0 - 0.72, ey1, zf - 0.16, zf + 0.18, mats["charcoal"])
-    for bx in (36.1, 40.3, 44.5, 48.7):
-        _cbox(root, bx - 0.25, bx + 0.25, ey0 - 0.25, ey0 + 0.20, 0.15, ez_top, mats["charcoal"])
-    # Bold projecting flat roof hood on right skyline of WDK_01_facade (clipped at y <= 34.60m!)
-    _cbox(root, ex0, ex1 + 1.35, ey0 - 1.35, ey1, ez_top - 0.42, ez_top + 0.12, mats["charcoal"])
+def _east_group(root,m):
+    # Approximate silhouettes from WDK_01_facade. The single panorama constrains
+    # directions and relative setbacks, not measured roof heights or floor counts.
+    crown = _curtain(root,m,20.9,30.3,26.2,3.65,10,2.69,9,seed=404)
+    _cbox(root,20.82,30.38,26.03,34.6,crown+.2,crown+1.97,m["charcoal"])
+    _cbox(root,20.32,30.96,25.47,34.6,crown+1.95,crown+2.2,m["charcoal_lip"])
+    for x in (21.,29.34,30.23):
+        _cbox(root,x-.09,x+.09,25.8,26.51,.15,crown+1.96,m["charcoal"])
+    root.cylinder((22.46,26.04,crown+1.12),(22.46,25.88,crown+1.12),.53,m["sun_gold"],24)
+    root.cylinder((22.46,25.9,crown+1.12),(22.46,25.78,crown+1.12),.37,m["sun_core"],20)
+    root.text_3d("阳光保险",(26.03,25.89,crown+1.1),1.02,m["sign_white"],max_width=5.4,bold=True,depth=.100)
+    # A recessed two-leaf entrance with a capped canopy below the crown tower.
+    for j in range(8):
+        x=21.62+j*1.17
+        _cbox(root,x-.548,x+.548,26.26,26.33,.22,3.53,m["shade"][(j//2)%3])
+        _cbox(root,x-.595,x-.534,26.21,26.45,.15,3.55,m["charcoal_lip"])
+        if j in (3,4):
+            u=x+(.45 if j==3 else -.45)
+            root.cylinder((u,26.19,1.05),(u,26.19,1.79),.028,m["silver_mullion"],7)
+    _cbox(root,23.24,28.21,24.59,26.38,3.08,3.23,m["charcoal_lip"])
+    for z in (3.65,11.72,19.79,27.86):
+        _cbox(root,29.41,31.39,25.36,28.61,z-.125,z+.097,m["charcoal"])
+    _curtain(root,m,9.6,19.42,31.88,3.65,6,3.0,6,seed=631)
+    _curtain(root,m,31.85,37.91,29.32,.15,6,2.8,5,seed=273)
+    _cbox(root,31.02,39.32,28.24,34.6,17.17,17.40,m["charcoal"])
+    # Projecting smoke stair with a recessed glazed core. Short returns tie the
+    # silver louvre blades to the occupied tower on every landing.
+    _cbox(root,13.58,15.07,30.21,32.04,3.65,26.62,m["charcoal_lip"])
+    _cbox(root,13.63,15.02,30.11,30.23,3.71,26.54,m["shade"][1])
+    for h in range(22):
+        z=4.11+h*1.03
+        _cbox(root,13.62,15.06,30.03,30.15,z,z+.043,m["silver_stone_dk"])
+        _cbox(root,13.47,13.62,30.05,31.91,z,z+.067,m["silver_stone_dk"])
+    for x in (9.73,12.8,16.12,19.28):
+        _cbox(root,x-.145,x+.145,31.44,31.99,3.65,21.82,m["charcoal"])
+    for j in range(6):
+        z=3.64+j*3
+        _cbox(root,9.42,19.57,31.28,31.78,z+.15,z+.44,m["charcoal_lip"])
+    _cbox(root,13.17,15.44,29.35,32.29,26.63,26.87,m["charcoal"])
+    for x in (13.55,15.13):
+        for y in (29.92,32.16):
+            _cbox(root,x-.097,x+.097,y-.097,y+.097,3.65,26.76,m["charcoal"])
+    for j in range(8):
+        z=5.52+3*j
+        _cbox(root,13.38,15.31,29.71,30.14,z-.12,z+.12,m["charcoal_lip"])
+        _cbox(root,13.38,13.69,29.76,32.28,z-.12,z+.12,m["charcoal_lip"])
 
 
 def _flared_funnel_canopy(root, cx, cy, z_base, z_top, r_top, mats):
@@ -311,11 +220,11 @@ def _flared_funnel_canopy(root, cx, cy, z_base, z_top, r_top, mats):
 def _build_podium_steps_and_plaza(root, mats):
     """TusPark grand podium entrance staircase, portal lintel signs & sculptural funnel canopies."""
     # Elevated plaza terrace deck between Tower A, Center Tower, and Tower D (Z = 0.15..3.65m)
-    _cbox(root, 4.20, 15.60, 21.80, _Y_NORTH_CLIP, 0.15, 3.65, mats["granite_step"])
-    _cbox(root, 15.60, 35.60, 21.20, 21.80, 0.15, 1.25, mats["granite_dark"])
+    _cbox(root, 7.48, 20.85, 21.80, 31.95, 0.15, 3.65, mats["granite_step"])
+    _cbox(root, 20.85, 30.32, 25.22, 26.75, 0.15, 0.22, mats["granite_dark"])
 
     # Ceremonial 18-step grey-granite entrance staircase ascending North (y = 16.05 -> 21.85, Z = 0.15 -> 3.65m)
-    sx0, sx1 = 5.40, 19.60
+    sx0, sx1 = 7.68, 19.60
     sy0, sy1 = 16.05, 21.85
     z0, z1 = 0.15, 3.65
     n_steps = 18
@@ -329,10 +238,10 @@ def _build_podium_steps_and_plaza(root, mats):
         _cbox(root, sx0, sx1, ya, ya + 0.06, zt - 0.03, zt + 0.005, mats["silver_stone_lt"])
 
     # Stepped granite planter cheek walls flanking staircase + stainless balustrade handrails
-    for cheek_x in ((4.35, 5.42), (19.58, 20.85)):
+    for cheek_x in ((6.72, 7.7), (19.58, 20.85)):
         _cbox(root, cheek_x[0], cheek_x[1], 15.95, 22.00, 0.15, 2.25, mats["granite_dark"])
         _cbox(root, cheek_x[0] + 0.12, cheek_x[1] - 0.12, 16.15, 21.80, 2.25, 2.65, mats["shrub_green"])
-    for rx_rail in (5.55, 10.20, 14.85, 19.45):
+    for rx_rail in (7.85, 11.45, 15.4, 19.45):
         root.beam((rx_rail, sy0 + 0.1, z0 + 0.90), (rx_rail, sy1, z1 + 0.90), 0.045, 0.055, mats["silver_mullion"])
         for p_k in range(5):
             yp = sy0 + 0.25 + p_k * 1.35
@@ -340,7 +249,7 @@ def _build_podium_steps_and_plaza(root, mats):
             root.cylinder((rx_rail, yp, zp), (rx_rail, yp, zp + 0.88), 0.022, mats["silver_mullion"], 6)
 
     # Twin cobalt-blue & white 'TusPark 启迪' entrance portal lintel signs visible through tree trunks!
-    for lx_c, label_txt in ((9.45, "TusPark 启迪"), (14.65, "TusPark 科技园")):
+    for lx_c, label_txt in ((10.18, "TusPark 启迪"), (15.63, "TusPark 科技园")):
         for post_dx in (-1.65, 1.65):
             _cbox(root, lx_c + post_dx - 0.14, lx_c + post_dx + 0.14, 18.25, 18.55, 1.20, 3.45, mats["charcoal"])
         _cbox(root, lx_c - 2.05, lx_c + 2.05, 18.12, 18.62, 2.92, 3.56, mats["tuspark_blue"])
@@ -357,8 +266,8 @@ def _build_podium_steps_and_plaza(root, mats):
         )
 
     # Two sculptural silver-grey flared lattice funnel/umbrella canopy columns in TusPark court!
-    _flared_funnel_canopy(root, 7.15, 21.85, 3.65, 13.75, 2.85, mats)
-    _flared_funnel_canopy(root, 12.45, 23.15, 3.65, 13.20, 2.55, mats)
+    _flared_funnel_canopy(root, 9.55, 24.01, 3.65, 7.62, 2.28, mats)
+    _flared_funnel_canopy(root, 14.55, 25.15, 3.65, 7.25, 2.33, mats)
 
 
 def build_landmark(ir, root):
@@ -390,7 +299,30 @@ def build_landmark(ir, root):
         "shrub_green": ir.mat("CF_L_PlanterShrub", "#4c6a30", kind="leaf", rough=0.74, metal=0.0),
     }
 
-    _build_tower_a_pale_silver(root, mats)
-    _build_tower_d_sunshine(root, mats)
-    _build_recessed_center_and_east_wings(root, mats)
+    for name, colors in (
+        ("pearl", ("#a1aeba", "#acb8bf", "#93a2b1", "#bbc2c3")),
+        ("sky", ("#8999ac", "#788ba2", "#8594a5", "#aab4bf")),
+        ("shade", ("#465563", "#384a5b", "#526373", "#79868a")),
+    ):
+        mats[name] = [ir.mat(f"CF_L_{name}_{i}", color, kind="facade_glass",
+                             rough=.17+.027*i, metal=.27) for i, color in enumerate(colors)]
+    # Low western retail gallery between the annex and silver tower. Its recess
+    # keeps the office loggias freestanding from the third level up.
+    _curtain(root, mats, -17.42, -4.36, 26.65, 3.65, 2, 3.06, 9, seed=401)
+    _cbox(root,-17.58,-4.12,25.05,27.01,3.26,3.49,mats["silver_stone_dk"])
+    for j in range(4):
+        x=-15.79+3.26*j
+        _cbox(root,x-1.56,x+1.56,26.34,26.54,.15,3.23,mats["shade"][j%3])
+        _cbox(root,x-1.63,x-1.48,25.40,26.58,.15,3.28,mats["silver_stone"])
+        _cbox(root,x-1.50,x+1.53,26.12,26.48,2.57,3.19,
+              mats["charcoal_lip" if j != 1 else "tenant_red"])
+        for dx in (-.68,0.,.68):
+            _cbox(root,x+dx-.03,x+dx+.03,26.25,26.68,.15,2.57,mats["silver_stone_dk"])
+        root.text_3d(("书店","咖啡","园区","服务")[j],(x,26.07,2.89),.31,
+                     mats["sign_white"],depth=.028)
+    for x in (-14.53,-8.63):
+        _cbox(root,x-2.14,x+2.14,20.3,21.62,.15,.52,mats["granite_dark"])
+        _cbox(root,x-2.03,x+2.03,20.4,21.5,.51,.94,mats["shrub_green"])
+    _silver(root, mats)
+    _east_group(root, mats)
     _build_podium_steps_and_plaza(root, mats)

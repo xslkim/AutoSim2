@@ -1,4 +1,4 @@
-"""Local, single-checkout review of two street packages. No Git writes or network calls."""
+"""Single-checkout review of Beijing street packages. No Git writes or network calls."""
 import argparse
 import hashlib
 import json
@@ -7,13 +7,15 @@ import subprocess
 import sys
 from pathlib import Path
 from time import monotonic
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs/beijing_local"
 BLENDER = Path("C:/Program Files/Blender Foundation/Blender 4.2/blender.exe")
-JOBS = {"wudaokou": "五道口", "wanliu": "万柳"}
+SAMPLES = OUT/"samples"/"b3f3589"
+JOBS = {"shangdi": "上地", "chengfu": "成府路", "wudaokou": "五道口", "wanliu": "万柳"}
 LABELS = {"Main": "街道主视角", "Offset": "侧移复查", "Mall": "购物中心",
-          "WanliuAve": "万柳中路"}
+          "WanliuAve": "万柳中路", "Corridor": "沿路视角", "Facade": "站口侧面"}
 
 
 def read(path):
@@ -40,8 +42,9 @@ def run(job, blender, width, samples):
     print(f"{job} {seconds}s including assembly, coverage and Blender", flush=True)
 
 
-def panel(job):
-    folder = OUT/job
+def panel(job, *, snapshot=False):
+    folder = (SAMPLES if snapshot else OUT)/job
+    sample_hashes = read(SAMPLES/"sha256.json") if snapshot else {}
     old = ROOT/"outputs/beijing_jobs"/job
     ticket = read(folder/"assignment.json")
     shots = read(folder/"views.json")
@@ -61,6 +64,14 @@ def panel(job):
         new = folder/fn
         if not new.is_file():
             raise FileNotFoundError(new)
+        if snapshot and hashlib.sha256(new.read_bytes()).hexdigest() != sample_hashes[job+"/"+fn]:
+            raise ValueError(f"Saved sample changed: {new}")
+        w, h = shot.get("frame_wh", (16, 9))
+        pixels = (rendered["width"], round(rendered["width"]*h/w))
+        with Image.open(new) as im:
+            if im.size != pixels:
+                raise ValueError(f"Wrong frame size: {new}")
+            im.verify()
         if photo:
             left = ROOT / photo["file"]
             if not left.resolve().is_relative_to((ROOT/"refs").resolve()):
@@ -76,6 +87,8 @@ def panel(job):
             elif fn in hashes and left.is_file() and hashlib.sha256(left.read_bytes()).hexdigest() != hashes[fn]:
                 left = None
         rows.append(dict(job=job, title=JOBS[job], label=label, key=key, photo=bool(photo),
+                         snapshot=snapshot, closeup=shot.get("closeup", False),
+                         matched="frame_wh" in shot, pixels=pixels,
                          left=left.as_uri() if left and left.is_file() else "",
                          leftLabel=left_label, src=new.relative_to(OUT).as_posix(),
                          width=rendered["width"], samples=rendered["samples"],
@@ -84,8 +97,8 @@ def panel(job):
     return rows
 
 
-def review(jobs):
-    rows = [row for job in jobs for row in panel(job)]
+def review(jobs, *, snapshots=()):
+    rows = [row for job in jobs for row in panel(job, snapshot=job in snapshots)]
     if not rows:
         raise ValueError("Empty review")
     template = (ROOT/"tools/beijing_assets/review.html").read_text("utf8")
@@ -104,16 +117,22 @@ def review(jobs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--job", choices=JOBS)
+    ap.add_argument("--job", choices=JOBS, action="append", help="Repeat to run specific streets")
     ap.add_argument("--blender", default=shutil.which("blender") or str(BLENDER))
     ap.add_argument("--draft", action="store_true", help="960px, 8 samples, replaces only local review images")
     ap.add_argument("--report-only", action="store_true")
     args = ap.parse_args()
-    jobs = [args.job] if args.job else list(JOBS)
+    jobs = list(dict.fromkeys(args.job or JOBS))
+    # Default to the locked sample images when present on the review PC.
+    # An explicit --job can always render fresh previews, never over the sample.
+    snapshots = set() if args.job else {
+        j for j in ("wudaokou", "wanliu") if (SAMPLES/j/"render-all.json").is_file()
+    }
     if not args.report_only:
         for job in jobs:
-            run(job, args.blender, *((960, 8) if args.draft else (1920, 32)))
-    review(jobs)
+            if job not in snapshots:
+                run(job, args.blender, *((960, 8) if args.draft else (1920, 32)))
+    review(jobs, snapshots=snapshots)
 
 
 if __name__ == "__main__":

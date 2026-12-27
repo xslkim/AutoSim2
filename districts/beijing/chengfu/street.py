@@ -5,6 +5,7 @@ Near-boundary tile compliance (origin = (-11293.0, 8965.1, 0.0)):
   - Every vertex in street.py stays strictly inside x in [-100.5, +140.5], y in [-47.0, +34.55].
 """
 from math import cos, pi, sin
+from beijing_assets.road import crack_seals, iron_cover, worn_tracks
 
 
 def _white_arched_median_fence(root, x0, x1, y, rail_mat, plinth_mat, reflector_mat, detailed_range=(-28.0, 56.0)):
@@ -106,13 +107,11 @@ def build_street(ir, root):
     root.box((20.0, 4.175, -0.09), (240.0, 19.95, 0.18), asphalt)
 
     # Subtle tire-track wear ribbons along main eastbound & westbound motor lanes
-    for ly in (-3.6, 1.90, 4.80, 7.90, 10.75):
-        for dy in (-0.72, 0.72):
-            root.box((20.0, ly + dy, 0.0018), (236.0, 0.34, 0.002), asphalt_wear)
+    worn_tracks(root, -98., 138., (-3.6, 1.90, 4.80, 7.90, 10.75), asphalt_wear, seed=295)
 
     # Foreground tar crack sealant threads (subtle street realism on foreground asphalt)
-    for px, py, qx, qy in ((-5.5, 2.2, 6.8, 2.45), (3.2, 4.6, 14.5, 4.35), (-1.2, 1.1, -0.8, 4.8)):
-        root.beam((px, py, 0.0025), (qx, qy, 0.0025), 0.020, 0.0015, crack)
+    crack_seals(root, ((-5.5, 2.2, 6.8, 2.45), (3.2, 4.6, 14.5, 4.35),
+                       (-1.2, 1.1, -.8, 4.8)), crack, seed=410)
 
     # 3. Foreground South Green Divider Island (y in [-1.35, +0.45], Z_top = +0.15m)
     root.box((20.0, -0.45, 0.07), (234.0, 1.52, 0.14), soil)
@@ -134,9 +133,7 @@ def build_street(ir, root):
 
     # 5. Cast-iron circular manhole covers (prominent in left-center foreground of WDK_01_facade!)
     for mx, my in ((-6.8, 3.25), (1.8, 3.25), (16.4, 3.35), (-22.5, 3.10)):
-        root.cylinder((mx, my, 0.002), (mx, my, 0.006), 0.41, iron_dark, 24)
-        root.cylinder((mx, my, 0.006), (mx, my, 0.010), 0.36, steel_grate, 24)
-        root.cylinder((mx, my, 0.010), (mx, my, 0.012), 0.18, iron_dark, 18)
+        iron_cover(root, mx, my, iron_dark, steel_grate)
 
     # 6. Signature Continuous White Round-Arched Steel Picket Median Guardrail (y = +6.38)
     _white_arched_median_fence(root, -96.0, 136.0, 6.38, white_fence, plinth_grey, amber_line)

@@ -126,6 +126,24 @@ class RouteAssemblyTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside the tile"):
                 pack.assemble("sample", {"road": _box}, self.views, origin=(100, 990, 0), context=preview)
 
+    def test_matched_closeup_preserves_source_frame_and_true_heading(self):
+        from PIL import Image
+        photos = self.root / "refs"
+        photos.mkdir()
+        Image.new("RGB", (1015, 938)).save(photos/"view.png")
+        ref = dict(id="test", enu_from_guomao_v6_m=[12, 7], is_closeup=True,
+                   heading_deg=0, pitch_deg=0, est_hfov_deg=36, file="refs/view.png")
+        ticket = dict(reference_views=[ref])
+        self.assertEqual(list(pack.reference_cameras(ticket, 2.32)), [])
+        camera, = pack.reference_cameras(ticket, 2.32, match_frame=True)
+        self.assertEqual(camera["frame_wh"], [1015, 938])
+        self.assertEqual(camera["target"], [12, 57, 2.32])
+        self.assertEqual(camera["hfov"], 36)
+        self.assertTrue(camera["closeup"])
+        ref["file"] = "refs/../bad.png"
+        with self.assertRaisesRegex(ValueError, "reference location"):
+            list(pack.reference_cameras(ticket, 2.32, match_frame=True))
+
 
 if __name__ == "__main__":
     unittest.main()

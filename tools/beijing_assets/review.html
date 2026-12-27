@@ -43,7 +43,7 @@ function choose(i){
  el('sites').replaceChildren();
  for(const j of new Set(rows.map(x=>x.job))){
    let k=rows.findIndex(x=>x.job===j);
-   button('sites',rows[k].title,j===v.job,()=>choose(k))
+   button('sites',rows[k].title+(rows[k].snapshot?' · 参照':''),j===v.job,()=>choose(k))
  }
  for(const n of ['views','refs'])el(n).replaceChildren(el(n).firstElementChild);
  rows.forEach((r,k)=>{if(r.job===v.job)button(r.photo?'refs':'views',r.label,k===i,()=>choose(k))});
@@ -51,7 +51,7 @@ function choose(i){
  if(v.left)el('before').src=el('old').href=v.left;
  el('after').src=el('new').href=v.src;
  el('first').textContent=v.leftLabel;
- el('second').textContent='本轮预览　·　'+v.width+' px / '+v.samples+' 采样';
+ el('second').textContent=(v.snapshot?'已确认画质方向':'本轮预览')+'　·　'+v.pixels.join(' × ')+' / '+v.samples+' 采样';
  el('toggle').hidden=v.photo||!v.left;
  el('detail').textContent='镜头高度 '+v.height+' m　水平视场 '+v.hfov+'°';
  el('measure').textContent='抽样未命中　主地块 '+v.core.misses+'　→　带补景 '+v.combined.misses+'　共 '+v.combined.tested+' 条';
@@ -62,7 +62,8 @@ function layout(){
  const v=rows[current], on=sliding&&!v.photo&&v.left;
  el('pair').classList.toggle('overlay',!!on);el('slider').hidden=!on;
  el('toggle').textContent=on?'并排对照':'滑动对照';
- el('hint').textContent=!v.left?'本地缺少可信原图，仅展示本轮。':v.photo?'按登记方位、俯仰与估算视场重建，保留原图完整边缘。':on?'左侧原交付　右侧本轮':'沿用原交付的相机，分辨率与采样可能不同。'
+ const note = v.closeup?'近照按估算视场重建，仅核对细节。':v.matched?'按原图宽高比和登记方向复拍，机高和视场为估算。':'按登记方位、俯仰与估算视场重建，保留原图完整边缘。';
+ el('hint').textContent=!v.left?'本地缺少可信原图，仅展示本轮。':v.photo?note:on?'左侧原交付　右侧复核图':'沿用原交付的相机，分辨率与采样可能不同。'
 }
 el('toggle').onclick=()=>{sliding=!sliding;layout()};
 el('slider').oninput=()=>el('pair').style.setProperty('--cut',el('slider').value+'%');

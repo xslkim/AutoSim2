@@ -122,6 +122,19 @@ def _shopfront(bay, p, pitch, idx, title, fascia_key, *, z_base=0.15):
     _pane(bay, 0.0, 0.12, z_base + 2.72, 1.82, 1.00, p["shop_glass"])
     bay.box((0.0, 0.36, z_base + 2.68), (1.88, 0.68, 0.08), p["alloy"])
 
+    # Short, asymmetric canopies and display cases separate adjacent premises.
+    if idx % 4 == 1 and title in ("科技支行网点", "智能技术展厅", "智能硬件馆", "外文学术书社"):
+        bay.box((0,-.55,z_base+3.82),(pitch-.56,1.14,.10),p["iron_dark"])
+        bay.box((0,-1.10,z_base+3.76),(pitch-.60,.063,.14),p[fascia_key])
+        for u in (-half+1.,half-1.):
+            bay.cylinder((u,-.99,z_base+3.88),(u,-.32,z_base+4.73),.021,p["alloy"],6)
+    if idx % 3 != 2:
+        x = .31*pitch
+        bay.box((x,.062,z_base+1.9),(1.16,.06,1.52),p["iron_dark"])
+        bay.box((x,.02,z_base+1.9),(1.04,.04,1.4),p["blind_linen"])
+        for j in range(4):
+            bay.box((x-.09,-.015,z_base+1.45+.22*j),(.77-.06*j,.035,.081),p[fascia_key])
+
     # Outward fascia signboard cassette (`y = -0.32`, local_yaw=0 always faces scope's outward -Y!)
     bay.box((0.0, -0.08, z_base + 4.40), (pitch - 0.05, 0.38, 0.98), p["iron_dark"])
     bay.box((0.0, -0.29, z_base + 4.40), (pitch - 0.10, 0.05, 0.88), p[fascia_key])
@@ -219,10 +232,10 @@ def _north_clipped_building(
                 side.box((0.0, -0.06, zb + sp_h - 0.08), (span - 0.02, 0.16, 0.14), p["silver_panel"])
                 for c_i in range(n_c):
                     uc = (c_i + 0.5) * mod - 0.5 * span
-                    _pane(side, uc, 0.0, zb + sp_h + 0.02, mod - 0.07, win_h, p[glass_key][(c_i + fl) % 4])
+                    _pane(side, uc, 0.0, zb + sp_h + 0.02, mod - 0.07, win_h, p[glass_key][rng.choice((0, 0, 1, 2, 2, 3))])
                     if rng.random() < 0.16:
                         drop = win_h * rng.uniform(0.18, 0.48)
-                        _pane(side, uc, 0.08, zb + sp_h + 0.02 + win_h - drop, mod - 0.16, drop, p["blind_linen"])
+                        _pane(side, uc, -0.012, zb + sp_h + 0.02 + win_h - drop, mod - 0.16, drop, p["blind_linen"])
             else:
                 sp_bot, win_h = 0.88, step - 1.48
                 top_h = step - sp_bot - win_h
@@ -232,7 +245,7 @@ def _north_clipped_building(
                 side.box((0.0, 0.08, zb + sp_bot + win_h + top_h * 0.5), (span - 0.02, 0.22, top_h), p[wall_key])
                 for c_i in range(n_c):
                     uc = (c_i + 0.5) * mod - 0.5 * span
-                    _pane(side, uc, 0.14, zb + sp_bot, mod * 0.78, win_h, p[glass_key][(c_i + fl) % 4])
+                    _pane(side, uc, 0.14, zb + sp_bot, mod * 0.78, win_h, p[glass_key][rng.choice((0, 0, 1, 2, 2, 3))])
                     if c_i > 0:
                         side.box((uc - 0.5 * mod, 0.09, zb + sp_bot + win_h * 0.5), (mod * 0.22, 0.18, win_h), p[wall_key])
 
@@ -344,15 +357,15 @@ def _south_ensemble(
                     sd.box((0.0, -0.05, zf + 0.76), (sp, 0.14, 0.12), p["alloy"])
                     for c_i in range(nc):
                         uc = (c_i + 0.5) * md - 0.5 * sp
-                        _pane(sd, uc, 0.0, zf + 0.82, md - 0.07, step - 0.86, p[glass_k][(c_i + fl + t_idx) % 4])
+                        _pane(sd, uc, 0.0, zf + 0.82, md - 0.07, step - 0.86, p[glass_k][rng.choice((0, 1, 2, 2, 3))])
                 else:
                     sd.box((0.0, 0.08, zf + 0.44), (sp, 0.20, 0.88), p[wall_k])
                     sd.box((0.0, 0.08, zf + step - 0.32), (sp, 0.20, 0.64), p[wall_k])
                     for c_i in range(nc):
                         uc = (c_i + 0.5) * md - 0.5 * sp
-                        _pane(sd, uc, 0.15, zf + 0.88, md * 0.60, step - 1.52, p[glass_k][(c_i + fl) % 4])
+                        _pane(sd, uc, 0.15, zf + 0.88, md * 0.60, step - 1.52, p[glass_k][rng.choice((0, 1, 2, 2, 3))])
                         if rng.random() < 0.15:
-                            _pane(sd, uc, 0.20, zf + 1.65, md * 0.54, step - 2.32, p["blind_linen"])
+                            _pane(sd, uc, 0.131, zf + 1.65, md * 0.54, step - 2.32, p["blind_linen"])
             if is_cw:
                 for c_i in range(nc + 1):
                     sd.box((-0.5 * sp + c_i * md, -0.05, th * 0.5), (0.07, 0.16, th), p["alloy"])
@@ -379,14 +392,14 @@ def build_blocks(ir, root):
         p,
         52.2,
         94.0,
-        18.6,
-        6,
+        24.6,
+        3,
         "ivory_stone",
         "slate_glass",
         (
             ("清华科技园商务", "sign_navy"),
             ("科技支行网点", "sign_forest"),
-            ("学术精品咖啡", "bronze"),
+            ("咖啡书屋", "bronze"),
             ("数码图文中心", "sign_teal"),
             ("便利生活超市", "sign_burgundy"),
         ),
@@ -399,8 +412,8 @@ def build_blocks(ir, root):
         p,
         97.5,
         137.5,
-        18.8,
-        7,
+        23.8,
+        4,
         "pale_precast",
         "cyan_glass",
         (
@@ -448,10 +461,10 @@ def build_blocks(ir, root):
         "warm_sand",
         "slate_glass",
         (
-            ("学研办公用品", "sign_navy"),
+            ("办公用品", "sign_navy"),
             ("外文学术书社", "sign_burgundy"),
-            ("校园图文快印", "sign_teal"),
-            ("茶饮烘焙", "bronze"),
+            ("图文快印", "sign_teal"),
+            ("茶点烘焙", "bronze"),
             ("便民服务", "sign_forest"),
         ),
         curtain_wall=False,
@@ -505,7 +518,7 @@ def build_blocks(ir, root):
             ("数码旗舰体验", "iron_dark"),
             ("24H便利超市", "sign_forest"),
             ("商业银行支行", "sign_navy"),
-            ("鲜果茶饮", "sign_burgundy"),
+            ("鲜果点心", "sign_burgundy"),
             ("国际教育咨询", "sign_teal"),
         ),
         (
@@ -533,7 +546,7 @@ def build_blocks(ir, root):
             ("书报便利店", "sign_forest"),
             ("眼镜视光中心", "bronze"),
             ("打印装订社", "sign_navy"),
-            ("茗茶生活馆", "sign_burgundy"),
+            ("茗香生活馆", "sign_burgundy"),
             ("社区银行", "sign_teal"),
         ),
         (

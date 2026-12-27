@@ -1,5 +1,5 @@
 """Metric road surface details shared by the Beijing street packages."""
-from math import cos, sin
+from math import cos, hypot, sin
 from random import Random
 
 
@@ -27,3 +27,41 @@ def worn_tracks(scope, start, end, lanes, material, *, seed=1):
                         scope.quad(prev[0], pair[0], pair[1], prev[1], material)
                     prev = pair
             x = stop + rng.uniform(.4, 5.2)
+
+
+def crack_seals(scope, runs, material, *, seed):
+    """Irregular joined ribbons for asphalt seams. Keep paint above the sealant."""
+    rng = Random(seed)
+    for x, y, x1, y1 in runs:
+        dx, dy = x1-x, y1-y
+        length = hypot(dx, dy)
+        if length < .06:
+            continue
+        nx, ny = -dy/length, dx/length
+        prev = None
+        count = max(3, round(length/.19))
+        drift = 0.
+        for i in range(count+1):
+            drift = .75*drift + rng.uniform(-.033, .033)
+            px, py = x+i*dx/count+nx*drift, y+i*dy/count+ny*drift
+            r = rng.uniform(.007, .016) if 0 < i < count else .002
+            pair = (px-nx*r, py-ny*r, .0024), (px+nx*r, py+ny*r, .0024)
+            if prev:
+                scope.quad(prev[0], pair[0], pair[1], prev[1], material)
+            prev = pair
+
+
+def iron_cover(scope, x, y, iron, inset):
+    """Cast manhole cover with a double rim, diagonal tread and lifting sockets."""
+    b = scope.child((x, y, 0), .72)
+    b.cylinder((0, 0, .001), (0, 0, .006), .398, iron, 32)
+    b.cylinder((0, 0, .006), (0, 0, .009), .371, inset, 32)
+    b.cylinder((0, 0, .009), (0, 0, .011), .343, iron, 32)
+    for i in range(-6, 7):
+        for j in range(-6, 7):
+            u, v = i*.05, j*.05
+            if .105 < hypot(u, v) < .32:
+                b.box((u, v, .012), (.031, .010, .002), inset, .785 if (i+j)%2 else -.785)
+    b.cylinder((0, 0, .011), (0, 0, .014), .09, inset, 20)
+    for k in (-1, 1):
+        b.box((k*.254, 0, .014), (.033, .077, .003), iron)

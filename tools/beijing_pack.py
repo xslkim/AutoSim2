@@ -90,19 +90,29 @@ def _validate(ir, bounds):
         raise ValueError("Beijing packages use only static baked geometry")
 
 
-def reference_cameras(ticket, height):
+def reference_cameras(ticket, height, *, match_frame=False):
     """Survey metadata is ENU with clockwise yaw from north. Camera height is estimated."""
     for ref in ticket["reference_views"]:
-        if ref.get("is_closeup"):
+        if ref.get("is_closeup") and not match_frame:
             continue
         x, y = ref["enu_from_guomao_v6_m"]
         yaw, pitch = map(math.radians, (ref["heading_deg"], ref["pitch_deg"]))
-        yield dict(id="Ref_"+ref["id"], eye=[x, y, height],
-                   target=[x+50*math.sin(yaw), y+50*math.cos(yaw), height+50*math.tan(pitch)],
-                   hfov=ref["est_hfov_deg"], reference=ref["id"])
+        camera = dict(id="Ref_"+ref["id"], eye=[x, y, height],
+                      target=[x+50*math.sin(yaw), y+50*math.cos(yaw), height+50*math.tan(pitch)],
+                      hfov=ref["est_hfov_deg"], reference=ref["id"])
+        if match_frame:
+            # Only use the dimensions. The reference pixels never enter the scene.
+            from PIL import Image
+            path = (dispatch.ROOT / ref["file"]).resolve()
+            if not path.is_relative_to((dispatch.ROOT/"refs").resolve()):
+                raise ValueError("Unexpected reference location")
+            with Image.open(path) as source:
+                camera["frame_wh"] = list(source.size)
+            camera["closeup"] = bool(ref.get("is_closeup"))
+        yield camera
 
 
-def assemble(job, parts, views, *, origin, rotation_deg=0., context=None):
+def assemble(job, parts, views, *, origin, rotation_deg=0., context=None, match_reference_frame=False):
     """Use a local metric XY frame. Angles here are CCW from east, in degrees."""
     wave, ticket = _assignment(job, _current_branch())
     local = "--local-review" in sys.argv[1:]
@@ -140,7 +150,7 @@ def assemble(job, parts, views, *, origin, rotation_deg=0., context=None):
         _validate(side, [a-margin, b-margin, c+margin, d+margin])
         side.stats["preview_only"] = True
         print("Preview context", side.write_section(dest/"context"))
-        shots.extend(reference_cameras(ticket, shots[0]["eye"][2]))
+        shots.extend(reference_cameras(ticket, shots[0]["eye"][2], match_frame=match_reference_frame))
     for name, data in [("views", shots), ("assignment", ticket)]:
         (dest/(name+".json")).write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False), "utf8")
     print(dest, stats)

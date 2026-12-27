@@ -130,7 +130,7 @@ def material(spec, local=False):
     return m
 
 
-def setup_light(scene):
+def setup_light(scene, job=None):
     sky = bpy.data.worlds.new("Beijing daylight")
     sky.use_nodes = True
     scene.world = sky
@@ -149,6 +149,37 @@ def setup_light(scene):
     obj = bpy.data.objects.new("Sun", sun)
     scene.collection.objects.link(obj)
     obj.rotation_euler = Vector((-.47, .7, -.55)).to_track_quat("-Z", "Y").to_euler()
+    if job == "chengfu":
+        # Diffuse April daylight. The south-facing tower frontage is backlit by
+        # the old winter setup. Use a broad source and more ambient fill here.
+        n.sun_elevation = math.radians(43.)
+        n.dust_density = 1.85
+        b.inputs["Strength"].default_value = .56
+        sun.energy, sun.angle = 2.75, math.radians(9.)
+        obj.rotation_euler = Vector((.48, .55, -.72)).to_track_quat("-Z", "Y").to_euler()
+    elif job == "shangdi":
+        n.sun_rotation = math.radians(215.)
+        n.dust_density = .44
+        n.sun_elevation = math.radians(24.)
+        sun.energy, sun.angle = 5.6, math.radians(.95)
+        # Clear winter zenith, with the original atmospheric colour at the horizon.
+        new, link = sky.node_tree.nodes.new, sky.node_tree.links.new
+        direction = new("ShaderNodeSeparateXYZ")
+        link(new("ShaderNodeTexCoord").outputs["Generated"], direction.inputs[0])
+        elevation = new("ShaderNodeMath")
+        elevation.operation = "ABSOLUTE"
+        link(direction.outputs["Z"], elevation.inputs[0])
+        tint = new("ShaderNodeValToRGB")
+        low, high = tint.color_ramp.elements
+        low.position, high.position = .03, .74
+        low.color, high.color = (1., 1., 1., 1.), (.16, .38, .92, 1.)
+        link(elevation.outputs[0], tint.inputs[0])
+        blue = new("ShaderNodeMixRGB")
+        blue.blend_type = "MULTIPLY"
+        blue.inputs[0].default_value = .87
+        link(n.outputs["Color"], blue.inputs[1])
+        link(tint.outputs[0], blue.inputs[2])
+        link(blue.outputs[0], b.inputs["Color"])
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
     scene.view_settings.exposure = -.2
@@ -182,10 +213,11 @@ def coverage(scene, cams):
         origin = Vector(cam["eye"])
         orient = (Vector(cam["target"])-origin).to_track_quat("-Z", "Y")
         half = math.tan(math.radians(cam["hfov"])/2)
+        w, h = cam.get("frame_wh", (16, 9))
         misses = tested = 0
         for y in range(1, 36, 2):
             for x in range(-63, 64, 2):
-                ray = (orient @ Vector((half*x/64, -half*y/64, -1))).normalized()
+                ray = (orient @ Vector((half*x/64, -half*y*h/(36*w), -1))).normalized()
                 if ray.z >= 0 or -origin.z/ray.z > 75:
                     continue
                 tested += 1
@@ -243,7 +275,7 @@ def main():
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.use_persistent_data = True
-    setup_light(scene)
+    setup_light(scene, arg.job if arg.local_review else None)
     if arg.local_review:
         aerial_perspective(scene)
         load_section(scene, folder/"core", True)
@@ -269,11 +301,14 @@ def main():
         cam.location = Vector(v["eye"])
         cam.rotation_euler = (Vector(v["target"])-cam.location).to_track_quat("-Z", "Y").to_euler()
         scene.camera = cam
+        w, h = v.get("frame_wh", (16, 9))
+        scene.render.resolution_y = round(arg.width*h/w)
         scene.render.filepath = str(folder/(v["id"]+".png"))
         t = time.monotonic()
         bpy.ops.render.render(write_still=True)
         info.append(dict(camera=v, seconds=round(time.monotonic()-t, 2), device=device,
-                         samples=arg.samples, width=arg.width, version=bpy.app.version_string))
+                         samples=arg.samples, width=arg.width, height=scene.render.resolution_y,
+                         version=bpy.app.version_string))
     if not info:
         raise ValueError("No matching view")
     (folder/("render-"+(arg.view or "all")+".json")).write_text(json.dumps(info, indent=2), "utf8")

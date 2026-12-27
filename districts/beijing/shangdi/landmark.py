@@ -9,6 +9,34 @@ Shared rotated coordinate contract (`origin = (-12205.6, 13423.0, 0.0)`, `rotati
 """
 
 from math import asin, cos, pi, sin, tau
+from random import Random
+
+from beijing_assets.foliage import winter_street_tree
+
+
+def _winter_border(root, mats):
+    """Tufted amber grasses among the low evergreen leaves in the station planter."""
+    rng = Random(1304)
+    root.box((10.15,-13.6,.901),(.67,40.56,.026),mats["soil"])
+    verts, faces, tones = [], [], []
+    for i in range(98):
+        x = rng.uniform(9.96,10.32)
+        y = -33.62+i*.411+rng.uniform(-.08,.08)
+        h = rng.uniform(.42,.85)
+        for j in range(36):
+            a = j*2.4+rng.random()*.42
+            u,v = cos(a),sin(a)
+            lean = rng.uniform(.12,.52)
+            w = rng.uniform(.012,.039)
+            z = h*rng.uniform(.61,1.11)
+            k = len(verts)
+            for advance, width, height in ((.1,-w,0),(.1,w,0),(.54,-w,.76),(.54,w,.76),
+                                           (.83,-w*.56,1.),(.83,w*.56,1.),(1.,0.,rng.uniform(.71,1.15))):
+                verts.append((x+u*advance*lean-v*width,y+v*advance*lean+u*width,.91+height*z))
+            faces.extend(((k,k+2,k+3,k+1),(k+2,k+4,k+5,k+3),(k+4,k+6,k+5)))
+            leaf = rng.choice(("winter_shrub","winter_shrub","dry","moss","reed"))
+            tones.extend((mats["moss"],mats[leaf],mats["dry" if j%6==2 else leaf]))
+    root.mesh(verts,faces,tones)
 
 
 def _build_exit_a_canopy(root, mats):
@@ -18,7 +46,7 @@ def _build_exit_a_canopy(root, mats):
     half_w = 0.5 * (x1 - x0)      # 3.28 m
     y0, y1 = 9.20, 25.00
     z_eave = 3.16
-    rise = 1.02                   # Crest Z = 4.18 m!
+    rise = 1.47
 
     # Exact circular segmental barrel-vault geometry across x in [8.12, 14.68]
     rad = (half_w * half_w + rise * rise) / (2.0 * rise)
@@ -60,32 +88,52 @@ def _build_exit_a_canopy(root, mats):
         for a, b in zip(pts_rib, pts_rib[1:]):
             root.beam(a, b, 0.15, 0.13, mats["black_steel"])
 
-    # Translucent warm-amber/honey polycarbonate-glass vault panels, leaving NW bay (b_i==5, k<9) open per SD_detail_01!
-    r_in = rad - 0.01
-    r_out = rad + 0.025
+    # Open the penultimate approach bay, retaining the independent end arch.
     for b_i in range(n_bays):
         ya = rib_ys[b_i] + 0.05
         yb = rib_ys[b_i + 1] - 0.05
         for k in range(n_arc):
-            # Open structural purlin bay at NW roadside corner (y in [22.37, 25.0], west half k in 1..7)
-            if b_i == n_bays - 1 and 1 <= k <= 7:
+            if b_i == n_bays - 2 and k <= 9:
                 continue
             th0 = alpha * (-1.0 + 2.0 * k / n_arc)
             th1 = alpha * (-1.0 + 2.0 * (k + 1) / n_arc)
             x_a, z_a = xc + rad * sin(th0), zc + rad * cos(th0)
             x_b, z_b = xc + rad * sin(th1), zc + rad * cos(th1)
-            # Top warm-amber glazed sheet + slightly shaded underside so double-sided in Cycles
-            root.quad((x_a, ya, z_a + 0.02), (x_b, ya, z_b + 0.02), (x_b, yb, z_b + 0.02), (x_a, yb, z_a + 0.02), mats["canopy_amber"])
-            root.quad((x_a, ya, z_a - 0.01), (x_a, yb, z_a - 0.01), (x_b, yb, z_b - 0.01), (x_b, ya, z_b - 0.01), mats["canopy_underside"])
+            tint = "canopy_weather" if (b_i*13+k//4)%5 == 2 else "canopy_amber"
+            root.quad((x_a, ya, z_a + 0.02), (x_b, ya, z_b + 0.02), (x_b, yb, z_b + 0.02), (x_a, yb, z_a + 0.02), mats[tint])
+            if k%4 == 0:
+                root.box((x_a,(ya+yb)/2,z_a+.04),(.034,yb-ya,.045),mats["canopy_underside"])
+    # The exposed portion of the end rib is deeper than the intermediate ribs.
+    for y in (rib_ys[-1],rib_ys[-2]):
+        edge = [(xc+rad*sin(alpha*(k/10-1)),y,zc+rad*cos(alpha*(k/10-1))) for k in range(21)]
+        for p,q in zip(edge,edge[1:]):
+            root.beam(p,q,.20,.204,mats["black_steel"])
+    # Short knee braces, post plates and a thin drip edge round the shell.
+    for x,side in ((x0+.14,1),(x1-.14,-1)):
+        for y in rib_ys:
+            root.beam((x,y,2.51),(x+side*.71,y,3.92),.079,.105,mats["black_steel"])
+            root.box((x,y,.296),(.255,.254,.032),mats["alu_silver"])
+        root.box((x-side*.109,(y0+y1)/2,3.25),(.128,y1-y0+.28,.108),mats["black_steel"])
 
     # Enclosed dark-grey Exit A stairwell wall (x in [8.26, 11.65], y in [10.0, 16.9], Z = 0.15..2.66m)
-    root.box((9.95, 13.45, 1.40), (3.38, 6.90, 2.50), mats["stair_wall"])
-    root.box((9.95, 13.45, 2.68), (3.52, 7.06, 0.08), mats["alu_silver"])
-    # Escalator/stair descent steps & stainless handrails inside south portal (y = 9.8..13.5, x in [11.8, 14.3])
-    for st_i in range(8):
-        root.box((13.05, 10.2 + st_i * 0.42, 0.35), (2.25, 0.38, 0.38), mats["conc_dark"])
+    root.box((10.23, 12.80, 1.40), (2.82, 5.60, 2.50), mats["stair_wall"])
+    root.box((10.23, 12.80, 2.68), (2.96, 5.76, 0.08), mats["alu_silver"])
+    # Entry flight, intermediate landing and handrails facing the open bay.
+    for st_i in range(12):
+        h = (st_i+1)*.155
+        root.box((13.05, 10.15 + st_i * 0.30, .16+h/2), (2.25, .30, h), mats["conc_dark"])
+    root.box((13.05,14.30,1.09),(2.25,1.4,1.86),mats["stair_wall"])
+    for x in (11.99,14.11):
+        for k in (0,3,6,9,11):
+            y,z = 10.15+k*.30,.315+k*.155
+            root.cylinder((x,y,z),(x,y,z+.94),.032,mats["alu_silver"],8)
+        root.cylinder((x,10.15,1.255),(x,13.45,2.96),.048,mats["alu_silver"],10)
     # Cobalt-blue security X-ray screen/tarp visible inside north half of Exit A canopy (SD_detail_01!)
+    root.box((11.6,21.4,.33),(2.16,3.16,.34),mats["conc_dark"])
     root.box((11.6, 21.4, 1.42), (2.1, 3.1, 1.85), mats["security_blue"])
+    for j in range(4):
+        root.box((10.53,19.90+j,.99),(.06,.069,1.69),mats["alu_silver"])
+    root.box((10.53,21.4,1.86),(.08,3.18,.08),mats["alu_silver"])
 
     # BLACK FASCIA SIGN BOX: '[B] 地铁上地站   [A] 出入口' facing -X (local_yaw = -pi/2 -> unmirrored!)
     sx = 8.03
@@ -98,7 +146,7 @@ def _build_exit_a_canopy(root, mats):
     root.text_3d(
         "地铁上地站",
         (sx - 0.02, 14.85, 3.03),
-        0.21,
+        0.266,
         mats["sign_white"],
         local_yaw=-pi * 0.5,
         max_width=2.55,
@@ -106,9 +154,9 @@ def _build_exit_a_canopy(root, mats):
         depth=0.02,
     )
     root.text_3d(
-        "Shangdi Station",
+        "SHANGDI STATION",
         (sx - 0.02, 14.85, 2.81),
-        0.085,
+        0.095,
         mats["sign_white"],
         local_yaw=-pi * 0.5,
         max_width=2.40,
@@ -120,15 +168,22 @@ def _build_exit_a_canopy(root, mats):
     root.box((sx - 0.024, 12.45, 2.96), (0.022, 0.35, 0.33), mats["sign_black"])
     root.text_3d("A", (sx - 0.038, 12.45, 2.96), 0.23, mats["sign_white"], local_yaw=-pi * 0.5, bold=True, depth=0.018)
     root.text_3d("出入口", (sx - 0.02, 11.35, 3.03), 0.18, mats["sign_white"], local_yaw=-pi * 0.5, max_width=1.3, bold=True, depth=0.018)
-    root.text_3d("Entrance", (sx - 0.02, 11.35, 2.81), 0.08, mats["sign_white"], local_yaw=-pi * 0.5, max_width=1.3, bold=False, depth=0.014)
+    root.text_3d("ENTRANCE", (sx - 0.02, 11.35, 2.81), 0.102, mats["sign_white"], local_yaw=-pi * 0.5, max_width=1.3, bold=True, depth=0.014)
 
     # Perimeter black wrought-iron security queuing fence (x = 7.94, y in [9.4, 23.6], Z = 0.15..1.72m)
     fx = 7.94
     for rail_z in (0.28, 1.56, 1.70):
-        root.box((fx, 16.50, rail_z), (0.045, 14.20, 0.045), mats["black_steel"])
+        for lo,hi in ((9.4,17.62),(20.27,23.6)):
+            root.box((fx,(lo+hi)/2,rail_z),(.045,hi-lo,.045),mats["black_steel"])
+    for y in (17.62,20.27):
+        root.box((fx,y,.94),(.076,.076,1.59),mats["alu_silver"])
+        root.box((9.07,y,1.56),(2.25,.052,.054),mats["alu_silver"])
+        root.box((10.17,y,.86),(.049,.049,1.43),mats["alu_silver"])
     n_pickets = 76
     for pk in range(n_pickets + 1):
         yp = 9.40 + 14.20 * pk / n_pickets
+        if 17.60 < yp < 20.29:
+            continue
         is_post = (pk % 12 == 0)
         pw = 0.065 if is_post else 0.022
         p_mat = mats["alu_silver"] if is_post else mats["black_steel"]
@@ -142,11 +197,11 @@ def _build_exit_a_canopy(root, mats):
     root.text_3d(
         "文明乘车  平安出行",
         (bx - 0.03, 13.55, 1.05),
-        0.18,
+        0.135,
         mats["sign_white"],
         local_yaw=-pi * 0.5,
         max_width=3.6,
-        bold=True,
+        bold=False,
         depth=0.014,
     )
 
@@ -166,7 +221,13 @@ def _build_station_hall(root, mats):
     z_south_top = 9.75
 
     # Recessed dark seam core + modular silver-grey aluminum cladding panels
-    root.box((scx, scy, 0.5 * (0.15 + z_south_top)), (sx1 - sx0 - 0.06, sy1 - sy0 - 0.06, z_south_top - 0.15), mats["panel_seam"])
+    # The opaque core must stop behind the windows. Return walls close the
+    # two ends of the reveal without filling the street-facing window band.
+    root.box((scx+.65, scy, 0.5 * (0.15 + z_south_top)), (sx1 - sx0 - 1.36, sy1 - sy0 - 0.06, z_south_top - 0.15), mats["panel_seam"])
+    for y in (sy0+.05,sy1-.05):
+        root.box((sx0+.68,y,4.89),(1.35,.10,9.45),mats["station_panel"])
+    for z in (6.12,8.18):
+        root.box((sx0+.51,scy,z),(1.36,sy1-sy0,.092),mats["alu_silver"])
     root.box((scx - 0.10, scy, z_south_top - 0.12), (sx1 - sx0 + 0.24, sy1 - sy0 + 0.20, 0.24), mats["alu_silver"])
 
     n_sbays = 16
@@ -177,11 +238,12 @@ def _build_station_hall(root, mats):
         for za, zb in ((0.18, 2.15), (2.20, 4.15), (4.20, 6.10), (8.20, 9.60)):
             root.box((sx0 - 0.02, ym, 0.5 * (za + zb)), (0.08, sb_dy - 0.04, zb - za - 0.03), mats["station_panel"])
         # SIGNATURE HORIZONTAL GREEN-TINTED CLERESTORY RIBBON WINDOW BAND (Z = 6.15..8.15m, ~2m above 4.18m arch!)
-        root.box((sx0 + 0.14, ym, 7.15), (0.08, sb_dy - 0.26, 1.96), mats["clerestory_glass"])
+        pane = "clerestory_glass" if bi%4 else "clerestory_pale"
+        root.box((sx0 + 0.14, ym, 7.15), (0.024, sb_dy - 0.26, 1.96), mats[pane])
         root.box((sx0 + 0.95, ym, 7.15), (0.25, sb_dy - 0.35, 2.00), mats["interior_dark"])
         # Crisp white/silver casement window muntins (3 panes wide + upper hopper transom per bay, SD_04_facade!)
         root.box((sx0 + 0.09, ym, 7.62), (0.06, sb_dy - 0.22, 0.055), mats["sign_white"])
-        for sub_m in (-0.33, 0.33):
+        for sub_m in (-0.23, 0.23):
             root.box((sx0 + 0.09, ym + sub_m * (sb_dy - 0.24), 7.15), (0.06, 0.055, 1.96), mats["sign_white"])
         # Vertical silver-grey pilaster strips between window bays
         root.box((sx0 - 0.03, sy0 + bi * sb_dy, 7.15), (0.12, 0.26, 2.06), mats["station_panel"])
@@ -189,14 +251,16 @@ def _build_station_hall(root, mats):
     # Projecting dark-steel louvered walkway canopy below clerestory windows (x in [11.4, 16.4], Z = 4.68m)
     wy0, wy1 = -38.0, 7.40
     wcy, wdy = 0.5 * (wy0 + wy1), wy1 - wy0
-    root.box((13.90, wcy, 4.68), (5.05, wdy, 0.14), mats["black_steel"])
-    for lx_s in range(10):
-        root.box((11.65 + lx_s * 0.48, wcy, 4.62), (0.22, wdy - 0.2, 0.04), mats["station_panel_dk"])
+    for lx_s in range(12):
+        root.box((11.51 + lx_s * 0.425, wcy, 4.68), (0.24, wdy, 0.13), mats["black_steel"])
     # Upper dark balustrade railing above walkway canopy (Z = 4.75..5.55m) & slender support columns
     root.box((11.48, wcy, 5.52), (0.06, wdy, 0.05), mats["black_steel"])
     for py_c in range(-36, 8, 4):
+        root.box((13.9,float(py_c),4.54),(5.08,.16,.16),mats["black_steel"])
         root.box((11.62, float(py_c), 2.42), (0.16, 0.16, 4.52), mats["black_steel"])
         root.box((11.48, float(py_c), 5.12), (0.05, 0.05, 0.80), mats["black_steel"])
+    for k in range(249):
+        root.box((11.48,wy0+.18*k,5.13),(.019,.018,.77),mats["black_steel"])
 
     # Raised weathered concrete shrub planter wall (Z = 0.15..0.85m) & dark charcoal security screen fence (SD_04_facade!)
     fy0, fy1 = -34.0, 6.80
@@ -204,39 +268,55 @@ def _build_station_hall(root, mats):
     root.box((10.15, fcy, 0.50), (0.86, fdy, 0.70), mats["conc_planter"])
     root.box((10.15, fcy, 0.87), (0.94, fdy + 0.1, 0.06), mats["plaza_stone"])
     # Winter ornamental grasses/shrubs along planter top + matte dark charcoal security panels behind!
-    for sy_sh in range(-33, 7, 2):
-        root.box((10.12, float(sy_sh), 1.12), (0.58, 1.45, 0.48), mats["winter_shrub"])
+    _winter_border(root,mats)
     root.box((10.68, fcy, 2.02), (0.08, fdy - 0.3, 2.34), mats["screen_charcoal"])
     for py_p in range(-33, 8, 3):
         root.box((10.64, float(py_p), 2.04), (0.14, 0.12, 2.42), mats["rust_post"])
 
-    # 2. Taller Center/North Concourse Wing (x in [15.3, 35.0], y in [+8.0, +46.0], Z = 0.15..10.48m)
-    nx0, nx1 = 15.30, 35.00
-    ny0, ny1 = 8.00, 46.00
+    # The high lobby ends behind the stair landing. Beyond it the waiting
+    # area steps down and back, opening sky through the independent end rib.
+    nx0, nx1 = 16.12, 35.00
+    ny0, ny1 = 8.00, 19.60
+    root.box((17.75,17.08,.15),(4.9,17.4,.02),mats["plaza_stone"])
+    root.box((27.85,31.9,1.52),(13.10,24.6,2.76),mats["station_panel_dk"])
+    root.box((27.85,31.9,3.03),(13.58,24.9,.26),mats["alu_silver"])
+    for k in range(7):
+        y = 20.02+3.79*k
+        root.box((19.97,y,1.67),(.17,.18,3.06),mats["black_steel"])
+        root.box((20.66,y,3.09),(1.56,.20,.16),mats["black_steel"])
+    root.box((19.96,31.43,3.14),(.28,23.2,.22),mats["black_steel"])
+    # The trees on the station side break the white outline of the rail yard.
+    rng = Random(204)
+    for x,y,s in ((16.7,29.2,1.09),(18.3,36.6,1.22),(15.7,44.4,1.03),
+                  (22.7,50.5,1.18),(34.4,51.4,1.33)):
+        winter_street_tree(root.child((x,y,.14)),rng,mats["soil"],mats["rust_post"],s)
     ncx, ncy = 0.5 * (nx0 + nx1), 0.5 * (ny0 + ny1)
     z_north_top = 10.48
 
-    root.box((ncx, ncy, 0.5 * (0.15 + z_north_top)), (nx1 - nx0 - 0.06, ny1 - ny0 - 0.06, z_north_top - 0.15), mats["panel_seam"])
+    root.box((ncx+1.37, ncy, 0.5 * (0.15 + z_north_top)), (nx1 - nx0 - 2.80, ny1 - ny0 - 0.06, z_north_top - 0.15), mats["panel_seam"])
+    for y in (ny0+.08,ny1-.08):
+        root.box((nx0+1.4,y,5.23),(2.8,.16,10.16),mats["station_panel"])
     root.box((ncx - 0.12, ncy, z_north_top - 0.12), (nx1 - nx0 + 0.26, ny1 - ny0 + 0.24, 0.24), mats["alu_silver"])
 
     # Signature angled vertical silver-grey architectural fin wall at y = +8.0m transition (SD_04_facade center!)
-    fin_pts = [
-        (16.45, 7.82, 0.15),
-        (16.45, 8.22, 0.15),
-        (14.55, 8.22, z_north_top + 0.12),
-        (14.55, 7.82, z_north_top + 0.12),
-    ]
-    root.prism([(14.58, 7.82), (16.45, 7.82), (16.45, 8.22), (14.58, 8.22)], 3.80, z_north_top + 0.08, mats["alu_silver"])
+    root.beam((16.24,8.,.15),(14.59,8.,10.51),.42,.46,mats["alu_silver"])
 
     # Multi-bay 2-story glazed concourse curtain wall & silver-grey spandrel grid along x = 15.30
-    n_nbays = 10
+    n_nbays = 3
     nb_dy = (ny1 - ny0) / n_nbays
     for nj in range(n_nbays):
         yn = ny0 + (nj + 0.5) * nb_dy
         root.box((nx0 - 0.02, yn, 9.35), (0.08, nb_dy - 0.04, 2.15), mats["station_panel"])
         root.box((nx0 - 0.02, yn, 0.85), (0.08, nb_dy - 0.04, 1.35), mats["station_panel_dk"])
         # Tall 2-story concourse hall windows (Z = 1.55..8.25m) + interior floor slab
-        root.box((nx0 + 0.12, yn, 4.90), (0.08, nb_dy - 0.36, 6.65), mats["concourse_glass"])
+        root.box((nx0 + 0.12, yn, 4.90), (0.031, nb_dy - 0.36, 6.65), mats["concourse_glass"])
+        for side in (-1,1):
+            root.box((nx0+.04,yn+side*.64,4.9),(.139,.081,6.69),mats["alu_silver"])
+        for z in (2.7,6.98):
+            root.box((nx0+1.54,yn,z),(.40,.39,3.64),mats["station_panel_dk"])
+            root.box((nx0+1.,yn,z+1.55),(.12,2.94,.07),mats["lamp"])
+        if nj%3:
+            root.box((nx0+.53,yn,7.91),(.02,nb_dy-.41,.64),mats["station_panel_dk"])
         root.box((nx0 + 1.45, yn, 4.85), (2.20, nb_dy - 0.2, 0.32), mats["station_panel"])
         root.box((nx0 + 2.50, yn, 4.90), (0.30, nb_dy - 0.3, 6.60), mats["interior_dark"])
         root.box((nx0 - 0.03, ny0 + nj * nb_dy, 5.30), (0.16, 0.34, 10.25), mats["station_panel"])
@@ -318,7 +398,14 @@ def build_landmark(ir, root):
         "black_steel": ir.mat("SD_L_BlackSteel", "#23262b", kind="metal", rough=0.38, metal=0.46),
         "sign_black": ir.mat("SD_L_SignBlack", "#1c1f24", kind="paint", rough=0.32, metal=0.12),
         "stair_wall": ir.mat("SD_L_StairWall", "#373a3e", kind="plain", rough=0.58, metal=0.08),
-        "canopy_amber": ir.mat("SD_L_CanopyAmber", "#baa476", kind="glass", rough=0.19, metal=0.05),
+        "canopy_amber": ir.mat("SD_L_CanopyAmber", "#c4aa77", kind="plain", rough=.48,emit=.11),
+        "canopy_weather": ir.mat("SD_L_CanopyWeather", "#ae9c75", rough=.50,emit=.095),
+        "clerestory_pale": ir.mat("SD_L_Pale", "#6e8981", kind="facade_glass",rough=.15,metal=.26),
+        "reed": ir.mat("SD_L_Reed","#a18a57",kind="leaf",rough=.72),
+        "moss": ir.mat("SD_L_Moss","#414432",kind="leaf",rough=.84),
+        "dry": ir.mat("SD_L_Dry","#836d46",kind="leaf",rough=.8),
+        "soil": ir.mat("SD_L_Soil","#493d32",rough=.82),
+        "lamp": ir.mat("SD_L_Lamp","#ffe6c4",emit=1.55),
         "canopy_underside": ir.mat("SD_L_CanopyShade", "#8e7c56", kind="plain", rough=0.44, metal=0.08),
         "station_panel": ir.mat("SD_L_StationAlu", "#9ea4aa", kind="metal", rough=0.40, metal=0.46),
         "station_panel_dk": ir.mat("SD_L_StationAluDk", "#7a8086", kind="metal", rough=0.45, metal=0.40),

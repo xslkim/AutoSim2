@@ -8,6 +8,7 @@ from blocks import build_blocks
 from corridor import build_corridor
 from landmark import build_landmark
 from street import build_street
+from context import build_context
 
 if __name__ == "__main__":
     assemble(
@@ -25,4 +26,6 @@ if __name__ == "__main__":
         ],
         origin=(-12205.6, 13423.0, 0.0),
         rotation_deg=16.42,
+        context=build_context,
+        match_reference_frame=True,
     )
