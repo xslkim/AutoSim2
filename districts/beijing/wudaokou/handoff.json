@@ -1,0 +1,78 @@
+{
+  "id": "wudaokou",
+  "machine": "A",
+  "wave": "bj03",
+  "cell": [
+    -11,
+    8
+  ],
+  "bounds_xy_m": [
+    -11000,
+    8000,
+    -10000,
+    9000
+  ],
+  "edge": "east",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 9.0,
+  "references": [
+    "WDK_01_axis"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "东界 X=-10000 与极近北界 Y=9000（切过五道口站北翼及成府路北侧）缺少跨格实测道路/轨道中心线与高程控制点；仅单广角站位，桥东背向与荷清路南深处待补证",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -10769.6,
+          8993.2,
+          2.32
+        ],
+        "target": [
+          -10713.6,
+          8991.0,
+          4.3
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 1.83,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -10760.800000000001,
+          8987.0,
+          1.8
+        ],
+        "target": [
+          -10707.6,
+          8989.2,
+          5.4
+        ],
+        "hfov": 80.0
+      },
+      "seconds": 1.22,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "2f3d90ed158719c02342eb0acaf7929b60d664b6098b9f5b3e02b0b864e0568e",
+    "Offset.png": "643ff218a1d72c09d00c778c104a59c21907957ae9cd53c713155256081ca62a"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 110582,
+    "polygons": 87865
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "id": "chengfu",
+  "machine": "A",
+  "wave": "bj03",
+  "cell": [
+    -12,
+    8
+  ],
+  "bounds_xy_m": [
+    -12000,
+    8000,
+    -11000,
+    9000
+  ],
+  "edge": "north",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 11.0,
+  "references": [
+    "WDK_01_facade"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "北界 Y=9000 近界切过清华科技园北侧进深，缺少与北邻格 [-12,9] 共用的实测建筑/平台控制点；仅单广角站位，成府路南侧沿街立面与园区内院待补证",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -11304.5,
+          8963.550000000001,
+          2.38
+        ],
+        "target": [
+          -11282.5,
+          8991.6,
+          20.6
+        ],
+        "hfov": 110.0
+      },
+      "seconds": 1.83,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -11295.2,
+          8963.45,
+          1.85
+        ],
+        "target": [
+          -11280.5,
+          8991.6,
+          21.2
+        ],
+        "hfov": 108.0
+      },
+      "seconds": 1.22,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Corridor",
+        "eye": [
+          -11331.0,
+          8967.7,
+          2.25
+        ],
+        "target": [
+          -11241.0,
+          8973.1,
+          13.5
+        ],
+        "hfov": 84.0
+      },
+      "seconds": 1.25,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "b3305cc0066d60fef194ab2d18f43d6fd7dec411a1ac8edb59ee1039ef6f3351",
+    "Offset.png": "57cf0ff0ff98b4f7fbe1de3ef2e1feec40c07a352280856f8e1628826bd72cd2"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 323222,
+    "polygons": 225657
+  }
+}

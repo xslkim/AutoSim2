@@ -1,0 +1,101 @@
+{
+  "id": "shangdi",
+  "machine": "A",
+  "wave": "bj03",
+  "cell": [
+    -13,
+    13
+  ],
+  "bounds_xy_m": [
+    -13000,
+    13000,
+    -12000,
+    14000
+  ],
+  "edge": "north",
+  "base": "aff7fea92e1cb4197e610f05dbf3f5a0c3405143",
+  "minutes": 9.0,
+  "references": [
+    "SD_04_axis",
+    "SD_04_facade",
+    "SD_detail_01"
+  ],
+  "status": "needs-input",
+  "boundary": [],
+  "reason": "北界 Y=14000 缺少上地东二路与 13 号线轨道跨格实测中心线及高程控制点；仅单实测站位，站东铁路外围及京新斜拉桥近景待补证",
+  "ue_verified": false,
+  "preview": [
+    {
+      "camera": {
+        "id": "Main",
+        "eye": [
+          -12205.6,
+          13423.0,
+          2.32
+        ],
+        "target": [
+          -12219.819560095757,
+          13473.020536889195,
+          4.3
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 1.81,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Offset",
+        "eye": [
+          -12206.543386537402,
+          13414.173334613737,
+          1.78
+        ],
+        "target": [
+          -12214.01922944488,
+          13464.304679826317,
+          4.6
+        ],
+        "hfov": 80.0
+      },
+      "seconds": 1.23,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    },
+    {
+      "camera": {
+        "id": "Facade",
+        "eye": [
+          -12205.6,
+          13423.0,
+          2.32
+        ],
+        "target": [
+          -12185.17719114508,
+          13444.969043640434,
+          4.02
+        ],
+        "hfov": 86.0
+      },
+      "seconds": 1.2,
+      "device": "OPTIX (NVIDIA GeForce RTX 5090)",
+      "samples": 16,
+      "width": 1280,
+      "version": "4.2.16 LTS"
+    }
+  ],
+  "preview_file_sha256": {
+    "Main.png": "70b81abe7796b40a35141d051bd363205e74eee7885024bebeb6724b6de94a53",
+    "Offset.png": "bf83701c3a6f60336c889728f079d8a19e9619d4d7bb8bf2588bed59161cc9c7"
+  },
+  "geometry": {
+    "batches": 4,
+    "vertices": 160424,
+    "polygons": 121092
+  }
+}
