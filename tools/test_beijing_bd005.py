@@ -81,6 +81,18 @@ class CaptureHandover(unittest.TestCase):
                         r.update(status="missing", note="test")
                 write_rows(fifth, rows)
                 self.assertEqual(capture.check(fifth)["ready"], 1)
+                sixth = root/"BD_006"
+                next_rows = capture.table(capture.TEMPLATES["BD_006"])
+                write_rows(sixth, next_rows)
+                self.assertEqual(capture.check(sixth, partial=True)["statuses"], {"todo":16})
+                record(sixth,next_rows[0],"one","orange")
+                write_rows(sixth,next_rows)
+                with self.assertRaisesRegex(ValueError,"全景重复"):
+                    capture.check(sixth, partial=True)
+                record(sixth,next_rows[0],"new-six","green")
+                write_rows(sixth,next_rows)
+                with self.assertRaisesRegex(ValueError,"像素重复"):
+                    capture.check(sixth, partial=True)
 
 
 if __name__ == "__main__":
