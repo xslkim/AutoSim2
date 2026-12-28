@@ -1,4 +1,4 @@
-"""Read-only offline checks for BD_003 and BD_004. No uploads or viewer updates."""
+"""Read-only offline checks for BD_003 through BD_005. No uploads or viewer updates."""
 import argparse
 from collections import Counter
 import csv
@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "refs/BJ/baidu_streetview"
 TEMPLATE = ROOT / "docs/parallel/bj04-capture/manifest.csv"
 NEXT_TEMPLATE = ROOT / "docs/parallel/bj06-capture/manifest.csv"
+BJ08_TEMPLATE = ROOT / "docs/parallel/bj08-capture/manifest.csv"
 FIELDS = ("shot stage machine job status file source locator usage capture_date group "
           "position panoid direction anchor1 anchor2 evidence note").split()
 UNKNOWN = {"", "unknown", "未知", "待定", "n/a", "todo"}
@@ -56,7 +57,7 @@ def fingerprint(path, shot=""):
         return im.size, hashlib.sha256(im.convert("RGB").tobytes()).digest()
 
 
-def legacy(parent, pixels, *, include_third=False):
+def legacy(parent, pixels, *, include_third=False, include_fourth=False):
     known = set()
     for row in json.loads((LIB / "manifest.json").read_bytes())["images"]:
         known.add(row["panoid"])
@@ -64,14 +65,17 @@ def legacy(parent, pixels, *, include_third=False):
         if pixels:
             pixels.discard(fingerprint(LIB / row["file"]))
     batches = ["BD_001", "BD_002"]
-    if include_third:
+    if include_third or include_fourth:
         batches.append("BD_003")
+    if include_fourth:
+        batches.append("BD_004")
     for name in batches:
         folder = parent / name
         previous = table(folder / "manifest.csv")
-        if name == "BD_003":
-            need([r["shot"] for r in previous] == [r["shot"] for r in table(TEMPLATE)]
-                 and not any(r["status"] == "todo" for r in previous), "先完成 BD_003 核对")
+        if name in ("BD_003", "BD_004"):
+            expected = table(TEMPLATE if name == "BD_003" else NEXT_TEMPLATE)
+            need([r["shot"] for r in previous] == [r["shot"] for r in expected]
+                 and not any(r["status"] == "todo" for r in previous), f"先完成 {name} 核对")
         for r in previous:
             known.add(r["panoid"])
             known.update(ids(r["locator"]))
@@ -84,8 +88,8 @@ def legacy(parent, pixels, *, include_third=False):
 
 def check(batch, partial=False):
     batch = batch.resolve()
-    fourth = batch.name == "BD_004"
-    rows, plan = table(batch / "manifest.csv"), table(NEXT_TEMPLATE if fourth else TEMPLATE)
+    plan_path = {"BD_004": NEXT_TEMPLATE, "BD_005": BJ08_TEMPLATE}.get(batch.name, TEMPLATE)
+    rows, plan = table(batch / "manifest.csv"), table(plan_path)
     need(len(rows) == len(plan) == 16, "要求 16 行机位")
     counts = Counter()
     files, points, panos, pixels = set(), set(), set(), set()
@@ -137,7 +141,8 @@ def check(batch, partial=False):
             pairs[pair] = "待目视复核"
         else:
             pairs[pair] = a["status"] + "/" + b["status"]
-    known = legacy(batch.parent, pixels, include_third=fourth)
+    known = legacy(batch.parent, pixels, include_third=batch.name == "BD_004",
+                   include_fourth=batch.name == "BD_005")
     for r in rows:
         if r["file"] and r["panoid"].casefold() not in UNKNOWN:
             need(r["panoid"] not in known, r["shot"] + " 与旧库或旧批次全景重复")

@@ -116,11 +116,17 @@ def reference_cameras(ticket, height, *, match_frame=False):
 def assemble(job, parts, views, *, origin, rotation_deg=0., context=None, match_reference_frame=False):
     """Use a local metric XY frame. Angles here are CCW from east, in degrees."""
     local = "--local-review" in sys.argv[1:]
-    if "--review-set" in sys.argv and sys.argv[sys.argv.index("--review-set")+1] == "bj06":
+    requested = sys.argv[sys.argv.index("--review-set")+1] if "--review-set" in sys.argv else ""
+    if requested in ("bj06", "bj07", "bj08"):
         if not (local and match_reference_frame and context and _current_branch()=="main"):
-            raise ValueError("BJ06 requires local main, context and reference frame matching")
-        from beijing_bj06 import authorized_ticket
-        wave, ticket = "bj06", authorized_ticket(job)
+            raise ValueError(f"{requested} requires local main, context and reference frame matching")
+        if requested == "bj08":
+            from beijing_bj08 import authorized_ticket
+        elif requested == "bj07":
+            from beijing_bj07 import authorized_ticket
+        else:
+            from beijing_bj06 import authorized_ticket
+        wave, ticket = requested, authorized_ticket(job)
     else:
         wave, ticket = _assignment(job, _current_branch())
     folder = Path("beijing_local" if local else "beijing_jobs")
@@ -167,6 +173,8 @@ def assemble(job, parts, views, *, origin, rotation_deg=0., context=None, match_
         (dest/"shop_checks.json").write_text(json.dumps(checks, indent=2), "utf8")
         print("Storefront clearance flags", checks["blocked"], "/", checks["total"])
         shots.extend(reference_cameras(ticket, shots[0]["eye"][2], match_frame=match_reference_frame))
+        if requested == "bj08" and not ticket["new_cell"]:
+            shots.extend(ticket["diagnostics"])
     for name, data in [("views", shots), ("assignment", ticket)]:
         (dest/(name+".json")).write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False), "utf8")
     print(dest, stats)

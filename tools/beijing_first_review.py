@@ -133,7 +133,11 @@ def inspect(folder, ticket, report):
     keys = {v["id"] for v in views}
     require(len(keys) == len(views) and {"Main", "Offset"} <= keys, "缺少主视角、侧移或机位重名")
     refs = {r["id"]: r for r in ticket["reference_views"]}
-    require(refs and {v.get("reference") for v in views if "reference" in v} == set(refs),
+    if ticket.get("wave") == "bj08" and ticket.get("new_cell"):
+        require(not refs and views == ticket["diagnostics"], "新区仅允许已登记的诊断镜头")
+    else:
+        require(refs, "缺少原始登记机位")
+    require({v.get("reference") for v in views if "reference" in v} == set(refs),
             "原图登记机位不完整")
     require({p.stem for p in folder.glob("*.png")} == keys, "机位与 PNG 不符，检查缺图或旧图")
     coverage = READ(folder / "coverage.json")

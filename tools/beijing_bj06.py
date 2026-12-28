@@ -105,11 +105,11 @@ def phase(t):
     return "未交付"
 
 
-def supplement():
+def supplement(batches=("BD_003","BD_004")):
     # Read completed pairs only. Don't modify or depend on legacy reference manifests.
     from collections import defaultdict
     groups=defaultdict(list)
-    for batch in ("BD_003","BD_004"):
+    for batch in batches:
         folder=PRIVATE/batch
         if not (folder/"manifest.csv").is_file():
             continue
