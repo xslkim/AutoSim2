@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>街景留验</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#101317; --card:#191d23; --edge:#333940; --muted:#acb5c0; --lime:#c9f584;
+    font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;
+    color:#f3f5f8; background:var(--bg);
+  }
+  * {box-sizing:border-box}
+  [hidden] {display:none!important}
+  body,h1,h2,p {margin:0}
+  main {width:min(96%,2400px); margin:0 auto; padding:24px 0 40px}
+  h1 {font-size:clamp(22px,2.3vw,34px); letter-spacing:.04em; line-height:1.2}
+  h2 {font-size:17px}
+  .mono,code,output,kbd {font:14px/1.55 Consolas,monospace}
+  .muted,small {color:var(--muted); font-size:13px}
+  .accent {color:var(--lime)}
+  .row,.between,nav,header,.controls {display:flex; flex-wrap:wrap; align-items:center; gap:10px}
+  header,.between {justify-content:space-between}
+  header {border-bottom:1px solid var(--edge); padding-bottom:20px; margin-bottom:20px}
+  nav {gap:20px}
+  button,a,select,input,textarea {font:inherit; color:inherit; border-radius:6px}
+  a {text-decoration:none}
+  button,select,input,textarea,.action {
+    background:var(--card); border:1px solid var(--edge); padding:6px 12px;
+  }
+  button,select,.action {cursor:pointer; font-size:14px}
+  button:hover:enabled,a.action:hover,select:hover {border-color:var(--muted)}
+  a:hover {text-decoration:underline}
+  .action,button[aria-pressed="true"],button.primary {
+    background:var(--lime); color:#142009; font-weight:600; border-color:var(--lime)
+  }
+  button:disabled {cursor:default; opacity:.38}
+  :focus-visible {outline:2px solid var(--lime); outline-offset:3px}
+  .controls {gap:5px}
+  .controls button {min-width:36px}
+  #engine {padding-right:14px; border-right:1px solid var(--edge); margin-right:6px}
+  .counter {min-width:64px; text-align:center}
+  .tools {margin:0 0 14px}
+  .title {display:flex; align-items:center; gap:12px; font-size:clamp(16px,1.4vw,24px); overflow-wrap:anywhere}
+  .tag {font-size:13px; padding:2px 8px; border-radius:4px; background:#2d343a; color:#dae0e5}
+  .frames {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+  .panel {min-width:0; background:var(--card); border:1px solid var(--edge); border-radius:9px; overflow:hidden}
+  .panel h2 {font-size:15px; font-weight:600}
+  .panel .between {padding:10px 12px; min-height:54px; gap:6px}
+  .enlarge {font-size:13px; padding:3px 9px}
+  .stage {
+    overflow:hidden; background:#080a0c; width:100%; aspect-ratio:16/9;
+    position:relative; cursor:zoom-in; user-select:none; touch-action:pan-y;
+  }
+  .stage.zoomed {cursor:grab; touch-action:none}
+  .stage.zoomed:active {cursor:grabbing}
+  .stage img {display:block; width:100%; height:100%; object-fit:contain; pointer-events:none}
+  .stage.error::after {content:"图片未载入，请检查本机路径"; position:absolute; inset:40% 0 0; text-align:center}
+  .stage.error img {visibility:hidden}
+  .panel .caption {min-height:48px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  #ref {max-width:100%; padding:2px 6px; font:13px/1.6 Consolas,monospace}
+  #note {border-left:3px solid var(--lime); padding:2px 14px; margin:20px 0; max-width:88em; white-space:pre-line}
+  .catalog {padding:17px 0 0; margin-top:22px; border-top:1px solid var(--edge)}
+  .group {display:grid; grid-template-columns:5ch minmax(0,1fr); align-items:baseline; gap:14px; margin-top:14px}
+  .group .row {gap:7px}
+  .group button {font:14px/1.7 Consolas,monospace; text-align:left; overflow-wrap:anywhere}
+  .dual::before {content:"●"; font-size:10px; color:var(--lime); margin-right:6px}
+  .dual[aria-pressed=true]::before {color:inherit}
+  kbd {color:#e0e6ec}
+  footer {padding-top:26px}
+  dialog {background:var(--bg); color:inherit; border:0; margin:0; width:100%; height:100%;
+    max-width:100%; max-height:100%; padding:12px}
+  dialog[open] {display:flex; flex-direction:column; gap:10px}
+  body:has(dialog[open]) {overflow:hidden}
+  dialog .stage {flex:1; min-height:0; aspect-ratio:auto}
+  dialog .stage:not(.zoomed) {cursor:default}
+  #blind {max-width:1320px; width:94%}
+  #screen {position:relative; background:#06080a; height:min(68vh,60vw); min-height:260px;
+    display:grid; place-items:center; border-radius:10px; overflow:hidden; margin:12px 0}
+  #screen img {position:absolute; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none}
+  #screen p {padding:18px; text-align:center; color:var(--muted)}
+  #clock {position:absolute; bottom:0; left:0; width:100%; height:4px; background:var(--lime); transform-origin:left}
+  #form {display:grid; gap:14px; max-width:760px; margin:24px auto}
+  #form input,#form textarea {display:block; width:100%; margin-top:6px; resize:vertical}
+  #results {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(450px,100%),1fr)); gap:14px; margin:18px 0}
+  #results img {width:100%; display:block; aspect-ratio:16/9; object-fit:contain; background:#080a0c}
+  #results p {padding:10px 14px; white-space:pre-wrap; overflow-wrap:anywhere}
+  @media(max-width:960px) {
+    main {width:94%; padding-top:14px}
+    nav {gap:12px}
+    .frames {grid-template-columns:1fr}
+    .panel .between {min-height:0; padding:6px 10px}
+    .panel .caption {min-height:0; padding:6px 10px}
+    #engine {border:none; padding:0; margin:0}
+    .group {gap:6px}
+    button,select,.action {padding:6px 9px}
+  }
+</style>
+<main id="compare" hidden>
+  <header>
+    <h1>上地街段 <span class="accent">· 01</span></h1>
+    <nav><a href="roads.html">行驶与接头</a><a href="report.md">精修记录</a><a href="checks.json">检查数据</a>
+      <a class="action" href="#blind" target="_blank" rel="noopener">匿名留验 ↗</a></nav>
+  </header>
+  <div class="between tools">
+    <div class="row">
+      <div class="controls">
+        <button id="prev" aria-label="上一机位">←</button>
+        <output class="counter" id="count"></output>
+        <button id="next" aria-label="下一机位">→</button>
+      </div>
+      <h2 class="title mono" id="camera"></h2>
+    </div>
+    <div class="row">
+      <div class="controls" id="engine" role="group" aria-label="渲染方式"></div>
+      <div class="controls">
+        <button id="minus" aria-label="同步缩小">−</button>
+        <button id="scale" class="counter mono" title="还原全图">100%</button>
+        <button id="plus" aria-label="同步放大">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="frames">
+    <section class="panel">
+      <div class="between"><h2>百度地图全景 <span class="tag" id="type"></span></h2><button class="enlarge">大图 ↗</button></div>
+      <div class="stage"><img alt="百度街景参考图" draggable="false"></div>
+      <div class="caption muted"><select id="ref" aria-label="选择实景原图"></select><span id="info"></span></div>
+    </section>
+    <section class="panel">
+      <div class="between"><h2>原模型</h2><button class="enlarge">大图 ↗</button></div>
+      <div class="stage"><img alt="原模型" draggable="false"></div>
+      <div class="caption muted" id="before"></div>
+    </section>
+    <section class="panel">
+      <div class="between"><h2 class="accent">精修模型</h2><button class="enlarge">大图 ↗</button></div>
+      <div class="stage"><img alt="精修模型" draggable="false"></div>
+      <div class="caption muted" id="after"></div>
+    </section>
+  </div>
+  <p id="note"></p>
+  <div class="between muted">
+    <span>滚轮同步缩放，放大后拖动平移。点百分比还原全图。</span>
+    <span><kbd>← →</kbd> 切机位　<kbd>Shift + ← →</kbd> 换实景　<kbd>1 2 3</kbd> 看大图</span>
+  </div>
+  <section class="catalog">
+    <div class="between"><h2>机位索引</h2><span class="muted dual">有双引擎对照　其余可看预览</span></div>
+    <div id="list"></div>
+  </section>
+  <footer class="muted">原图来自百度地图全景，仅供本机目视复核。登记机位仍可能存在年代、视高和取景差异。同段参考仅用于核对空间关系。</footer>
+</main>
+<dialog id="large" aria-label="大图对照">
+  <div class="between">
+    <div id="tabs" class="controls"></div>
+    <div class="row"><button id="fit">全图</button><a id="original" target="_blank" rel="noopener">打开原尺寸 ↗</a><button id="close">关闭 Esc</button></div>
+  </div>
+  <div class="stage"><img alt="大图对照" draggable="false"></div>
+</dialog>
+<main id="blind" hidden>
+  <header><h1>街景留验</h1><output id="progress"></output></header>
+  <p id="instructions">每张图只显示 3 秒。请独立写下最先想到的具体路口或街段，以及判断依据。全部作答后再揭晓。切换窗口会提前收图。</p>
+  <div id="screen"><p id="message">准备好后开始看图</p>
+    <img id="stimulus" alt="留验画面" hidden draggable="false"><div id="clock" hidden></div>
+  </div>
+  <div class="between" id="startbar">
+    <button class="primary" id="start">开始看图</button>
+    <small>回答仅暂存在本页，刷新会丢失。完成后可导出记录。</small>
+  </div>
+  <form id="form" hidden>
+    <label>第一答案<input required id="first" maxlength="240" autocomplete="off" placeholder="想不起地点时可填“不知道”"></label>
+    <label>判断依据<textarea required id="why" rows="3" maxlength="1200" autocomplete="off" placeholder="看到了哪些轮廓、街角或道路特征？没有线索可填“无”。"></textarea></label>
+    <button class="primary" id="submit" type="submit">记录答案</button>
+  </form>
+  <div id="results"></div>
+  <button class="primary" id="save" hidden>导出作答记录 JSON</button>
+</main>
+<script>
+'use strict';
+const {rows, blind} = __POLISH_DATA__;
+const $ = id => document.getElementById(id);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const elem = (tag, text, cls='') => {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  return node;
+};
+function addButton(parent, label, fn, cls='') {
+  const b = elem('button', label, cls);
+  b.onclick = fn;
+  parent.append(b);
+  return b;
+}
+function selectButton(parent, index) {
+  [...parent.children].forEach((b,i) => b.setAttribute('aria-pressed', String(i === index)));
+}
+const indexText = (i,n) => String(i+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');
+const isBlind = () => location.hash === '#blind';
+// A separate document keeps comparison controls and their image requests out of the test.
+window.onhashchange = () => location.reload();
+if (isBlind()) {
+  $('compare').remove();
+  $('large').remove();
+  runBlind();
+} else {
+  $('blind').remove();
+  runComparison();
+}
+
+function runComparison() {
+  document.title = '上地街段 · 01';
+  $('compare').hidden = false;
+  const modes = {Cycles:'Cycles',UE:'UE',preview:'预览'};
+  const stages = all('.stage'), pictures = stages.map(s => s.querySelector('img'));
+  const labels = ['百度原图','原模型','精修模型'];
+  const catalog = new Map(), buttons = [];
+  let current = 0, source = 0, preferred = 'Cycles', mode, active = 0;
+  let zoom = 1, x = 0, y = 0;
+  const data = () => rows[current];
+  const available = key => data().pairs[key]?.length === 2 && data().pairs[key].every(Boolean);
+  const large = $('large');
+  function picture(i, path) {
+    const img = pictures[i];
+    stages[i].classList.toggle('error', !path);
+    if (path) img.src = path;
+    else img.removeAttribute('src');
+  }
+  function detail(i) {
+    active = i;
+    selectButton($('tabs'),i);
+    const path = pictures[i].getAttribute('src');
+    picture(3,path);
+    $('original').hidden = !path;
+    if (path) $('original').href = path;
+    if (!large.open) large.showModal();
+  }
+  function updateRef(index) {
+    const refs = data().refs;
+    source = refs.length ? (index+refs.length)%refs.length : 0;
+    $('ref').selectedIndex = source;
+    const ref = refs[source];
+    const exact = ref && data().exact && data().id === 'Ref_'+ref.id;
+    $('type').textContent = !ref ? '缺图' : exact ? '登记机位' : ref.relation || '同段参考';
+    $('info').textContent = [ref?.date, ref?.heading != null ? '朝向 '+ref.heading+'°' : ''].filter(Boolean).join(' · ');
+    picture(0,ref?.src);
+    if (large.open && active === 0) detail(0);
+  }
+  function renderPair() {
+    mode = [preferred,'preview',...Object.keys(modes)].find(available);
+    Object.keys(modes).forEach((key,i) => {
+      const b = $('engine').children[i];
+      b.disabled = !available(key);
+      b.title = b.disabled ? '此机位未提供该组图' : '';
+      b.setAttribute('aria-pressed',String(key===mode));
+    });
+    const pair = data().pairs[mode] || [];
+    picture(1,pair[0]);
+    picture(2,pair[1]);
+    $('before').textContent = 'BJ13 · '+(modes[mode] || '缺图');
+    $('after').textContent = 'Polish 01 · '+(modes[mode] || '缺图');
+    if (large.open && active !== 0) detail(active);
+  }
+  function choose(i) {
+    current = (i+rows.length)%rows.length;
+    const r = data();
+    $('camera').textContent = r.job+' / '+r.id;
+    $('count').textContent = indexText(current,rows.length);
+    const ratio = r.id.endsWith('detail_03') ? '16/10' : (r.exact ? '1015/938':'16/9');
+    all('.frames .stage').forEach(stage=>stage.style.aspectRatio = ratio);
+    $('note').textContent = r.note || '';
+    $('note').hidden = !r.note;
+    buttons.forEach((b,n)=> b.setAttribute('aria-pressed',String(n===current)));
+    $('ref').replaceChildren(...r.refs.map(ref=>elem('option',ref.id)));
+    $('ref').hidden = !r.refs.length;
+    const exactIndex = r.exact ? r.refs.findIndex(ref=>r.id==='Ref_'+ref.id) : -1;
+    updateRef(Math.max(0,exactIndex));
+    renderPair();
+    magnify(1);
+  }
+  function transform() {
+    const limit = (zoom-1)/2, clamp = v=>Math.max(-limit,Math.min(limit,v));
+    x = clamp(x);
+    y = clamp(y);
+    stages.forEach((s,i) => {
+      s.classList.toggle('zoomed',zoom>1);
+      pictures[i].style.transform = 'translate('+100*x+'%,'+100*y+'%) scale('+zoom+')';
+    });
+    $('scale').textContent = Math.round(100*zoom)+'%';
+    $('minus').disabled = zoom===1;
+    $('plus').disabled = zoom===8;
+  }
+  function magnify(value, u=0, v=0) {
+    const next = Math.max(1,Math.min(8,value));
+    x = u - (u-x)*next/zoom;
+    y = v - (v-y)*next/zoom;
+    zoom = next;
+    transform();
+  }
+  stages.forEach((s,i)=>{
+    let drag;
+    pictures[i].onerror = () => s.classList.add('error');
+    pictures[i].onload = () => s.classList.remove('error');
+    s.onwheel = e=>{
+      e.preventDefault();
+      const r = s.getBoundingClientRect();
+      magnify(zoom*(e.deltaY<0 ? 1.2 : 1/1.2),(e.clientX-r.left)/r.width-.5,(e.clientY-r.top)/r.height-.5);
+    };
+    s.onpointerdown = e=>{
+      if (e.button!==0 || !e.isPrimary) return;
+      drag = {x,y,px:e.clientX,py:e.clientY};
+      s.setPointerCapture(e.pointerId);
+    };
+    s.onpointermove = e=>{
+      if (!drag || !e.isPrimary || zoom===1) return;
+      x = drag.x+(e.clientX-drag.px)/s.clientWidth;
+      y = drag.y+(e.clientY-drag.py)/s.clientHeight;
+      transform();
+    };
+    s.onpointerup = e=>{
+      if (!drag || !e.isPrimary) return;
+      if (i<3 && zoom===1 && Math.hypot(e.clientX-drag.px,e.clientY-drag.py)<6) detail(i);
+      drag = null;
+    };
+    s.onpointercancel = ()=>drag=null;
+  });
+  Object.entries(modes).forEach(([key,name])=>addButton($('engine'),name,()=>{
+    preferred = key;
+    renderPair();
+  }));
+  labels.forEach((name,i)=>addButton($('tabs'),name,()=>detail(i)));
+  all('.enlarge').forEach((b,i)=>b.onclick=()=>detail(i));
+  rows.forEach((r,i)=>{
+    if (!catalog.has(r.job)) {
+      const line = elem('div','','group'), group = elem('div','','row');
+      line.append(elem('strong',r.job,'mono muted'),group);
+      $('list').append(line);
+      catalog.set(r.job,group);
+    }
+    buttons.push(addButton(catalog.get(r.job),r.id,()=>choose(i),r.pairs.Cycles && r.pairs.UE ? 'dual':''));
+  });
+  $('ref').onchange = e=>updateRef(e.target.selectedIndex);
+  $('prev').onclick = ()=>choose(current-1);
+  $('next').onclick = ()=>choose(current+1);
+  $('scale').onclick = $('fit').onclick = ()=>magnify(1);
+  $('plus').onclick = ()=>magnify(zoom*1.25);
+  $('minus').onclick = ()=>magnify(zoom/1.25);
+  $('close').onclick = ()=>large.close();
+  document.onkeydown = e=>{
+    if (e.altKey || e.metaKey || e.ctrlKey || e.target.tagName==='SELECT') return;
+    if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+      const delta = e.key==='ArrowLeft' ? -1:1;
+      if (e.shiftKey) updateRef(source+delta);
+      else choose(current+delta);
+    } else if (/^[123]$/.test(e.key)) detail(Number(e.key)-1);
+    else if (e.key==='+' || e.key==='=') magnify(zoom*1.25);
+    else if (e.key==='-') magnify(zoom/1.25);
+    else if (e.key==='0') magnify(1);
+    else return;
+    e.preventDefault();
+  };
+  if (rows.length) choose(0);
+}
+
+function runBlind() {
+  $('blind').hidden = false;
+  const queue = [...blind], records = [], image = $('stimulus');
+  for (let i=queue.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [queue[i],queue[j]] = [queue[j],queue[i]];
+  }
+  let stage = 'ready', began, duration, interrupted;
+  function prepare() {
+    stage = 'ready';
+    $('progress').textContent = indexText(records.length,queue.length);
+    $('form').hidden = true;
+    $('screen').hidden = $('message').hidden = $('startbar').hidden = false;
+    $('start').disabled = false;
+    $('message').textContent = '准备好后开始看图';
+    $('submit').textContent = records.length+1===queue.length ? '记录并揭晓' : '记录并进入下一题';
+    $('start').focus({preventScroll:true});
+  }
+  function collect(early) {
+    if (stage!=='view') return;
+    stage = 'answer';
+    interrupted = early;
+    duration = Math.round(performance.now()-began);
+    image.hidden = $('clock').hidden = $('screen').hidden = true;
+    image.removeAttribute('src');
+    $('form').reset();
+    $('form').hidden = false;
+    $('first').focus();
+  }
+  function tick(now) {
+    if (stage!=='view') return;
+    const fraction = 1-(now-began)/3000;
+    if (fraction<=0) collect(false);
+    else {
+      $('clock').style.transform = 'scaleX('+Math.min(1,fraction)+')';
+      requestAnimationFrame(tick);
+    }
+  }
+  $('start').onclick = async ()=>{
+    if (stage!=='ready') return;
+    stage = 'loading';
+    $('start').disabled = true;
+    $('message').textContent = '载入中…';
+    image.src = queue[records.length].src;
+    try {
+      await image.decode();
+    } catch {
+      prepare();
+      $('message').textContent = '图片未能载入。请让主持人检查本机文件后重试。';
+      return;
+    }
+    if (document.hidden || !document.hasFocus()) return prepare();
+    $('startbar').hidden = $('message').hidden = true;
+    image.hidden = $('clock').hidden = false;
+    stage = 'view';
+    began = performance.now();
+    tick(began);
+  };
+  document.onvisibilitychange = ()=>{ if (document.hidden) collect(true); };
+  window.onblur = ()=>collect(true);
+  $('form').onsubmit = e=>{
+    e.preventDefault();
+    if (stage!=='answer') return;
+    const first = $('first').value.trim(), why = $('why').value.trim();
+    if (!first || !why) return (!first ? $('first') : $('why')).focus();
+    const {id,answer} = queue[records.length];
+    records.push({id,first,why,answer,duration_ms:duration,interrupted,submitted:new Date().toISOString()});
+    if (records.length<queue.length) return prepare();
+    stage = 'complete';
+    $('form').hidden = true;
+    $('instructions').textContent = '已记录全部作答。请结合第一答案和判断依据人工判定，提前收图的题目请单独复核。';
+    records.forEach((record,i)=>{
+      const panel = elem('section','','panel'), img = document.createElement('img');
+      img.src = queue[i].src;
+      img.alt = '第 '+(i+1)+' 题';
+      panel.append(img,elem('p',(i+1)+' · '+record.answer,'accent'),
+        elem('p','第一答案　'+record.first+'\n判断依据　'+record.why),
+        elem('p',record.id+' · '+record.duration_ms+' ms'+(record.interrupted?' · 提前收图':''),'muted'));
+      $('results').append(panel);
+    });
+    $('save').hidden = false;
+  };
+  $('save').onclick = ()=>{
+    const blob = new Blob([JSON.stringify(records,null,2)],{type:'application/json'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'responses-'+Date.now()+'.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+  };
+  if (queue.length) prepare();
+  else {
+    $('startbar').hidden = true;
+    $('message').textContent = '暂时没有可用的留验画面。';
+  }
+}
+</script>
+</html>

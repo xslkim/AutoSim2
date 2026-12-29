@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>上地 · 道路复核</title>
+<style>
+:root{color-scheme:dark;--fg:#e2eeef;--accent:#9ce5ca;--border:#314246}*{box-sizing:border-box}body{max-width:1620px;margin:auto;padding:3vw;background:#10191d;color:var(--fg);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,section{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+header{justify-content:space-between}a,output{color:var(--accent)}h1{font-size:24px;font-weight:550}h2{font-size:18px}p,small,figcaption{color:#adc1c4}button,select{font:inherit;padding:.43em .92em;border:1px solid var(--border);background:#1e2b2f;color:var(--fg);border-radius:7px;cursor:pointer}
+button:hover,button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}figure{margin:0}img{display:block;max-width:100%;border-radius:7px;margin:10px auto}#shot{height:min(51vh,620px);width:100%;object-fit:contain;background:#0a1014}input{accent-color:var(--accent);flex:1;min-width:100px}
+section{margin:1em auto}hr{margin:2em 0;border:none;border-top:1px solid var(--border)}
+details img{width:100%}summary{cursor:pointer} @media(max-width:740px){#compare{grid-template-columns:1fr}#shot{height:auto}}
+</style>
+<header><h1>上地 · 沿路复核</h1><nav><a href="index.html">回到实景对照</a><a href="checks.json">检查数据</a></nav></header>
+<p>驾驶视高 1.62 米，水平视场 82°。四条路径沿现有车道每隔约 8 米取一帧。场景交通静止，主体与单段预览补景同时加载。</p>
+<nav id="routes"></nav>
+<a id="full" target="_blank"><img id="shot" alt="沿路驾驶取样"></a>
+<section><button id="prev">上帧</button><button id="play">播放</button><button id="next">下帧</button><input id="pos" type="range" aria-label="行驶位置" min="0"><output id="read"></output></section>
+<details id="fault" hidden><summary>查看首次试驾发现的路牌立柱占道</summary><div id="compare"><figure><img id="old" alt="改位前"><figcaption>草图 · 两根立柱中有一根落入车身包络</figcaption></figure><figure><img id="new" alt="改位后"><figcaption>复拍 · 路牌移至路侧，五层截面无接触</figcaption></figure></div></details>
+<hr><header><h2>相邻地块与独立地标</h2><select id="joint" aria-label="选择接头"></select></header>
+<p>同一眼位对照。上地四个地块只载主体，独立实创模型仅载一次。邻段街角与单段补景有差异，尤其是四街路口的建筑高度。</p>
+<div id="duo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px">
+<figure><a target="_blank"><img alt="原联合场景"></a><figcaption>原联合 · BJ13</figcaption></figure>
+<figure><a target="_blank"><img alt="精修联合场景"></a><figcaption>精修联合 · 01</figcaption></figure></div>
+<script>
+const data=__ROADS__, $=id=>document.getElementById(id);
+let sequence,frame=0,timer;
+function draw(n){frame=(n+sequence.length)%sequence.length;$('pos').value=frame;$('read').textContent=(frame+1)+' / '+sequence.length;$('full').href=$('shot').src=sequence[frame]}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+Object.entries(data.paths).forEach(([label,pictures],i)=>{
+ const btn=document.createElement('button');btn.textContent=label;$('routes').append(btn);
+ btn.onclick=()=>{stop();[...$('routes').children].forEach(el=>el.setAttribute('aria-pressed',el===btn));sequence=pictures;$('pos').max=sequence.length-1;draw(0)};
+ if(!i)btn.click();
+});
+$('pos').oninput=()=>{stop();draw(+$('pos').value)};
+$('prev').onclick=()=>{stop();draw(frame-1)};$('next').onclick=()=>{stop();draw(frame+1)};
+$('play').onclick=()=>{if(timer)return stop();if(frame===sequence.length-1)draw(0);$('play').textContent='暂停';timer=setInterval(()=>{draw(frame+1);if(frame===sequence.length-1)stop()},680)};
+if(data.fault){$('fault').hidden=false;$('old').src=data.fault[0];$('new').src=data.fault[1]}
+Object.keys(data.joint).forEach(k=>$('joint').add(new Option(k,k)));
+$('joint').onchange=()=>document.querySelectorAll('#duo img').forEach((im,i)=>im.parentNode.href=im.src=data.joint[$('joint').value][i]);
+$('joint').onchange();
+</script></html>

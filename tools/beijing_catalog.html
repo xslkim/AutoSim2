@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <title>北京街段 · BJ13 资源目录</title>
 <style>
 :root{color-scheme:dark;--muted:#a1b5bc;--accent:#83dfc4}
@@ -27,44 +29,125 @@ summary{cursor:pointer;color:var(--muted)}
 dialog{padding:0;border:0;background:#0d161c;width:min(96vw,1800px);max-width:none;max-height:98dvh}
 dialog::backdrop{background:#050a0ffe}dialog img{display:block;width:100%;height:74dvh;object-fit:contain;background:#080b0c}
 .bar{padding:15px}#answer{flex:1;min-width:130px}
+.compare-row,.pair-head,.pane-head,.legend,.meta,.picks{display:flex;align-items:center;gap:9px}
+.compare-row{margin:13px 0 5px;flex-wrap:wrap}.compare-row button,.pair button,.pair select,.pair a{padding:6px 12px;font-size:14px}
+.compare-row small,.legend{font-size:13px}.compare-row button{font-weight:600;color:var(--accent);border:1px solid #456b63}
+.compare-row button:hover{background:#23463f}
+.pair{width:min(97vw,2080px);max-height:98dvh;border-radius:12px;padding:16px 20px 20px;box-shadow:0 12px 52px #050607}
+.pair-head,.meta{justify-content:space-between;flex-wrap:wrap}
+.pair-head h2{font-size:20px;margin:0 auto 0 0}
+.match{border-radius:5px;background:#27483f;color:#a8f7d9;padding:3px 8px;font-size:13px}
+.match.approx{background:#423823;color:#ffdb98}
+.pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:12px 0}
+.pane-head select{min-width:0;flex:1;text-overflow:ellipsis}.pane-head strong{white-space:nowrap}
+.pane-head{margin:0 0 9px}.pane-head button{padding:6px 11px}
+.stage{width:100%;height:clamp(220px,min(32vw,55dvh),730px);overflow:hidden;background:#050909;position:relative}
+.stage img{width:100%;height:100%;object-fit:contain;display:block;user-select:none}
+.stage.zoomed{cursor:grab;touch-action:none}.stage.zoomed:active{cursor:grabbing}
+.stage span{position:absolute;inset:0;display:grid;place-content:center;color:#e7bc7c}
+.stage span[hidden],.pair [hidden]{display:none}
+.pair .caption{font-size:13px;line-height:1.5;color:#bbcad0;margin-top:7px;min-height:1.5em;overflow-wrap:anywhere}
+.pair a.action{border-radius:7px;color:#10232a}
+.pair .meta{margin-top:14px;padding-top:12px;border-top:1px solid #263942}
+.legend{flex-wrap:wrap;gap:7px;color:var(--muted)}.picks{overflow-x:auto;padding:4px 0 8px;gap:8px}
+.picks{position:relative}.picks button{padding:3px 3px 5px;flex:0 0 113px;font-size:11px;line-height:1.5;color:#c7d5da;max-width:113px}
+.picks button[aria-pressed="true"]{border:2px solid var(--accent);background:#21413c;color:#c4ffed;padding:2px 2px 4px}
+.picks img{width:100%;height:60px;object-fit:contain;margin-bottom:3px}.picks span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pair button:disabled{opacity:.35;cursor:default}.pair button:focus-visible,.pair a:focus-visible{outline:2px solid var(--accent)}
+@media(max-width:860px){
+ .pair{padding:12px;width:98vw}.pair-grid{grid-template-columns:minmax(0,1fr);gap:9px}.stage{height:min(49vw,30dvh)}
+ .pane-head{gap:5px}.pane-head strong{font-size:13px}.pair .caption{font-size:12px}.pair-head h2{font-size:17px}
+ .pair .pair-head button,.pair .meta button{padding:5px 8px}.pair-head{gap:6px}.pair .meta{margin-top:6px}
+}
+@media(max-width:570px){
+ .pair-head{display:grid;grid-template-columns:auto auto 1fr auto}
+ .pair-head h2{grid-column:1/4}.pair-head .match{grid-column:4;justify-self:end}
+ #exitPair{grid-column:4}.pair-grid{margin:7px 0}.stage{height:min(48vw,27dvh)}
+ .pair .meta{flex-direction:column-reverse;align-items:stretch}
+ .pair .legend{justify-content:center}.pair .legend:first-child span{display:none}
+ .picks img{height:44px}.picks button{flex-basis:92px}.pair .caption{margin-top:3px}
+}
 </style>
 <header>
 <div><small>AUTOSIM2　/　BEIJING　/　BJ13</small><h1>北京街段资源目录</h1>
-<p>44 个地块 · 243 个单段镜头 · 7 组道路联检 · 14 对双引擎画面</p></div>
+<p>44 个地块 · 243 个单段镜头 · 7 组道路联检 · 14 对双引擎画面</p>
+<p id="streetCount"></p></div>
 <div class="bar"><a href="../beijing_local/BJ13/audit-preview/index.html">目视复核</a>
 <a href="../beijing_show/BJ13/index.html">双引擎对照 ↗</a><a href="../beijing_show/BJ13/traffic.mp4">交通样片</a></div>
 </header>
 <nav><input id="query" type="search" placeholder="搜索地名、街段编号、镜头或源码目录" aria-label="搜索街段">
 <select id="scope" aria-label="选择范围"><option value="all">全部街段</option><option value="latest">BJ13 本轮</option>
+<option value="exact">有登记机位</option>
 <option value="show">双引擎样本</option><option value="early">早期格式</option><option value="joined">联合道路</option></select>
-<button class="action" id="quiz">随机看图辨地</button></nav>
+<button class="action" id="openPair">对照百度街景</button>
+<button id="quiz">随机看图辨地</button></nav>
 <p id="count" aria-live="polite"></p><main></main>
 <footer><a href="../a1/r72/index.html">亦庄 A1 样板</a><a href="../beijing_local/versions/r1/index.html">四段返修对照</a>
 <a href="../beijing_city/index.html">城市底图</a><a href="catalog.json">机器可读索引</a>
 <span>仅供本机复核。补景及大悦城试摆单列，镜头数不代表道路覆盖率。</span></footer>
 <dialog aria-label="查看镜头"><img id="frame" alt="街区模型">
-<div class="bar"><span id="answer"></span><button id="reveal">查看地点</button><button id="prev">上一张</button><button id="next">下一张</button><button id="close">关闭</button></div></dialog>
+<div class="bar"><span id="answer"></span><button id="reveal">查看地点</button><button class="action" id="compareFrame">对照此镜头</button><button id="prev">上一张</button><button id="next">下一张</button><button id="close">关闭</button></div></dialog>
+<dialog class="pair" id="compare" aria-labelledby="pairPlace">
+ <div class="pair-head">
+  <h2 id="pairPlace"></h2><span id="match" class="match" aria-live="polite"></span>
+  <button id="backJob">上一段</button><button id="nextJob">下一段</button><button id="exitPair">关闭</button>
+ </div>
+ <div class="pair-grid">
+  <section>
+   <div class="pane-head"><strong>模型渲染</strong>
+    <button id="prevModel" aria-label="上个模型镜头">‹</button><select id="model" aria-label="模型镜头"></select><button id="nextModel" aria-label="下个模型镜头">›</button></div>
+   <div class="stage"><img id="renderImg" alt="模型图" draggable="false"><span hidden>模型图无法加载</span></div>
+   <div id="modelMeta" class="caption"></div>
+  </section>
+  <section>
+   <div class="pane-head"><strong>百度街景</strong>
+    <button id="prevBaidu" aria-label="上个实景机位">‹</button><select id="baidu" aria-label="百度街景机位"></select><button id="nextBaidu" aria-label="下个实景机位">›</button></div>
+   <div class="stage"><img id="streetImg" alt="百度地图全景原图" draggable="false"><span hidden>请检查本机街景目录或浏览器的本地文件权限</span></div>
+   <div id="streetMeta" class="caption"></div>
+  </section>
+ </div>
+ <div class="picks" id="picks" aria-label="该街段的参考图"></div>
+ <div class="meta">
+  <div class="legend"><button id="smaller" aria-label="缩小">−</button><button id="resetZoom" title="还原全图">100%</button><button id="larger" aria-label="放大">＋</button>
+  <span>同步缩放 · 放大后拖动 · ← → 切换模型</span></div>
+  <div class="legend">
+   <button id="restorePair">恢复推荐对照</button><button id="toModel">转到登记镜头</button>
+   <a id="realLink" class="action" rel="noopener noreferrer" target="_blank">打开百度全景 ↗</a><span id="noLink">无可靠链接，仅本机对照</span>
+  </div>
+ </div>
+ <p class="caption" id="pairHint"></p>
+</dialog>
+<script src="baidu.local.js"></script>
 <script>
 const data=/*DATA*/;
+const streets=window.BJ_STREETS||{images:{},scenes:{},messages:[]};
+const scene=r=>streets.scenes[r.job||r.folder];
 const el=id=>document.getElementById(id), modal=document.querySelector('dialog'), grid=document.querySelector('main');
 const make=(tag,parent,txt='',cls='')=>{const x=document.createElement(tag);x.textContent=txt;x.className=cls;parent.append(x);return x};
 function link(parent,label,path){const a=make('a',parent,label);a.href='../../'+path;a.target='_blank';a.rel='noopener'}
 let visible=[],playlist=[],pos=0,blind=false;
 function shots(r){
  const list=el('scope').value==='show'?r.show:{...r.shots,...r.show};
- return Object.entries(list).map(([name,path])=>({path,text:r.place+'　/　'+name}));
+ return Object.entries(list).map(([name,path])=>({row:r,name,path,text:r.place+'　/　'+name}));
 }
 function load(){
  const item=playlist[pos];
  el('frame').src='../../'+item.path;
  el('answer').textContent=blind?'先说出街口或地标，再揭晓地点':item.text;
  el('reveal').hidden=!blind;
+ el('compareFrame').hidden=blind||!scene(item.row)?.options.length;
 }
 function openSet(seq,hide=false){
  playlist=seq;blind=hide;pos=0;load();modal.showModal();el('next').focus();
 }
 function step(dir){pos=(pos+dir+playlist.length)%playlist.length;load()}
-el('reveal').onclick=()=>{el('answer').textContent=playlist[pos].text;el('reveal').hidden=true};
+el('reveal').onclick=()=>{
+ el('answer').textContent=playlist[pos].text;el('reveal').hidden=true;
+ el('compareFrame').hidden=!scene(playlist[pos].row)?.options.length;
+};
+el('compareFrame').onclick=()=>{
+ const item=playlist[pos];modal.close();openPair(item.row,item.name);
+};
 el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);el('close').onclick=()=>modal.close();
 modal.onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};
 el('quiz').onclick=()=>{
@@ -77,11 +160,13 @@ function render(){
  const source=scope==='joined'?data.groups:data.districts;
  visible=source.filter(r=>{
   if(scope==='latest'&&r.version!=='bj13-final')return false;
+  if(scope==='exact'&&!Object.keys(scene(r)?.exact||{}).length)return false;
   if(scope==='show'&&!Object.keys(r.show).length)return false;
   if(scope==='early'&&r.version.endsWith('-final'))return false;
-  return [r.place,r.job,r.code,r.version,...shots(r).map(o=>o.text)].join(' ').toLowerCase().includes(q);
+  return [r.place,r.job,r.code,r.version,...shots(r).map(o=>o.text),...(scene(r)?.options||[])].join(' ').toLowerCase().includes(q);
  });
  grid.replaceChildren();el('quiz').disabled=!visible.length;
+ el('openPair').disabled=!visible.some(r=>scene(r)?.options.length);
  el('count').textContent=visible.length+' 项 · '+visible.flatMap(shots).length+' 张图　点击图片逐张浏览，可用左右方向键切换。随机看图仅隐藏页面提示。';
  for(const r of visible){
   const a=make('article',grid),b=make('button',a,'','thumb'),img=make('img',b),seq=shots(r);
@@ -91,6 +176,13 @@ function render(){
   const box=make('div',a,'','info');
   make('small',box, [r.code,r.job,r.version||'BJ13 联合',seq.length+' 图'].filter(Boolean).join('　·　'));
   make('h2',box,r.place);
+  const street=scene(r);
+  if(street?.options.length){
+   const compare=make('div',box,'','compare-row'),registered=Object.keys(street.exact).length;
+   make('button',compare,'街景对照').onclick=()=>openPair(r);
+   const adjacent=r.job&&street.options.every(k=>streets.images[k].job!==r.job);
+   make('small',compare,(registered?registered+' 组登记 · ':'')+street.options.length+' 张'+(adjacent?'邻段参考':'街景'));
+  }
   const links=make('div',box,'','actions');
   if(r.job){
    link(links,'主体',r.folder+'/core/section.json');link(links,'补景',r.folder+'/context/section.json');
@@ -103,5 +195,14 @@ function render(){
   for(const [name,path] of Object.entries({...r.shots,...r.show}))link(d,name,path);
  }
 }
+/*COMPARE*/
 el('query').oninput=render;el('scope').onchange=render;render();
+function followLink(){
+ const args=new URLSearchParams(location.hash.slice(1));
+ const r=data.districts.find(x=>x.job===args.get('compare'));
+ if(r&&scene(r)?.options.length){
+  el('query').value='';el('scope').value='all';render();openPair(r,args.get('view'));
+ }
+}
+window.addEventListener('hashchange',followLink);followLink();
 </script></html>

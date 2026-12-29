@@ -6,6 +6,10 @@ import json
 from pathlib import Path
 
 from PIL import Image
+if __package__:
+    from .beijing_catalog_street import write_streets
+else:
+    from beijing_catalog_street import write_streets
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs"
@@ -102,8 +106,10 @@ def main():
     data = collect()
     template = Path(__file__).with_suffix(".html").read_text("utf8")
     payload = json.dumps(data, ensure_ascii=False, indent=2)
-    html = template.replace("/*DATA*/", payload.replace("<", r"\u003c"))
+    compare = Path(__file__).with_name("beijing_catalog_compare.js").read_text("utf8")
+    html = template.replace("/*COMPARE*/", compare).replace("/*DATA*/", payload.replace("<", r"\u003c"))
     CATALOG.mkdir(exist_ok=True)
+    write_streets(data, CATALOG)
     (CATALOG / "index.html").write_text(html, "utf8")
     (CATALOG / "catalog.json").write_text(payload + "\n", "utf8")
     print(len(data["districts"]), "jobs", data["counts"], "14 verified pairs")

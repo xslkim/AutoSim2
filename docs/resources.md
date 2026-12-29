@@ -10,11 +10,20 @@
 
 | 任务 | 本地入口 | 使用方法 |
 | --- | --- | --- |
-| 找某条街、查源码和机位 | [街区资源目录](../outputs/beijing_catalog/index.html) · [结构化索引](../outputs/beijing_catalog/catalog.json) | 搜索地名、工单或相机。点击主图逐张看，展开源码查看各轮目录。 |
+| 找某条街、对照百度街景 | [街区资源目录](../outputs/beijing_catalog/index.html) · [结构化索引](../outputs/beijing_catalog/catalog.json) | 搜索地名、机位或采集代号。点击“街景对照”，或逐图浏览时点“对照此镜头”。展开源码可看各轮目录。 |
 | 复核本轮单段与联合道路 | [验收单](../outputs/beijing_local/BJ13/acceptance.md) · [目视图册](../outputs/beijing_local/BJ13/audit-preview/index.html) · [数据](../outputs/beijing_local/BJ13/audit.json) | 先看三项返修，再看 7 组联检。每组的 `check.json`、相机和图片在 `outputs/beijing_city/bj13/<组>/`。 |
 | 看同机位光影与交通层 | [双引擎图库](../outputs/beijing_show/BJ13/index.html) · [交通样片](../outputs/beijing_show/BJ13/traffic.mp4) | 10 个地块的 14 个机位。P01–P04 为高空广角、远、中、近景，D01–D10 为驾驶视角。 |
 | 查历史视觉参照 | [亦庄 R72](../outputs/a1/r72/index.html) · [早期四段](../outputs/beijing_local/index.html) · [R1 同机位对照](../outputs/beijing_local/versions/r1/index.html) | 五道口、万柳与 R1 四段保留原图和复核记录。亦庄有独立 UE 关卡。 |
 | 了解底图规模 | [底图](../outputs/beijing_city/index.html) · [粗模检查](../outputs/beijing_city/mass_check.json) | 底图含部分缺失，1,098 个粗模模块中 1,096 个非空。大量高度为估算值。早期任务地图不能用来统计当前街段。 |
+
+### 百度街景对照
+
+在本机目录左侧选模型，右侧选街景原图。切换左图时会重新推荐，单独切换右图可保持左图不动。左右键换模型，Shift 加左右键换街景。用滚轮或加减号同步缩放，拖动平移，点击百分数还原全图。随机辨地时先答题，揭晓后可直接对比该镜头。
+
+- **登记机位** 按交付相机中的 `reference` 绑定原图，核对原图路径、平面位置、航向和水平视角。首批索引共 38 段 81 组。即使登记一致，视高、取景和拍摄年代仍可能有差异。
+- **同街段、邻段和联合道路参考** 可检查轮廓、车道、树列和遮挡。自动推荐会参考工单和朝向，不保证站位相同。太阳宫北街和新宫南段使用工单指定的邻段资料。独立大悦城试摆对应采集名 `chaoyang-joy`。部分分享地址的地图中心重复，不用于推算站位。
+- **打开百度全景** 在新标签页打开原分享地址。仅保留符合格式且全景编号一致的链接。无有效链接时保留本机图片。在线内容和可用性由百度决定。目录加载和看图均可离线完成。
+- 采集更新后在工程根目录执行 `python -B tools/beijing_catalog.py` 并刷新页面。工具只读已登记原图及 BD_001 至 BD_010 的有效行，生成私有索引 `outputs/beijing_catalog/baidu.local.js`。保持两个工程目录的同级关系，勿发布此文件或原图。普通 `catalog.json` 不含私有图片地址与全景链接。
 
 ### 数量和边界
 

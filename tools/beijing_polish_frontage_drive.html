@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沿路查看 · 上地</title>
+<style>
+*{box-sizing:border-box}body{max-width:1100px;margin:0 auto;padding:2vh 15px;background:#f5f6f2;color:#1d2929;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}article,header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}a{color:#155758}
+h1{font-size:24px;margin:4px 0}nav{justify-content:flex-start;margin:12px 0}button{cursor:pointer;padding:7px 14px;background:white;color:inherit;border:1px solid #ced9d4;font:inherit;border-radius:6px}button[aria-pressed=true]{background:#155758;border-color:#155758;color:white}
+img{display:block;width:100%;max-height:65vh;object-fit:contain;background:#1d2929;border-radius:8px}section{margin:12px 0}span{font-variant-numeric:tabular-nums}input{flex:1;min-width:115px;accent-color:#155758}p{color:#526664;font-size:14px}#tip{padding:10px 0;border-top:1px solid #ced9d4}button:disabled{opacity:.5} 
+</style>
+<header><h1>从车道看建筑</h1><a href="index.html">返回街景对照</a></header>
+<nav id="roads"></nav><img id="scene" width="768" height="432" style="height:auto" alt="行车预览">
+<section><button id="play">播放</button><input id="distance" type="range" aria-label="行驶位置" min="0" step="1"><span id="out"></span></section>
+<article id="tip"></article><p>车内眼高 1.62 米，每隔约 8 至 9 米采一帧。用滑块或左右方向键检查遮挡。车辆位置固定，建筑细节请在街景对照页看大图。</p>
+<script>
+const rows=__ROADS__,labels={north:['实创 · 信息路北行','看弧楼、院口白栏和侧面灯箱依次移出视野。'],ten:['辉煌 · 十街东行','沿商业裙房看西侧铺面、车库和停车区。'],nine:['九街接头','检查丁字口前的导向标线和停止线。'],eight:['八街接头','检查邻段接口与路面连续性。']};
+const el=k=>document.getElementById(k),bar=el('distance');
+let timer=0,key,idx;
+function pause(){clearInterval(timer);timer=0;el('play').textContent='播放'}
+function show(i){idx=Math.min(+bar.max,Math.max(0,i));let r=rows[key],v=r[idx],dist=Math.hypot(...v.eye.map((n,j)=>n-r[0].eye[j]));bar.value=idx;el('scene').src=v.src;el('out').textContent=(idx+1)+' / '+r.length+'　'+dist.toFixed(1)+' 米';if(idx===+bar.max)pause()}
+function select(k){pause();key=k;bar.max=rows[k].length-1;el('tip').textContent=labels[k][1];el('roads').replaceChildren(...Object.keys(rows).map(id=>{let b=document.createElement('button');b.textContent=labels[id][0];b.setAttribute('aria-pressed',id===k);b.onclick=()=>select(id);return b}));show(0)}
+bar.oninput=()=>{pause();show(+bar.value)};el('play').onclick=()=>{if(timer)return pause();if(idx===+bar.max)show(0);el('play').textContent='暂停';timer=setInterval(()=>show(idx+1),650)};
+document.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pause();show(idx+(e.key==='ArrowLeft'?-1:1))}};
+select('north')
+</script></html>

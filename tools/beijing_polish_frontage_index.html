@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上地建筑 · 幕墙与首层</title>
+<style>
+:root{--ink:#1c292d;--sub:#536268;--line:#d6deda;--white:#fff;--teal:#095e60;--sand:#f5f6f2}
+*{box-sizing:border-box}
+html{background:var(--sand);color:var(--ink);font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif}
+body{margin:0 auto;padding:0 clamp(12px,2.4vw,44px) 40px;max-width:2120px}
+button,input{font:inherit;cursor:pointer}
+button{color:inherit;border:1px solid transparent;background:none;line-height:1.35;border-radius:6px;padding:8px 13px;white-space:nowrap}
+button:hover{background:#e5ece8}
+button[aria-pressed=true]{color:#fff;background:var(--teal)}
+:focus-visible{outline:3px solid #c78924;outline-offset:4px}
+a{color:var(--teal);text-underline-offset:4px}
+header,nav,.controls,.tools,figcaption,.legend,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+header{justify-content:space-between;padding:18px 0 13px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(20px,1.8vw,30px);letter-spacing:.04em;font-weight:700}
+h1 small{font:600 12px/1.8 system-ui;letter-spacing:.14em;color:var(--teal);display:block}
+header>div,footer,.legend{font-size:13px;color:var(--sub)}
+header a{margin-left:15px}
+nav{padding:12px 0;gap:6px}
+nav button{border-color:#ced9d4;background:white}
+nav button b{color:#77908b;font:600 12px/1.4 system-ui;margin-right:9px}
+nav button[aria-pressed=true] b{color:#bcded8}
+.controls{justify-content:space-between;gap:6px;padding:0 0 10px}
+.controls button{font-size:14px;padding:5px 10px}
+.switch{display:flex;flex-wrap:wrap;gap:3px}
+.tools{font-size:14px;gap:12px}
+label{cursor:pointer}
+input{accent-color:var(--teal);vertical-align:middle}
+#grid{display:grid;gap:12px;align-items:start;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+figcaption{justify-content:space-between;padding:9px 12px;gap:2px 10px;font-weight:bold}
+figcaption small{color:var(--sub);font-size:13px;font-weight:400}
+.pane{position:relative;display:block}
+.pane img{display:block;width:100%;height:auto;background:#d4dadc}
+svg{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.mark{stroke:#ffef84;stroke-width:3;filter:drop-shadow(0 1px 2px #022);fill:none}
+.edge{stroke:#27ece2;stroke-width:3;filter:drop-shadow(0 1px 1px #051d22);fill:none}
+#grid:not(.marked) svg{display:none}
+.legend{justify-content:space-between;padding:9px 0}
+h2{font-size:17px;line-height:1.5;margin:0 0 6px}
+p{margin:0;color:#43535a}
+.info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,50px);padding:16px 0;border-top:1px solid var(--line);font-size:14px}
+aside{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
+aside div{flex:auto;border-left:3px solid #ccd9d1;padding-left:12px}
+aside div:last-child{border-color:var(--teal)}
+aside span{font-size:12px;color:var(--sub);display:block}
+aside strong{font:600 24px/1.4 system-ui;font-variant-numeric:tabular-nums}
+aside small{margin-left:4px;color:var(--sub)}
+footer{padding:15px 0;border-top:1px solid var(--line)}
+details{padding:12px 0 22px;border-top:1px solid var(--line);font-size:14px}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+details div{margin-top:10px;display:flex;gap:16px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:1000px){#grid[data-count="4"]{--n:2!important}.info{grid-template-columns:1fr}nav button{font-size:13px}header{padding-top:10px}}
+@media(max-width:720px){#grid{grid-template-columns:1fr}header a{margin-left:0}header>div{display:flex;gap:14px;flex-wrap:wrap}.switch button{font-size:13px;padding:5px 8px}nav{gap:5px}nav button{padding:6px 8px}aside{gap:8px}aside strong{font-size:20px}aside div{padding-left:6px}}
+
+body{--teal:#155758;--sand:#f6f6f3}
+header {padding:13px 0 12px}
+header>div{display:flex;align-items:center;gap:8px}
+h1{letter-spacing:.02em;font-size:23px}
+h1 small{font-size:11px}
+nav{padding:10px 0 6px}
+nav button{font-size:14px;padding:7px 12px}
+#sites{display:flex;gap:6px;background:#e7ebe7;border-radius:8px;padding:4px}
+#sites button{font-size:15px;font-weight:600}
+#sites button span{font-size:12px;opacity:.75;margin-left:8px}
+.controls{padding:5px 0 10px;gap:8px}
+.controls button{background:#e5ebe8}
+.controls [aria-pressed=true]{background:var(--ink)}
+#grid{gap:10px}
+.pane{overflow:hidden;background:#dae1de;display:block}
+.pane img{transform-origin:var(--x) var(--y);transition:transform .25s}
+#grid.zoom img{transform:scale(var(--scale))}
+#grid[data-count="2"] figure{max-width:min(100%,81vh);width:100%;justify-self:center}
+.figlabel{font-weight:600;font-size:15px}
+figcaption{padding:8px 12px}
+figcaption i{font:600 11px/1.6 system-ui;letter-spacing:.06em;color:var(--teal);font-style:normal}
+#grid figure:last-child{border-color:#bdcfcb}
+#grid figure:last-child figcaption{background:#e8f1eb;color:#184e4a}
+.legend{padding:8px 1px 9px;gap:4px}
+.info{grid-template-columns:1fr 1fr;gap:32px;padding:13px 0}
+#summary{color:#115a56}
+strong{color:#154643}
+.tools{display:flex;flex-wrap:wrap;gap:6px}
+#engine{margin-right:8px}
+#prev,#next{padding:5px 12px}
+#infoid{font:13px system-ui;color:var(--sub)}
+#switches,#links{display:flex;flex-wrap:wrap;gap:5px}
+details a{margin-right:12px}
+#extra{font-size:13px;padding:8px 0;color:var(--sub)}
+@media(max-width:990px){.info{grid-template-columns:1fr;gap:12px}h1{font-size:21px}header a{margin-left:0}header{gap:7px}.controls button{font-size:13px}#grid{gap:7px}}
+@media(max-width:720px){nav button{padding:6px 8px;font-size:13px}#grid[data-count="2"] figure{max-width:100%}#sites{margin:4px 0}#sites button{font-size:14px}.tools{gap:4px}header>div{gap:12px}}
+</style>
+<header>
+<h1><small>SHANGDI　/　FACADE STUDY　02</small>上地建筑 · 幕墙与首层</h1>
+<section id="sites"></section>
+<div><a href="drive.html">沿路查看</a><a href="blind.html">匿名留验</a><a href="../building-study/index.html">上轮试模</a><a href="report.md">复核记录</a></div>
+</header>
+<nav id="cameras" aria-label="选择机位"></nav>
+<section class="controls">
+<div class="tools"><div class="switch" id="engine"></div><div id="switches"></div></div>
+<div class="tools"><div id="regions" class="switch"></div><button id="zoom">放大细节</button><button id="prev" aria-label="上个机位">←</button>
+<span id="infoid"></span><button id="next" aria-label="下个机位">→</button></div>
+</section>
+<main id="grid"></main>
+<div class="legend"><span id="summary"></span><span id="help">点图查看原尺寸　左右键切机位</span></div>
+<section class="info"><article><h2 id="title"></h2><p id="change"></p></article>
+<article><h2>还原到什么程度</h2><p id="limit"></p></article></section>
+<details><summary>查看量测范围和其他检查图</summary>
+<p id="extra"></p>
+<p>门头按 17 × 5 个点取样，橱窗按五个开间各 9 × 5 个点取样。统计从相机直达立面前沿、未被任何网格截断的点。透明物体也会计入遮挡。它反映视线通畅程度，不能用于推算实景还原率。</p>
+<div><a href="sightlines.json">逐点遮挡统计</a><a href="geometry.json">道路与橱窗</a><a href="fit.json">估算机位</a><a href="entrance.json">石碑双向定位</a><a href="checks.json">渲染与哈希</a>
+<a target="_blank" href="../../../../beijing_show/polish01/frontage/after/linked/after/joint/Ref_SD_01_facade.png">实创联合场景</a></div>
+</details>
+<footer>仅本机街景对照　·　原图保留在原目录　·　所有前后图均为同引擎、同机位重拍　·　商铺业态与室内陈设为估计</footer>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+let idx=0,engine='Cycles',layout=0,zoom=false,region='';
+// Same normalized crop on every pane. No independent photo correction.
+const crops={
+ View_Q01_H01_F:{'弧窗':[.35,.278,3.15],'门厅':[.71,.49,3.3],'院口':[.14,.574,3.8]},
+ View_Q01_H01_R:{'门头':[.292,.47,4.2],'石碑':[.594,.56,4.4]},
+ Ref_SD_01_facade:{'弧窗':[.542,.31,3.25],'柱廊':[.585,.526,3.55]},
+ Portal:{'玻璃门':[.405,.59,2.26],'檐底':[.591,.34,2.11]},
+ Ref_SD_detail_03:{'幕墙':[.428,.193,2.57],'商铺':[.648,.636,2.37],'车库':[.065,.611,2.83]},
+ Ref_SD_02_facade:{'楼间距':[.274,.135,2.75],'裙房':[.409,.544,2.6]},
+ Arcade:{'双扇门':[.468,.615,2.14],'灯箱':[.335,.206,2.23]},
+ WestShop:{'玻璃门':[.472,.652,2.07],'遮檐':[.415,.236,2.12]}
+};
+const sites={H01:'实创大厦',H03:'辉煌国际'};
+function button(txt,active,fn){let b=document.createElement('button');b.innerHTML=txt;b.setAttribute('aria-pressed',active);b.onclick=fn;return b}
+function go(i){idx=(i+data.length)%data.length;region='';history.replaceState(null,'','#'+data[idx].key);draw()}
+function draw(){
+ const r=data[idx], c=r.code;
+ $('sites').replaceChildren(...Object.keys(sites).map(k=>button(sites[k]+'<span>'+data.filter(e=>e.code===k).length+' 个机位</span>',c===k,()=>go(data.findIndex(x=>x.code===k)))));
+ $('cameras').replaceChildren(...data.flatMap((e,i)=>e.code===c?[button('<b>'+String(i+1).padStart(2,'0')+'</b>'+e.short,i===idx,()=>go(i))]:[]));
+ $('engine').replaceChildren(...['Cycles','UE'].map(k=>button(k,engine===k,()=>{engine=k;draw()})));
+ const opts=r.image?['三图对照','街景与本轮','上轮与本轮','双引擎本轮']:['上轮与本轮','双引擎本轮'];
+ const active=r.image?layout:layout===3?1:0;
+ $('switches').replaceChildren(...opts.map((k,i)=>button(k,i===active,()=>{layout=r.image?i:i+2;draw()})));
+ const grids=[['百度街景',r.image,r.hint],['上轮试模',r[engine][0],engine+' · '+r.fov+'°'],['本轮精修',r[engine][1],engine+' · '+r.fov+'°']];
+ const panels=layout===3?[['本轮精修',r.Cycles[1],'Cycles'],['本轮精修',r.UE[1],'UE']]:
+  !r.image||layout===2?grids.slice(1):layout===1?[grids[0],grids[2]]:grids;
+ const g=$('grid');
+ g.style.setProperty('--n',panels.length);
+ g.dataset.count=panels.length;
+ const choices=crops[r.key]||{},focus=choices[region]||r.focus;
+ $('regions').replaceChildren(...Object.keys(choices).map(k=>button(k,zoom&&region===k,()=>{zoom=region!==k||!zoom;region=zoom?k:'';draw()})));
+ g.style.setProperty('--x',100*focus[0]+'%');
+ g.style.setProperty('--y',100*focus[1]+'%');
+ g.style.setProperty('--scale',focus[2]);
+ g.classList.toggle('zoom',zoom);
+ $('zoom').setAttribute('aria-pressed',zoom);
+ $('zoom').textContent=zoom?'恢复全图':'放大细节';
+ g.replaceChildren(...panels.map(([lab,path,desc])=>{
+   const f=document.createElement('figure'),a=document.createElement('a'),im=new Image();
+   a.href=path;a.target='_blank';a.rel='noopener';a.className='pane';im.src=path;im.alt=sites[c]+' · '+r.short+' · '+lab;
+   [im.width,im.height]=r.wh;
+   a.append(im);f.innerHTML='<figcaption><span class="figlabel">'+lab+'</span><small>'+desc+'</small></figcaption>';f.append(a);return f;
+ }));
+ $('infoid').textContent=(idx+1)+' / '+data.length;
+ $('title').textContent=r.title;$('change').textContent=r.change;$('limit').textContent=r.limit;
+ const [b,n]=r.stat;
+ const stat=b[1]>10&&b[1]===n[1]?'　·　'+(r.code==='H01'?'门头':'橱窗')+'无遮挡点 '+b[0]+' → '+n[0]+'  /  '+b[1]:'';
+ $('summary').textContent=(r.ref?r.ref+'　·　'+r.hint:'自设检查机位，无同角度实景')+stat;
+ $('extra').textContent=r.hint==='同站校准'?'同站转向或变焦，仅校准水平视场角。没有用它确定实际楼距。':
+  r.ref==='Q01-H01-F'?'用八个建筑特征点估算眼位、方向和视场角。模型方位约 22.3°，街景记录为 26.18°。两者存在偏差。':
+  r.ref==='Q01-H01-R'?'以车道消失点和门头横向位置估算机位，沿用正向图的视场角。模型方位约 127°，街景记录为 132.26°。':
+  r.image?'用拍摄方向和建筑特征点估算视点。相机眼高暂取 2.15 米。':'此处只用于核实模型构造、门店尺度和近处遮挡。';
+}
+$('prev').onclick=()=>go(idx-1);$('next').onclick=()=>go(idx+1);
+$('zoom').onclick=()=>{zoom=!zoom;region='';draw()};
+document.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(idx+(e.key==='ArrowLeft'?-1:1))}};
+function route(){idx=Math.max(0,data.findIndex(v=>v.key===location.hash.slice(1)));region='';zoom=false;draw()}
+window.onhashchange=route;route();
+</script></html>

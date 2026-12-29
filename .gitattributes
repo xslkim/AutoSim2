@@ -5,3 +5,8 @@
 *.npz binary
 *.glb binary
 *.fbx binary
+
+# Byte-exact copies for the two sealed local polish reviews (including mixed line endings).
+/districts/polish01/**/*.py -text
+/districts/polish02/**/*.py -text
+/tools/beijing_polish* -text

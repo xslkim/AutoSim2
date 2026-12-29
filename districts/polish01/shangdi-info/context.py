@@ -1,0 +1,351 @@
+"""Polish 01 · shangdi-info · context. Derived from frozen BJ13, unchanged ENU frame."""
+from __future__ import annotations
+
+import math
+from random import Random
+from shapely.affinity import translate
+from shapely.geometry import LineString, MultiPolygon, Polygon, box as sbox
+from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
+
+from beijing_assets.foliage import evergreen_cypress, winter_street_tree
+from joint import build as build_shichuang_complex_world
+from street import E_COS, ORIGIN, W_COS, x_east_center, x_west_center
+
+CTX_BOX = sbox(-14079.0, 12921.0, -12921.0, 14079.0)
+
+
+def _orient_ccw(geom):
+    if geom.is_empty:
+        return geom
+    if isinstance(geom, Polygon):
+        return orient(geom, sign=1.0)
+    if isinstance(geom, MultiPolygon):
+        return MultiPolygon([orient(g, sign=1.0) for g in geom.geoms if not g.is_empty])
+    return geom
+
+
+def _emit_ctx(root, geom, z0: float, z1: float, mat: int, clip_geom=CTX_BOX) -> None:
+    ox, oy, _ = ORIGIN
+    c = _orient_ccw(geom.intersection(clip_geom).intersection(CTX_BOX))
+    if c.is_empty:
+        return
+    root.extrude_shapely(translate(c, xoff=-ox, yoff=-oy), z0, z1, wall_mat=mat, top_mat=mat)
+
+
+def _emit_ctx_paint(root, geom, z: float, mat: int, clip_geom=CTX_BOX) -> None:
+    ox, oy, _ = ORIGIN
+    c = geom.intersection(clip_geom).intersection(CTX_BOX)
+    if c.is_empty:
+        return
+    root.paint_shapely(translate(c, xoff=-ox, yoff=-oy), z, mat)
+
+
+def _emit_ctx_banded_bldg(root, poly: Polygon, floors: int, wall_m: int, glass_m: int, trim_m: int, clip_geom, z_base: float = 3.8) -> None:
+    if poly.is_empty:
+        return
+    _emit_ctx(root, poly, 0.14, 0.85, trim_m, clip_geom)
+    _emit_ctx(root, poly.buffer(-0.20), 0.85, z_base - 0.35, glass_m, clip_geom)
+    _emit_ctx(root, poly, z_base - 0.35, z_base, wall_m, clip_geom)
+    fh = 3.55
+    for fi in range(max(1, floors - 1)):
+        zf = z_base + fi * fh
+        _emit_ctx(root, poly, zf, zf + 0.95, wall_m, clip_geom)
+        _emit_ctx(root, poly.buffer(-0.20), zf + 0.95, zf + fh - 0.20, glass_m, clip_geom)
+        _emit_ctx(root, poly, zf + fh - 0.20, zf + fh, trim_m, clip_geom)
+    zt = z_base + max(1, floors - 1) * fh
+    _emit_ctx(root, poly.buffer(0.14), zt, zt + 0.55, trim_m, clip_geom)
+
+
+def _ctx_white_arch_fence(root, pts: list[tuple[float, float]], fence_m: int, base_m: int) -> None:
+    ox, oy, _ = ORIGIN
+    east_clip = sbox(-12999.98, 13640.0, -12921.5, 14078.0)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        cl = LineString([(x0, y0), (x1, y1)]).intersection(east_clip)
+        if cl.is_empty or cl.length < 0.4:
+            continue
+        c_pts = list(cl.coords)
+        cx0, cy0 = c_pts[0]
+        cx1, cy1 = c_pts[-1]
+        seg = math.hypot(cx1 - cx0, cy1 - cy0)
+        yaw = math.atan2(cy1 - cy0, cx1 - cx0)
+        nb = max(1, int(round(seg / 2.15)))
+        bl = seg / nb
+        for bi in range(nb + 1):
+            t = bi / nb
+            px, py = cx0 + t * (cx1 - cx0), cy0 + t * (cy1 - cy0)
+            sc = root.child((px - ox, py - oy, 0.0), yaw)
+            sc.box((0.0, 0.0, 0.032), (0.28, 0.34, 0.064), base_m)
+            sc.box((0.0, 0.0, 0.48), (0.075 if bi == nb else 0.065, 0.075 if bi == nb else 0.065, 0.90), fence_m)
+            if bi < nb:
+                sc.box((0.5 * bl, 0.0, 0.84), (bl, 0.042, 0.045), fence_m)
+                sc.box((0.5 * bl, 0.0, 0.18), (bl, 0.040, 0.040), fence_m)
+                for ai in range(6):
+                    ax = 0.14 + (ai + 0.5) * ((bl - 0.28) / 6.0)
+                    sc.cylinder((ax, 0.0, 0.18), (ax, 0.0, 0.80), 0.015, fence_m, 5)
+
+
+def build_context(ir, root) -> None:
+    ox, oy, _ = ORIGIN
+    asphalt = ir.mat("SDI_C_Asphalt", "#393c41", kind="asphalt", rough=0.84)
+    bike_red = ir.mat("SDI_C_BikeRed", "#6f3c37", kind="asphalt", rough=0.80)
+    apron = ir.mat("SDI_C_Apron", "#88857e", rough=0.84)
+    sidewalk_g = ir.mat("SDI_C_SidewalkGrey", "#98958e", rough=0.78)
+    curb = ir.mat("SDI_C_Curb", "#908d86", rough=0.76)
+    paint_w = ir.mat("SDI_C_WhiteLine", "#e6e3d8", kind="paint", rough=0.58)
+    fence_w = ir.mat("SDI_C_FenceWhite", "#ecefeb", kind="paint", rough=0.33, metal=0.18)
+    fence_b = ir.mat("SDI_C_FenceBase", "#27292c", rough=0.82)
+    galv = ir.mat("SDI_C_Galv", "#a8afb7", kind="metal", rough=0.36, metal=0.66)
+    pole_dark = ir.mat("SDI_C_PoleDark", "#363c42", kind="metal", rough=0.42, metal=0.50)
+    sign_blue = ir.mat("SDI_C_SignBlue", "#1b59a8", kind="paint", rough=0.34)
+    red_sig = ir.mat("SDI_C_RedSig", "#e02c24", rough=0.28, emit=1.0)
+    hedge = ir.mat("SDI_C_Hedge", "#2f3d24", kind="leaf", rough=0.84)
+    park_lawn = ir.mat("SDI_C_ParkLawn", "#686c4e", kind="leaf", rough=0.88)
+    mesh_grn = ir.mat("SDI_C_MeshGreen", "#274a37", kind="metal", rough=0.48, metal=0.30)
+    bark = ir.mat("SDI_C_Bark", "#584f45", rough=0.88)
+    twig = ir.mat("SDI_C_Twig", "#6e6355", rough=0.84)
+    pine_mats = (
+        ir.mat("SDI_C_Pine0", "#223426", kind="leaf", rough=0.82),
+        ir.mat("SDI_C_Pine1", "#2e4432", kind="leaf", rough=0.79),
+        ir.mat("SDI_C_Pine2", "#3b563d", kind="leaf", rough=0.76),
+    )
+    inno_white = ir.mat("SDI_C_InnoWhite", "#e2e1da", rough=0.62)
+    pav_light = ir.mat("SDI_C_PavilionLight", "#d8d8d2", rough=0.58)
+    rear_slate = ir.mat("SDI_C_RearSlate", "#636b73", rough=0.74)
+    rear_trim = ir.mat("SDI_C_RearTrim", "#7c838a", rough=0.70)
+    bldg_grey = ir.mat("SDI_C_BldgGrey", "#868c92", rough=0.68)
+    bldg_glass = ir.mat("SDI_C_BldgGlass", "#2c404e", kind="facade_glass", rough=0.08, metal=0.20)
+    rear_glass = ir.mat("SDI_C_RearGlass", "#1f2e38", kind="facade_glass", rough=0.10, metal=0.16)
+
+    north_band = sbox(-13280.0, 14000.0, -12921.0, 14079.0)
+    east_band = sbox(-13000.0, 13640.0, -12921.0, 14000.0)
+    outer_region = north_band.union(east_band)
+
+    # 1. Subgrade & Preview Roadways: 4th St North + 3rd St NE Auxiliary Split + South V-Splay (`BD_010 H01-SJ-F/R`!)
+    _emit_ctx(root, sbox(-13260.0, 13642.0, -12921.0, 14079.0), -0.24, -0.022, apron, outer_region)
+
+    dx_w_out, dx_w_in = -8.60 / W_COS, 5.00 / W_COS
+    dx_e_in, dx_e_out = -5.00 / E_COS, 8.60 / E_COS
+    w_carr_n = Polygon([
+        (x_west_center(13818.0) + dx_w_out, 13818.0),
+        (x_west_center(13818.0) + dx_w_in, 13818.0),
+        (x_west_center(14079.0) + dx_w_in, 14079.0),
+        (x_west_center(14079.0) + dx_w_out, 14079.0),
+    ])
+    e_carr_n = Polygon([
+        (x_east_center(13818.0) + dx_e_in, 13818.0),
+        (x_east_center(13818.0) + dx_e_out, 13818.0),
+        (x_east_center(14079.0) + dx_e_out, 14079.0),
+        (x_east_center(14079.0) + dx_e_in, 14079.0),
+    ])
+    sd4_box = LineString([(-13225.0, 13993.8), (-13074.42, 14042.99), (-13057.21, 14049.50), (-12922.0, 14107.0)]).buffer(5.2, cap_style=2)
+    junc_4th = Polygon([
+        (x_west_center(14034.0) + dx_w_out, 14034.0),
+        (x_east_center(14034.0) + dx_e_out, 14034.0),
+        (x_east_center(14056.0) + dx_e_out, 14056.0),
+        (x_west_center(14056.0) + dx_w_out, 14056.0),
+    ])
+
+    sd3_wb_e = LineString([(-13030.77, 13811.00), (-12979.04, 13827.78), (-12964.3, 13832.8), (-12921.5, 13846.0)]).buffer(6.0, cap_style=2)
+    sd3_eb_e = LineString([(-13030.23, 13797.42), (-12974.71, 13815.07), (-12960.0, 13820.1), (-12921.5, 13832.5)]).buffer(6.0, cap_style=2)
+    ne_service_branch = LineString([(-12921.5, 13851.0), (-12987.5, 13888.7)]).buffer(4.2, cap_style=2)
+    junc_3rd_throat = sbox(-12992.0, 13810.0, -12952.0, 13835.0)
+
+    vsplay_west_sb = unary_union([
+        LineString([(-12975.5, 13816.0), (-12973.5, 13760.0), (-12968.0, 13645.0)]).buffer(5.4, cap_style=2, join_style=2),
+        LineString([(-13002.0, 13784.2), (-12992.4, 13779.8), (-12973.5, 13760.0)]).buffer(5.0, cap_style=2, join_style=2),
+    ])
+    vsplay_east_nb = LineString([(-12960.0, 13820.1), (-12942.3, 13768.0), (-12921.5, 13688.0)]).buffer(5.4, cap_style=2, join_style=2)
+
+    # NE Triangular Green Island (`东北绿岛`, `H01-SJ-F` left!) & South V-Splay Garden Median (`H01-SJ-R`)
+    ne_tri_island = Polygon([(-12986.5, 13887.5), (-12961.0, 13835.5), (-12922.0, 13848.5)]).difference(
+        unary_union([e_carr_n.buffer(0.3), sd3_wb_e.buffer(0.4), ne_service_branch.buffer(0.4)])
+    )
+    south_v_garden_median = Polygon([
+        (-12968.5, 13811.0), (-12961.5, 13813.0), (-12947.5, 13766.0),
+        (-12924.0, 13680.0), (-12962.0, 13646.0), (-12967.8, 13758.0),
+    ]).difference(unary_union([vsplay_west_sb.buffer(0.35), vsplay_east_nb.buffer(0.35), sd3_eb_e.buffer(0.35)]))
+
+    ctx_roads = unary_union([
+        w_carr_n, e_carr_n, sd4_box, junc_4th,
+        sd3_wb_e, sd3_eb_e, ne_service_branch, junc_3rd_throat,
+        vsplay_west_sb, vsplay_east_nb,
+    ]).difference(ne_tri_island).difference(south_v_garden_median)
+    _emit_ctx(root, ctx_roads, -0.06, 0.0, asphalt, outer_region)
+
+    # Three Northbound Motor Lanes + Outer Dark-Red Slow Lane (`三股北行加慢行带`) down to North Crosswalk `Y = 13835.2` (`H01-SJ-F`)!
+    e_bike_ctx = Polygon([
+        (x_east_center(13835.2) + 5.86 / E_COS, 13835.2),
+        (x_east_center(13835.2) + 8.54 / E_COS, 13835.2),
+        (x_east_center(13942.0) + 8.54 / E_COS, 13942.0),
+        (x_east_center(13942.0) + 5.86 / E_COS, 13942.0),
+    ]).intersection(ctx_roads)
+    _emit_ctx_paint(root, e_bike_ctx, 0.0022, bike_red, east_band)
+
+    for u_nb_edge in (-4.72, 5.80):
+        ln_e = LineString([
+            (x_east_center(13835.2) + u_nb_edge / E_COS, 13835.2),
+            (x_east_center(13942.0) + u_nb_edge / E_COS, 13942.0),
+        ]).buffer(0.08, cap_style=2)
+        _emit_ctx_paint(root, ln_e, 0.0034, paint_w, east_band)
+    for u_nb_div in (-1.40, 2.20):
+        wy_k = 13838.0
+        while wy_k < 13938.0:
+            ln_d = LineString([
+                (x_east_center(wy_k) + u_nb_div / E_COS, wy_k),
+                (x_east_center(min(13940.0, wy_k + 4.0)) + u_nb_div / E_COS, min(13940.0, wy_k + 4.0)),
+            ]).buffer(0.075, cap_style=2)
+            _emit_ctx_paint(root, ln_d, 0.0034, paint_w, east_band)
+            wy_k += 9.0
+
+    west_v_sidewalk = LineString([(-12981.5, 13776.0), (-12981.0, 13740.0), (-12976.0, 13655.0)]).buffer(3.2, cap_style=2).difference(ctx_roads.buffer(0.06))
+    _emit_ctx(root, west_v_sidewalk, -0.02, 0.150, sidewalk_g, east_band)
+    _emit_ctx(
+        root,
+        sbox(-13260.0, 13642.0, -12921.0, 14079.0).difference(ctx_roads.buffer(0.06)).difference(ne_tri_island).difference(south_v_garden_median).difference(west_v_sidewalk),
+        -0.02, 0.145, apron, outer_region,
+    )
+
+    for isl_g in (ne_tri_island, south_v_garden_median):
+        _emit_ctx(root, isl_g, -0.02, 0.165, curb, east_band)
+        _emit_ctx(root, isl_g.buffer(-0.35), 0.165, 0.24, park_lawn, east_band)
+        _emit_ctx(root, isl_g.buffer(-1.10).difference(isl_g.buffer(-1.75)), 0.22, 0.76, hedge, east_band)
+
+    # Central White U-Arch Guardrail terminating cleanly at the Shangdi 3rd St north zebra crosswalk `Y = 13835.2` (`白栏止于北斑马线`)!
+    _ctx_white_arch_fence(
+        root,
+        [(x_west_center(13895.0) + dx_w_in + 0.45, 13895.0), (x_west_center(13835.2) + dx_w_in + 0.45, 13835.2)],
+        fence_w, fence_b,
+    )
+    _ctx_white_arch_fence(
+        root,
+        [(-12969.2, 13808.0), (-12968.2, 13758.0), (-12962.6, 13655.0)],
+        fence_w, fence_b,
+    )
+
+    # Shangdi 3rd St North Zebra Crosswalk (`Y = 13831.0..13834.6`) & SB/NB Stop Lines (`H01-SJ-F/R`)
+    _emit_ctx_paint(root, LineString([(-12991.0, 13835.0), (-12971.0, 13835.0)]).buffer(0.16), 0.0036, paint_w, east_band)
+    for kz_3n in range(-8, 9):
+        cx_n = -12973.5 + kz_3n * 1.55
+        _emit_ctx_paint(root, sbox(cx_n - 0.30, 13831.0, cx_n + 0.30, 13834.6).intersection(ctx_roads), 0.0036, paint_w, east_band)
+    for kz_4 in range(-5, 6):
+        zx = 0.5 * (x_west_center(14036.0) + x_east_center(14036.0)) + kz_4 * 1.8
+        if -13095.0 <= zx <= -13035.0:
+            _emit_ctx_paint(root, sbox(zx - 0.30, 14034.2, zx + 0.30, 14038.4), 0.0036, paint_w, north_band)
+
+    for my0, my1 in ((14000.0, 14034.0), (14056.0, 14078.5)):
+        mp = Polygon([
+            (x_west_center(my0) + dx_w_in, my0), (x_east_center(my0) + dx_e_in, my0),
+            (x_east_center(my1) + dx_e_in, my1), (x_west_center(my1) + dx_w_in, my1),
+        ])
+        _emit_ctx(root, mp, -0.02, 0.18, curb, north_band)
+        _emit_ctx(root, mp.buffer(-0.35), 0.18, 0.86, hedge, north_band)
+
+    sd4_n_wall = LineString([(-13054.0, 14060.2), (-12995.0, 14085.3)]).buffer(0.20, cap_style=2)
+    _emit_ctx(root, sd4_n_wall, 0.14, 0.56, curb, north_band)
+    _emit_ctx(root, sd4_n_wall, 0.56, 1.85, mesh_grn, north_band)
+
+    lb_sc = root.child((-12981.2 - ox, 13756.0 - oy, 0.15), math.radians(-82.0))
+    for sx_p in (-1.5, 1.5):
+        lb_sc.cylinder((sx_p, 0.0, 0.0), (sx_p, 0.0, 2.32), 0.085, galv, 10)
+    lb_sc.box((0.0, 0.0, 1.42), (2.88, 0.22, 1.52), sign_blue)
+    lb_sc.box((0.0, 0.0, 1.42), (2.72, 0.25, 1.36), paint_w)
+
+    e_sig = root.child((-12954.5 - ox, 13836.5 - oy, 0.15), math.radians(204.0))
+    e_sig.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 6.8), 0.16, galv, 10)
+    e_sig.beam((0.0, 0.0, 6.45), (10.2, 0.0, 6.48), 0.16, 0.16, galv)
+    for xs_h in (4.5, 7.2, 9.5):
+        e_sig.box((xs_h, 0.10, 6.18), (0.98, 0.18, 0.32), pole_dark)
+        e_sig.cylinder((xs_h, 0.22, 6.18), (xs_h, 0.25, 6.18), 0.10, red_sig, 8)
+
+    sig_wx = x_west_center(14028.0) - 9.2 / W_COS
+    sig = root.child((sig_wx - ox, 14028.0 - oy, 0.15), math.radians(24.0))
+    sig.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 6.3), 0.14, galv, 10)
+    sig.beam((0.0, 0.0, 6.05), (8.2, 0.0, 6.05), 0.14, 0.14, galv)
+
+    for idx, (wx_t, wy_t) in enumerate((
+        (x_west_center(14008.0) - 9.55 / W_COS, 14008.0),
+        (x_west_center(14020.0) - 9.55 / W_COS, 14020.0),
+        (x_west_center(14060.0) - 9.55 / W_COS, 14060.0),
+        (-12974.0, 13868.0), (-12963.0, 13849.0), (-12946.0, 13850.0),
+        (-12963.0, 13788.0), (-12958.0, 13756.0), (-12954.0, 13724.0),
+        (-12981.5, 13768.0), (-12981.0, 13736.0),
+    )):
+        winter_street_tree(root.child((wx_t - ox, wy_t - oy, 0.16)), Random(61800 + idx), bark, twig, scale=0.98)
+    for idx, (wx_p, wy_p) in enumerate((
+        (-12994.0, 13962.0), (-12988.0, 13968.0), (-13050.0, 14014.0), (-13056.0, 14026.0),
+        (-12969.0, 13858.0), (-12956.0, 13772.0), (-12948.0, 13740.0), (-12944.0, 13708.0),
+    )):
+        evergreen_cypress(root.child((wx_p - ox, wy_p - oy, 0.18)), Random(61830 + idx), bark, pine_mats, height=7.8, radius=1.65)
+
+    # Standalone preview of the same design. Omitted entirely by the joined checker.
+    build_shichuang_complex_world(
+        ir,
+        root,
+        scope_origin_xy=(ox, oy),
+        clip_x_max=-12921.2,
+        clip_y_max=14078.8,
+    )
+
+    # 3. Calibrated Front-to-Back Relationship & Value Contrast around Shichuang Tower (`核实创弧面与后楼前后关系`):
+    # (a) West-of-Shichuang LOW 2F Light-Grey/Glass Annex Pavilion (`Z = 0.14..8.15 m`, `SD_01_facade` & `SD_01_axis`!)
+    #     NEVER blocks Shichuang's upper 8 curved terracotta stories (`Z = 8.4..39.2 m`) or 1F white pilotis!
+    west_low_pavilion = Polygon([
+        (-13038.5, 14031.5), (-13023.0, 14006.0), (-13006.0, 14006.0), (-13014.5, 14035.0),
+    ]).difference(ctx_roads.buffer(3.5))
+    _emit_ctx_banded_bldg(root, west_low_pavilion, 2, pav_light, bldg_glass, curb, north_band, z_base=4.2)
+
+    # (b) Recessed Cooler/Darker Slate-Grey Rear Building (`后楼`, `Y = 14060..14078.6`, strictly BEHIND Shichuang's curved main body!)
+    rear_annex = Polygon([
+        (-12994.0, 14060.5), (-12948.0, 14064.0), (-12952.0, 14078.4), (-12998.0, 14078.4),
+    ]).difference(ctx_roads.buffer(3.5))
+    _emit_ctx_banded_bldg(root, rear_annex, 7, rear_slate, rear_glass, rear_trim, north_band, z_base=4.0)
+
+    # (c) North-of-4th-St `inno` gridded curtain-wall south facade (`Y = 14068..14078.6`) & NW block
+    inno_yaw = math.radians(23.1)
+    ca, sa = math.cos(inno_yaw), math.sin(inno_yaw)
+    inno_poly = Polygon([
+        (-13045.5 + sx * ca - sy * sa, 14073.5 + sx * sa + sy * ca)
+        for sx, sy in ((-20.0, -7.2), (20.0, -7.2), (20.0, 7.2), (-20.0, 7.2))
+    ]).intersection(sbox(-13080.0, 14068.0, -13002.0, 14078.6))
+    _emit_ctx_banded_bldg(root, inno_poly, 4, inno_white, bldg_glass, curb, north_band, z_base=4.0)
+
+    nw_bldg = Polygon([(-13212.50, 14022.80), (-13112.0, 14056.0), (-13122.0, 14078.2), (-13228.0, 14076.0)])
+    _emit_ctx_banded_bldg(root, nw_bldg, 6, bldg_grey, bldg_glass, inno_white, north_band, z_base=4.0)
+
+    # Continue the EXISTING edge markings over the bounded 4th-St preview only.
+    for u in (-4.78,-1.4,2.20,5.80):
+        for y in range(14000,14032,8):
+            start = (x_east_center(y)+u/E_COS,y)
+            end_y=min(y+(8. if abs(u)>3 or y>=14016 else 4.),14032.)
+            end=(x_east_center(end_y)+u/E_COS,end_y)
+            _emit_ctx_paint(root,LineString([start,end]).buffer(.073,cap_style=2),.0036,paint_w,north_band)
+    _emit_ctx_paint(root,LineString([(x_east_center(14032.)+v/E_COS,14032.) for v in (-5.,8.6)]).buffer(.17),.0037,paint_w,north_band)
+    for i,y in enumerate((14003.,14011.,14019.,14026.,14057.)):
+        edge = x_east_center(y)+10.1/E_COS
+        sc = root.child((edge-ox,y-oy,.15))
+        sc.box((0.,0.,.02),(1.34,1.34,.05),park_lawn)
+        winter_street_tree(sc,Random(7300+i),bark,twig,scale=1.18+.12*(i%2),fine_branches=True,lime=inno_white)
+        if i < 3:
+            strip=sc.child((0.,0.,0.),math.radians(113.44))
+            strip.box((1.3,-1.32,.39),(8.7,1.25,.78),hedge)
+    # An arm at the curb and two dark signal heads, under the real signal line.
+    arm=root.child((x_east_center(14030.)+9.28/E_COS-ox,14030.-oy,.15),math.radians(203.44))
+    arm.cylinder((0,0,0),(0,0,6.85),.13,galv,12,r2=.091)
+    arm.beam((0,0,6.63),(12.1,0,6.63),.17,.17,galv)
+    for x in (4.,7.6,11.2):
+        arm.box((x,0.,6.01),(.48,.38,1.38),pole_dark)
+        for z in (5.61,6.01,6.41):
+            arm.cylinder((x,.19,z),(x,.24,z),.144,red_sig if z>6.1 else pole_dark,12)
+    # Lobby bays of the low pavilion seen on Route_01. Follow its west facade.
+    a=(-13038.5,14031.5)
+    face=root.child((a[0]-ox,a[1]-oy,0.),math.atan2(-25.5,15.5))
+    for i in range(11):
+        face.box((i*2.9,-.16,4.1),(.21,.38,7.95),pav_light)
+        face.box((i*2.9,-.31,2.45),(.22,.12,.15),rear_trim)
+    # Triangular apron and layered planting behind the entrance, outside the core.
+    for j,(x,y) in enumerate(((-12995.,13983.),(-12990.,13989.),(-12985.,13993.),(-12978.,13994.),(-12972.,13996.))):
+        evergreen_cypress(root.child((x-ox,y-oy,.15)),Random(7850+j),bark,pine_mats,
+                          height=8.+1.65*(j%3),radius=2.8)
+    # NOTE: East neighbor `shangdi` (`[-13, 13]`) is a registered district:
+    # ZERO over-boundary cylindrical atrium building (`不越界建圆筒楼`) is emitted across `X = -13000.0`!

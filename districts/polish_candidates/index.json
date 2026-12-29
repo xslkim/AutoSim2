@@ -1,0 +1,62 @@
+{
+  "2": {
+    "job": "shangdi-hub",
+    "code": "H06",
+    "status": "candidate",
+    "01": {
+      "revision": "detail04",
+      "source": "districts/polish_candidates/01/shangdi-hub/model.py",
+      "sha256": "9b03fc545eedc82b424623d8c78a57256c4b4a4dbcd534f20cc15ae1fc1c1a46"
+    },
+    "02": {
+      "revision": "detail03",
+      "source": "districts/polish_candidates/02/shangdi-hub/model.py",
+      "sha256": "e2e439de4075b4514d30066b8df1cd0d265e78de6c828c9f35149ae0d70bc016"
+    }
+  },
+  "3": {
+    "job": "taiyanggong",
+    "code": "C09",
+    "status": "candidate",
+    "01": {
+      "revision": "detail03",
+      "source": "districts/polish_candidates/01/taiyanggong/landmark.py",
+      "sha256": "f1f89fc6f375b48a384b66f5504c4b81d07ef62ecbde54aeb91a8a09083571c0"
+    },
+    "02": {
+      "revision": "detail03",
+      "source": "districts/polish_candidates/02/taiyanggong/landmark.py",
+      "sha256": "8c5786a37ef813357e924094cbb4d8131adbb4b16fe2beb2dd9dbe6edfa9382e"
+    }
+  },
+  "4": {
+    "job": "nanyuan-brt",
+    "code": "F01",
+    "status": "candidate",
+    "01": {
+      "revision": "detail03",
+      "source": "districts/polish_candidates/01/nanyuan-brt/landmark.py",
+      "sha256": "eb8bda0a2ac2f99f0b9578d09693c34d238c73b73f5874190da25a692fec86a4"
+    },
+    "02": {
+      "revision": "detail03",
+      "source": "districts/polish_candidates/02/nanyuan-brt/landmark.py",
+      "sha256": "0991cbe6f0fb7ee88473f4bd7528a022b25a77ef7513a8e3d1789754fbced2ea"
+    }
+  },
+  "7": {
+    "job": "shangdi-five",
+    "code": "H02",
+    "status": "candidate",
+    "01": {
+      "revision": "polish03",
+      "source": "districts/polish_candidates/01/shangdi-five/landmark.py",
+      "sha256": "262fb8c949223926d57f4b1cd7db458fd9b89e9cfb28239fd7d891330111b54e"
+    },
+    "02": {
+      "revision": "polish03",
+      "source": "districts/polish_candidates/02/shangdi-five/landmark.py",
+      "sha256": "4d3cd823154747ed35f92978c473903a7a25e62cd0184e595b603334f4df11c6"
+    }
+  }
+}

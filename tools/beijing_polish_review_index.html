@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北京街景复核 · 建筑与街道</title>
+<style>
+:root{--paper:#f4f5f1;--ink:#192f32;--muted:#506460;--key:#006c5b;--line:#ced7d2;--white:#fff;--fine:#e6ece8}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:2200px;margin:auto;padding:16px 2.15vw 32px}button,a,input{font:inherit}button,a{touch-action:manipulation}button{border:0;border-radius:6px;background:transparent;color:inherit;cursor:pointer;padding:6px 12px;font-size:14px}button:hover{background:#e4ece8}button:focus-visible,a:focus-visible{outline:3px solid #cf8225;outline-offset:2px}button:disabled{opacity:.44;cursor:default}
+a{color:var(--key);text-decoration:none}a:hover{text-decoration:underline}h1,h2,p,figure{margin:0}h1{font-size:22px;letter-spacing:.03em}h1 b{font-size:13px;font-weight:500;color:var(--muted);margin-left:14px;letter-spacing:0}
+header,.row,.tool,.cluster,.readout,figcaption,.links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,figcaption{justify-content:space-between}header{padding-bottom:15px}header h1:before{content:"";display:inline-block;width:11px;height:18px;border:3px solid var(--key);border-width:0 4px;transform:skew(-15deg);margin:0 12px 0 5px;vertical-align:-1px}
+.links{font-size:13px;gap:18px}.sites{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.sites button{border:1px solid var(--line);border-radius:9px;background:white;text-align:left;padding:10px 13px;position:relative}
+.sites strong{font-size:16px;display:block}.sites span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.sites button:hover{border-color:var(--key)}.sites button[aria-pressed=true]{background:#104f47;color:white;border-color:#104f47}.sites button[aria-pressed=true] span{color:#daf1e7}
+.sites i{font-size:12px;font-style:normal;position:absolute;right:10px;top:12px;opacity:.8;font-variant-numeric:tabular-nums}
+.shots{border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:10px 0;padding-bottom:8px}
+.shots button[aria-pressed=true],.switch button[aria-pressed=true]{background:#d9ebe4;color:#004c40;font-weight:600}
+.shots span{font-size:12px;color:var(--muted);margin-left:5px}.tool{gap:9px}.switch{background:white;padding:3px;display:inline-flex;border-radius:8px;border:1px solid var(--line)}
+.tool button{font-size:13px;padding:5px 11px}.readout{gap:8px;font-size:13px;color:var(--muted)}.readout h2{font-size:18px;color:var(--ink)}.tag{padding:2px 7px;background:#e4ece6;border-radius:4px;color:#2b6456;font-size:12px}.est{color:#875420;background:#f6ead5}
+.board{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px;margin:11px 0 10px;align-items:start}
+figure{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+figcaption{padding:8px 13px;font-size:14px;gap:4px}figcaption a{font-size:12px}
+.stage{overflow:hidden;position:relative;width:100%;max-width:calc(56vh * var(--ratio));aspect-ratio:var(--ratio);margin:auto;touch-action:pan-y;cursor:zoom-in;background:#e2e7e6}
+.well{background:#e6ebe9}.stage img{position:absolute;width:100%;height:100%;display:block;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:0 0}
+.stage .error{padding:20px;display:block;color:#963a2a}.zoomed .stage{cursor:grab;touch-action:none}.zoomed .stage:active{cursor:grabbing}
+.zoomed .stage img{will-change:transform}.board.single .stage{max-width:calc(67vh * var(--ratio))}
+.foot{border:1px solid var(--line);border-radius:9px;padding:13px 16px;background:#fff;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.foot p{font-size:15px}.foot b{color:var(--key);margin-right:10px}.small{color:var(--muted);font-size:12px;margin-top:5px;overflow-wrap:anywhere}
+.pager{white-space:nowrap;display:flex;align-items:center;gap:9px;font-size:13px;font-variant-numeric:tabular-nums}.pager button,.zoom button{background:white;border:1px solid var(--line);font-weight:600}.pager button:hover,.zoom button:hover{border-color:#69a596}.zoom{display:flex;gap:4px;align-items:center}.zoom button{padding:5px 10px;min-width:32px}.last{margin:13px 0}.last p{font-size:13px;color:var(--muted)}
+#bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:12px 0}
+#bank button{padding:0;background:white;border:1px solid var(--line);overflow:hidden;text-align:left}#bank img{width:100%;height:132px;display:block;object-fit:contain;background:#e5eae8}#bank span{display:block;padding:7px 11px;font-size:13px}details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;color:var(--key);font-weight:600}#compare{background:var(--paper)}#compare:fullscreen{padding:2.5vh 2vw;overflow:auto}#compare:fullscreen .stage{max-width:calc(77vh * var(--ratio))}
+[hidden]{display:none!important}
+@media(max-width:1270px){.sites button{padding:9px}.sites span{font-size:11px}.sites i{display:none}.sites strong{font-size:15px}.tool button{padding:5px 8px}.readout h2{font-size:16px}}
+@media(max-width:1000px){.sites{grid-template-columns:repeat(4,1fr)}.sites span{font-size:12px}.sites button{padding:6px 10px}h1 b{display:none}.foot{grid-template-columns:1fr}.pager{justify-content:space-between}.shots button{padding:5px 6px}.board{gap:6px}}
+@media(max-width:680px){main{padding:10px}header{gap:5px;padding-bottom:8px}h1{font-size:19px}.links{gap:12px;font-size:12px}.sites{gap:4px}.sites button{padding:6px 1px;text-align:center;border-radius:6px}.sites strong{font-size:13px}.sites span{display:none}.shots{gap:2px;margin:6px 0 8px;padding:0 0 6px}.shots button{font-size:13px}.shots span{display:none}.tool{gap:5px}.tool button{font-size:12px;padding:5px 7px}.row{gap:7px}.board{grid-template-columns:minmax(0,1fr)}.stage{max-width:calc(39vh * var(--ratio))}figcaption{padding:5px 9px;font-size:13px}.foot{padding:10px}.foot p{font-size:14px}.readout{gap:6px}.readout .tag{font-size:11px}.last p{font-size:12px}#bank{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body><main>
+<header><h1>北京街景复核<b>4 处建模候选　/　14 张新补拍　/　30 组对照</b></h1>
+<div class="links"><a href="#captures" id="openBank">5、6 号补拍</a><a href="../intake/index.html">交接清单</a><a href="../frontage/index.html">上地建筑原页</a><a href="report.md">复核记录</a></div></header>
+<nav class="sites" id="sites" aria-label="按地点切换"></nav><nav class="shots" id="shots" aria-label="选择视角"></nav>
+<section id="compare">
+<div class="row"><div id="read" class="readout" aria-live="polite"></div>
+<div class="tool">
+<div class="switch" id="engines"><button data-value="Cycles">Cycles</button><button data-value="UE">UE</button></div>
+<div class="switch" id="modes"><button data-value="pair">实景对照</button><button data-value="trio">三图并排</button><button data-value="models">改前改后</button></div>
+<div class="zoom"><button id="minus" aria-label="缩小">−</button><button id="reset" title="恢复原始大小">100%</button><button id="plus" aria-label="放大">＋</button><button id="fullscreen">全屏</button></div>
+</div></div>
+<div id="board" class="board"></div>
+<div class="foot"><div><p id="note"></p><div class="small" id="detail"></div></div>
+<div class="pager"><button id="prev" aria-label="上一个机位">←</button><span id="counter"></span><button id="next" aria-label="下一个机位">→</button></div></div>
+</section>
+<div class="row last"><p>点击图片同步放大，拖动查看细节。按 ← → 换机位，按空格切换改前与改后。街景中的白色导航箭头属于地图界面。</p>
+<div class="links"><a id="source">查看交付记录</a><a href="manifest.json">图像与相机清单</a></div></div>
+<details id="captures"><summary>查看 5、6 号全部 14 张补拍</summary><div id="bank"></div></details>
+<p class="small">仅供本机内部复核。街景保留百度地图原图及标识。登记机位沿用原相机，补拍按道路和建筑位置估算视角。模型前后使用同一相机与同一引擎设置。四街与九街用于检查周边道路，真人辨识待测。</p>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id);
+let pos=Math.max(0,data.findIndex(x=>x.id===location.hash.slice(1))),mode='pair',engine='Cycles',before=false,z=1,cx=.5,cy=.5,drag=null;
+const labels={H02:'上地五街',H06:'清河站',C09:'太阳宫凯德',F01:'和义农场'};
+const selected=(el,on)=>el.setAttribute('aria-pressed',String(on));
+function select(n){
+ pos=(n+data.length)%data.length;
+ history.replaceState(null,'','#'+data[pos].id);
+ z=1;cx=cy=.5;before=false;show();
+}
+function button(parent,txt,n,active){
+ const e=document.createElement('button');e.innerHTML=txt;selected(e,active);e.onclick=()=>select(n);parent.appendChild(e);return e;
+}
+function transform(){
+ const clamp=x=>Math.min(1-.5/z,Math.max(.5/z,x));cx=clamp(cx);cy=clamp(cy);
+ $('board').classList.toggle('zoomed',z>1);
+ for(const img of $('board').querySelectorAll('img'))img.style.transform='translate('+(50-100*cx*z)+'%,'+(50-100*cy*z)+'%) scale('+z+')';
+ $('reset').textContent=Math.round(z*100)+'%';$('minus').disabled=z<=1;$('plus').disabled=z>=5;
+}
+function zoom(value,rx=.5,ry=.5){
+ const next=Math.min(5,Math.max(1,value));cx+=(rx-.5)*(1/z-1/next);cy+=(ry-.5)*(1/z-1/next);z=next;transform();
+}
+function panel(title,url,dims){
+ const fig=document.createElement('figure');
+ fig.innerHTML='<figcaption><b>'+title+'</b><a href="'+url+'" target="_blank" rel="noopener">'+dims.join(' × ')+' ↗</a></figcaption><div class="well"><div class="stage"><img draggable="false" alt="'+title+'"></div></div>';
+ const img=fig.querySelector('img'),area=fig.querySelector('.stage');
+ img.onerror=()=>{area.innerHTML='<span class="error">没有读到图片。请在存有本机街景档案的电脑打开。</span>'};img.src=url;
+ area.onpointerdown=e=>{
+   if(e.button!==0)return;
+   drag={x:e.clientX,y:e.clientY,cx,cy,id:e.pointerId,move:false};
+   area.setPointerCapture(e.pointerId);
+ };
+ area.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(Math.hypot(dx,dy)>5)drag.move=true;
+   if(z===1||!drag.move)return;
+   cx=drag.cx-dx/(area.clientWidth*z);cy=drag.cy-dy/(area.clientHeight*z);transform();
+ };
+ area.onpointerup=e=>{
+   if(!drag)return;
+   if(!drag.move){
+     const b=area.getBoundingClientRect();zoom(z===1?2.25:1,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);
+   }
+   drag=null;
+ };
+ area.onpointercancel=()=>drag=null;
+ $('board').appendChild(fig);
+}
+function show(){
+ const d=data[pos];document.title=d.name+' · '+d.title+' | 北京街景复核';
+ const eng=d.engines[engine]?engine:'Cycles',r=d.engines[eng];
+ $('sites').replaceChildren();$('shots').replaceChildren();
+ const done=new Set();
+ data.forEach((v,i)=>{
+   const count=data.filter(x=>x.code===v.code).length;
+   if(!done.has(v.code)){
+     button($('sites'),'<strong>'+v.name+'</strong><span>'+v.street+' · '+v.role+'</span><i>'+count+'</i>',i,d.code===v.code);done.add(v.code);
+   }
+   if(d.code===v.code)button($('shots'),v.title+(v.source.includes('号')?'<span>'+v.source.slice(0,3)+'</span>':''),i,i===pos).title=v.id;
+ });
+ $('read').innerHTML='<h2>'+d.name+' · '+d.title+'</h2><span class="tag '+(d.registered?'':'est')+'">'+(d.registered?'登记机位':'估算机位')+'</span><span>'+d.date+' · '+d.source+'</span>';
+ for(const b of $('engines').children){
+   b.disabled=!d.engines[b.dataset.value];b.title=b.disabled?'该补拍仅有 Cycles 对照':'';selected(b,eng===b.dataset.value);
+ }
+ for(const b of $('modes').children)selected(b,mode===b.dataset.value);
+ $('note').innerHTML='<b>'+(d.code==='SJ'||d.code==='JJ'?'路口复核':'看这里')+'</b>'+d.note;
+ $('detail').textContent=d.id+'　/　'+d.cam.id+'　/　水平视场 '+d.cam.hfov+'°　/　'+(d.engines.UE?eng:'仅 Cycles')+' · 同参数前后对照';
+ $('source').href=d.detail;
+ $('counter').textContent=String(pos+1).padStart(2,'0')+' / '+data.length;
+ $('board').replaceChildren();$('board').style.setProperty('--cols',mode==='trio'?3:2);$('board').style.setProperty('--ratio',d.wh[0]/d.wh[1]);
+ if(mode!=='models')panel('百度街景',d.photo,d.wh);
+ if(mode!=='pair'||before)panel(d.old+' · '+eng,r.files[0],r.size);
+ if(mode!=='pair'||!before)panel(d.new+' · '+eng,r.files[1],r.size);
+ transform();
+}
+$('minus').onclick=()=>zoom(z/1.4);$('plus').onclick=()=>zoom(z*1.4);$('reset').onclick=()=>zoom(1);
+$('prev').onclick=()=>select(pos-1);$('next').onclick=()=>select(pos+1);
+$('fullscreen').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('compare').requestFullscreen();
+document.onfullscreenchange=()=>$('fullscreen').textContent=document.fullscreenElement?'退出全屏':'全屏';
+for(const b of $('engines').children)b.onclick=()=>{engine=b.dataset.value;show()};
+for(const b of $('modes').children)b.onclick=()=>{mode=b.dataset.value;before=false;show()};
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(pos+(e.key==='ArrowRight'?1:-1))}
+ if(e.code==='Space'&&!e.repeat&&e.target.tagName!=='SUMMARY'){
+   e.preventDefault();mode='pair';before=!before;show()
+ }
+ if(e.key==='Escape')zoom(1);
+});
+for(const [i,v] of data.entries()){
+ if(!v.source.includes('号'))continue;
+ const el=button($('bank'),'<img loading="lazy" src="'+v.photo+'" alt="'+v.id+'"><span>'+v.source+' · '+v.name+'<br>'+v.title+'</span>',i,false);
+ el.onclick=()=>{select(i);window.scrollTo(0,0)};
+}
+$('openBank').onclick=e=>{e.preventDefault();$('captures').open=true;$('captures').scrollIntoView()};
+window.addEventListener('hashchange',()=>{const n=data.findIndex(x=>x.id===location.hash.slice(1));if(n>=0)select(n)});
+show();
+</script></body></html>

@@ -7,6 +7,8 @@ description: 在 AutoSim2 生成或复核北京实景街段、按参考图校准
 
 北京城区范围已冻结在 BJ13。复核或精修前先读[资源目录](../../../docs/resources.md)与[精修交接](../../../docs/parallel/BJ13-handoff.md)，按地块清单选择原交付。已结束的批次不重领、不运行旧派发队列。以下旧样片命令仅用于明确要求的历史复现。
 
+在 BJ13 做逐栋建筑还原、入口与幕墙复核、定向街景补拍或并行建模时，先读[逐栋还原工作法](../../../docs/parallel/BJ13-polish/building-method.md)和[本轮独占分工](../../../docs/parallel/BJ13-polish/README.md)。先查实际继承层与独立站位。候选模块可用 `tools/beijing_polish_parallel.py` 在自己的任务目录检查原始几何和多机位投影。正式组装和双引擎验收归协调端。此流程不用旧 `beijing_quality.py --render` 或 BJ13 展示入口重拍。
+
 已有本机交付的街段返修，先按[同机位返修与验收](../../../docs/parallel/beijing-revision.md)选新版本名，使用 `tools/beijing_quality.py` 隔离草图、终图与原交付。先看驾驶主图和一张独立斜向，再验收其余视角。街景登记同站变焦不能用来三角定位。橱窗净空、道路标线和几何覆盖都是辅助检查，须另做目视复核。
 
 先读 [本机验证流程](../../../docs/parallel/beijing-local.md) 和 [亦庄工艺卡](craft.md)。默认只操作当前工作区的 `main`。普通街段按 `outputs/beijing_local/samples/r1/index.html` 四段的整体静态观感验收，五道口和万柳保留为重点街景参照。四段均可接受，无需排名。达到相近观感、地点可辨、独立侧视无明显穿帮且技术检查无未解释异常后，结束该段静态精修。UE 实机表现另验。暂停历史三机队列及其自动推送指令。任务单中的机器、分支字段只表示来源。
