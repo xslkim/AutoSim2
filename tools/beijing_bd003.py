@@ -1,4 +1,4 @@
-"""Read-only offline checks for BD_003 through BD_006. No uploads or viewer updates."""
+"""Read-only offline checks for BD_003 through BD_010. No uploads or viewer updates."""
 import argparse
 from collections import Counter
 import csv
@@ -17,7 +17,9 @@ TEMPLATE = ROOT / "docs/parallel/bj04-capture/manifest.csv"
 NEXT_TEMPLATE = ROOT / "docs/parallel/bj06-capture/manifest.csv"
 BJ08_TEMPLATE = ROOT / "docs/parallel/bj08-capture/manifest.csv"
 TEMPLATES = {"BD_003":TEMPLATE, "BD_004":NEXT_TEMPLATE, "BD_005":BJ08_TEMPLATE,
-             "BD_006":ROOT / "docs/parallel/bj09-capture/manifest.csv"}
+             "BD_006":ROOT / "docs/parallel/bj09-capture/manifest.csv",
+             "BD_007":ROOT / "docs/parallel/bj10-capture/manifest.csv",
+             **{f"BD_{n:03}":ROOT / f"docs/parallel/bj11-capture/BD_{n:03}.csv" for n in (8,9,10)}}
 FIELDS = ("shot stage machine job status file source locator usage capture_date group "
           "position panoid direction anchor1 anchor2 evidence note").split()
 UNKNOWN = {"", "unknown", "未知", "待定", "n/a", "todo"}

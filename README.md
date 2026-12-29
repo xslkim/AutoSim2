@@ -1,8 +1,21 @@
 # AutoSim2 · 城市程序化建模
 
-## 北京街段 · 本机验证
+## 北京 · BJ13 范围冻结
 
-**当前只使用本机 `main`。五道口和万柳为画质参照，上地和成府路为复用验证街段。** 24 段历史工单的代码已汇总，A、B、C 代表原始来源。旧分支、派单命令和三机启动词暂停使用。其他机器等本轮视觉评审后再安排。
+**本机 `main` 进入原址精修阶段。** 现有 44 个独立地块，按各自最新交付去重后共 243 张单段图。BJ13 更新其中 16 段，另有 7 组道路联检、14 对 Cycles 与 UE 同机位画面。粗模底图和预览补景单独统计。旧工单、采集计划与多机启动词仅供追溯。
+
+[项目资源与恢复说明](docs/resources.md) · [44 个地块清单](docs/parallel/BJ13-catalog.csv) · [精修交接与新会话提示词](docs/parallel/BJ13-handoff.md) · [双引擎出图](docs/parallel/BJ13-show.md)
+
+已恢复本地数据的机器可直接打开 `outputs/beijing_catalog/index.html`，按地点、编号或镜头检索，或用“随机看图辨地”隐藏地名。下列命令只核对交付并更新本地索引。Git 单独克隆不含生成模型、街景或图库。
+
+```powershell
+python -B tools/beijing_catalog.py
+Start-Process .\outputs\beijing_catalog\index.html
+```
+
+## 早期街段 · 本机验证记录
+
+五道口和万柳为画质参照，上地和成府路为复用验证街段。24 段历史工单的代码已汇总，A、B、C 代表原始来源。下方命令会重建早期样片，仅在复现对应历史版本时执行。
 
 [验证流程及现场记录](docs/parallel/beijing-local.md) · [亦庄工艺卡](.agents/skills/beijing-street/craft.md)
 

@@ -117,10 +117,14 @@ def assemble(job, parts, views, *, origin, rotation_deg=0., context=None, match_
     """Use a local metric XY frame. Angles here are CCW from east, in degrees."""
     local = "--local-review" in sys.argv[1:]
     requested = sys.argv[sys.argv.index("--review-set")+1] if "--review-set" in sys.argv else ""
-    if requested in ("bj06", "bj07", "bj08", "bj09"):
+    if requested in ("bj06", "bj07", "bj08", "bj09", "bj10", "bj11", "bj12", "bj13"):
         if not (local and match_reference_frame and context and _current_branch()=="main"):
             raise ValueError(f"{requested} requires local main, context and reference frame matching")
-        if requested == "bj09":
+        if requested in ("bj11", "bj12", "bj13"):
+            from beijing_bj11 import authorized_ticket
+        elif requested == "bj10":
+            from beijing_bj10 import authorized_ticket
+        elif requested == "bj09":
             from beijing_bj09 import authorized_ticket
         elif requested == "bj08":
             from beijing_bj08 import authorized_ticket
@@ -129,6 +133,8 @@ def assemble(job, parts, views, *, origin, rotation_deg=0., context=None, match_
         else:
             from beijing_bj06 import authorized_ticket
         wave, ticket = requested, authorized_ticket(job)
+        if requested in ("bj11","bj12","bj13") and ticket["wave"] != requested:
+            raise ValueError("Use the matching batch entry point")
     else:
         wave, ticket = _assignment(job, _current_branch())
     folder = Path("beijing_local" if local else "beijing_jobs")
@@ -175,7 +181,7 @@ def assemble(job, parts, views, *, origin, rotation_deg=0., context=None, match_
         (dest/"shop_checks.json").write_text(json.dumps(checks, indent=2), "utf8")
         print("Storefront clearance flags", checks["blocked"], "/", checks["total"])
         shots.extend(reference_cameras(ticket, shots[0]["eye"][2], match_frame=match_reference_frame))
-        if requested in ("bj08", "bj09") and not ticket["new_cell"]:
+        if requested in ("bj08", "bj09", "bj10", "bj11", "bj12", "bj13") and not ticket["new_cell"]:
             shots.extend(ticket["diagnostics"])
     for name, data in [("views", shots), ("assignment", ticket)]:
         (dest/(name+".json")).write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False), "utf8")

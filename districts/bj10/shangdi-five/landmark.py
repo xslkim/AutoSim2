@@ -1,0 +1,576 @@
+"""BJ10 H02 `shangdi-five`: Relocated `上地创新大厦` Courtyard Setback, 4th-St & Chuangye Rd Campus Entrances.
+
+BJ10 Upgrades (`先修上地四街 inno 楼墙横穿道路；核院墙、楼角和入口；clearance.json 中 sd4_fixed、sd4_traffic 的 bad 和 hits 均须为零`):
+  1. Relocates `inno` (`上地创新大厦`, `28.0 x 10.0 x 31.6 m`, preserving `24.0 deg` orientation parallel to 4th St)
+     out of Shangdi 4th St (`(-13022.5, 14065.5)`) and well behind the Coordinator's ray-only trial point
+     (`(-13030.0, 14082.5)`), placing it conservatively at `(-13037.5, 14087.5)` inside the NE courtyard pocket
+     of Information Rd x Shangdi 4th St (`16.8 m` north of 4th St asphalt, `13.0 m` north of 4th St red-brick
+     sidewalk, `6.5 m` east of Information Rd east sidewalk, `8.1 m` clear of `w915670816`).
+  2. Adds the north-of-4th-St & east-of-Information-Rd courtyard perimeter wrought-iron fence with cream stone
+     piers, a dedicated 4th-St north campus entrance gate (`门柱 + 院名石碑 + 玻璃雨棚门厅`), and near-view
+     campus lobby entrances + courtyard gates along Chuangye Rd and 5th St East (`Route_01` & `chuangye` views).
+  3. Subtracts an explicit road+sidewalk keepout from background `osm_blocks` and widens secondary gate stations
+     clear of `campus_throats` asphalt so wall-vs-asphalt conflicts in `diagnostic.json` are eliminated.
+  4. Synchronizes `w915670816` (`4th St x Chuangye Rd` NW 5F white building) per-floor window bands (including 1F)
+     across `X = -13000` with `H06 shangdi-hub`, and preserves Gaoli 2000 (`0 / 3` blocked storefronts).
+"""
+
+from __future__ import annotations
+
+import math
+from shapely.affinity import translate
+from shapely.geometry import LineString, Polygon, box as sbox
+from shapely.ops import unary_union
+
+from beijing_assets.storefront import display as shop_display
+from street import (
+    CHUANGYE_EXT_LINE,
+    INFO_EAST_PTS,
+    INFO_WEST_PTS,
+    ORIGIN,
+    P5_0,
+    P5_1,
+    SD4_EXT_LINE,
+    SD5_EAST_EXT_LINE,
+    YAW5,
+    YAW5E,
+    pt5,
+)
+
+CORE_CLIP = sbox(-13999.8, 14000.02, -13000.0, 14999.9)
+
+# Verified BJ10 conservative courtyard anchor for `上地创新大厦` (`H02-CX` pending capture verification)
+INNO_CENTER = (-13037.5, 14087.5)
+INNO_YAW_DEG = 24.0
+
+
+def landmark_palette(ir, prefix: str = "SD5_L_") -> dict:
+    return {
+        "yellow_brick": ir.mat(f"{prefix}YellowBrick", "#c49c72", rough=0.72),
+        "tan_band": ir.mat(f"{prefix}TanBand", "#9e7758", rough=0.75),
+        "trellis_white": ir.mat(f"{prefix}TrellisWhite", "#e6e7e4", rough=0.42, metal=0.22),
+        "win_frame_w": ir.mat(f"{prefix}WinFrameWhite", "#dedfda", rough=0.46),
+        "corner_glass": ir.mat(f"{prefix}CornerGlass", "#263b38", kind="facade_glass", rough=0.08, metal=0.16),
+        "office_glass": ir.mat(f"{prefix}OfficeGlass", "#334650", kind="facade_glass", rough=0.09, metal=0.15),
+        "shop_glass": ir.mat(f"{prefix}ShopGlass", "#374c52", kind="glass", rough=0.08),
+        "red_brick": ir.mat(f"{prefix}SouthRedBrick", "#8f4e42", rough=0.76),
+        "cream_trim": ir.mat(f"{prefix}CreamTrim", "#d8d1c3", rough=0.66),
+        "white_wall": ir.mat(f"{prefix}AnnexWhite", "#e3e4df", rough=0.64),
+        "teal_roof": ir.mat(f"{prefix}AnnexTealRoof", "#4e7573", kind="metal", rough=0.48, metal=0.28),
+        "campus_grey": ir.mat(f"{prefix}CampusGrey", "#94979b", rough=0.70),
+        "campus_beige": ir.mat(f"{prefix}CampusBeige", "#b4aa9a", rough=0.70),
+        "campus_terra": ir.mat(f"{prefix}CampusTerra", "#a66452", rough=0.72),
+        "gate_granite": ir.mat(f"{prefix}GateBlackGranite", "#1d2024", rough=0.38),
+        "booth_dark": ir.mat(f"{prefix}BoothDark", "#25282c", kind="metal", rough=0.44, metal=0.35),
+        "booth_roof": ir.mat(f"{prefix}BoothRoof", "#b8b4aa", rough=0.62),
+        "inox": ir.mat(f"{prefix}InoxGate", "#b6bcc2", kind="metal", rough=0.28, metal=0.78),
+        "iron_fence": ir.mat(f"{prefix}IronFence", "#23262a", kind="metal", rough=0.42, metal=0.52),
+        "boom_red": ir.mat(f"{prefix}BoomRed", "#c4302a", kind="paint", rough=0.45),
+        "cardboard": ir.mat(f"{prefix}ParcelBox", "#a98860", rough=0.82),
+        "cone_black": ir.mat(f"{prefix}ConeBlack", "#292b2e", rough=0.76),
+        "interior_wall": ir.mat(f"{prefix}InteriorWall", "#3b3935", rough=0.80),
+        "interior_light": ir.mat(f"{prefix}InteriorLight", "#eedcb9", rough=0.40, emit=0.50),
+        "shelf": ir.mat(f"{prefix}Shelf", "#c8bea8", rough=0.66),
+        "tone0": ir.mat(f"{prefix}Tone0", "#26589c", kind="paint", rough=0.45),
+        "tone1": ir.mat(f"{prefix}Tone1", "#c24135", kind="paint", rough=0.45),
+        "tone2": ir.mat(f"{prefix}Tone2", "#d6a62e", kind="paint", rough=0.45),
+        "tone3": ir.mat(f"{prefix}Tone3", "#dfd9cc", rough=0.62),
+    }
+
+
+def _emit_poly(root, poly, z0: float, z1: float, wall_m: int, top_m: int | None = None, clip_box=CORE_CLIP) -> None:
+    ox, oy, _ = ORIGIN
+    c = poly.intersection(clip_box)
+    if c.is_empty:
+        return
+    root.extrude_shapely(translate(c, xoff=-ox, yoff=-oy), z0, z1, wall_mat=wall_m, top_mat=top_m if top_m is not None else wall_m)
+
+
+def _road_sidewalk_keepout():
+    """Union of all H02 road corridors + sidewalks so background campus footprints never intrude onto pavement."""
+    sd5_west = LineString([(-13467.0, 14191.65), (-13333.81, 14252.79), (-13196.17, 14314.82), P5_0]).buffer(8.80, cap_style=2)
+    sd5_mid = Polygon([pt5(-6.0, -9.35), pt5(149.0, -9.35), pt5(149.0, 8.95), pt5(-6.0, 8.95)])
+    sd6 = LineString([(-13590.8, 14462.1), (-13456.6, 14524.7), (-13315.7, 14585.9), (-13301.5, 14592.7), (-13165.24, 14654.61), (-13024.6, 14714.1)]).buffer(8.60, cap_style=2)
+    sd7 = LineString([(-13704.0, 14723.1), (-13435.3, 14843.5), (-13425.5, 14859.5), (-13282.57, 14908.31), (-13152.4, 14947.9)]).buffer(10.80, cap_style=2)
+    kaituo = LineString([(-13220.92, 13995.33), (-13333.81, 14252.79), (-13456.6, 14524.7), (-13577.5, 14783.6)]).buffer(8.60, cap_style=2)
+    throats = unary_union([
+        LineString([(-13122.0, 14195.0), (-13098.0, 14205.5)]).buffer(4.55, cap_style=2),
+        LineString([(-13248.0, 14474.0), (-13222.0, 14485.0)]).buffer(4.55, cap_style=2),
+        LineString([(-13352.0, 14696.0), (-13325.0, 14708.0)]).buffer(4.55, cap_style=2),
+        LineString([(-13168.0, 14232.0), (-13194.0, 14221.0)]).buffer(4.35, cap_style=2),
+        LineString([(-13256.0, 14418.0), (-13284.0, 14406.0)]).buffer(4.55, cap_style=2),
+        LineString([(-13022.5, 14333.0), (-12994.0, 14345.5)]).buffer(4.35, cap_style=2),
+        LineString([(-13098.0, 14500.0), (-13072.0, 14512.0)]).buffer(4.55, cap_style=2),
+    ])
+    return unary_union([
+        LineString(INFO_WEST_PTS).buffer(13.35, cap_style=2),
+        LineString(INFO_EAST_PTS).buffer(13.35, cap_style=2),
+        SD4_EXT_LINE.buffer(9.20, cap_style=2, join_style=2),
+        CHUANGYE_EXT_LINE.buffer(9.50, cap_style=2, join_style=2),
+        SD5_EAST_EXT_LINE.buffer(9.20, cap_style=2, join_style=2),
+        sd5_west,
+        sd5_mid,
+        sd6,
+        sd7,
+        kaituo,
+        throats,
+    ])
+
+
+def _secondary_gate_station(root, p: dict, wx: float, wy: float, yaw_deg: float, title: str, throat_half: float = 4.65) -> None:
+    """Campus entrance gate with booth, signage wall & boom post placed strictly outside the `campus_throats` asphalt."""
+    ox, oy, _ = ORIGIN
+    if not (-13992.0 <= wx <= -13009.0 and 14008.0 <= wy <= 14992.0):
+        return
+    sc = root.child((wx - ox, wy - oy, 0.14), math.radians(yaw_deg))
+    x_booth = -(throat_half + 1.15)
+    x_wall = -(throat_half + 3.85)
+    x_post = throat_half + 0.45
+    sc.box((x_booth, 0.0, 1.15), (1.8, 2.2, 2.30), p["booth_dark"])
+    sc.box((x_booth, 0.0, 2.38), (2.3, 2.6, 0.16), p["booth_roof"])
+    sc.quad((x_booth - 0.65, -1.12, 0.95), (x_booth + 0.65, -1.12, 0.95),
+            (x_booth + 0.65, -1.12, 2.05), (x_booth - 0.65, -1.12, 2.05), p["shop_glass"])
+    sc.box((x_wall, -0.35, 0.88), (3.2, 0.46, 1.76), p["gate_granite"])
+    sc.box((x_wall, -0.35, 1.80), (3.36, 0.56, 0.08), p["booth_roof"])
+    sc.text_3d(title, (x_wall, -0.62, 0.98), 0.28, p["inox"], local_yaw=0.0, max_width=2.9, bold=True, depth=0.02)
+    sc.box((x_post, 0.0, 0.62), (0.28, 0.28, 1.24), p["booth_dark"])
+    span = (x_post - 0.25) - (x_booth + 1.05)
+    n_seg = 6
+    seg_w = span / n_seg
+    for ks in range(n_seg):
+        xc = (x_booth + 1.05) + (ks + 0.5) * seg_w
+        sc.box((xc, 0.10, 1.04), (seg_w, 0.06, 0.08), p["boom_red"] if ks % 2 == 0 else p["win_frame_w"])
+
+
+def _lobby_entrance_canopy(root, p: dict, wx: float, wy: float, yaw_deg: float, width: float = 6.4) -> None:
+    """Grounded 1F glazed office lobby portal with dark steel canopy, twin glass doors & granite step apron."""
+    ox, oy, _ = ORIGIN
+    if not (-13994.0 <= wx <= -13004.5 and 14006.0 <= wy <= 14994.0):
+        return
+    sc = root.child((wx - ox, wy - oy, 0.14), math.radians(yaw_deg))
+    sc.box((0.0, -0.85, 0.05), (width + 1.2, 2.1, 0.10), p["cream_trim"])
+    sc.box((0.0, -0.32, 1.72), (width, 0.72, 3.32), p["booth_dark"])
+    sc.box((0.0, -0.95, 3.36), (width + 1.1, 2.05, 0.18), p["booth_dark"])
+    sc.box((0.0, -0.95, 3.47), (width + 0.9, 1.85, 0.05), p["inox"])
+    for dx_p in (-0.5 * width + 0.22, 0.5 * width - 0.22):
+        sc.box((dx_p, -1.72, 1.66), (0.18, 0.18, 3.32), p["booth_dark"])
+    for dx_g in (-0.26 * width, 0.0, 0.26 * width):
+        sc.quad((dx_g - 0.11 * width, -0.70, 0.14), (dx_g + 0.11 * width, -0.70, 0.14),
+                (dx_g + 0.11 * width, -0.70, 3.05), (dx_g - 0.11 * width, -0.70, 3.05), p["shop_glass"])
+    sc.box((0.0, -0.71, 2.25), (width - 0.5, 0.05, 0.07), p["inox"])
+    sc.box((0.0, -0.25, 3.02), (width - 0.8, 0.45, 0.08), p["interior_light"])
+
+
+def _fence_run_world(root, p: dict, x0: float, y0: float, x1: float, y1: float, gate_t: tuple[float, float] | None = None, gate_title: str | None = None) -> None:
+    """Stone-pier & dark wrought-iron perimeter fence from `(x0, y0)` to `(x1, y1)` with optional entrance opening."""
+    ox, oy, _ = ORIGIN
+    dx, dy = x1 - x0, y1 - y0
+    ln = math.hypot(dx, dy)
+    if ln < 2.5:
+        return
+    yaw = math.atan2(dy, dx)
+    sc = root.child((x0 - ox, y0 - oy, 0.14), yaw)
+    n_bays = max(1, int(round(ln / 4.8)))
+    step = ln / n_bays
+    for kb in range(n_bays + 1):
+        s_here = kb * step
+        wx_h = x0 + (s_here / ln) * dx
+        if wx_h > -13000.35:
+            continue
+        in_gate = gate_t is not None and (gate_t[0] + 0.15 < s_here < gate_t[1] - 0.15)
+        if not in_gate:
+            sc.box((s_here, 0.0, 0.88), (0.44, 0.44, 1.76), p["cream_trim"])
+            sc.box((s_here, 0.0, 1.79), (0.52, 0.52, 0.07), p["booth_roof"])
+        if kb < n_bays:
+            s_mid = s_here + 0.5 * step
+            wx_m = x0 + (s_mid / ln) * dx
+            if wx_m > -13000.55:
+                continue
+            if gate_t is not None and not (s_here + step <= gate_t[0] + 0.05 or s_here >= gate_t[1] - 0.05):
+                continue
+            sc.box((s_mid, 0.0, 0.18), (step - 0.40, 0.24, 0.36), p["cream_trim"])
+            sc.box((s_mid, 0.0, 1.50), (step - 0.40, 0.05, 0.05), p["iron_fence"])
+            sc.box((s_mid, 0.0, 0.42), (step - 0.40, 0.05, 0.05), p["iron_fence"])
+            n_pick = max(4, int(round((step - 0.5) / 0.52)))
+            for kp in range(n_pick):
+                sp = s_here + 0.32 + kp * ((step - 0.64) / max(1, n_pick - 1))
+                sc.box((sp, 0.0, 0.96), (0.035, 0.035, 1.12), p["iron_fence"])
+    if gate_t is not None:
+        g0, g1 = gate_t
+        for gs in (g0, g1):
+            if x0 + (gs / ln) * dx <= -13000.45:
+                sc.box((gs, 0.0, 1.04), (0.62, 0.62, 2.08), p["gate_granite"])
+                sc.box((gs, 0.0, 2.12), (0.74, 0.74, 0.09), p["booth_roof"])
+        if gate_title and x0 + ((g0 - 1.8) / ln) * dx <= -13001.5:
+            sc.box((g0 - 1.65, -0.05, 0.92), (2.75, 0.44, 1.84), p["gate_granite"])
+            sc.box((g0 - 1.65, -0.05, 1.88), (2.90, 0.54, 0.08), p["booth_roof"])
+            sc.text_3d(gate_title, (g0 - 1.65, -0.30, 1.04), 0.25, p["inox"], local_yaw=0.0, max_width=2.45, bold=True, depth=0.02)
+        sc.box((0.5 * (g0 + g1), 1.85, 0.01), (g1 - g0 - 0.5, 4.2, 0.02), p["campus_grey"])
+
+
+def _build_gaoli_2000_building(root, p: dict) -> None:
+    ox, oy, _ = ORIGIN
+    sw_x, sw_y = -13126.37, 14371.03
+    se_x, se_y = -13075.07, 14394.86
+    b_yaw = math.atan2(se_y - sw_y, se_x - sw_x)
+    b = root.child((sw_x - ox, sw_y - oy, 0.14), b_yaw)
+
+    len_x = 46.5
+    dep_y = 19.2
+    z_1f = 4.35
+    z_top = 20.15
+
+    b.box((0.5 * len_x + 1.8, 0.5 * (3.70 + dep_y), 0.5 * z_1f), (len_x - 3.6, dep_y - 3.70, z_1f), p["interior_wall"])
+    b.box((len_x - 2.2, 1.85, 0.5 * z_1f), (4.4, 3.70, z_1f), p["yellow_brick"])
+
+    upper_poly = Polygon([(3.85, 0.0), (len_x, 0.0), (len_x, dep_y), (0.0, dep_y), (0.0, 3.85)])
+    b.extrude_shapely(upper_poly, z_1f, z_top, wall_mat=p["yellow_brick"], top_mat=p["booth_roof"])
+
+    n_upper = 4
+    fh = (z_top - z_1f) / n_upper
+    for fi in range(n_upper + 1):
+        zb = z_1f + fi * fh
+        b.box((0.5 * (3.85 + len_x), -0.05, zb), (len_x - 3.85, 0.12, 0.42), p["tan_band"])
+        b.box((-0.05, 0.5 * (3.85 + dep_y), zb), (0.12, dep_y - 3.85, 0.42), p["tan_band"])
+
+    bay_x0, bay_x1 = 4.20, len_x - 1.20
+    n_bays = 6
+    pitch = (bay_x1 - bay_x0) / n_bays
+    tones = [p["tone0"], p["tone1"], p["tone2"], p["tone3"]]
+    shop_id = 1
+    for bi in range(n_bays + 1):
+        px = bay_x0 + bi * pitch
+        b.box((px, -0.14, 0.5 * z_top), (0.86, 0.36, z_top), p["yellow_brick"])
+        if bi < n_bays:
+            cx = px + 0.5 * pitch
+            for fi in range(n_upper):
+                wz0 = z_1f + fi * fh + 0.78
+                wz1 = z_1f + (fi + 1) * fh - 0.52
+                wzm = 0.5 * (wz0 + wz1)
+                wh = wz1 - wz0
+                for sub_off in (-0.24 * pitch, 0.24 * pitch):
+                    wx_c = cx + sub_off
+                    ww = 0.34 * pitch
+                    b.box((wx_c, -0.03, wzm), (ww + 0.14, 0.08, wh + 0.14), p["win_frame_w"])
+                    b.quad((wx_c - 0.5 * ww, -0.08, wz0), (wx_c + 0.5 * ww, -0.08, wz0),
+                           (wx_c + 0.5 * ww, -0.08, wz1), (wx_c - 0.5 * ww, -0.08, wz1), p["office_glass"])
+                    b.box((wx_c, -0.09, wzm), (0.06, 0.05, wh), p["win_frame_w"])
+                    b.box((wx_c, -0.09, wzm + 0.22 * wh), (ww, 0.05, 0.06), p["win_frame_w"])
+
+            if bi < 5:
+                b.quad((cx - 0.42 * pitch, 0.28, 0.24), (cx + 0.42 * pitch, 0.28, 0.24),
+                       (cx + 0.42 * pitch, 0.28, z_1f - 0.32), (cx - 0.42 * pitch, 0.28, z_1f - 0.32), p["shop_glass"])
+                b.box((cx, 0.24, z_1f - 1.15), (0.84 * pitch, 0.08, 0.08), p["win_frame_w"])
+                b.box((cx, 1.85, z_1f - 0.16), (0.82 * pitch, 2.80, 0.10), p["interior_light"])
+                if bi in (0, 1, 2):
+                    shop_display(
+                        b.child((cx, 0.55, 0.02), 0.0),
+                        min(3.60, pitch - 1.30),
+                        shop_id,
+                        p["win_frame_w"],
+                        p["interior_light"],
+                        p["shelf"],
+                        tones,
+                        clear_depth=2.20,
+                    )
+                    shop_id += 1
+
+    for ky in range(4):
+        py_g = 4.5 + ky * 4.4
+        b.box((-0.12, py_g, 0.5 * z_top), (0.32, 0.78, z_top), p["yellow_brick"])
+        if ky < 3:
+            wy_g = py_g + 2.2
+            for fi in range(1, n_upper + 1):
+                wz_g = 0.8 + fi * fh
+                b.box((-0.04, wy_g, wz_g), (0.08, 1.05, 1.65), p["win_frame_w"])
+                b.quad((-0.09, wy_g + 0.45, wz_g - 0.75), (-0.09, wy_g - 0.45, wz_g - 0.75),
+                       (-0.09, wy_g - 0.45, wz_g + 0.75), (-0.09, wy_g + 0.45, wz_g + 0.75), p["office_glass"])
+
+    corner_poly = Polygon([(0.15, 3.85), (3.85, 0.15), (4.25, 0.15), (4.25, 4.25), (0.15, 4.25)])
+    b.extrude_shapely(corner_poly, 0.0, z_top - 0.25, wall_mat=p["corner_glass"], top_mat=p["booth_roof"])
+    for fi in range(1, n_upper + 1):
+        zb_c = z_1f + (fi - 1) * fh
+        b.beam((0.05, 3.92, zb_c + 0.12), (3.92, 0.05, zb_c + 0.12), 0.18, 0.26, p["booth_dark"])
+        if fi >= 2:
+            for dz_r in (0.55, 0.88):
+                b.cylinder((-0.05, 3.85, zb_c + dz_r), (0.02, 2.55, zb_c + dz_r), 0.025, p["trellis_white"], 6)
+                b.cylinder((0.02, 2.55, zb_c + dz_r), (2.55, 0.02, zb_c + dz_r), 0.025, p["trellis_white"], 6)
+                b.cylinder((2.55, 0.02, zb_c + dz_r), (3.85, -0.05, zb_c + dz_r), 0.025, p["trellis_white"], 6)
+
+    z_tr = z_top + 0.72
+    out_tr = 1.65
+    b.beam((-out_tr, -out_tr, z_tr), (len_x + 0.6, -out_tr, z_tr), 0.20, 0.22, p["trellis_white"])
+    b.beam((-out_tr, -out_tr, z_tr), (-out_tr, dep_y + 0.4, z_tr), 0.20, 0.22, p["trellis_white"])
+    nx_r = 20
+    for kr in range(nx_r + 1):
+        xr = -out_tr + kr * ((len_x + 0.6 + out_tr) / nx_r)
+        b.beam((xr, -out_tr, z_tr), (xr, 1.4, z_tr), 0.14, 0.18, p["trellis_white"])
+        if 0.0 <= xr <= len_x:
+            b.box((xr, 0.10, z_top + 0.36), (0.16, 0.16, 0.72), p["trellis_white"])
+    ny_r = 9
+    for kr_y in range(1, ny_r + 1):
+        yr = -out_tr + kr_y * ((dep_y + 0.4 + out_tr) / ny_r)
+        b.beam((-out_tr, yr, z_tr), (1.4, yr, z_tr), 0.14, 0.18, p["trellis_white"])
+        if 0.0 <= yr <= dep_y:
+            b.box((0.10, yr, z_top + 0.36), (0.16, 0.16, 0.72), p["trellis_white"])
+
+
+def _scissor_gate(scope, p: dict, x0: float, x1: float, y: float, height: float = 1.42) -> None:
+    span = abs(x1 - x0)
+    n_seg = max(4, int(round(span / 0.38)))
+    dx = (x1 - x0) / n_seg
+    for i in range(n_seg):
+        xa, xb = x0 + i * dx, x0 + (i + 1) * dx
+        for dy_g in (-0.11, 0.11):
+            scope.cylinder((xa, y + dy_g, 0.06), (xa, y + dy_g, height), 0.016, p["inox"], 6)
+            scope.beam((xa, y + dy_g, 0.12), (xb, y + dy_g, height - 0.08), 0.018, 0.022, p["inox"])
+            scope.beam((xa, y + dy_g, height - 0.08), (xb, y + dy_g, 0.12), 0.018, 0.022, p["inox"])
+    scope.box((x1 + (0.18 if x1 > x0 else -0.18), y, 0.5 * (height + 0.12)), (0.36, 0.44, height + 0.04), p["inox"])
+    scope.box((x1 + (0.18 if x1 > x0 else -0.18), y - 0.23, height - 0.18), (0.28, 0.03, 0.12), p["boom_red"])
+
+
+def _build_campus_gate_complex(root, p: dict) -> None:
+    ox, oy, _ = ORIGIN
+    g = root.child((P5_0[0] - ox, P5_0[1] - oy, 0.0), YAW5)
+    bz = 0.14
+
+    g.box((41.65, 9.45, bz + 0.96), (6.1, 0.52, 1.92), p["gate_granite"])
+    g.box((41.65, 9.45, bz + 1.96), (6.26, 0.62, 0.08), p["booth_roof"])
+    g.box((44.62, 9.45, bz + 1.04), (0.56, 0.64, 2.08), p["gate_granite"])
+    g.text_3d("高立二千大厦", (41.6, 9.16, bz + 1.24), 0.32, p["inox"], local_yaw=0.0, max_width=4.8, bold=True, depth=0.03)
+    g.text_3d("GAOLI 2000 · 望海大厦", (41.6, 9.16, bz + 0.78), 0.19, p["inox"], local_yaw=0.0, max_width=4.8, bold=True, depth=0.02)
+
+    _scissor_gate(g.child((0.0, 0.0, bz)), p, 45.3, 52.8, 10.65, height=1.46)
+
+    g.box((54.4, 10.85, bz + 1.22), (1.95, 2.55, 2.44), p["booth_dark"])
+    g.box((54.4, 10.75, bz + 2.52), (2.75, 3.35, 0.18), p["booth_roof"])
+    g.box((54.7, 11.25, bz + 2.86), (0.78, 0.34, 0.52), p["win_frame_w"])
+    g.quad((53.55, 9.55, bz + 1.05), (55.25, 9.55, bz + 1.05), (55.25, 9.55, bz + 2.15), (53.55, 9.55, bz + 2.15), p["shop_glass"])
+    g.quad((55.40, 9.70, bz + 1.05), (55.40, 11.75, bz + 1.05), (55.40, 11.75, bz + 2.15), (55.40, 9.70, bz + 2.15), p["shop_glass"])
+
+    g.box((55.85, 9.65, bz + 0.26), (0.58, 0.48, 0.52), p["cardboard"])
+    g.box((56.35, 9.95, bz + 0.20), (0.44, 0.42, 0.40), p["cardboard"])
+    _scissor_gate(g.child((0.0, 0.0, bz)), p, 55.5, 58.6, 11.25, height=1.18)
+
+    for bs_x in (58.8, 63.8):
+        g.box((bs_x, 14.5, bz + 0.65), (0.28, 0.28, 1.30), p["booth_dark"])
+        g.box((bs_x, 13.9, bz + 0.58), (0.22, 0.22, 1.15), p["gate_granite"])
+    for seg_i in range(6):
+        ax0 = 59.0 + seg_i * 0.68
+        g.box((ax0 + 0.34, 14.5, bz + 0.98), (0.68, 0.06, 0.08), p["boom_red"] if seg_i % 2 == 0 else p["win_frame_w"])
+
+    for kp_f in range(13):
+        fp_s = 64.5 + kp_f * 5.6
+        g.box((fp_s, 9.4, bz + 0.85), (0.48, 0.48, 1.70), p["cream_trim"])
+        if kp_f < 12:
+            g.box((fp_s + 2.8, 9.4, bz + 0.20), (5.15, 0.28, 0.40), p["tan_band"])
+            g.box((fp_s + 2.8, 9.4, bz + 1.42), (5.15, 0.06, 0.06), p["iron_fence"])
+            for rf in range(8):
+                g.box((fp_s + 0.6 + rf * 0.62, 9.4, bz + 0.92), (0.04, 0.04, 1.00), p["iron_fence"])
+
+    g.box((59.6, 4.65, 0.025), (0.38, 0.38, 0.05), p["cone_black"])
+    g.cylinder((59.6, 4.65, 0.05), (59.6, 4.65, 0.72), 0.14, p["cone_black"], 10, r2=0.035)
+
+    # Secondary campus gates centered on `campus_throats` axes with wide `throat_half=4.65` so 0 walls touch asphalt!
+    _secondary_gate_station(root, p, -13012.5, 14337.4, -65.5, "上地科技园")
+    _secondary_gate_station(root, p, -13083.0, 14506.9, -65.5, "自主创新园")
+    _secondary_gate_station(root, p, -13107.0, 14201.5, 24.5, "信息产业园")
+    _secondary_gate_station(root, p, -13233.0, 14480.4, 24.5, "上地六街园")
+
+
+def _build_inno_tower_and_4th_st_courtyard(root, p: dict) -> None:
+    """Relocated `上地创新大厦` (`INNO_CENTER`) + north-of-4th-St & Chuangye Rd perimeter walls, gate piers & lobbies."""
+    ox, oy, _ = ORIGIN
+    ix, iy = INNO_CENTER
+    inno = root.child((ix - ox, iy - oy, 0.14), math.radians(INNO_YAW_DEG))
+
+    # Main 9-10F off-white stone/tile block (`28.0 x 10.0 x 31.6 m`) + slightly taller east stair/core pier (`N01-SC-R`)
+    inno.box((0.0, 0.0, 15.8), (28.0, 10.0, 31.6), p["white_wall"])
+    inno.box((11.9, 0.0, 16.4), (4.2, 10.2, 32.8), p["white_wall"])
+    inno.box((0.0, 0.0, 31.78), (28.4, 10.3, 0.36), p["cream_trim"])
+
+    # South & north dark blue-grey curtain wall (`Z = 4.6..25.4 m`) + white mullion/transom grid
+    for y_face in (-5.06, 5.06):
+        inno.box((-1.6, y_face, 15.0), (19.6, 0.14, 20.8), p["office_glass"])
+        y_mull = -5.16 if y_face < 0 else 5.16
+        for km_i in range(-3, 4):
+            inno.box((-1.6 + km_i * 2.8, y_mull, 15.0), (0.24, 0.10, 20.8), p["white_wall"])
+        for kz_i in range(5):
+            inno.box((-1.6, y_mull, 6.8 + kz_i * 4.1), (19.6, 0.10, 0.24), p["white_wall"])
+        # Upper two rows of punched windows above the curtain wall (`Z = 26.5..30.3 m`, visible in `N01-SC-R / N01-SJ-R`)
+        for zr_u in (27.2, 29.5):
+            for kw_u in range(-3, 3):
+                inno.box((-0.2 + kw_u * 2.8, y_face, zr_u), (1.95, 0.12, 1.25), p["office_glass"])
+
+    # West facade window bands facing Information Rd (`info-east-northbound` view)
+    for kz_w in range(7):
+        zw = 5.4 + kz_w * 3.6
+        for dy_w in (-2.4, 2.4):
+            inno.box((-14.06, dy_w, zw), (0.14, 2.8, 1.9), p["office_glass"])
+            inno.box((-14.12, dy_w, zw - 1.02), (0.08, 3.0, 0.16), p["cream_trim"])
+
+    # Ground-floor south entrance canopy & glazed lobby facing Shangdi 4th St courtyard gate
+    inno.box((-1.6, -5.85, 0.06), (7.6, 1.9, 0.12), p["cream_trim"])
+    inno.box((-1.6, -5.35, 1.85), (6.4, 0.75, 3.55), p["booth_dark"])
+    inno.box((-1.6, -6.10, 3.58), (7.4, 2.15, 0.20), p["booth_dark"])
+    inno.box((-1.6, -6.10, 3.70), (7.2, 1.95, 0.06), p["inox"])
+    for dx_g in (-3.2, -1.6, 0.0):
+        inno.quad((dx_g - 0.65, -5.74, 0.16), (dx_g + 0.65, -5.74, 0.16),
+                  (dx_g + 0.65, -5.74, 3.25), (dx_g - 0.65, -5.74, 3.25), p["shop_glass"])
+
+    # Twin white rooftop satellite dishes (`N01-SC-R` & `N01-SJ-R` signature skyline cue)
+    for dx_d in (-5.5, 0.8):
+        inno.cylinder((dx_d, -1.2, 31.6), (dx_d, -2.0, 33.5), 1.32, p["white_wall"], 12, r2=0.25)
+
+    # Courtyard perimeter wrought-iron wall + stone piers north of Shangdi 4th St (`+9.45 m` NNW of `SD4_EXT_LINE`,
+    # strictly `0.45 m` behind the red-brick sidewalk outer edge `+9.00 m`, connecting seamlessly to H06 at X=-13000!)
+    # At `SD4_EXT_LINE`: `(-13057.211, 14049.503) -> (-12919.985, 14107.929)`, unit tangent `(0.9201, 0.3917)`,
+    # unit NNW normal `(-0.3917, 0.9201)`. Offset `+9.50 m` from `s = 12 m` (`(-13049.9, 14062.9)`) to `X = -13000.4` (`(-13000.4, 14084.0)`):
+    _fence_run_world(
+        root,
+        p,
+        -13049.5,
+        14063.1,
+        -13000.4,
+        14084.0,
+        gate_t=(17.5, 25.5),
+        gate_title="上地创新大厦",
+    )
+    # Information Rd east-side courtyard fence return (`+13.55 m` ENE of `INFO_EAST_PTS`, `0.45 m` behind east sidewalk)
+    _fence_run_world(root, p, -13049.5, 14063.1, -13068.6, 14106.5)
+
+    # Chuangye Rd west-side & 5th-St-East near-view courtyard fences & campus lobby entrances (`Route_01` & `chuangye`)
+    _fence_run_world(root, p, -13000.5, 14259.5, -13037.5, 14341.0, gate_t=(21.0, 29.0), gate_title="创业研发园")
+    _lobby_entrance_canopy(root, p, -13018.8, 14100.2, 23.1, width=6.2)   # `w915670816` 4th-St south entrance wing
+    _lobby_entrance_canopy(root, p, -13004.8, 14201.8, -65.5, width=5.8)  # Chuangye Rd west-side 6F block lobby
+    _lobby_entrance_canopy(root, p, -13026.5, 14249.8, -65.5, width=5.8)  # Chuangye Rd west-side mid block lobby
+    _lobby_entrance_canopy(root, p, -13015.0, 14409.5, -156.9, width=6.4) # `Route_01` left (north of 5th St East) lobby
+    _lobby_entrance_canopy(root, p, -13001.5, 14364.5, 114.5, width=6.0)  # `Route_01` right (south of 5th St East) lobby
+
+
+def _build_south_and_surrounding_campus_blocks(root, p: dict) -> None:
+    ox, oy, _ = ORIGIN
+    g = root.child((P5_0[0] - ox, P5_0[1] - oy, 0.0), YAW5)
+
+    g.box((94.0, -25.5, 9.8), (74.0, 17.5, 19.3), p["red_brick"])
+    for fi in range(5):
+        zf = 1.2 + fi * 3.7
+        g.box((94.0, -16.65, zf + 2.95), (74.4, 0.28, 0.32), p["cream_trim"])
+        for kw in range(14):
+            wx_s = 59.5 + kw * 5.2
+            g.box((wx_s, -16.68, zf + 1.45), (1.92, 0.16, 2.08), p["cream_trim"])
+            g.quad((wx_s + 0.80, -16.58, zf + 0.54), (wx_s - 0.80, -16.58, zf + 0.54),
+                   (wx_s - 0.80, -16.58, zf + 2.36), (wx_s + 0.80, -16.58, zf + 2.36), p["office_glass"])
+            g.box((wx_s, -16.56, zf + 1.45), (0.06, 0.04, 1.82), p["win_frame_w"])
+            g.box((wx_s, -16.56, zf + 1.55), (1.60, 0.04, 0.06), p["win_frame_w"])
+    # South R&D building central glass entrance portal facing 5th St sidewalk gate opening
+    g.box((85.5, -16.25, 1.85), (5.8, 0.95, 3.45), p["booth_dark"])
+    g.box((85.5, -15.45, 3.48), (6.6, 1.85, 0.18), p["cream_trim"])
+    for dx_sr in (-1.4, 0.0, 1.4):
+        g.quad((85.5 + dx_sr + 0.55, -15.75, 0.20), (85.5 + dx_sr - 0.55, -15.75, 0.20),
+               (85.5 + dx_sr - 0.55, -15.75, 3.15), (85.5 + dx_sr + 0.55, -15.75, 3.15), p["shop_glass"])
+    g.box((94.0, -25.5, 19.75), (75.0, 18.2, 0.65), p["cream_trim"])
+
+    for ks_f in range(18):
+        fs_s = 32.0 + ks_f * 5.6
+        if 82.0 <= fs_s <= 89.0:
+            continue
+        g.box((fs_s, -9.4, 1.05), (0.50, 0.50, 1.85), p["cream_trim"])
+        if ks_f < 17 and not (79.0 <= fs_s <= 89.0):
+            g.box((fs_s + 2.8, -9.4, 0.32), (5.10, 0.30, 0.38), p["cream_trim"])
+            g.box((fs_s + 2.8, -9.4, 1.68), (5.10, 0.06, 0.06), p["win_frame_w"])
+            for rf in range(8):
+                g.box((fs_s + 0.6 + rf * 0.62, -9.4, 1.08), (0.04, 0.04, 1.18), p["win_frame_w"])
+
+    g5e = root.child((P5_1[0] - ox, P5_1[1] - oy, 0.0), YAW5E)
+    for v_fe in (-9.3, 9.3):
+        for kf_e in range(6):
+            sf_e = 12.0 + kf_e * 5.4
+            if kf_e == 3:
+                continue  # Entrance opening to north & south 5th-St-East campus courtyards (`Route_01`)
+            if P5_1[0] + sf_e * math.cos(YAW5E) - abs(v_fe) * math.sin(YAW5E) <= -13002.0:
+                g5e.box((sf_e, v_fe, 0.95), (0.44, 0.44, 1.65), p["cream_trim"])
+                if kf_e < 5 and kf_e != 2:
+                    g5e.box((sf_e + 2.7, v_fe, 0.30), (4.95, 0.28, 0.34), p["tan_band"])
+                    g5e.box((sf_e + 2.7, v_fe, 1.48), (4.95, 0.05, 0.05), p["iron_fence"])
+                    for rf_e in range(7):
+                        g5e.box((sf_e + 0.6 + rf_e * 0.70, v_fe, 0.90), (0.035, 0.035, 1.05), p["iron_fence"])
+
+    g.box((43.0, 32.5, 11.2), (16.5, 18.5, 22.0), p["white_wall"])
+    g.cylinder((34.75, 32.5, 21.8), (51.25, 32.5, 21.8), 2.8, p["teal_roof"], 14)
+    for fi in range(6):
+        zf_a = 1.8 + fi * 3.3
+        g.box((43.0, 23.18, zf_a + 1.82), (16.7, 0.18, 0.28), p["campus_grey"])
+        for xa_w in (36.6, 39.8, 43.0, 46.2, 49.4):
+            g.box((xa_w, 23.21, zf_a + 0.85), (2.25, 0.10, 1.65), p["win_frame_w"])
+            g.quad((xa_w - 1.02, 23.14, zf_a + 0.12), (xa_w + 1.02, 23.14, zf_a + 0.12),
+                   (xa_w + 1.02, 23.14, zf_a + 1.58), (xa_w - 1.02, 23.14, zf_a + 1.58), p["office_glass"])
+        for ya_w in (25.5, 29.0, 32.5, 36.0, 39.5):
+            g.quad((51.30, ya_w - 0.55, zf_a), (51.30, ya_w + 0.55, zf_a),
+                   (51.30, ya_w + 0.55, zf_a + 1.55), (51.30, ya_w - 0.55, zf_a + 1.55), p["office_glass"])
+
+    rot_x, rot_y = -13173.8 - ox, 14361.2 - oy
+    root.cylinder((rot_x, rot_y, 0.14), (rot_x, rot_y, 9.2), 5.4, p["corner_glass"], 18)
+    for zr_b in (0.35, 4.65, 9.05):
+        root.cylinder((rot_x, rot_y, zr_b), (rot_x, rot_y, zr_b + 0.36), 5.58, p["cream_trim"], 18)
+
+    _build_inno_tower_and_4th_st_courtyard(root, p)
+
+    keepout = _road_sidewalk_keepout()
+    osm_blocks = [
+        ([(-13005.21, 14372.73), (-12995.75, 14351.62), (-12966.96, 14289.50), (-12904.85, 14318.05), (-12922.53, 14410.58)], 28.8, 8, "campus_terra"),
+        ([(-13038.0, 14416.0), (-13029.0, 14397.5), (-12980.0, 14419.5), (-12989.0, 14438.5)], 22.4, 6, "campus_beige"),
+        ([(-13128.9, 14640.1), (-13059.7, 14485.6), (-13032.9, 14482.7), (-12980.5, 14498.4), (-13048.0, 14656.0)], 29.0, 8, "campus_grey"),
+        ([(-13195.04, 14411.73), (-13175.79, 14364.55), (-13164.90, 14359.89), (-13144.20, 14374.32), (-13170.09, 14428.23)], 21.5, 6, "campus_grey"),
+        ([(-13155.68, 14439.82), (-13148.20, 14424.27), (-13098.79, 14447.84), (-13106.26, 14463.37)], 19.0, 5, "campus_beige"),
+        ([(-13113.37, 14231.12), (-13095.05, 14190.99), (-13054.73, 14208.09), (-13072.15, 14248.00)], 22.0, 6, "campus_beige"),
+        # Exact OSM `w915670816`: 5F crisp white research block set back north of 4th St (`BD_005 H06-CY-F` cross-seam!)
+        ([(-13072.38, 14142.43), (-13060.92, 14119.17), (-13032.29, 14131.02), (-13017.17, 14096.14), (-12957.17, 14122.36), (-12967.71, 14145.85), (-12996.79, 14133.77), (-13011.91, 14168.65)], 19.5, 5, "white_wall"),
+        ([(-13037.3, 14201.9), (-13029.8, 14184.2), (-12997.3, 14198.7), (-13005.7, 14216.1)], 21.5, 6, "campus_terra"),
+        ([(-13059.0, 14250.3), (-13051.4, 14232.5), (-13018.9, 14247.1), (-13027.4, 14264.4)], 21.5, 6, "campus_beige"),
+        ([(-13233.37, 14070.34), (-13212.50, 14022.80), (-13145.15, 14052.10), (-13131.00, 14097.39), (-13165.0, 14112.0)], 23.0, 6, "campus_grey"),
+        ([(-13256.82, 14127.70), (-13242.84, 14097.05), (-13180.85, 14125.07), (-13158.16, 14137.80), (-13185.04, 14196.71)], 22.5, 6, "campus_beige"),
+        ([(-13239.80, 14249.92), (-13215.19, 14198.38), (-13189.81, 14210.76), (-13207.58, 14254.97)], 21.0, 6, "campus_grey"),
+        ([(-13311.23, 14345.90), (-13292.83, 14303.33), (-13256.16, 14320.25), (-13246.51, 14347.54), (-13262.84, 14383.67), (-13303.08, 14367.44)], 22.0, 6, "campus_beige"),
+        ([(-13191.6, 14474.7), (-13184.7, 14457.4), (-13142.1, 14476.0), (-13150.5, 14492.5)], 21.5, 6, "campus_terra"),
+        ([(-13226.2, 14493.7), (-13215.3, 14485.0), (-13147.8, 14514.0), (-13156.5, 14531.0)], 28.0, 8, "campus_grey"),
+        ([(-13296.0, 14636.0), (-13278.0, 14602.0), (-13188.0, 14642.0), (-13204.0, 14678.0)], 25.0, 7, "campus_beige"),
+        ([(-13364.0, 14786.0), (-13344.0, 14742.0), (-13242.0, 14786.0), (-13262.0, 14830.0)], 28.0, 8, "campus_grey"),
+        ([(-13448.0, 14956.0), (-13426.0, 14908.0), (-13328.0, 14950.0), (-13348.0, 14996.0)], 26.0, 7, "campus_terra"),
+        ([(-13331.4, 14463.2), (-13296.7, 14389.8), (-13271.6, 14401.3), (-13307.5, 14475.1)], 22.0, 6, "campus_grey"),
+        ([(-13394.4, 14430.3), (-13381.6, 14404.9), (-13317.1, 14433.0), (-13329.2, 14459.3)], 19.0, 5, "campus_beige"),
+        ([(-13361.7, 14538.6), (-13341.6, 14492.5), (-13328.5, 14497.5), (-13348.4, 14544.9)], 22.0, 6, "campus_terra"),
+        ([(-13444.3, 14713.3), (-13416.4, 14654.2), (-13382.0, 14670.0), (-13410.0, 14728.0)], 28.5, 8, "campus_grey"),
+        ([(-13544.7, 14772.9), (-13524.1, 14724.3), (-13434.3, 14755.8), (-13452.0, 14802.0)], 21.0, 6, "campus_beige"),
+        ([(-13548.0, 14986.0), (-13524.0, 14932.0), (-13478.0, 14952.0), (-13502.0, 14998.0)], 28.5, 8, "campus_grey"),
+        ([(-13098.0, 14000.05), (-13084.5, 14000.05), (-13091.18, 14002.56)], 8.15, 2, "tan_band"),
+    ]
+    for pts, z_h, n_fl, col_k in osm_blocks:
+        poly = Polygon(pts)
+        if col_k != "white_wall" and z_h > 10.0:
+            poly = poly.difference(keepout)
+        if poly.is_empty:
+            continue
+        base_m = p["white_wall"] if col_k == "white_wall" else p["tan_band"]
+        # Articulated 1F base (`0.14..3.60 m`) with sill, recessed ground-floor windows & header band
+        _emit_poly(root, poly, 0.14, 1.05, base_m)
+        if z_h > 10.0:
+            _emit_poly(root, poly.buffer(-0.18), 1.05, 2.95, p["office_glass"])
+            _emit_poly(root, poly, 2.95, 3.60, base_m)
+        else:
+            _emit_poly(root, poly, 1.05, 3.60, base_m)
+        fh_b = (z_h - 3.6) / max(1, n_fl - 1)
+        band_m = p["white_wall"] if col_k == "white_wall" else p["cream_trim"]
+        for fi in range(max(1, n_fl - 1)):
+            zf = 3.6 + fi * fh_b
+            _emit_poly(root, poly, zf, zf + 1.1, p[col_k])
+            _emit_poly(root, poly.buffer(-0.18), zf + 1.1, zf + fh_b - 0.2, p["office_glass"])
+            _emit_poly(root, poly, zf + fh_b - 0.2, zf + fh_b, band_m)
+        _emit_poly(root, poly.buffer(0.12), z_h, z_h + 0.65, p["cream_trim"], clip_box=sbox(-13999.6, 14000.1, -13000.15, 14999.7))
+
+
+def build_landmark(ir, root) -> None:
+    p = landmark_palette(ir)
+    _build_gaoli_2000_building(root, p)
+    _build_campus_gate_complex(root, p)
+    _build_south_and_surrounding_campus_blocks(root, p)

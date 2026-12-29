@@ -1,8 +1,12 @@
-# 北京多机工作入口
+# 北京工作入口
+
+**BJ13 已结束扩区。** 转到[项目资源目录](../resources.md)和[原址精修交接](BJ13-handoff.md)。[地块清单](BJ13-catalog.csv)指定每段选用的版本。[BJ13 分段工单](BJ13-work.md)记录各段重点，[双引擎展示](BJ13-show.md)说明镜头与交通层。
+
+## 多机历史资料
 
 [进度与成本](beijing-status.md) · [整合与派工](beijing-workflow.md) · [Agent 提示词](beijing-prompts.md)
 
-仅复看亦庄历史任务时使用下方说明。多机首批工作以 `configs/beijing_dispatch.json` 为准。
+以下为历史任务说明。首批多机派工曾使用 `configs/beijing_dispatch.json`，旧任务不再重新领取。
 
 ## 历史 A1 双人阶段
 

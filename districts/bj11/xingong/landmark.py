@@ -1,0 +1,358 @@
+"""BJ11 F05 `xingong` landmarks — Station-front bus island shelters, bicycle parking sheds, open walkway to Wanda SW & forecourt facilities.
+
+Key BJ11 Upgrades (`docs/parallel/BJ11.md`, `BD_004 F05-XG-F/R`, `BD_006 F05-XL-F/R`):
+  1. Removes BJ07's fictional `-10942` southern subway canopy and replaces the southern East frontage (`Y = -10996 .. -10896`,
+     inspected by `BJ11_F05_02` at `(-8290, -10933)` looking East `89°`!) with:
+     - Station-front bus island (`站前公交岛`) stainless-steel bus shelters, route flag boards, and waiting benches (`Y = -10970` & `-10914`).
+     - Three steel-framed curved white-roofed non-motorized bicycle/e-bike parking shelters (`停车棚`, verified by `F05-XL-F`)
+       flanking the south and north edges of the open plaza while keeping the central East-West pedestrian promenade wide open.
+     - Open ground-level pedestrian walkway (`通往万达西南入口的地面开敞步道`) furniture: granite planters, wayfinding totems
+       (`"万达广场 · 西南入口 →" / "← 地铁新宫站 · 公交站"`), low plaza light bollards, and open plaza benches leading cleanly
+       up to Wanda Plaza's SW re-entrant corner (`X = -8102.5`, strictly outside `w705955724`).
+  2. Upgrades the Huaifang South Rd north entrance forecourt (`BJ11_F05_01` at `(-8085, -10718)` & `F05-XG-F/R`):
+     - High-mast `22 m` circular stadium-ring plaza light tower (`(-8073.5, -10727.6)`), smart waste-sorting station, blue/orange
+       parcel locker cabinets, and north forecourt signage — all strictly outside `w705955724` with ZERO `XG_Wanda_*` materials!
+  3. Retains BJ07's 3 registered `storefront_display` bays (`0 / 3` blocked) and varied `14–20F` residential skyline.
+"""
+
+from __future__ import annotations
+
+import math
+
+from beijing_assets.storefront import display as storefront_display
+from street import HF_EAST_CX, HF_WEST_CX, OX, OY, W_CARRIAGE, interp_hf, w2l
+
+
+def _palette(ir):
+    return {
+        "res_cream": ir.mat("XG_L_ResCream", "#ded8cc", kind="plain", rough=0.70),
+        "res_sand": ir.mat("XG_L_ResWarmSand", "#cfc3b0", kind="plain", rough=0.72),
+        "res_stone_lt": ir.mat("XG_L_ResCoolStone", "#d5d6d8", kind="stone", rough=0.68),
+        "res_terracotta": ir.mat("XG_L_ResTerracotta", "#8e5144", kind="plain", rough=0.74),
+        "res_charcoal": ir.mat("XG_L_ResCharcoal", "#464b52", kind="stone", rough=0.72),
+        "res_trim": ir.mat("XG_L_ResTrim", "#b2aca0", kind="plain", rough=0.76),
+        "res_plinth": ir.mat("XG_L_ResPlinth", "#585652", kind="stone", rough=0.80),
+        "res_glass": ir.mat("XG_L_ResGlass", "#344756", kind="facade_glass", rough=0.09),
+        "balc_glass": ir.mat("XG_L_BalconyGlass", "#556e7e", kind="glass", rough=0.08),
+        "wall_white": ir.mat("XG_L_CompoundWhite", "#e5e3dc", kind="plain", rough=0.68),
+        "wall_cap": ir.mat("XG_L_CompoundGreyCap", "#4a4e54", kind="stone", rough=0.72),
+        "shelter_inox": ir.mat("XG_L_ShelterInox", "#a3aab2", kind="metal", rough=0.30, metal=0.74),
+        "shelter_roof": ir.mat("XG_L_ShelterDarkRoof", "#3d4248", kind="metal", rough=0.38, metal=0.55),
+        "shelter_poster": ir.mat("XG_L_ShelterPoster", "#dedad0", kind="plain", rough=0.42, emit=0.20),
+        "shed_roof_white": ir.mat("XG_L_BikeShedWhiteRoof", "#eceee9", kind="paint", rough=0.36, metal=0.18),
+        "shed_frame_steel": ir.mat("XG_L_BikeShedFrame", "#343940", kind="metal", rough=0.42, metal=0.58),
+        "locker_orange": ir.mat("XG_L_ParcelOrange", "#d4632a", kind="paint", rough=0.44),
+        "locker_blue": ir.mat("XG_L_ParcelBlue", "#2d7ec4", kind="paint", rough=0.42),
+        "route_red": ir.mat("XG_L_RouteBoardRed", "#b83228", kind="paint", rough=0.42),
+        "kiosk_green": ir.mat("XG_L_BusKioskGreen", "#35784f", kind="paint", rough=0.44),
+        "metro_navy": ir.mat("XG_L_MetroNavy", "#1b3f78", kind="paint", rough=0.36, metal=0.20),
+        "metro_steel": ir.mat("XG_L_MetroDarkSteel", "#2c3138", kind="metal", rough=0.36, metal=0.62),
+        "metro_glass": ir.mat("XG_L_MetroCanopyGlass", "#567587", kind="glass", rough=0.06),
+        "pav_terracotta": ir.mat("XG_L_EastPavTerracotta", "#9b5642", kind="plain", rough=0.62),
+        "pav_silver": ir.mat("XG_L_EastPavSilver", "#bbc2ca", kind="metal", rough=0.36, metal=0.55),
+        "pav_glass": ir.mat("XG_L_EastPavGlass", "#4a6272", kind="facade_glass", rough=0.09),
+        "shop_glass": ir.mat("XG_L_ShopClearGlass", "#3f5664", kind="glass", rough=0.07),
+        "shop_wall": ir.mat("XG_L_ShopRearWall", "#37332f", kind="plain", rough=0.80),
+        "shop_light": ir.mat("XG_L_ShopWarmLight", "#f4e3c4", kind="plain", rough=0.36, emit=0.56),
+        "shop_shelf": ir.mat("XG_L_ShopShelf", "#c8beb0", kind="plain", rough=0.64),
+    }
+
+
+def _box_w(scope, wx0: float, wx1: float, wy0: float, wy1: float, z0: float, z1: float, mat: int) -> None:
+    xa = max(-8999.0, min(wx0, wx1)) - OX
+    xb = min(-8000.5, max(wx0, wx1)) - OX
+    ya = max(-10999.4, min(wy0, wy1)) - OY
+    yb = min(-10000.5, max(wy0, wy1)) - OY
+    if xb - xa < 1e-4 or yb - ya < 1e-4 or abs(z1 - z0) < 1e-5:
+        return
+    scope.box(((xa + xb) * 0.5, (ya + yb) * 0.5, (z0 + z1) * 0.5), (xb - xa, yb - ya, abs(z1 - z0)), mat)
+
+
+def _quad_v_w(scope, wx0: float, wy0: float, wx1: float, wy1: float, z0: float, z1: float, mat: int) -> None:
+    x0, y0 = w2l(wx0, wy0)
+    x1, y1 = w2l(wx1, wy1)
+    scope.quad((x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1), mat)
+
+
+def _build_station_transfer_canopy(root, p, wx_c: float, wy_c: float, yaw: float, label: str):
+    lx, ly = w2l(wx_c, wy_c)
+    c = root.child((lx, ly, 0.15), yaw)
+    c.box((0.0, 0.0, 0.09), (11.6, 6.4, 0.18), p["res_plinth"])
+    c.box((0.0, 0.0, 0.22), (11.0, 5.8, 0.12), p["res_trim"])
+    c.box((2.2, 0.0, 1.85), (5.2, 5.0, 3.10), p["metro_glass"])
+    c.box((4.65, 0.0, 1.85), (0.30, 5.1, 3.15), p["metro_steel"])
+    for sy in (-2.48, 2.48):
+        c.box((-0.4, sy, 1.85), (9.4, 0.14, 3.10), p["metro_glass"])
+    for rx in (-4.8, -2.4, 0.0, 2.4, 4.8):
+        for sy in (-2.52, 2.52):
+            c.box((rx, sy, 1.88), (0.22, 0.22, 3.25 + (0.35 if rx < 0 else 0.0)), p["metro_steel"])
+        c.beam((rx, -2.85, 3.55 + (-rx / 9.6) * 0.45), (rx, 2.85, 3.55 + (-rx / 9.6) * 0.45), 0.20, 0.22, p["metro_steel"])
+    c.beam((-5.6, 0.0, 3.92), (5.2, 0.0, 3.42), 5.95, 0.12, p["metro_glass"])
+    for sy_f in (-2.96, 2.96):
+        c.beam((-5.6, sy_f, 3.96), (5.2, sy_f, 3.46), 0.14, 0.26, p["pav_silver"])
+    c.box((-5.58, 0.0, 3.98), (0.18, 6.02, 0.36), p["pav_silver"])
+    c.box((-1.5, 0.0, 3.48), (6.4, 3.6, 0.06), p["shop_light"])
+    c.box((-5.66, 0.0, 3.52), (0.14, 5.40, 0.56), p["metro_navy"])
+    c.text_3d(label, (-5.76, 0.0, 3.52), 0.30, p["wall_white"], local_yaw=-math.pi * 0.5, max_width=4.8, bold=True, depth=0.025)
+    for sy_h in (-1.65, 0.0, 1.65):
+        c.beam((-4.6, sy_h, 1.12), (1.2, sy_h, 0.92), 0.045, 0.045, p["shelter_inox"])
+
+
+def _build_stainless_bus_shelter(root, p, wx: float, wy: float, face_west: bool = True, with_totem: bool = True):
+    lx, ly = w2l(wx, wy)
+    yaw = (-math.pi * 0.5 + 0.115) if face_west else (math.pi * 0.5 + 0.115)
+    s = root.child((lx, ly, 0.16), yaw)
+    s.box((0.0, 0.0, 2.76), (10.8, 1.65, 0.12), p["shelter_roof"])
+    s.box((0.0, -0.16, 2.84), (10.6, 1.24, 0.08), p["shelter_inox"])
+    s.box((0.0, -0.72, 2.66), (4.2, 0.08, 0.14), p["metro_navy"])
+    for px in (-4.9, -1.65, 1.65, 4.9):
+        s.cylinder((px, 0.42, 0.0), (px, 0.42, 2.74), 0.068, p["shelter_inox"], 10)
+        s.cylinder((px, -0.46, 2.54), (px, 0.42, 2.70), 0.038, p["shelter_inox"], 8)
+    for bx, bw in ((-3.25, 2.80), (0.0, 2.20), (3.25, 2.80)):
+        s.box((bx, 0.42, 1.44), (bw, 0.14, 1.78), p["shelter_inox"])
+        s.box((bx, 0.33, 1.44), (bw - 0.22, 0.03, 1.56), p["shelter_poster"])
+        s.box((bx, -0.05, 0.46), (1.65, 0.38, 0.05), p["shelter_inox"])
+        for lx_b in (bx - 0.62, bx + 0.62):
+            s.cylinder((lx_b, -0.05, 0.0), (lx_b, -0.05, 0.45), 0.032, p["metro_steel"], 6)
+    s.box((5.85, 0.22, 0.48), (0.78, 0.38, 0.92), p["metro_steel"])
+    s.box((5.85, 0.22, 0.96), (0.84, 0.42, 0.06), p["shelter_inox"])
+    if with_totem:
+        s.box((-7.4, 0.18, 1.34), (1.08, 0.26, 2.46), p["kiosk_green"])
+        s.box((-7.4, 0.18, 2.36), (1.16, 0.32, 0.38), p["wall_white"])
+        for fx in (-6.1, -5.5):
+            s.cylinder((fx, -0.15, 0.0), (fx, -0.15, 2.55), 0.035, p["shelter_inox"], 8)
+        s.box((-5.8, -0.15, 1.88), (0.68, 0.06, 1.24), p["wall_white"])
+        s.box((-5.8, -0.15, 2.34), (0.68, 0.07, 0.28), p["route_red"])
+
+
+def _build_bicycle_parking_shelter(root, p, wx_c: float, wy_c: float, length_m: float, width_m: float = 3.8, yaw: float = 0.115):
+    """Curved white-canopy steel-framed bicycle/e-bike parking shelter (`停车棚` in `F05-XL-F` & `BJ11_F05_02`!)."""
+    lx, ly = w2l(wx_c, wy_c)
+    sh = root.child((lx, ly, 0.15), yaw)
+    n_bays = max(3, int(round(length_m / 4.2)))
+    dy_b = length_m / n_bays
+    for bi in range(n_bays + 1):
+        yb = -0.5 * length_m + bi * dy_b
+        sh.cylinder((-0.34 * width_m, yb, 0.0), (-0.34 * width_m, yb, 2.32), 0.055, p["shed_frame_steel"], 8)
+        sh.cylinder((0.34 * width_m, yb, 0.0), (0.34 * width_m, yb, 2.12), 0.055, p["shed_frame_steel"], 8)
+        # Arched cantilever roof rib (`前高后低微拱白色车棚顶`)
+        sh.beam((-0.50 * width_m, yb, 2.42), (0.02 * width_m, yb, 2.54), 0.07, 0.08, p["shed_frame_steel"])
+        sh.beam((0.02 * width_m, yb, 2.54), (0.50 * width_m, yb, 2.16), 0.07, 0.08, p["shed_frame_steel"])
+    # Longitudinal purlins + two-plane white canopy roof panels + rear translucent polycarbonate windbreak
+    sh.beam((-0.24 * width_m, -0.5 * length_m, 2.48), (-0.24 * width_m, 0.5 * length_m, 2.48), 0.52 * width_m, 0.06, p["shed_roof_white"])
+    sh.beam((0.26 * width_m, -0.5 * length_m, 2.35), (0.26 * width_m, 0.5 * length_m, 2.35), 0.52 * width_m, 0.06, p["shed_roof_white"])
+    sh.box((0.36 * width_m, 0.0, 1.25), (0.04, length_m - 0.3, 1.45), p["metro_glass"])
+    # Wheel-stop rack bar & blue `"P 非机动车停放区"` header sign
+    sh.beam((0.05 * width_m, -0.48 * length_m, 0.24), (0.05 * width_m, 0.48 * length_m, 0.24), 0.05, 0.05, p["shelter_inox"])
+    sh.box((-0.50 * width_m, -0.5 * length_m + 1.1, 2.32), (0.08, 1.85, 0.36), p["locker_blue"])
+    sh.text_3d("P 非机动车车棚", (-0.55 * width_m, -0.5 * length_m + 1.1, 2.32), 0.18, p["wall_white"], local_yaw=-math.pi * 0.5, max_width=1.65, bold=True, depth=0.015)
+
+
+def _build_walkway_and_wanda_forecourt_furniture(root, p) -> None:
+    """Open ground-level pedestrian walkway furniture (`通往万达西南入口的地面开敞步道`) & Huaifang South Rd north plaza
+    facilities (`F05-XG` & `BJ11_F05_01`), strictly outside `w705955724` with ZERO duplicate Wanda Mall geometry!"""
+    # 1. Three bicycle/e-bike parking shelters (`停车棚`) flanking the south & north sides of the open walkway (`Y = -10933` kept wide open!)
+    _build_bicycle_parking_shelter(root, p, -8263.5, -10976.0, length_m=18.0, width_m=3.8, yaw=0.115)
+    _build_bicycle_parking_shelter(root, p, -8266.0, -10953.0, length_m=16.5, width_m=3.8, yaw=0.115)
+    _build_bicycle_parking_shelter(root, p, -8268.5, -10911.0, length_m=15.0, width_m=3.6, yaw=0.115)
+
+    # 2. Wayfinding totems, raised granite landscape planters & low light bollards along the open East-West walkway (`Y ≈ -10939 .. -10926`)
+    for wx_t, wy_t, l1, l2 in (
+        (-8273.5, -10925.2, "万达广场 西南入口 →", "← 地铁新宫站 · 公交岛"),
+        (-8198.0, -10925.0, "万达广场 100m →", "← 槐房西路公交站"),
+        (-8118.0, -10925.0, "西南门入口 ↑", "← 新宫地铁站 B口"),
+    ):
+        tx, ty = w2l(wx_t, wy_t)
+        root.box((tx, ty, 0.25), (0.92, 0.42, 0.20), p["res_plinth"])
+        root.box((tx, ty, 1.55), (0.76, 0.18, 2.42), p["res_charcoal"])
+        root.box((tx, ty, 2.42), (0.78, 0.20, 0.46), p["pav_terracotta"])
+        root.text_3d(l1, (tx, ty - 0.11, 2.42), 0.14, p["wall_white"], local_yaw=0.0, max_width=0.70, bold=True, depth=0.015)
+        root.text_3d(l2, (tx, ty - 0.11, 1.95), 0.12, p["wall_white"], local_yaw=0.0, max_width=0.70, bold=False, depth=0.015)
+
+    for k_pl in range(6):
+        wx_pl = -8216.0 + k_pl * 19.0
+        for wy_pl, sgn_b in ((-10941.5, -1.0), (-10923.8, 1.0)):
+            _box_w(root, wx_pl - 3.2, wx_pl + 3.2, wy_pl - 0.95, wy_pl + 0.95, 0.15, 0.56, p["res_stone_lt"])
+            _box_w(root, wx_pl - 3.35, wx_pl + 3.35, wy_pl - 1.05, wy_pl + 1.05, 0.56, 0.63, p["res_charcoal"])
+            # Plaza timber-tone stone seating bench & warm pedestrian bollard lamp
+            _box_w(root, wx_pl + 4.4, wx_pl + 6.8, wy_pl - 0.30, wy_pl + 0.30, 0.15, 0.54, p["pav_terracotta"])
+            lx_b, ly_b = w2l(wx_pl - 4.4, wy_pl - sgn_b * 0.4)
+            root.cylinder((lx_b, ly_b, 0.15), (lx_b, ly_b, 0.98), 0.08, p["res_charcoal"], 8)
+            root.cylinder((lx_b, ly_b, 0.80), (lx_b, ly_b, 0.94), 0.084, p["shop_light"], 8)
+
+    # 3. Huaifang South Rd North Plaza Forecourt Details (`F05-XG-F/R` & `S17_facade` & `BJ11_F05_01`, `Y = -10729.8 .. -10724.5`):
+    #    - 22 m High-Mast Stadium-Ring Plaza Floodlight Tower (`高杆环形照明塔` at `(-8073.5, -10727.6)`)
+    hm_x, hm_y = w2l(-8073.5, -10727.6)
+    root.cylinder((hm_x, hm_y, 0.15), (hm_x, hm_y, 22.4), 0.24, p["pav_silver"], 12, r2=0.12)
+    for ang_i in range(8):
+        a0 = ang_i * (math.pi * 0.25)
+        a1 = (ang_i + 1) * (math.pi * 0.25)
+        rx0, ry0 = hm_x + 2.15 * math.cos(a0), hm_y + 2.15 * math.sin(a0)
+        rx1, ry1 = hm_x + 2.15 * math.cos(a1), hm_y + 2.15 * math.sin(a1)
+        root.beam((hm_x, hm_y, 21.8), (rx0, ry0, 22.2), 0.05, 0.05, p["shelter_inox"])
+        root.beam((rx0, ry0, 22.2), (rx1, ry1, 22.2), 0.06, 0.06, p["shelter_inox"])
+        root.box((rx0, ry0, 22.1), (0.34, 0.24, 0.14), p["shop_light"])
+
+    #    - Smart Waste-Sorting Station + Blue & Orange Parcel Lockers (`分类垃圾房与丰巢快递柜` in `F05-XG-R.png`!)
+    _box_w(root, -8064.5, -8057.2, -10728.0, -10726.7, 0.15, 2.28, p["pav_silver"])
+    _box_w(root, -8064.7, -8057.0, -10728.2, -10726.5, 2.28, 2.38, p["res_charcoal"])
+    _box_w(root, -8072.2, -8067.6, -10728.2, -10727.2, 0.15, 2.05, p["locker_orange"])
+    _box_w(root, -8075.2, -8072.6, -10728.2, -10727.2, 0.15, 2.12, p["locker_blue"])
+
+    #    - Vertical Commercial Totem Pylon at NW Corner (`(-8218.5, -10738.0)` in `F05-XG-F` right foreground!)
+    pt_x, pt_y = w2l(-8218.5, -10738.0)
+    root.box((pt_x, pt_y, 4.2), (1.35, 0.65, 8.1), p["pav_silver"])
+    root.box((pt_x, pt_y, 6.8), (1.42, 0.70, 2.4), p["res_charcoal"])
+
+
+def _build_varied_residential_tower(root, p, wx0: float, wx1: float, wy0: float, wy1: float, n_floors: int = 18, variant: int = 0):
+    fh = 2.92
+    z_base = 3.40
+    z_top = z_base + n_floors * fh
+    body_mats = (p["res_cream"], p["res_sand"], p["res_stone_lt"])
+    accent_mats = (p["res_terracotta"], p["res_charcoal"], p["res_terracotta"])
+    body_m = body_mats[variant % 3]
+    acc_m = accent_mats[variant % 3]
+
+    _box_w(root, wx0, wx1, wy0, wy1, 0.14, z_base, p["res_plinth"])
+    _box_w(root, wx0, wx1, wy0, wy1, z_base, z_top, body_m)
+
+    xm, ym = 0.5 * (wx0 + wx1), 0.5 * (wy0 + wy1)
+    face_east = wx1 < -8320.0
+    gable_x = wx1 if face_east else wx0
+    g_sgn = 1.0 if face_east else -1.0
+
+    if variant % 3 == 0:
+        _box_w(root, gable_x - (1.4 if face_east else 0.1), gable_x + (0.1 if face_east else 1.4), wy0 + 3.0, wy1 - 3.0, z_base, z_top - 0.3, acc_m)
+        _box_w(root, xm - 3.8, xm + 3.8, wy0 - 0.10, wy0 + 1.2, z_base, z_top - 0.3, acc_m)
+        _box_w(root, wx0 - 0.25, wx1 + 0.25, wy0 - 0.25, wy1 + 0.25, z_top, z_top + 0.70, p["res_trim"])
+        _box_w(root, xm - 5.5, xm + 5.5, ym - 3.5, ym + 3.5, z_top + 0.70, z_top + 3.40, body_m)
+    elif variant % 3 == 1:
+        _box_w(root, wx0 - 0.12, wx1 + 0.12, wy0 - 0.12, wy1 + 0.12, z_base, z_base + 2 * fh, p["res_charcoal"])
+        _box_w(root, gable_x - (2.8 if face_east else 0.25), gable_x + (0.25 if face_east else 2.8), wy0 - 0.35, wy0 + 4.4, z_base + 2 * fh, z_top + 0.8, p["balc_glass"])
+        _box_w(root, wx0 - 0.30, wx1 + 0.30, wy0 - 0.30, wy1 + 0.30, z_top, z_top + 0.55, p["res_charcoal"])
+        _box_w(root, wx0 + 2.5, wx1 - 2.5, wy0 + 2.0, wy1 - 2.0, z_top + 0.55, z_top + 2.60, p["res_charcoal"])
+    else:
+        _box_w(root, gable_x - (1.2 if face_east else 0.12), gable_x + (0.12 if face_east else 1.2), ym - 2.2, ym + 2.2, z_base, z_top + 1.2, p["balc_glass"])
+        _box_w(root, wx0 - 0.22, wx1 + 0.22, wy0 - 0.22, wy1 + 0.22, z_top, z_top + 0.90, acc_m)
+
+    n_cx = max(5, int((wx1 - wx0) / 4.2))
+    dx_c = (wx1 - wx0 - 3.2) / n_cx
+    for fi in range(n_floors):
+        fz0 = z_base + fi * fh
+        if fi % 3 == 0:
+            _box_w(root, wx0 - 0.08, wx1 + 0.08, wy0 - 0.08, wy1 + 0.08, fz0 + fh - 0.16, fz0 + fh, p["res_trim"])
+        for ci in range(n_cx):
+            cx_w = wx0 + 1.6 + (ci + 0.5) * dx_c
+            if ci % 2 == 0:
+                _box_w(root, cx_w - 1.35, cx_w + 1.35, wy0 - 0.48, wy0, fz0 + 0.05, fz0 + 1.05, body_m if variant != 1 else p["balc_glass"])
+                _quad_v_w(root, cx_w - 1.25, wy0 - 0.50, cx_w + 1.25, wy0 - 0.50, fz0 + 1.05, fz0 + 2.42, p["res_glass"])
+            else:
+                _quad_v_w(root, cx_w - 0.95, wy0 - 0.08, cx_w + 0.95, wy0 - 0.08, fz0 + 0.72, fz0 + 2.25, p["res_glass"])
+            _quad_v_w(root, cx_w + 1.05, wy1 + 0.08, cx_w - 1.05, wy1 + 0.08, fz0 + 0.75, fz0 + 2.25, p["res_glass"])
+        for wy_e in (wy0 + 2.2, ym, wy1 - 2.2):
+            if wy0 + 1.2 < wy_e < wy1 - 1.2:
+                gx_f = gable_x + g_sgn * 0.12
+                if face_east:
+                    _quad_v_w(root, gx_f, wy_e - 0.92, gx_f, wy_e + 0.92, fz0 + 0.68, fz0 + 2.28, p["res_glass"])
+                else:
+                    _quad_v_w(root, gx_f, wy_e + 0.92, gx_f, wy_e - 0.92, fz0 + 0.68, fz0 + 2.28, p["res_glass"])
+
+
+def build_landmark(ir, root) -> None:
+    p = _palette(ir)
+
+    # 1. West Side (`X < -8355`): White-grey compound wall with residential Gatehouse (`Y = -10824`) + Varied `14–20F` Towers!
+    for wy_w0, wy_w1 in ((-10996.0, -10829.0), (-10819.0, -10735.0), (-10712.0, -10520.0)):
+        n_seg = max(2, int((wy_w1 - wy_w0) / 15.0))
+        for ks in range(n_seg):
+            ya = wy_w0 + ks * ((wy_w1 - wy_w0) / n_seg)
+            yb = wy_w0 + (ks + 1) * ((wy_w1 - wy_w0) / n_seg) - 0.2
+            wx_wall = interp_hf(HF_WEST_CX, 0.5 * (ya + yb)) - 0.5 * W_CARRIAGE - 6.2
+            _box_w(root, wx_wall - 0.36, wx_wall, ya, yb, 0.14, 2.85, p["wall_white"])
+            _box_w(root, wx_wall - 0.48, wx_wall + 0.12, ya - 0.08, yb + 0.08, 2.85, 3.12, p["wall_cap"])
+            for kp in (0.25, 0.75):
+                yp = ya + kp * (yb - ya)
+                _box_w(root, wx_wall + 0.02, wx_wall + 0.10, yp - 1.5, yp + 1.5, 1.05, 2.35, p["wall_cap"])
+
+    gx_w = interp_hf(HF_WEST_CX, -10824.0) - 0.5 * W_CARRIAGE - 6.8
+    _box_w(root, gx_w - 3.5, gx_w + 0.4, -10831.2, -10828.4, 0.14, 4.20, p["res_charcoal"])
+    _box_w(root, gx_w - 3.5, gx_w + 0.4, -10819.6, -10816.8, 0.14, 4.20, p["res_charcoal"])
+    _box_w(root, gx_w - 3.8, gx_w + 0.8, -10831.8, -10816.2, 4.20, 4.85, p["res_trim"])
+
+    west_towers = (
+        (-8446.0, -8390.0, -10968.0, -10950.0, 15, 1),
+        (-8452.0, -8396.0, -10912.0, -10894.0, 17, 2),
+        (-8448.0, -8391.0, -10852.0, -10834.0, 20, 0),
+        (-8460.0, -8399.0, -10796.0, -10778.0, 16, 1),
+        (-8454.0, -8398.0, -10754.0, -10737.0, 19, 2),
+        (-8466.0, -8406.0, -10698.0, -10680.0, 18, 0),
+        (-8474.0, -8412.0, -10638.0, -10620.0, 15, 1),
+        (-8480.0, -8418.0, -10578.0, -10560.0, 17, 2),
+        (-8525.0, -8472.0, -10826.0, -10808.0, 20, 2),
+    )
+    for wx0, wx1, wy0, wy1, n_fl, var in west_towers:
+        _build_varied_residential_tower(root, p, wx0, wx1, wy0, wy1, n_floors=n_fl, variant=var)
+
+    # 2. East Station-Front Bus Island Shelters (`站前公交岛候车亭` at `Y = -10970` & `-10914`), Northern Tandem Bus Shelters & Canopy!
+    for wy_isl_sh, has_tot in ((-10970.0, True), (-10913.5, True)):
+        wx_isl = interp_hf(HF_EAST_CX, wy_isl_sh) + 0.5 * W_CARRIAGE + 1.68
+        _build_stainless_bus_shelter(root, p, wx_isl, wy_isl_sh, face_west=True, with_totem=has_tot)
+
+    wx_sh_e1 = interp_hf(HF_EAST_CX, -10850.0) + 0.5 * W_CARRIAGE + 1.55
+    wx_sh_e2 = interp_hf(HF_EAST_CX, -10832.0) + 0.5 * W_CARRIAGE + 1.55
+    _build_stainless_bus_shelter(root, p, wx_sh_e1, -10850.0, face_west=True, with_totem=True)
+    _build_stainless_bus_shelter(root, p, wx_sh_e2, -10832.0, face_west=True, with_totem=False)
+    wx_sh_w = interp_hf(HF_WEST_CX, -10845.0) - 0.5 * W_CARRIAGE - 1.55
+    _build_stainless_bus_shelter(root, p, wx_sh_w, -10845.0, face_west=False, with_totem=True)
+
+    # Northern Transfer Canopy (`S17_axis` & `Main`, `Y = -10855.5`) — southern `-10942` replaced by open walkway & bike shelters!
+    _build_station_transfer_canopy(root, p, -8283.2, -10855.5, yaw=0.115, label="地铁接驳 · 站口通道")
+
+    # 3. Bicycle Parking Shelters (`停车棚`), Open Walkway Furniture (`地面开敞步道`) & Huaifang South Rd North Forecourt!
+    _build_walkway_and_wanda_forecourt_furniture(root, p)
+
+    # 4. East Roadside Convenience Service Pavilion (`wx in [-8276, -8254], wy in [-10845, -10807]`) — 3 registered `storefront_display`!
+    px0, px1 = -8276.0, -8254.0
+    py0, py1 = -10845.0, -10807.0
+    _box_w(root, px0 + 3.20, px1, py0, py1, 0.15, 4.40, p["shop_wall"])
+    _box_w(root, px0, px1, py0, py1, 4.40, 9.80, p["pav_terracotta"])
+    _box_w(root, px0 - 0.22, px1 + 0.22, py0 - 0.22, py1 + 0.22, 9.80, 11.50, p["pav_silver"])
+    _quad_v_w(root, px0 + 0.28, py1 - 1.0, px0 + 0.28, py0 + 1.0, 0.20, 4.20, p["shop_glass"])
+    _quad_v_w(root, px0 - 0.04, py1 - 2.0, px0 - 0.04, py0 + 2.0, 5.10, 9.20, p["pav_glass"])
+
+    tones = (p["pav_terracotta"], p["pav_silver"], p["kiosk_green"], p["wall_white"])
+    for bi in range(3):
+        by_c = py0 + 7.0 + bi * 11.5
+        dx_l, dy_l = w2l(px0 + 0.56, by_c)
+        storefront_display(
+            root.child((dx_l, dy_l, 0.16), -math.pi * 0.5),
+            3.20,
+            bi + 1,
+            p["shelter_roof"],
+            p["shop_light"],
+            p["shop_shelf"],
+            tones,
+            clear_depth=2.15,
+        )
+
+    # 5. North-East Residential Towers & Roadside Retail Podiums (`wy in [-10704, -10475]`, strictly NORTH of Huaifang South Rd
+    #    `Y = -10722` & outside Wanda `w705955724`, matching `Jianfa Jingyuan / 建发·璟院` coral-red towers on left of `F05-XG-F`!)
+    _box_w(root, -8312.0, -8286.0, -10703.0, -10645.0, 0.15, 7.6, p["res_sand"])
+    _box_w(root, -8312.3, -8285.7, -10703.3, -10644.7, 7.6, 8.1, p["res_charcoal"])
+    _quad_v_w(root, -8312.08, -10646.5, -8312.08, -10701.5, 0.35, 3.6, p["shop_glass"])
+
+    ne_towers = (
+        (-8298.0, -8244.0, -10688.0, -10670.0, 14, 1),
+        (-8308.0, -8252.0, -10628.0, -10610.0, 17, 0),
+        (-8316.0, -8260.0, -10566.0, -10548.0, 16, 2),
+        (-8324.0, -8268.0, -10506.0, -10488.0, 18, 1),
+        (-8215.0, -8160.0, -10695.0, -10677.0, 16, 0),
+        (-8148.0, -8102.0, -10698.0, -10681.0, 16, 0),
+        (-8085.0, -8042.0, -10700.5, -10685.0, 14, 0),
+        (-8084.0, -8054.5, -10636.5, -10622.0, 14, 1),
+        (-8084.0, -8054.8, -10583.4, -10569.0, 13, 2),
+        (-8053.0, -8023.6, -10611.9, -10597.0, 12, 0),
+    )
+    for bx0, bx1, by0, by1, nfl, var in ne_towers:
+        _build_varied_residential_tower(root, p, bx0, bx1, by0, by1, n_floors=nfl, variant=var)
