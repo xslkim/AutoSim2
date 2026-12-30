@@ -1,0 +1,786 @@
+{
+  "job": "taiyanggong",
+  "camera": {
+    "id": "D02",
+    "eye": [
+      -1370.8,
+      6653.1,
+      1.45
+    ],
+    "target": [
+      -1337.996179686166,
+      6690.834723701357,
+      1.45
+    ],
+    "hfov": 75
+  },
+  "tracks": [
+    {
+      "id": "Show_taiyanggong_00_taxi",
+      "kind": "taxi",
+      "position": [
+        -1351.540207221064,
+        6667.89287943953,
+        0.0
+      ],
+      "velocity": [
+        2.6661153148876444,
+        3.3456110245695867,
+        0.0
+      ],
+      "yaw_rad": 0.8979488747906824,
+      "style": 17,
+      "surface": "road",
+      "camera_xy": [
+        23.8,
+        4.83
+      ],
+      "asset": "jing-taxi",
+      "speed_mps": 4.2780000000000005,
+      "files": [
+        "portable/jing-taxi/lod0.glb",
+        "portable/jing-taxi/lod1.glb",
+        "portable/jing-taxi/lod2.glb"
+      ],
+      "size": [
+        4.906,
+        2.1,
+        1.589
+      ],
+      "stops": [
+        [
+          -1353.5397937072298,
+          6665.383671171103,
+          0.0
+        ],
+        [
+          -1351.540207221064,
+          6667.89287943953,
+          0.0
+        ],
+        [
+          -1349.5406207348983,
+          6670.4020877079565,
+          0.0
+        ]
+      ],
+      "length_m": 6.417,
+      "revolutions": [
+        3.05778,
+        3.05778,
+        3.05778,
+        3.05778
+      ]
+    },
+    {
+      "id": "Show_taiyanggong_01_suv",
+      "kind": "suv",
+      "position": [
+        -1364.0486010213822,
+        6675.056655297006,
+        0.0
+      ],
+      "velocity": [
+        -2.470924263783669,
+        -3.1006728822378427,
+        0.0
+      ],
+      "yaw_rad": -2.243643778799111,
+      "style": 18,
+      "surface": "road",
+      "camera_xy": [
+        21.0,
+        -9.31
+      ],
+      "asset": "suv",
+      "speed_mps": 3.9647999999999994,
+      "files": [
+        "portable/suv/lod0.glb",
+        "portable/suv/lod1.glb",
+        "portable/suv/lod2.glb"
+      ],
+      "size": [
+        4.65,
+        2.14,
+        1.7
+      ],
+      "stops": [
+        [
+          -1362.1954078235444,
+          6677.3821599586845,
+          0.0
+        ],
+        [
+          -1364.0486010213822,
+          6675.056655297006,
+          0.0
+        ],
+        [
+          -1365.90179421922,
+          6672.731150635327,
+          0.0
+        ]
+      ],
+      "length_m": 5.9472,
+      "revolutions": [
+        2.66627,
+        2.66627,
+        2.66627,
+        2.66627
+      ]
+    },
+    {
+      "id": "Show_taiyanggong_02_car",
+      "kind": "car",
+      "position": [
+        -1353.4482602252262,
+        6693.667320922001,
+        0.0
+      ],
+      "velocity": [
+        -3.209559109787605,
+        -4.027558853794615,
+        0.0
+      ],
+      "yaw_rad": -2.243643778799111,
+      "style": 19,
+      "surface": "road",
+      "camera_xy": [
+        42.0,
+        -13.52
+      ],
+      "asset": "estate-car",
+      "speed_mps": 5.1499999999999995,
+      "files": [
+        "portable/estate-car/lod0.glb",
+        "portable/estate-car/lod1.glb",
+        "portable/estate-car/lod2.glb"
+      ],
+      "size": [
+        4.7,
+        2.08,
+        1.5
+      ],
+      "stops": [
+        [
+          -1351.0410908928854,
+          6696.687990062347,
+          0.0
+        ],
+        [
+          -1353.4482602252262,
+          6693.667320922001,
+          0.0
+        ],
+        [
+          -1355.855429557567,
+          6690.646651781654,
+          0.0
+        ]
+      ],
+      "length_m": 7.725,
+      "revolutions": [
+        3.72567,
+        3.72567,
+        3.72567,
+        3.72567
+      ]
+    },
+    {
+      "id": "Show_taiyanggong_03_scooter",
+      "kind": "scooter",
+      "position": [
+        -1351.7253263366824,
+        6658.778531908684,
+        0.0
+      ],
+      "velocity": [
+        2.01572776401884,
+        2.5294633702355935,
+        0.0
+      ],
+      "yaw_rad": 0.8979488747906824,
+      "style": 20,
+      "surface": "road",
+      "camera_xy": [
+        16.8,
+        10.67
+      ],
+      "asset": "courier",
+      "speed_mps": 3.2344,
+      "files": [
+        "portable/courier/lod0.glb",
+        "portable/courier/lod1.glb",
+        "portable/courier/lod2.glb"
+      ],
+      "size": [
+        1.981,
+        0.712,
+        1.729
+      ],
+      "stops": [
+        [
+          -1353.2371221596966,
+          6656.881434381007,
+          0.0
+        ],
+        [
+          -1351.7253263366824,
+          6658.778531908684,
+          0.0
+        ],
+        [
+          -1350.2135305136683,
+          6660.675629436361,
+          0.0
+        ]
+      ],
+      "length_m": 4.8516,
+      "revolutions": [
+        3.27185,
+        3.27185
+      ]
+    },
+    {
+      "id": "Show_taiyanggong_04_bike",
+      "kind": "bike",
+      "position": [
+        -1344.8254575467304,
+        6667.355723213618,
+        0.0
+      ],
+      "velocity": [
+        1.702873652734689,
+        2.1368741382734777,
+        0.0
+      ],
+      "yaw_rad": 0.8979488747906824,
+      "style": 21,
+      "surface": "road",
+      "camera_xy": [
+        27.8,
+        10.25
+      ],
+      "asset": "commuter",
+      "speed_mps": 2.7324,
+      "files": [
+        "portable/commuter/lod0.glb",
+        "portable/commuter/lod1.glb",
+        "portable/commuter/lod2.glb"
+      ],
+      "size": [
+        1.871,
+        0.667,
+        1.717
+      ],
+      "stops": [
+        [
+          -1346.1026127862815,
+          6665.753067609913,
+          0.0
+        ],
+        [
+          -1344.8254575467304,
+          6667.355723213618,
+          0.0
+        ],
+        [
+          -1343.5483023071793,
+          6668.958378817323,
+          0.0
+        ]
+      ],
+      "length_m": 4.0986,
+      "revolutions": [
+        1.85844,
+        1.85844
+      ]
+    },
+    {
+      "id": "Show_taiyanggong_05_bike",
+      "kind": "bike",
+      "position": [
+        -1360.4870207372646,
+        6693.161109055122,
+        0.0
+      ],
+      "velocity": [
+        -1.4505960745517725,
+        -1.8203001918625914,
+        0.0
+      ],
+      "yaw_rad": -2.243643778799111,
+      "style": 22,
+      "surface": "road",
+      "camera_xy": [
+        37.0,
+        -18.5
+      ],
+      "asset": "commuter",
+      "speed_mps": 2.3276,
+      "files": [
+        "portable/commuter/lod0.glb",
+        "portable/commuter/lod1.glb",
+        "portable/commuter/lod2.glb"
+      ],
+      "size": [
+        1.871,
+        0.667,
+        1.717
+      ],
+      "stops": [
+        [
+          -1359.3990736813507,
+          6694.526334199019,
+          0.0
+        ],
+        [
+          -1360.4870207372646,
+          6693.161109055122,
+          0.0
+        ],
+        [
+          -1361.5749677931785,
+          6691.795883911225,
+          0.0
+        ]
+      ],
+      "length_m": 3.4914,
+      "revolutions": [
+        1.58312,
+        1.58312
+      ]
+    },
+    {
+      "id": "Show_taiyanggong_06_walk",
+      "kind": "walk",
+      "position": [
+        -1341.1607487686472,
+        6660.459781684585,
+        0.15
+      ],
+      "velocity": [
+        -0.6700811562803171,
+        -0.8408604426407711,
+        0.0
+      ],
+      "yaw_rad": -2.243643778799111,
+      "style": 23,
+      "surface": "walk",
+      "camera_xy": [
+        25.0,
+        17.54
+      ],
+      "asset": "dog-walker",
+      "speed_mps": 1.0752000000000002,
+      "files": [
+        "portable/dog-walker/lod0.glb",
+        "portable/dog-walker/lod1.glb",
+        "portable/dog-walker/lod2.glb"
+      ],
+      "size": [
+        1.033,
+        0.614,
+        1.751
+      ],
+      "stops": [
+        [
+          -1340.658187901437,
+          6661.090427016566,
+          0.15
+        ],
+        [
+          -1341.1607487686472,
+          6660.459781684585,
+          0.15
+        ],
+        [
+          -1341.6633096358573,
+          6659.829136352605,
+          0.15
+        ]
+      ],
+      "length_m": 1.6128,
+      "revolutions": []
+    },
+    {
+      "id": "Show_taiyanggong_07_walk",
+      "kind": "walk",
+      "position": [
+        -1337.3989645495149,
+        6664.874587858666,
+        0.15
+      ],
+      "velocity": [
+        0.7199418777213944,
+        0.8579531995994846,
+        0.0
+      ],
+      "yaw_rad": 0.8726416006367647,
+      "style": 24,
+      "surface": "walk",
+      "camera_xy": [
+        30.8,
+        17.483
+      ],
+      "asset": "casual-walker",
+      "speed_mps": 1.12,
+      "files": [
+        "portable/casual-walker/lod0.glb",
+        "portable/casual-walker/lod1.glb",
+        "portable/casual-walker/lod2.glb"
+      ],
+      "size": [
+        1.04,
+        0.624,
+        1.787
+      ],
+      "stops": [
+        [
+          -1337.938920957806,
+          6664.231122958967,
+          0.15
+        ],
+        [
+          -1337.3989645495149,
+          6664.874587858666,
+          0.15
+        ],
+        [
+          -1336.8590081412237,
+          6665.518052758365,
+          0.15
+        ]
+      ],
+      "length_m": 1.68,
+      "revolutions": []
+    },
+    {
+      "id": "Show_taiyanggong_08_walk",
+      "kind": "walk",
+      "position": [
+        -1335.6635961281318,
+        6667.606313210219,
+        0.15
+      ],
+      "velocity": [
+        0.7171436206701962,
+        0.9178584135540959,
+        0.0
+      ],
+      "yaw_rad": 0.9075481856766514,
+      "style": 25,
+      "surface": "walk",
+      "camera_xy": [
+        34.0,
+        17.0
+      ],
+      "asset": "hiker",
+      "speed_mps": 1.1648,
+      "files": [
+        "portable/hiker/lod0.glb",
+        "portable/hiker/lod1.glb",
+        "portable/hiker/lod2.glb"
+      ],
+      "size": [
+        1.025,
+        0.553,
+        1.698
+      ],
+      "stops": [
+        [
+          -1336.2014538436345,
+          6666.9179194000535,
+          0.15
+        ],
+        [
+          -1335.6635961281318,
+          6667.606313210219,
+          0.15
+        ],
+        [
+          -1335.125738412629,
+          6668.2947070203845,
+          0.15
+        ]
+      ],
+      "length_m": 1.7472,
+      "revolutions": []
+    },
+    {
+      "id": "Show_taiyanggong_09_walk",
+      "kind": "walk",
+      "position": [
+        -1329.3669751312746,
+        6675.382884692687,
+        0.15
+      ],
+      "velocity": [
+        -0.74472606761905,
+        -0.9531606602292536,
+        0.0
+      ],
+      "yaw_rad": -2.234044467913142,
+      "style": 26,
+      "surface": "walk",
+      "camera_xy": [
+        44.0,
+        16.65
+      ],
+      "asset": "dog-walker",
+      "speed_mps": 1.2096000000000002,
+      "files": [
+        "portable/dog-walker/lod0.glb",
+        "portable/dog-walker/lod1.glb",
+        "portable/dog-walker/lod2.glb"
+      ],
+      "size": [
+        1.033,
+        0.614,
+        1.751
+      ],
+      "stops": [
+        [
+          -1328.8084305805603,
+          6676.09775518786,
+          0.15
+        ],
+        [
+          -1329.3669751312746,
+          6675.382884692687,
+          0.15
+        ],
+        [
+          -1329.9255196819888,
+          6674.668014197515,
+          0.15
+        ]
+      ],
+      "length_m": 1.8144,
+      "revolutions": []
+    },
+    {
+      "id": "Show_taiyanggong_10_walk",
+      "kind": "walk",
+      "position": [
+        -1364.5709334140054,
+        6699.361444308055,
+        0.15
+      ],
+      "velocity": [
+        -0.6343962798236352,
+        -0.8119516735286235,
+        0.0
+      ],
+      "yaw_rad": -2.234044467913142,
+      "style": 27,
+      "surface": "walk",
+      "camera_xy": [
+        39.0,
+        -25.65
+      ],
+      "asset": "casual-walker",
+      "speed_mps": 1.0304000000000002,
+      "files": [
+        "portable/casual-walker/lod0.glb",
+        "portable/casual-walker/lod1.glb",
+        "portable/casual-walker/lod2.glb"
+      ],
+      "size": [
+        1.04,
+        0.624,
+        1.787
+      ],
+      "stops": [
+        [
+          -1364.0951362041376,
+          6699.970408063202,
+          0.15
+        ],
+        [
+          -1364.5709334140054,
+          6699.361444308055,
+          0.15
+        ],
+        [
+          -1365.0467306238731,
+          6698.752480552908,
+          0.15
+        ]
+      ],
+      "length_m": 1.5456,
+      "revolutions": []
+    },
+    {
+      "id": "Show_taiyanggong_11_walk",
+      "kind": "walk",
+      "position": [
+        -1362.3848583699612,
+        6704.086227467292,
+        0.15
+      ],
+      "velocity": [
+        0.6766645239770138,
+        0.8355717575354985,
+        0.0
+      ],
+      "yaw_rad": 0.890094893156708,
+      "style": 28,
+      "surface": "walk",
+      "camera_xy": [
+        44.0,
+        -27.1
+      ],
+      "asset": "hiker",
+      "speed_mps": 1.0752000000000004,
+      "files": [
+        "portable/hiker/lod0.glb",
+        "portable/hiker/lod1.glb",
+        "portable/hiker/lod2.glb"
+      ],
+      "size": [
+        1.025,
+        0.553,
+        1.698
+      ],
+      "stops": [
+        [
+          -1362.892356762944,
+          6703.45954864914,
+          0.15
+        ],
+        [
+          -1362.3848583699612,
+          6704.086227467292,
+          0.15
+        ],
+        [
+          -1361.8773599769784,
+          6704.712906285444,
+          0.15
+        ]
+      ],
+      "length_m": 1.6128,
+      "revolutions": []
+    },
+    {
+      "id": "Show_taiyanggong_12_walk",
+      "kind": "walk",
+      "position": [
+        -1353.7949817443155,
+        6712.519288569654,
+        0.15
+      ],
+      "velocity": [
+        -0.6895611737213425,
+        -0.8825561668789385,
+        0.0
+      ],
+      "yaw_rad": -2.234044467913142,
+      "style": 29,
+      "surface": "walk",
+      "camera_xy": [
+        56.0,
+        -26.15
+      ],
+      "asset": "dog-walker",
+      "speed_mps": 1.12,
+      "files": [
+        "portable/dog-walker/lod0.glb",
+        "portable/dog-walker/lod1.glb",
+        "portable/dog-walker/lod2.glb"
+      ],
+      "size": [
+        1.033,
+        0.614,
+        1.751
+      ],
+      "stops": [
+        [
+          -1353.2778108640246,
+          6713.181205694814,
+          0.15
+        ],
+        [
+          -1353.7949817443155,
+          6712.519288569654,
+          0.15
+        ],
+        [
+          -1354.3121526246064,
+          6711.857371444495,
+          0.15
+        ]
+      ],
+      "length_m": 1.68,
+      "revolutions": []
+    },
+    {
+      "id": "Show_taiyanggong_13_car",
+      "kind": "car",
+      "position": [
+        -1334.3238643144155,
+        6695.592517287716,
+        0.0
+      ],
+      "velocity": [
+        3.337941474179108,
+        4.188661207946401,
+        0.0
+      ],
+      "yaw_rad": 0.8979488747906824,
+      "style": 30,
+      "surface": "road",
+      "camera_xy": [
+        56.0,
+        -0.35
+      ],
+      "asset": "family-sedan",
+      "speed_mps": 5.356,
+      "files": [
+        "portable/family-sedan/lod0.glb",
+        "portable/family-sedan/lod1.glb",
+        "portable/family-sedan/lod2.glb"
+      ],
+      "size": [
+        4.906,
+        2.1,
+        1.445
+      ],
+      "stops": [
+        [
+          -1336.8273204200498,
+          6692.451021381756,
+          0.0
+        ],
+        [
+          -1334.3238643144155,
+          6695.592517287716,
+          0.0
+        ],
+        [
+          -1331.8204082087811,
+          6698.734013193676,
+          0.0
+        ]
+      ],
+      "length_m": 8.034,
+      "revolutions": [
+        3.8283,
+        3.8283,
+        3.8283,
+        3.8283
+      ]
+    }
+  ],
+  "rejected": [],
+  "seconds": [
+    -0.75,
+    0.75
+  ],
+  "space": "ENU, metres, seconds, +X east. yaw CCW from east. pose(t) = position + velocity*t.",
+  "continuous_xy_overlaps": [],
+  "source": "outputs\\beijing_show\\BJ13\\actors\\taiyanggong\\tracks.json",
+  "source_sha256": "aaa04f53e69ad3ef00ae04ee202e8b61970baef8af42d1d554cf2eec6ea1d35f",
+  "code": "C09"
+}

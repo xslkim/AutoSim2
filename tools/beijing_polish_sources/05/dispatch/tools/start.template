@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北京六段 · 第五轮精修与补拍</title><style>
+:root{--ink:#172e2d;--ink2:#526862;--line:#d6dfd8;--green:#006451;--paper:#f5f6f1;--white:#fff}*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui;background:var(--paper)}
+main{max-width:1390px;margin:auto;padding:0 4vw 80px}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding:17px 0;border-bottom:1px solid var(--line)}nav{gap:22px}a,button{font:inherit;text-decoration:none;color:var(--green);cursor:pointer}a:hover{text-decoration:underline}button{padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:#fff;text-align:left;color:var(--ink)}button:hover{border-color:var(--green)}button.on,#copy{background:var(--green);color:white;border-color:var(--green)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3vw,39px);line-height:1.32;margin:26px 0 6px;letter-spacing:-1px}h2{font-size:21px}small,.sub{color:var(--ink2);font-size:14px}header b{font-size:17px}
+.tag{letter-spacing:1.6px;font-size:12px;color:var(--green);font-weight:bold;margin-right:16px}#plan{display:grid;grid-template-columns:minmax(248px,28%) minmax(0,1fr);gap:22px;margin:23px 0}
+#agents{display:grid;gap:6px;align-content:start}#agents button{font-size:14px;padding:10px 15px;display:flex;align-items:center;gap:14px;line-height:1.6}#agents b{font:600 14px ui-monospace,Consolas;letter-spacing:.2px;flex-shrink:0}
+article{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 23px;min-width:0}
+#prompt{display:block;border-radius:6px;resize:vertical;width:100%;margin:12px 0 10px;padding:12px 15px;color:var(--ink);background:#f4f7f3;border:1px solid #dbe4dd;min-height:163px;font:15px/1.72 "Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+#tip{font-size:13px;color:var(--green)}details{margin-top:15px;border-top:1px solid var(--line);padding-top:10px}summary{cursor:pointer;font-weight:bold}ol{padding-left:1.6em;margin-bottom:0}li{padding:5px 2px;white-space:pre-line;overflow-wrap:anywhere}
+#review{padding-top:24px;border-top:1px solid var(--line);margin-top:26px}#sites,#picks{display:flex;flex-wrap:wrap;gap:6px}#sites{margin:14px 0 18px}#picks{margin:12px 0}#picks button{border-radius:25px;font-size:14px;padding:5px 14px}
+#pics,.seq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;min-width:0}figcaption{font-size:13px;color:var(--ink2);padding:4px 0;overflow-wrap:anywhere}
+img{display:block;width:100%;object-fit:contain;border-radius:6px;background:#e5e9e3}#pics img{height:clamp(240px,30vw,435px)}#note{padding:10px 14px;background:#e1ece5;border-left:4px solid var(--green);margin:15px 0 8px}
+#keep{color:var(--ink2)}.seq{margin:10px 0}.seq img{max-height:250px}footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}#links{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+@media(max-width:800px){#plan{display:block}#agents{display:flex;flex-wrap:wrap;margin-bottom:12px;gap:6px}#agents button{padding:7px 10px;gap:5px;font-size:13px}#agents button span{display:none}article{padding:15px}#prompt{min-height:240px;font-size:14px}#pics,.seq{grid-template-columns:1fr}#pics img{height:auto;max-height:65vh}button{padding:6px 11px}nav{gap:10px;font-size:14px}h2{font-size:18px}.row{gap:8px}header{gap:8px}}
+</style><main>
+<header><b><span class="tag">北京　/　05</span>六段街景精修</b><nav><a href="#H01">第四轮问题图 ↓</a><a href="../../04/agent1/index.html">完整对比 ↗</a><a href="prompts.txt">七份纯文本</a></nav></header>
+<h1>第五轮精修与补拍</h1>
+<p class="sub">只修原六段。先启动 5、6 号补拍，随后 1 号和四个建模窗口可同时开始。每个编号只用一次。</p>
+<section id="plan">
+<div id="agents"></div>
+<article><div class="row"><h2 id="role"></h2><button id="copy">复制提示词</button></div>
+<textarea id="prompt" readonly aria-label="本组启动提示词"></textarea><div class="row"><div id="links"></div><span id="tip" role="status">粘贴至对应会话，由你启动</span></div>
+<details id="more"><summary>展开八组任务</summary><ol id="tasks"></ol></details></article>
+</section>
+<section id="review"><div class="row"><h2>第四轮还差在哪里</h2><span class="sub">复看 127 组实景对照和 48 张行进图，选出 24 组重点</span></div>
+<div id="sites"></div>
+<div class="row"><h2 id="heading"></h2><small id="who"></small></div><div id="picks"></div>
+<div class="row"><span id="key" class="sub"></span><a id="full" target="_blank">查看第四轮原对照 ↗</a></div>
+<div id="pics"></div><p id="note"></p><p id="keep"></p><details><summary>查看两个行进机位</summary><div id="drive" class="seq"></div><small>仅供连续来向检查。图片按固定交通时刻分站渲染。</small></details></section>
+<footer><span class="sub">本机参考图仅用于目视核对。街景和模型机位存在估差，真人辨识率待测。</span><nav><a href="README.md">执行与验收</a><a href="review.md">复看记录</a><a href="../../04/agent1/report.md">第四轮报告</a></nav></footer>
+</main>
+<script>
+const D=__DATA__,$=k=>document.getElementById(k);
+function button(p,name,active,click){let b=document.createElement('button');b.textContent=name;b.className=active?'on':'';b.setAttribute('aria-pressed',active);b.onclick=click;$(p).append(b);return b}
+function link(name,url){let a=document.createElement('a');a.href=url;a.textContent=name;$('links').append(a)}
+function selectAgent(no){
+ $('agents').replaceChildren();for(const [i,x] of Object.entries(D.roles)){let b=button('agents','',i===no,()=>selectAgent(i));b.innerHTML='<b>Agent '+i+'</b><span></span>';b.lastChild.textContent=x.title;b.title=x.title}
+ const r=D.roles[no];$('role').textContent='Agent '+no+'　'+r.title;$('prompt').value=r.prompt;$('more').open=false;$('links').replaceChildren();link('完整工单','agent'+no+'.md');if(no==='5'||no==='6')link('补拍点位表','agent'+no+'-shots.csv');link('定位到问题图 ↓','#'+({1:'H01',2:'H06',3:'C09',4:'F01',5:'C09',6:'H03',7:'H02'})[no]);
+ $('tasks').replaceChildren();for(let t of r.tasks){let li=document.createElement('li');li.textContent=t;$('tasks').append(li)}
+ $('tip').textContent='粘贴至对应会话，由你启动';$('copy').textContent='复制提示词';
+ requestAnimationFrame(()=>{let p=$('prompt');p.style.height='auto';p.style.height=p.scrollHeight+4+'px'})
+}
+$('copy').onclick=async()=>{let p=$('prompt');p.focus();p.select();let ok=false;try{await navigator.clipboard.writeText(p.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}
+ $('copy').textContent=ok?'已复制':'已选中文字';$('tip').textContent=ok?'已复制到剪贴板，请粘贴至对应窗口':'请按 Ctrl + C 复制'}
+function figure(panel,title,url,href){let f=document.createElement('figure');f.innerHTML='<figcaption></figcaption><a target="_blank"><img></a>';f.firstChild.textContent=title;let a=f.lastChild;a.href=href||url;a.firstChild.alt=title;a.firstChild.src=url;$(panel).append(f)}
+function pick(c,n=0){const z=D.views[c],v=z.cases[n]||z.cases[0];$('sites').replaceChildren();for(let [k,r] of Object.entries(D.views))button('sites',r.name,k===c,()=>change(k,0))
+ $('heading').textContent=z.lead;$('who').textContent='协作窗口　'+z.who+' 号';$('picks').replaceChildren();z.cases.forEach((a,j)=>button('picks',a.label,a===v,()=>change(c,j)));
+ $('key').textContent=v.k+'　·　点击图片查看原尺寸';$('full').href=v.url;$('pics').replaceChildren();figure('pics','百度街景　'+v.ref,v.photo);figure('pics','第四轮合并版　/　Cycles',v.current);$('note').textContent=v.note;$('keep').textContent=z.keep;$('drive').replaceChildren();for(let x of z.seq)figure('drive',x.k,x.src,x.url)}
+function change(c,n){history.replaceState(null,'','#'+c+'/'+n);pick(c,n)}
+function route(){let [c,n]=location.hash.slice(1).split('/');if(!Object.hasOwn(D.views,c))return;pick(c,+n||0);$('review').scrollIntoView()}
+selectAgent('1');pick('H01');window.addEventListener('hashchange',route);if(location.hash)route();document.addEventListener('click',e=>{let a=e.target.closest('a');if(a&&a.getAttribute('href')===location.hash)route()})
+</script></html>

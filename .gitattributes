@@ -10,3 +10,9 @@
 /districts/polish01/**/*.py -text
 /districts/polish02/**/*.py -text
 /tools/beijing_polish* -text
+
+# Preserve review scripts, dispatch forms and manifest hashes across Windows clones.
+/districts/polish0[345]/** -text
+/docs/parallel/BJ13-polish/round0[345]/** -text
+/tools/beijing_polish_sources/** -text
+/tools/beijing_traffic/** -text

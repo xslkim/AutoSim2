@@ -1,0 +1,49 @@
+{
+  "H06": {
+    "revision": "final01",
+    "sha256": "3f1044060069b9110dc41999a04c87f4b6e17af82694f3ff4f21cd89bb67eb04",
+    "source": "outputs/beijing_polish/04/agent1/accepted/shangdi-hub/model.py",
+    "agent": 2,
+    "job": "shangdi-hub"
+  },
+  "C09": {
+    "revision": "final01",
+    "sha256": "69e4da94b03db0d30d4112a008205c8bf20dd41e73356abbe0d5ba54b569cb48",
+    "source": "outputs/beijing_polish/04/agent1/accepted/taiyanggong/landmark.py",
+    "agent": 3,
+    "job": "taiyanggong"
+  },
+  "F01": {
+    "revision": "final01",
+    "sha256": "786ad0aaa77b7707ebfd8d710a76fd307cafe2cc73feee9e7de53e25c14fac2c",
+    "source": "outputs/beijing_polish/04/agent1/accepted/nanyuan-brt/landmark.py",
+    "agent": 4,
+    "job": "nanyuan-brt"
+  },
+  "H02": {
+    "revision": "final01",
+    "sha256": "4e9e036d729a936da0712d5bb369e24df10b40868f81b571372e1d47a086b60e",
+    "source": "outputs/beijing_polish/04/agent1/accepted/shangdi-five/landmark.py",
+    "agent": 7,
+    "job": "shangdi-five"
+  },
+  "H01": {
+    "layer": {
+      "outputs/beijing_polish/04/agent1/source/shangdi-info/context.py": "530c7271cac5015877889d465840552dca931c9d47cb94c4bad9d2878c0d6e07",
+      "outputs/beijing_polish/04/agent1/source/shangdi-info/env_traffic.py": "b00cb4be76c5246ffa3cf7773ba58d815eb17f0a56522c551c9658f0dad8134d",
+      "outputs/beijing_polish/04/agent1/source/shangdi-info/joint.py": "41e3f1fc06c783d27d579bf8a4a41d4ccb714df44429aca846782109a9ea434f",
+      "outputs/beijing_polish/04/agent1/source/shangdi-info/street.py": "840c223854d22154f0dc292544c7836942bfaf6da4e7ca2b43c15c9c9c439835"
+    },
+    "agent": 1,
+    "job": "shangdi-info"
+  },
+  "H03": {
+    "layer": {
+      "outputs/beijing_polish/04/agent1/source/shangdi-ten/env_traffic.py": "91c3d7077142bd37ec41b2b98e536a881ceaacfeef33f5b5d8f3f3668d923bc4",
+      "outputs/beijing_polish/04/agent1/source/shangdi-ten/landmark.py": "df2a15b4f4d6fe0a191322438897ea889c01439b499af62681789c48c0819567"
+    },
+    "agent": 1,
+    "job": "shangdi-ten"
+  },
+  "manifest": "03e4c6bac83bd5b10037fd2b2cb4aa3ee16a79019df533408542edcb454a7bad"
+}

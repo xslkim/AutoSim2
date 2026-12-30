@@ -1,0 +1,58 @@
+[
+  {
+    "n": 5,
+    "title": "太阳宫和和义证据核验",
+    "codes": "C09 / F01",
+    "summary": "独立判定站台柱跨、凯德入口和有效车道视角。先用第三轮 24 张原图，按结论逐项交给 3、4、1 号。",
+    "first": "你是 Agent 5，负责太阳宫和和义证据核验。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent5.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。独立判定站台柱跨、凯德入口和有效车道视角。先用第三轮 24 张原图，按结论逐项交给 3、4、1 号。仅写 outputs/beijing_polish/04/agent5/。如有必要，只在指定独立输入目录保存新街景。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。先看已有进度，逐组落盘，缺证据先做独立项，交付前复核一次。不等其他窗口，不因完成第一项就停，全部做完或确有阻塞再汇报。",
+    "resume": "你是 Agent 5，负责太阳宫和和义证据核验。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent5.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。本次中断恢复。先查 progress.md、已有交付和最新快照，保留未完成编辑，从第一个未闭合项续做，完成其余全部工作。仅写 outputs/beijing_polish/04/agent5/。如有必要，只在指定独立输入目录保存新街景。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。"
+  },
+  {
+    "n": 6,
+    "title": "上地四段证据核验",
+    "codes": "H01 / H02 / H03 / H06",
+    "summary": "先查六街角楼归属和辉煌东翼端墙，再查清河站西侧与实创。用第三轮 20 张新图、4 项复用和旧库交叉验证。",
+    "first": "你是 Agent 6，负责上地四段证据核验。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent6.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。先查六街角楼归属和辉煌东翼端墙，再查清河站西侧与实创。用第三轮 20 张新图、4 项复用和旧库交叉验证。仅写 outputs/beijing_polish/04/agent6/。如有必要，只在指定独立输入目录保存新街景。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。先看已有进度，逐组落盘，缺证据先做独立项，交付前复核一次。不等其他窗口，不因完成第一项就停，全部做完或确有阻塞再汇报。",
+    "resume": "你是 Agent 6，负责上地四段证据核验。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent6.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。本次中断恢复。先查 progress.md、已有交付和最新快照，保留未完成编辑，从第一个未闭合项续做，完成其余全部工作。仅写 outputs/beijing_polish/04/agent6/。如有必要，只在指定独立输入目录保存新街景。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。"
+  },
+  {
+    "n": 4,
+    "title": "和义农场快速公交",
+    "codes": "F01",
+    "summary": "优先复核站台雨棚三跨假设，再校准票亭、坡道、天桥关系。只改 landmark.py 中岛站、桥及本模块已有构件。",
+    "first": "你是 Agent 4，负责和义农场快速公交。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent4.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。优先复核站台雨棚三跨假设，再校准票亭、坡道、天桥关系。只改 landmark.py 中岛站、桥及本模块已有构件。仅写 outputs/beijing_polish/04/agent4/nanyuan-brt/。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。先看已有进度，逐组落盘，缺证据先做独立项，交付前复核一次。不等其他窗口，不因完成第一项就停，全部做完或确有阻塞再汇报。",
+    "resume": "你是 Agent 4，负责和义农场快速公交。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent4.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。本次中断恢复。先查 progress.md、已有交付和最新快照，保留未完成编辑，从第一个未闭合项续做，完成其余全部工作。仅写 outputs/beijing_polish/04/agent4/nanyuan-brt/。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。"
+  },
+  {
+    "n": 7,
+    "title": "上地五街与六街口",
+    "codes": "H02",
+    "summary": "先查六街口蓝玻璃楼的地块归属，再修五街对街、门岗及两栋主楼。只改 landmark.py 本地块构件。",
+    "first": "你是 Agent 7，负责上地五街与六街口。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent7.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。先查六街口蓝玻璃楼的地块归属，再修五街对街、门岗及两栋主楼。只改 landmark.py 本地块构件。仅写 outputs/beijing_polish/04/agent7/shangdi-five/。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。先看已有进度，逐组落盘，缺证据先做独立项，交付前复核一次。不等其他窗口，不因完成第一项就停，全部做完或确有阻塞再汇报。",
+    "resume": "你是 Agent 7，负责上地五街与六街口。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent7.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。本次中断恢复。先查 progress.md、已有交付和最新快照，保留未完成编辑，从第一个未闭合项续做，完成其余全部工作。仅写 outputs/beijing_polish/04/agent7/shangdi-five/。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。"
+  },
+  {
+    "n": 2,
+    "title": "清河站西广场",
+    "codes": "H06",
+    "summary": "核对西侧站亭、广场双碑及北枢纽，让沿路来向也能读出站房。只改 model.py 内站房、枢纽与站亭附属构件。",
+    "first": "你是 Agent 2，负责清河站西广场。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent2.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。核对西侧站亭、广场双碑及北枢纽，让沿路来向也能读出站房。只改 model.py 内站房、枢纽与站亭附属构件。仅写 outputs/beijing_polish/04/agent2/shangdi-hub/。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。先看已有进度，逐组落盘，缺证据先做独立项，交付前复核一次。不等其他窗口，不因完成第一项就停，全部做完或确有阻塞再汇报。",
+    "resume": "你是 Agent 2，负责清河站西广场。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent2.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。本次中断恢复。先查 progress.md、已有交付和最新快照，保留未完成编辑，从第一个未闭合项续做，完成其余全部工作。仅写 outputs/beijing_polish/04/agent2/shangdi-hub/。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。"
+  },
+  {
+    "n": 3,
+    "title": "太阳宫凯德",
+    "codes": "C09",
+    "summary": "先校正侧门和地铁口的站位，再修入口、台阶与双塔。只改 landmark.py 已有商城、出入口及本地块沿街建筑。",
+    "first": "你是 Agent 3，负责太阳宫凯德。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent3.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。先校正侧门和地铁口的站位，再修入口、台阶与双塔。只改 landmark.py 已有商城、出入口及本地块沿街建筑。仅写 outputs/beijing_polish/04/agent3/taiyanggong/。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。先看已有进度，逐组落盘，缺证据先做独立项，交付前复核一次。不等其他窗口，不因完成第一项就停，全部做完或确有阻塞再汇报。",
+    "resume": "你是 Agent 3，负责太阳宫凯德。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent3.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。本次中断恢复。先查 progress.md、已有交付和最新快照，保留未完成编辑，从第一个未闭合项续做，完成其余全部工作。仅写 outputs/beijing_polish/04/agent3/taiyanggong/。不改旧交付，不做 Git 写操作，不启动其他 Agent。禁止 Blender、UE、正式组装和修改公共层。"
+  },
+  {
+    "n": 1,
+    "title": "六段协调与上地两楼",
+    "codes": "H01 / H03 及四段联检",
+    "summary": "先固定六段盲测与来向机位，修现有地块的明显遮挡，再核实创、辉煌。其他组收尾前独立推进。",
+    "first": "你是 Agent 1，负责六段协调与上地两楼。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent1.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。先固定六段盲测与来向机位，修现有地块的明显遮挡，再核实创、辉煌。其他组收尾前独立推进。仅写 outputs/beijing_polish/04/agent1/。另用 04 指定的 CPU、出图和 UE 目录。不改旧交付，不做 Git 写操作，不启动其他 Agent。先看已有进度，逐组落盘，缺证据先做独立项，交付前复核一次。不等其他窗口，不因完成第一项就停，全部做完或确有阻塞再汇报。",
+    "resume": "你是 Agent 1，负责六段协调与上地两楼。在 E:/AutoSim2 先读 outputs/beijing_polish/04/dispatch/agent1.md 和 outputs/beijing_polish/03/agent1/report.md，再按工单连续执行全部 8 组。只精修原有地段，绝不扩大范围。目标是熟悉此处的人看到无提示街景截图能一眼认出具体地点。本次中断恢复。先查 progress.md、已有交付和最新快照，保留未完成编辑，从第一个未闭合项续做，完成其余全部工作。仅写 outputs/beijing_polish/04/agent1/。另用 04 指定的 CPU、出图和 UE 目录。不改旧交付，不做 Git 写操作，不启动其他 Agent。"
+  }
+]

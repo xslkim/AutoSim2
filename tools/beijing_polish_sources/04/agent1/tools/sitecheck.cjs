@@ -1,0 +1,13 @@
+const { chromium }=require(process.env.USERPROFILE+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ try {
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.on('pageerror',x=>console.log('PAGE ERROR',x.message));
+  page.on('requestfailed',x=>console.log('FAILED',x.url()));
+  const file='file:///E:/AutoSim2/outputs/beijing_polish/04/agent1/';
+ const ck=async()=>{const good=await page.locator('#board img').evaluateAll(async a=>{await Promise.all(a.map(i=>i.decode()));return a.map(i=>i.naturalWidth)});if(!good.length||await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('layout');return good}
+  await page.goto(file+'index.html#H02/Test04_Q36_LT_F');console.log(await ck());await page.screenshot({path:'outputs/beijing_polish/04/agent1/preview.png'});
+ console.log(await page.evaluate(async()=>{const imgs=new Set([...Object.values(D.rows).flatMap(v=>v.flatMap(row=>[row.photo,...row.cy,...(row.ue||[]),...(row.layer||[]),...(row.empty||[]),...Object.values(row.prior||{})])),...D.bank.map(v=>v.url)].filter(Boolean));let q=[...imgs];while(q.length){await Promise.all(q.splice(0,5).map(async url=>{const im=new Image();im.src=url;await im.decode()}))}return imgs.size}))
+ await page.click('#sites button:nth-child(2)');await page.click('#ue');console.log(await ck());await page.click('#pair');console.log(await ck());await page.setViewportSize({width:390,height:815});await ck();await page.click('#next');await ck();
+ await page.goto(file+'index.html#H01/Joint_View_N01_SJ_R');console.log(await ck());await page.click('#play');await page.waitForTimeout(2000);console.log(await page.evaluate(()=>location.hash));await page.click('#play');await page.click('#sites button:nth-child(1)');await page.click('#empty');console.log(await ck());await page.click('#layer');console.log(await ck());await page.goto(file+'index.html#H02/Ref_SD_03_facade');await page.click('#cy');await page.click('#prior');console.log('prior',await ck(),await page.locator('#board img').nth(1).getAttribute('src'));await page.click('#prior');await page.goto(file+'blind.html');console.log(await page.evaluate(async()=>{await Promise.all(data.map(async t=>{const im=new Image();im.src=t.url;await im.decode();if(im.naturalWidth!=1456)throw Error('hold')}));return [new Set(data.map(x=>x.fingerprint)).size,[...document.querySelectorAll('#group option')].map(x=>x.value)]}));console.log(await page.locator('#start').count(),await page.evaluate(()=>[data.length,new Set(data.map(x=>x.c)).size]));} finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1})

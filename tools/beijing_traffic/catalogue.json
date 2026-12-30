@@ -1,0 +1,1075 @@
+{
+  "casual-walker": {
+    "slug": "casual-walker",
+    "name": "Casual Walker",
+    "category": "people",
+    "tags": [
+      "person",
+      "pedestrian",
+      "character",
+      "rigged",
+      "animated",
+      "hoodie",
+      "jeans"
+    ],
+    "description": "Young man in a grey hoodie, jeans and white trainers. Rigged with a 56-bone humanoid skeleton and four looping animations (idle, walk, wave, look_around). Origin on the ground between the feet, facing +Z.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-26",
+    "updated": "2026-10-26",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 1.367,
+      "y": 1.788,
+      "z": 0.38
+    },
+    "parts": [],
+    "animations": [
+      {
+        "name": "idle",
+        "duration": 5.033
+      },
+      {
+        "name": "look_around",
+        "duration": 5.033
+      },
+      {
+        "name": "walk",
+        "duration": 1.033
+      },
+      {
+        "name": "wave",
+        "duration": 3.633
+      }
+    ],
+    "wind": false,
+    "preview": "/models/casual-walker/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/casual-walker/v1/lod0.glb",
+        "bytes": 1789516,
+        "sha256": "60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7",
+        "triangles": 27997
+      },
+      {
+        "lod": 1,
+        "path": "/models/casual-walker/v1/lod1.glb",
+        "bytes": 671280,
+        "sha256": "ed578eebe688843f684391719158a08bf454665fd63f16df6b4745a57cffda9f",
+        "triangles": 8999
+      },
+      {
+        "lod": 2,
+        "path": "/models/casual-walker/v1/lod2.glb",
+        "bytes": 250212,
+        "sha256": "9ae23cac191eb57ca75750b9af94afb0c909ab257b6868843a4de6cf16004734",
+        "triangles": 1799
+      }
+    ],
+    "url": "https://tevy.dev/models/casual-walker"
+  },
+  "city-bicycle": {
+    "slug": "city-bicycle",
+    "name": "City Bicycle",
+    "category": "vehicles",
+    "tags": [
+      "bicycle",
+      "bike",
+      "city bike",
+      "step-through",
+      "basket",
+      "commuter",
+      "city",
+      "personal mobility",
+      "vehicle",
+      "cycling"
+    ],
+    "description": "Step-through city bicycle with a front basket, 1.9 m long. Bottle green frame, cream mudguards and chain guard, cream wall tyres, a swept-back bar, sprung brown saddle, rear rack, lamps and a bell.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-11-07",
+    "updated": "2026-11-07",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 0.625,
+      "y": 1.148,
+      "z": 1.871
+    },
+    "parts": [
+      "handlebar",
+      "wheel_F",
+      "wheel_R",
+      "cranks",
+      "pedal_L",
+      "pedal_R",
+      "kickstand"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/city-bicycle/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/city-bicycle/v1/lod0.glb",
+        "bytes": 2952348,
+        "sha256": "12c5a9caca320da7032fc7a76c3fec44cb116a1be3cccd116ee7bb8b4367530f",
+        "triangles": 45924
+      },
+      {
+        "lod": 1,
+        "path": "/models/city-bicycle/v1/lod1.glb",
+        "bytes": 1270480,
+        "sha256": "c3c1a9afbfb5f65d801a18ed9e6948bae265b76ca88d3d22f565431156a000e7",
+        "triangles": 12894
+      },
+      {
+        "lod": 2,
+        "path": "/models/city-bicycle/v1/lod2.glb",
+        "bytes": 217180,
+        "sha256": "5ffad5f80ff1bb0739a9090d5ec4a59bc779cc89574c28406c2163e473e143b1",
+        "triangles": 7148
+      }
+    ],
+    "url": "https://tevy.dev/models/city-bicycle"
+  },
+  "city-bus": {
+    "slug": "city-bus",
+    "name": "Low-Floor City Bus",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "bus",
+      "city bus",
+      "public transport",
+      "low floor",
+      "traffic"
+    ],
+    "description": "Generic two-axle low-floor city bus, 12.0 m long, 2.55 m wide and 3.10 m tall. Plain teal with a light grey roof, a long glass band, a flat windscreen under a blank destination display, two glazed double doors and rows of seats inside. Wheels and steering wheel turn.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-27",
+    "updated": "2026-10-27",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 2.893,
+      "y": 3.104,
+      "z": 12.4
+    },
+    "parts": [
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "steering_wheel"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/city-bus/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/city-bus/v1/lod0.glb",
+        "bytes": 640676,
+        "sha256": "179db489f1b35c6413f08a676385f86d37478ae4089f204ece1c3fbfd009841c",
+        "triangles": 34909
+      },
+      {
+        "lod": 1,
+        "path": "/models/city-bus/v1/lod1.glb",
+        "bytes": 251012,
+        "sha256": "b77c1ef7774139f916c35126565b2e91e8d99553b0090bdf01079bf9ed844bae",
+        "triangles": 11435
+      },
+      {
+        "lod": 2,
+        "path": "/models/city-bus/v1/lod2.glb",
+        "bytes": 95636,
+        "sha256": "39a41f717064f7f98f7d06572ccde86bd83e349373057e88b8c80968690a827a",
+        "triangles": 4036
+      }
+    ],
+    "url": "https://tevy.dev/models/city-bus"
+  },
+  "cyclist": {
+    "slug": "cyclist",
+    "name": "Cyclist",
+    "category": "people",
+    "tags": [
+      "person",
+      "pedestrian",
+      "character",
+      "rigged",
+      "animated",
+      "cyclist",
+      "helmet",
+      "sport"
+    ],
+    "description": "Woman in cycling kit: close-fitting jersey, black bib shorts, cycling helmet and trainers (no bicycle). Rigged with a 56-bone humanoid skeleton and four looping animations (idle, walk, wave, look_around). Origin on the ground between the feet, facing +Z.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-26",
+    "updated": "2026-10-26",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 1.233,
+      "y": 1.688,
+      "z": 0.366
+    },
+    "parts": [],
+    "animations": [
+      {
+        "name": "idle",
+        "duration": 5.033
+      },
+      {
+        "name": "look_around",
+        "duration": 5.033
+      },
+      {
+        "name": "walk",
+        "duration": 1.033
+      },
+      {
+        "name": "wave",
+        "duration": 3.633
+      }
+    ],
+    "wind": false,
+    "preview": "/models/cyclist/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/cyclist/v1/lod0.glb",
+        "bytes": 1518828,
+        "sha256": "e345ba216132d32217d099b6c4bbbdb2e8370d58a1c5bee38ee107facd80ebc5",
+        "triangles": 28000
+      },
+      {
+        "lod": 1,
+        "path": "/models/cyclist/v1/lod1.glb",
+        "bytes": 591668,
+        "sha256": "004d368ae5c3933b77eb159f338b1023cac50eebdffc0f94ef449b940c00b3bb",
+        "triangles": 9000
+      },
+      {
+        "lod": 2,
+        "path": "/models/cyclist/v1/lod2.glb",
+        "bytes": 243888,
+        "sha256": "41f5451687bb1b4f6f3d7b8e92b99343de134a6f9c2f9e650a4ee60ae7ae563d",
+        "triangles": 1799
+      }
+    ],
+    "url": "https://tevy.dev/models/cyclist"
+  },
+  "delivery-scooter": {
+    "slug": "delivery-scooter",
+    "name": "Delivery Scooter",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "scooter",
+      "motorcycle",
+      "delivery",
+      "courier",
+      "moped",
+      "japan",
+      "asia",
+      "city",
+      "two-wheeler"
+    ],
+    "description": "Small 125 cc delivery scooter, 1.8 m long. White with a dark floor, a tall clear windshield, a single seat and a large blank red delivery box on a flat rear carrier, its lid hinged at the back. Dusty from daily rounds.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-28",
+    "updated": "2026-10-28",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 0.712,
+      "y": 1.582,
+      "z": 1.981
+    },
+    "parts": [
+      "fork",
+      "wheel_F",
+      "wheel_R",
+      "kickstand",
+      "lid"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/delivery-scooter/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/delivery-scooter/v1/lod0.glb",
+        "bytes": 2890716,
+        "sha256": "ab3bd57a502270a66ab9e8a4b7e4ce8b835a2c13ba21c3d4857834eff33fb7ab",
+        "triangles": 32788
+      },
+      {
+        "lod": 1,
+        "path": "/models/delivery-scooter/v1/lod1.glb",
+        "bytes": 974612,
+        "sha256": "79bdc567f58d59446463bf3b51f3b78824b1bba6ffebe9b8c2177affdbc60ebf",
+        "triangles": 12586
+      },
+      {
+        "lod": 2,
+        "path": "/models/delivery-scooter/v1/lod2.glb",
+        "bytes": 219508,
+        "sha256": "6e4c46892f7f02c4a3de11445b322fdcd60e42aeca4b5d501fc26fec445c48be",
+        "triangles": 5258
+      }
+    ],
+    "url": "https://tevy.dev/models/delivery-scooter"
+  },
+  "delivery-van": {
+    "slug": "delivery-van",
+    "name": "High-Roof Delivery Van",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "van",
+      "delivery",
+      "panel van",
+      "commercial",
+      "traffic"
+    ],
+    "description": "Generic high-roof panel van, 5.95 m long, 2.02 m wide and 2.55 m tall. Plain white with black bumpers, a short sloped bonnet, a sliding side door, twin rear doors and windowless cargo sides. Wheels and steering wheel turn.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-27",
+    "updated": "2026-10-27",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 2.455,
+      "y": 2.55,
+      "z": 5.948
+    },
+    "parts": [
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "steering_wheel"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/delivery-van/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/delivery-van/v1/lod0.glb",
+        "bytes": 607240,
+        "sha256": "1d76ab54664f2762964e80972229297078a1a3756e3d202e6b7cc020af08afab",
+        "triangles": 38486
+      },
+      {
+        "lod": 1,
+        "path": "/models/delivery-van/v1/lod1.glb",
+        "bytes": 196028,
+        "sha256": "5629d3762a3c91f007bcc592ee362e1ec77788714777a59449748aa0e73327b0",
+        "triangles": 12034
+      },
+      {
+        "lod": 2,
+        "path": "/models/delivery-van/v1/lod2.glb",
+        "bytes": 66908,
+        "sha256": "4c6d165e7ed863c8aabba89af2b8e38ac4ec9f0529e4ee0c362161e6bc6c7d79",
+        "triangles": 3253
+      }
+    ],
+    "url": "https://tevy.dev/models/delivery-van"
+  },
+  "dog-walker": {
+    "slug": "dog-walker",
+    "name": "Dog Walker",
+    "category": "people",
+    "tags": [
+      "person",
+      "pedestrian",
+      "character",
+      "rigged",
+      "animated",
+      "older",
+      "cap",
+      "jacket"
+    ],
+    "description": "Older man out for a walk in a waxed-look jacket, flat-front trousers, brown leather shoes and a cap (the dog is not included). Rigged with a 56-bone humanoid skeleton and four looping animations (idle, walk, wave, look_around). Origin on the ground between the feet, facing +Z.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-26",
+    "updated": "2026-10-26",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 1.34,
+      "y": 1.754,
+      "z": 0.38
+    },
+    "parts": [],
+    "animations": [
+      {
+        "name": "idle",
+        "duration": 5.033
+      },
+      {
+        "name": "look_around",
+        "duration": 5.033
+      },
+      {
+        "name": "walk",
+        "duration": 1.033
+      },
+      {
+        "name": "wave",
+        "duration": 3.633
+      }
+    ],
+    "wind": false,
+    "preview": "/models/dog-walker/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/dog-walker/v1/lod0.glb",
+        "bytes": 1574900,
+        "sha256": "404a67373dcd4200035c04fa9a6fd53b7156ef35397acef7ef9bc2db1d0ed1d5",
+        "triangles": 27997
+      },
+      {
+        "lod": 1,
+        "path": "/models/dog-walker/v1/lod1.glb",
+        "bytes": 600648,
+        "sha256": "a5408cf77434f9a74b112bc4924f07e1f86191edfac7f11eb4bb29b7d28b0ef4",
+        "triangles": 8999
+      },
+      {
+        "lod": 2,
+        "path": "/models/dog-walker/v1/lod2.glb",
+        "bytes": 244032,
+        "sha256": "c150adc9c8d1add29795c8f27d5df67e188cf36e90f7c2631e40d850bf0fd82b",
+        "triangles": 1800
+      }
+    ],
+    "url": "https://tevy.dev/models/dog-walker"
+  },
+  "estate-car": {
+    "slug": "estate-car",
+    "name": "Family Estate Car",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "car",
+      "estate",
+      "wagon",
+      "traffic",
+      "family"
+    ],
+    "description": "Generic family estate car, 4.70 m long and 1.85 m wide, in grey-blue metallic paint. A boxy body with a long flat roof, roof rails, a near-vertical tailgate, an upright glasshouse and 17 inch wheels. The wheels turn.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-26",
+    "updated": "2026-10-27",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 2.08,
+      "y": 1.5,
+      "z": 4.7
+    },
+    "parts": [
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "steering_wheel"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/estate-car/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/estate-car/v1/lod0.glb",
+        "bytes": 648916,
+        "sha256": "38be587aa4fdebbabefa0cf290c2ac4bae14bbf08b65940dde8baea1b27d1f9e",
+        "triangles": 44776
+      },
+      {
+        "lod": 1,
+        "path": "/models/estate-car/v1/lod1.glb",
+        "bytes": 213348,
+        "sha256": "d6ed2916ac9b4cbeff9876a5d1f94401a21a9f37f096372ae88b505260fe3fb2",
+        "triangles": 10330
+      },
+      {
+        "lod": 2,
+        "path": "/models/estate-car/v1/lod2.glb",
+        "bytes": 71508,
+        "sha256": "dcbad162328214b8939061e020aaf3dac35b3100724e18e360155450b84514c2",
+        "triangles": 3560
+      }
+    ],
+    "url": "https://tevy.dev/models/estate-car"
+  },
+  "family-minivan": {
+    "slug": "family-minivan",
+    "name": "Family Minivan",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "car",
+      "minivan",
+      "mpv",
+      "people carrier",
+      "family",
+      "traffic",
+      "seven seater"
+    ],
+    "description": "Seven seat family minivan, 5.1 m long and 1.99 m wide, in pale silver with a clear coat. Sliding rear doors on visible rails, roof rails, layered lamps, a tailgate spoiler and 17 inch alloys. Fabric seats in three rows. Wheels, steering wheel, doors, sliding doors, tailgate and bonnet move.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-11-08",
+    "updated": "2026-11-08",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 2.25,
+      "y": 1.736,
+      "z": 5.149
+    },
+    "parts": [
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "steering_wheel",
+      "door_FL",
+      "door_FR",
+      "sliding_door_L",
+      "sliding_door_R",
+      "tailgate",
+      "bonnet"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/family-minivan/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/family-minivan/v1/lod0.glb",
+        "bytes": 2829416,
+        "sha256": "8d53e73feee08b1f715190f0d957d2c28d74a9530f3309cd70fcc5eb53466400",
+        "triangles": 173759
+      },
+      {
+        "lod": 1,
+        "path": "/models/family-minivan/v1/lod1.glb",
+        "bytes": 1215700,
+        "sha256": "843395a9f04a567d84936f64fec7f77658ebe99ec49ca2f4c18ddc32dda3e222",
+        "triangles": 71980
+      },
+      {
+        "lod": 2,
+        "path": "/models/family-minivan/v1/lod2.glb",
+        "bytes": 211772,
+        "sha256": "55861898a9d87666a904d6f039c0830b09fd355eddf151b38faa587d3a07df80",
+        "triangles": 10560
+      }
+    ],
+    "url": "https://tevy.dev/models/family-minivan"
+  },
+  "family-sedan": {
+    "slug": "family-sedan",
+    "name": "Family Sedan",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "car",
+      "sedan",
+      "saloon",
+      "family",
+      "traffic",
+      "city",
+      "modern"
+    ],
+    "description": "Generic mid-size four-door family sedan, 4.85 m long and 1.84 m wide, in dark blue-grey metallic paint. A smooth modern body with a sloping roofline, slim lights, 18 inch alloy wheels and a full cabin seen through tinted glass. The doors, bonnet and boot open.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-11-08",
+    "updated": "2026-11-08",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 2.1,
+      "y": 1.445,
+      "z": 4.906
+    },
+    "parts": [
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "steer_FL",
+      "steer_FR",
+      "steering_wheel",
+      "door_FL",
+      "door_FR",
+      "door_RL",
+      "door_RR",
+      "bonnet",
+      "boot"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/family-sedan/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/family-sedan/v1/lod0.glb",
+        "bytes": 2505080,
+        "sha256": "0f5f333d67d76db1d4d39d3e19a21313206a32b81573691d378fb5698cfb7671",
+        "triangles": 149996
+      },
+      {
+        "lod": 1,
+        "path": "/models/family-sedan/v1/lod1.glb",
+        "bytes": 1006584,
+        "sha256": "888340c9d14c2076639f40a339c4fe10913bd6afa5897538cdb6f6d58c314681",
+        "triangles": 60300
+      },
+      {
+        "lod": 2,
+        "path": "/models/family-sedan/v1/lod2.glb",
+        "bytes": 122748,
+        "sha256": "5bc150a22f9363ab1551c773282bd5da286cad2534304e2b24f12fbbca1e9d38",
+        "triangles": 5632
+      }
+    ],
+    "url": "https://tevy.dev/models/family-sedan"
+  },
+  "hatchback": {
+    "slug": "hatchback",
+    "name": "Five-Door Hatchback",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "car",
+      "hatchback",
+      "compact",
+      "traffic",
+      "city"
+    ],
+    "description": "Generic five-door hatchback, 4.10 m long and 1.80 m wide, in solid red paint. A compact body with a short hood, a raked tailgate with a roof spoiler and 16 inch wheels. Wheels and the left-hand-drive steering wheel turn.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-26",
+    "updated": "2026-10-27",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 2.03,
+      "y": 1.465,
+      "z": 4.099
+    },
+    "parts": [
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "steering_wheel"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/hatchback/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/hatchback/v1/lod0.glb",
+        "bytes": 696792,
+        "sha256": "cda4c23764d292b6feb2e33e386da1cfdff3e2dee831eebb071d7b5c9f1f4009",
+        "triangles": 46170
+      },
+      {
+        "lod": 1,
+        "path": "/models/hatchback/v1/lod1.glb",
+        "bytes": 217424,
+        "sha256": "51816627382232b5d7f0582e2aaff6c5f63c482bd6c859e05022fa129ebdfce0",
+        "triangles": 10512
+      },
+      {
+        "lod": 2,
+        "path": "/models/hatchback/v1/lod2.glb",
+        "bytes": 77432,
+        "sha256": "a313acc6600f7b0085875695ee477c39bbf8fa78c9c2d5127759a5ffc3252600",
+        "triangles": 4086
+      }
+    ],
+    "url": "https://tevy.dev/models/hatchback"
+  },
+  "hiker": {
+    "slug": "hiker",
+    "name": "Hiker",
+    "category": "people",
+    "tags": [
+      "person",
+      "pedestrian",
+      "character",
+      "rigged",
+      "animated",
+      "hiker",
+      "backpack",
+      "outdoor"
+    ],
+    "description": "Woman on a day hike: two-tone outdoor jacket, walking trousers, leather hiking boots and a day pack. Rigged with a 56-bone humanoid skeleton and four looping animations (idle, walk, wave, look_around). Origin on the ground between the feet, facing +Z.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-26",
+    "updated": "2026-10-26",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 1.249,
+      "y": 1.702,
+      "z": 0.568
+    },
+    "parts": [],
+    "animations": [
+      {
+        "name": "idle",
+        "duration": 5.033
+      },
+      {
+        "name": "look_around",
+        "duration": 5.033
+      },
+      {
+        "name": "walk",
+        "duration": 1.033
+      },
+      {
+        "name": "wave",
+        "duration": 3.633
+      }
+    ],
+    "wind": false,
+    "preview": "/models/hiker/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/hiker/v1/lod0.glb",
+        "bytes": 1600832,
+        "sha256": "b9501891adfc528f7c5d33271a71b4cdb183371b30353892eb239ceb0e3d33fd",
+        "triangles": 27999
+      },
+      {
+        "lod": 1,
+        "path": "/models/hiker/v1/lod1.glb",
+        "bytes": 614708,
+        "sha256": "bbf5f07bf23991a967cd29ef6c692d852047f1fc0d6860f689108e8e485b2f6e",
+        "triangles": 8999
+      },
+      {
+        "lod": 2,
+        "path": "/models/hiker/v1/lod2.glb",
+        "bytes": 251732,
+        "sha256": "faafc8e6a6bb577cf2f945334ce9b8e863d31eac44841fbf046f5ae7e3f33406",
+        "triangles": 1800
+      }
+    ],
+    "url": "https://tevy.dev/models/hiker"
+  },
+  "motor-scooter": {
+    "slug": "motor-scooter",
+    "name": "Motor Scooter",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "motorcycle",
+      "scooter",
+      "moped",
+      "city",
+      "two-wheeler",
+      "commuter",
+      "step-through"
+    ],
+    "description": "Generic 125 cc city scooter, 1.8 m long. Coral red with cream trim, a rounded leg-shield apron, flat ribbed floorboard, two-up seat, 12-inch wheels and a top box whose lid opens, with light everyday wear.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-28",
+    "updated": "2026-10-28",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 0.712,
+      "y": 1.299,
+      "z": 1.849
+    },
+    "parts": [
+      "fork",
+      "wheel_F",
+      "wheel_R",
+      "kickstand",
+      "lid"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/motor-scooter/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/motor-scooter/v1/lod0.glb",
+        "bytes": 2882664,
+        "sha256": "577141deb588dec63d0440582cfdc130ace5f834ad24a7d39576e916ffc1450f",
+        "triangles": 31464
+      },
+      {
+        "lod": 1,
+        "path": "/models/motor-scooter/v1/lod1.glb",
+        "bytes": 957120,
+        "sha256": "411c8e0fa824983a9cbf89c4d416665f2c782382c3d2a49fdce51d0d9233e82d",
+        "triangles": 12072
+      },
+      {
+        "lod": 2,
+        "path": "/models/motor-scooter/v1/lod2.glb",
+        "bytes": 217064,
+        "sha256": "5a82ace8e1359d6712be4ec6a4dd7900c4a1968dfc522361957120a91e8f266b",
+        "triangles": 5174
+      }
+    ],
+    "url": "https://tevy.dev/models/motor-scooter"
+  },
+  "road-worker": {
+    "slug": "road-worker",
+    "name": "Road Worker",
+    "category": "people",
+    "tags": [
+      "person",
+      "pedestrian",
+      "character",
+      "rigged",
+      "animated",
+      "worker",
+      "hi-vis",
+      "roadworks"
+    ],
+    "description": "Road worker in a hi-vis vest with reflective bands over a t-shirt, cargo work trousers with reflective shin bands, safety boots and a hard hat. Rigged with a 56-bone humanoid skeleton and four looping animations (idle, walk, wave, look_around). Origin on the ground between the feet, facing +Z.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-26",
+    "updated": "2026-10-26",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 1.411,
+      "y": 1.839,
+      "z": 0.396
+    },
+    "parts": [],
+    "animations": [
+      {
+        "name": "idle",
+        "duration": 5.033
+      },
+      {
+        "name": "look_around",
+        "duration": 5.033
+      },
+      {
+        "name": "walk",
+        "duration": 1.033
+      },
+      {
+        "name": "wave",
+        "duration": 3.633
+      }
+    ],
+    "wind": false,
+    "preview": "/models/road-worker/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/road-worker/v1/lod0.glb",
+        "bytes": 1637752,
+        "sha256": "5848e10e10f67492467ac8186e99b95f40594e33966de255ed8a83192afd1ae5",
+        "triangles": 27999
+      },
+      {
+        "lod": 1,
+        "path": "/models/road-worker/v1/lod1.glb",
+        "bytes": 628044,
+        "sha256": "a7b66ac6b58404ad4d076b25dd77412191ef2462c6f5f06e72eb9cd854d4d17b",
+        "triangles": 8999
+      },
+      {
+        "lod": 2,
+        "path": "/models/road-worker/v1/lod2.glb",
+        "bytes": 253596,
+        "sha256": "6da3901a1d681887465874c153d32b5c01b0107bf9b5fb88ea61977c87e5d3ab",
+        "triangles": 1799
+      }
+    ],
+    "url": "https://tevy.dev/models/road-worker"
+  },
+  "suv": {
+    "slug": "suv",
+    "name": "Mid-Size SUV",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "car",
+      "suv",
+      "crossover",
+      "traffic",
+      "family"
+    ],
+    "description": "Generic five-seat mid-size crossover SUV, 4.65 m long and 1.88 m wide, in dark metallic red. A tall rounded nose, rising beltline, black wheel-arch cladding, roof rails and 18 inch wheels. Wheels and the left-hand-drive steering wheel turn.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-27",
+    "updated": "2026-10-27",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 2.14,
+      "y": 1.701,
+      "z": 4.65
+    },
+    "parts": [
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "steering_wheel"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/suv/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/suv/v1/lod0.glb",
+        "bytes": 735264,
+        "sha256": "f18997c19ba8220f0870456eda66c788b48db29b221113ee75fc57dc56771e41",
+        "triangles": 44605
+      },
+      {
+        "lod": 1,
+        "path": "/models/suv/v1/lod1.glb",
+        "bytes": 223020,
+        "sha256": "25b58b42925eb7b97cfdd6189b364573c6b951d35caed5ed925c7c02979ccbbc",
+        "triangles": 10902
+      },
+      {
+        "lod": 2,
+        "path": "/models/suv/v1/lod2.glb",
+        "bytes": 73424,
+        "sha256": "58e1dd78021bd9d10c21980ae447b686d8a79cf9b01a0735bac79a8354b395e4",
+        "triangles": 3581
+      }
+    ],
+    "url": "https://tevy.dev/models/suv"
+  },
+  "yellow-taxi": {
+    "slug": "yellow-taxi",
+    "name": "Yellow Taxi Cab",
+    "category": "vehicles",
+    "tags": [
+      "vehicle",
+      "car",
+      "taxi",
+      "cab",
+      "sedan",
+      "traffic",
+      "city",
+      "downtown",
+      "urban"
+    ],
+    "description": "Generic full-size four-door sedan taxi, 5.05 m long and 1.87 m wide, in taxi yellow. A black checker band along the doors, a blank light box on the roof and a plain door panel for a fleet number. Wheels and the left-hand-drive steering wheel turn.",
+    "license": "CC0-1.0",
+    "version": 1,
+    "changes": "First release.",
+    "created": "2026-10-27",
+    "updated": "2026-10-27",
+    "units": "meters",
+    "up": "+Y",
+    "forward": "+Z",
+    "dimensions": {
+      "x": 2.13,
+      "y": 1.665,
+      "z": 5.05
+    },
+    "parts": [
+      "wheel_FL",
+      "wheel_FR",
+      "wheel_RL",
+      "wheel_RR",
+      "steering_wheel"
+    ],
+    "animations": [],
+    "wind": false,
+    "preview": "/models/yellow-taxi/v1/preview.webp",
+    "files": [
+      {
+        "lod": 0,
+        "path": "/models/yellow-taxi/v1/lod0.glb",
+        "bytes": 695120,
+        "sha256": "6d114a2a0ea32bd8334336012c6f436a3b4f88665f4112779049166172c28377",
+        "triangles": 39690
+      },
+      {
+        "lod": 1,
+        "path": "/models/yellow-taxi/v1/lod1.glb",
+        "bytes": 231024,
+        "sha256": "23518a861cc6f2ca6e69aa1cff0141061f2eca29b64f09aa9383b2b7f73b07ad",
+        "triangles": 10092
+      },
+      {
+        "lod": 2,
+        "path": "/models/yellow-taxi/v1/lod2.glb",
+        "bytes": 77060,
+        "sha256": "8bed0ac4b1d3abd1da21c00209e054b09a383a70c6af15bc44b82fd9263d6dfb",
+        "triangles": 3408
+      }
+    ],
+    "url": "https://tevy.dev/models/yellow-taxi"
+  }
+}

@@ -6,6 +6,8 @@
 
 ## 本机从哪里看
 
+2026-12-30 更新了[第三至第五轮精修、交通库和恢复索引](parallel/BJ13-polish/release05.md)。可直接查看[六段实景对照](../outputs/beijing_polish/05/agent1/index.html)、[盲测](../outputs/beijing_polish/05/agent1/blind.html)、[交通模型](../outputs/beijing_polish/05/agent1/traffic-library/index.html)和[街段试拍](../outputs/beijing_show/polish05/agent1/street-film/BJ13-streets.mp4)。
+
 下表中的 `outputs` 需要本机数据或私有备份。仓库网页只提供源码、清单及文档。
 
 | 任务 | 本地入口 | 使用方法 |

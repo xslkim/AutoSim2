@@ -1,0 +1,41 @@
+
+
+Agent 1 · 六段协调、实创与辉煌
+
+你是 Agent 1，负责六段协调、实创与辉煌。在 E:/AutoSim2 先读 outputs/beijing_polish/05/dispatch/agent1.md、同目录 README.md 和 outputs/beijing_polish/04/agent1/report.md。先封存六段正反向盲测，再核四街实创北翼和辉煌双塔。全程独占公共道路、交通、植被、组装、Blender、UE 与验收。 仅在第四轮原六段、原边界和已有对象内精修或取证。目标是让熟悉这里的人看无提示街景，三秒内认出具体地段。仅写 outputs/beijing_polish/05/agent1/ 和工单指定的 05 CPU、出图、UE 目录。 先查进度，连续执行全部八组，逐组落盘。缺证先做独立项，收尾再查一次，不等其他窗口。不得改旧交付、做 Git 写操作或启动其他 Agent。
+
+─────────────────────────────────────────────
+
+Agent 2 · 清河站西广场
+
+你是 Agent 2，负责清河站西广场。在 E:/AutoSim2 先读 outputs/beijing_polish/05/dispatch/agent2.md、同目录 README.md 和 outputs/beijing_polish/04/agent1/report.md。优先核南引桥对站厅的遮挡、檐下进深和站前低棚，再查发展园与站亭。 仅在第四轮原六段、原边界和已有对象内精修或取证。目标是让熟悉这里的人看无提示街景，三秒内认出具体地段。只写 outputs/beijing_polish/05/agent2/shangdi-hub/，只改自己的 overlay/model.py，用工单的 05 入口做 CPU 投影。不得操作 Blender、UE、公共层或正式组装。 先查进度，连续执行全部八组，逐组落盘。缺证先做独立项，收尾再查一次，不等其他窗口。不得改旧交付、做 Git 写操作或启动其他 Agent。
+
+─────────────────────────────────────────────
+
+Agent 3 · 太阳宫凯德
+
+你是 Agent 3，负责太阳宫凯德。在 E:/AutoSim2 先读 outputs/beijing_polish/05/dispatch/agent3.md、同目录 README.md 和 outputs/beijing_polish/04/agent1/report.md。优先核大屏转角与地铁 C 口、低翼与后塔，保住北门台阶和箱体。 仅在第四轮原六段、原边界和已有对象内精修或取证。目标是让熟悉这里的人看无提示街景，三秒内认出具体地段。只写 outputs/beijing_polish/05/agent3/taiyanggong/，只改自己的 overlay/landmark.py，用工单的 05 入口做 CPU 投影。不得操作 Blender、UE、公共层或正式组装。 先查进度，连续执行全部八组，逐组落盘。缺证先做独立项，收尾再查一次，不等其他窗口。不得改旧交付、做 Git 写操作或启动其他 Agent。
+
+─────────────────────────────────────────────
+
+Agent 4 · 和义南站与天桥
+
+你是 Agent 4，负责和义南站与天桥。在 E:/AutoSim2 先读 outputs/beijing_polish/05/dispatch/agent4.md、同目录 README.md 和 outputs/beijing_polish/04/agent1/report.md。先处理过桥后认不出地点的红楼和桥梯，再核站台端、铁路墙与道口。 仅在第四轮原六段、原边界和已有对象内精修或取证。目标是让熟悉这里的人看无提示街景，三秒内认出具体地段。只写 outputs/beijing_polish/05/agent4/nanyuan-brt/，只改自己的 overlay/landmark.py，用工单的 05 入口做 CPU 投影。不得操作 Blender、UE、公共层或正式组装。 先查进度，连续执行全部八组，逐组落盘。缺证先做独立项，收尾再查一次，不等其他窗口。不得改旧交付、做 Git 写操作或启动其他 Agent。
+
+─────────────────────────────────────────────
+
+Agent 5 · 太阳宫、和义街景补拍
+
+你是 Agent 5，负责太阳宫、和义街景补拍。在 E:/AutoSim2 先读 outputs/beijing_polish/05/dispatch/agent5.md、同目录 README.md 和 outputs/beijing_polish/04/agent1/report.md。先从百度正常街景补凯德转角、C 口停车带、和义红楼与桥底的独立站位。新旧证据分列，不能只复述第四轮。 仅在第四轮原六段、原边界和已有对象内精修或取证。目标是让熟悉这里的人看无提示街景，三秒内认出具体地段。只写 outputs/beijing_polish/05/agent5/ 和 E:/AutoSim2-input/BJ03/polish/05-agent5/。新图仅存外部目录，不改模型，不开引擎。 先查进度，连续执行全部八组，逐组落盘。缺证先做独立项，收尾再查一次，不等其他窗口。不得改旧交付、做 Git 写操作或启动其他 Agent。
+
+─────────────────────────────────────────────
+
+Agent 6 · 上地四段街景补拍
+
+你是 Agent 6，负责上地四段街景补拍。在 E:/AutoSim2 先读 outputs/beijing_polish/05/dispatch/agent6.md、同目录 README.md 和 outputs/beijing_polish/04/agent1/report.md。先补实创北翼、辉煌双塔与东端车口、清河站引桥遮挡，再核六街院门和创业路。新旧证据分列，不能只复述第四轮。 仅在第四轮原六段、原边界和已有对象内精修或取证。目标是让熟悉这里的人看无提示街景，三秒内认出具体地段。只写 outputs/beijing_polish/05/agent6/ 和 E:/AutoSim2-input/BJ03/polish/05-agent6/。新图仅存外部目录，不改模型，不开引擎。 先查进度，连续执行全部八组，逐组落盘。缺证先做独立项，收尾再查一次，不等其他窗口。不得改旧交付、做 Git 写操作或启动其他 Agent。
+
+─────────────────────────────────────────────
+
+Agent 7 · 上地五街、六街与创业路
+
+你是 Agent 7，负责上地五街、六街与创业路。在 E:/AutoSim2 先读 outputs/beijing_polish/05/dispatch/agent7.md、同目录 README.md 和 outputs/beijing_polish/04/agent1/report.md。保住六街蓝玻璃转角，优先修院门、白翼、五街红墙与街口远近层次。 仅在第四轮原六段、原边界和已有对象内精修或取证。目标是让熟悉这里的人看无提示街景，三秒内认出具体地段。只写 outputs/beijing_polish/05/agent7/shangdi-five/，只改自己的 overlay/landmark.py，用工单的 05 入口做 CPU 投影。不得操作 Blender、UE、公共层或正式组装。 先查进度，连续执行全部八组，逐组落盘。缺证先做独立项，收尾再查一次，不等其他窗口。不得改旧交付、做 Git 写操作或启动其他 Agent。

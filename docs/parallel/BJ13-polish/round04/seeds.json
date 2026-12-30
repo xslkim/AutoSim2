@@ -1,0 +1,18 @@
+{
+  "H06": {
+    "revision": "final01",
+    "sha256": "57b1981b177253bcc3c540c2c6c4e9561b513986b3471690f2844c2b15397a5b"
+  },
+  "C09": {
+    "revision": "final01",
+    "sha256": "f7b13dc7e98858ef03d57275eb88a0c0d26901b869029c1826e9e019f3551da2"
+  },
+  "F01": {
+    "revision": "final02",
+    "sha256": "52f3801e88ae58337962d308afd70bc3b7fa60668eb089080a211dd03bc39e6b"
+  },
+  "H02": {
+    "revision": "final01",
+    "sha256": "35e019d0f3fd81bfce316dd08793d8f732500f4e0904bce69a474afb7680a6be"
+  }
+}

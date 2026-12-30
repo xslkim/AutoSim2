@@ -1,0 +1,60 @@
+{
+  "H01": [],
+  "H03": [],
+  "H06": [
+    {
+      "id": "Road04_Q36_WS_R",
+      "eye": [
+        -12825.18,
+        14311.29,
+        2.25
+      ],
+      "target": [
+        -12863.48,
+        14382.29,
+        3.6
+      ],
+      "frame_wh": [
+        1280,
+        800
+      ],
+      "hfov": 101.45,
+      "reference": "Q36-WS-R",
+      "job": "shangdi-hub",
+      "sun": 161.0,
+      "alt": 29.0,
+      "ev": 0.0,
+      "traffic_s": 0.0,
+      "kind": "street validation"
+    }
+  ],
+  "C09": [
+    {
+      "id": "Road04_Q35_NW_R",
+      "eye": [
+        -1330.3605,
+        6683.4121000000005,
+        2.45
+      ],
+      "target": [
+        -1312.3544,
+        6650.9191,
+        9.4
+      ],
+      "hfov": 101.5,
+      "frame_wh": [
+        1024,
+        640
+      ],
+      "reference": "Q35-NW-R",
+      "job": "taiyanggong",
+      "sun": 161.0,
+      "alt": 29.0,
+      "ev": 0.0,
+      "traffic_s": 0.0,
+      "kind": "street validation"
+    }
+  ],
+  "F01": [],
+  "H02": []
+}

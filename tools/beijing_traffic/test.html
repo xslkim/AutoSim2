@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>四段轨迹回放 · 交通参与者</title><link rel="stylesheet" href="inside.css">
+<nav><a href="index.html">← 交通参与者模型库</a><a href="sourcing.html">采购与生成 →</a></nav>
+<main><h1>上地十街 · 动作试拍</h1><p>同一段 1.5 秒交通，四个跟拍角度。沿用上地十街原有轨迹，简化路面仅供检查运动。没有替换街景验收图。</p>
+<video id="film" src="motion.mp4" poster="frames/0019.png" playsinline muted autoplay loop controls></video>
+<div class="row"><div class="bar" id="jumps"></div><div class="bar"><button id="slower">半速回放</button><a href="motion.mp4" download>下载视频</a></div></div>
+<section><h2>四段独立轨迹 · 51 人车次</h2><p>上地十街、上地五街、太阳宫和南苑路 BRT 有可直接继承的短轨迹。实创大厦、清河站缺这套轨迹，未新增。点击下方地段可查看相机前方的俯视图。</p>
+<div id="sites" class="bar"></div>
+<canvas id="plan" style="background:#152f37;border-radius:9px;height:clamp(220px,32vw,385px)"></canvas>
+<div class="row"><button id="toggle">暂停</button><input type="range" id="scrub" style="flex:1;accent-color:#147669" min="-750" max="750" value="0" aria-label="轨迹时刻"><code id="stamp"></code></div>
+<div class="row"><small id="stats"></small><div class="bar"><a id="blend" download>下载 Blender 场景 ↓</a><a id="track">轨迹与外廓记录</a></div></div>
+<p class="muted">水平朝右为相机前方，标记按实测外廓绘制。细线显示起终点的行程。逐对检查整个时间区间内的有向矩形，四段均无相交。此项未验证楼体、路缘、信号灯、急转弯或长距离交通。</p></section>
+<section><h2>验证边界</h2>
+<table><thead><tr><th>类别</th><th>已经核对</th><th>还需处理</th></tr></thead><tbody>
+<tr><td>资产</td><td>16 款原型、3 款改制，三档 GLB 全部经 Blender 实读</td><td>本地服装、脸型和车型年代匹配</td></tr>
+<tr><td>Blender</td><td>四个独立文件，24 fps，1 到 37 帧</td><td>专用路面和建筑遮挡需在正式组装时重验</td></tr>
+<tr><td>UE 5.9</td><td>中精度七类试导入，识别行人 4 个动作和踏车 1 个动作</td><td>复测切线与副法线提示清零。未做整车装配、行驶和阴影验收</td></tr>
+<tr><td>辨识度</td><td>独立测试场，未写回原六段</td><td>未做真人三秒辨识测试</td></tr></tbody></table>
+<div class="bar"><a href="ue-import.json">UE 实读清单 ↗</a>　<a href="qa/final.json">本地检查 ↗</a>　<a href="README.md">复现说明 ↗</a></div></section>
+</main>
+<script src="tracks.js"></script><script>
+const $=id=>document.getElementById(id),v=$('film'),cs=$('plan'),g=cs.getContext('2d'),kind={taxi:['出租','#fabb4d'],car:['轿车','#95bff2'],suv:['SUV','#c1b2ff'],bike:['骑行','#51d9bb'],scooter:['配送','#fa907a'],walk:['步行','#fff']};let play=true,t=0,code='H03',last=0;
+for(const [i,name]of ['京城出租','骑行','配送','行人'].entries()){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{v.currentTime=i*1.5;v.play()};$('jumps').appendChild(b)}
+v.ontimeupdate=()=>[...$('jumps').children].forEach((b,i)=>b.classList.toggle('on',i===Math.floor(v.currentTime/1.5)));
+$('slower').onclick=()=>{v.playbackRate=v.playbackRate===1?.5:1;$('slower').textContent=v.playbackRate===1?'半速回放':'正常速度'};
+function select(k){code=k;t=0;const d=perfs[k];[...$('sites').children].forEach(b=>b.classList.toggle('on',b.value===k));$('blend').href='tracks/'+k+'.blend';$('track').href='tracks/'+k+'.json';$('stats').textContent=d.tracks.length+' 人车次  ·  '+d.tracks.length*(d.tracks.length-1)/2+' 对  ·  '+d.continuous_xy_overlaps.length+' 处外廓重叠'}
+for(const [code,name]of Object.entries({H03:'上地十街',H02:'上地五街',C09:'太阳宫',F01:'南苑路 BRT'})){const b=document.createElement('button');b.value=code;b.textContent=name;b.onclick=()=>select(code);$('sites').appendChild(b)}select('H03');
+$('toggle').onclick=()=>{$('toggle').textContent=(play=!play)?'暂停':'播放'};$('scrub').oninput=()=>{play=false;$('toggle').textContent='播放';t=$('scrub').value/1000};
+function frame(now){
+ requestAnimationFrame(frame);if(play)t=((t+.75+Math.min(.05,(now-last)/1000))%1.5)-.75;last=now;$('scrub').value=t*1000;$('stamp').textContent=t.toFixed(2)+' s';
+ const d=perfs[code],w=cs.clientWidth,h=cs.clientHeight,dp=Math.min(2,devicePixelRatio);if(cs.width!==Math.round(w*dp)||cs.height!==Math.round(h*dp)){cs.width=w*dp;cs.height=h*dp}g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,w,h);g.font='12px Microsoft YaHei';
+ const dx=d.camera.target[0]-d.camera.eye[0],dy=d.camera.target[1]-d.camera.eye[1],yaw=Math.atan2(dy,dx);
+ const pts=d.tracks.map(x=>{const ang=yaw-x.yaw_rad;return {...x,ang,a:x.speed_mps*Math.cos(ang),b:x.speed_mps*Math.sin(ang)}});
+ const xmax=Math.max(...pts.map(p=>p.camera_xy[0]+7)),low=Math.min(...pts.map(p=>p.camera_xy[1]))-4,hi=Math.max(...pts.map(p=>p.camera_xy[1]))+4,zoom=Math.min((w-25)/xmax,(h-43)/(hi-low)),X=x=>w*.5+zoom*(x-xmax*.5),Y=y=>h*.5+14+zoom*(y-(low+hi)/2);
+ Object.values(kind).forEach(([n,col],i)=>{g.fillStyle=col;g.fillText(n,12+i*Math.min(80,(w-12)/6),21)});
+ g.strokeStyle='#314e56';g.lineWidth=1;for(let x=0;x<xmax;x+=5){g.beginPath();g.moveTo(X(x),Y(low));g.lineTo(X(x),Y(hi));g.stroke()}g.fillStyle='#dcebe7';g.fillText('0 m',X(0),Y(hi));g.fillText('10 m',X(10),Y(hi));
+ for(const p of pts){let [x,y]=p.camera_xy;const col=kind[p.kind][1];g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();g.moveTo(X(x-p.a*.75),Y(y-p.b*.75));g.lineTo(X(x+p.a*.75),Y(y+p.b*.75));g.stroke();g.save();g.translate(X(x+p.a*t),Y(y+p.b*t));g.rotate(p.ang);const W=p.size[0]*zoom,H=p.size[1]*zoom;g.fillStyle=col;g.fillRect(-W/2,-H/2,W,H);g.fillStyle='#203840';g.fillRect(.23*W,-.38*H,.14*W,.76*H);g.restore()}
+}requestAnimationFrame(frame);
+</script></html>

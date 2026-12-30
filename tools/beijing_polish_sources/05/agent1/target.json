@@ -1,0 +1,37 @@
+{
+  "H01": [
+    "Ref_SD_01_facade",
+    "View_N01_SJ_R",
+    "View_Q01_H01_R",
+    "Portal"
+  ],
+  "H03": [
+    "View_H03_SJ_R",
+    "View_H03_SJ_F",
+    "EastEnd",
+    "Forecourt"
+  ],
+  "H06": [
+    "Test03_Q26_MT_F",
+    "Test03_Q26_QH_R",
+    "Eval_WS_F"
+  ],
+  "C09": [
+    "Test03_Q25_KD_F",
+    "Test03_Q25_KD_R",
+    "Review_Q01_C09_R",
+    "Eval_CE_F"
+  ],
+  "F01": [
+    "Test03_Q25_BR_F",
+    "Test03_Q25_BR_R",
+    "Eval_SG_F",
+    "Review_Q01_F01_F"
+  ],
+  "H02": [
+    "Test_Q06_GL_F",
+    "Test_Q06_GL_R",
+    "Ref_SD_03_facade",
+    "Test03_Q36_RC_F"
+  ]
+}

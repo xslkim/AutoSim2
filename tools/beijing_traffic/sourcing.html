@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采购与在线生成 · 交通参与者</title><link rel="stylesheet" href="inside.css"><nav><a href="index.html">← 交通参与者模型库</a><a href="test.html">轨迹试验</a></nav><main>
+<h1>北京街头还缺哪些模型</h1><p>先用现成底模验证运动。近景最容易露出差异的是骑手的衣服、两轮车车架、公交门窗与车头，以及候车人的脸和步态。</p>
+<div class="grid"><article><h3>01　先生成一辆配送电动车</h3><p>现有样件有大风挡和运动短裤。优先做低跨车架、保温箱和挡风被，再把手把与踏脚点接到现有骑姿上。</p><a href="index.html#courier">看配送样件 →</a></article>
+<article><h3>02　近景行人值得试买</h3><p>先试一位穿秋冬外套、带自然步态的成年通勤者。看 5 米距离的脸、手和脚滑，再决定是否成套购买。角色和动作可能分售。</p><a href="https://actorcore.reallusion.com/3d-character/pack/casual-people-vol-7?info=1">ActorCore 角色 ↗</a>　<a href="https://actorcore.reallusion.com/3d-motion?asset=studio-mocap-city-life">动作 ↗</a></article>
+<article><h3>03　公交按实景单独处理</h3><p>保留可用的轮组和车身尺度。先核对本地车辆的轴距、车门数量、窗格、前脸和线路牌。涂装与文字单独贴，不让模型生成器编造站名。</p><a href="index.html#city-bus">看公交底模 →</a></article></div>
+<section><h2>在线生成试样</h2>
+<p>用 <a href="https://cloud.tencent.com/announce/detail/2403">腾讯混元生 3D / TokenHub</a> 按同一车辆的授权多角度照片试做车壳。<a href="https://www.tripo3d.ai/features/ai-model-segmentation">Tripo 部件分割</a> 可尝试拆出轮组和箱盖。分割后仍需检查轴心、尺寸、法线、材质和绑定。</p>
+<div class="row"><div id="prompts" class="bar"></div><button id="copy">复制提示词</button></div><textarea id="prompt" aria-label="生成提示词"></textarea>
+<small>以上仅为可复制的试样说明。当前页面不调用在线服务，不发送照片或模型。请使用有权处理的素材并确认服务的付费和商用条件。</small></section>
+<section><div class="row"><h2>本地检查生成或采购的 GLB</h2><label class="label">选择 GLB <input id="local" type="file" accept=".glb" hidden></label></div>
+<div id="stage"><canvas id="c"></canvas><div id="load">只在本机显示，选择内嵌贴图的 GLB 文件</div></div>
+<div class="row"><div class="bar"><button id="toggle">暂停</button><select id="mode" aria-label="动作"><option>静止</option></select><select id="speed" aria-label="速度"><option value="1">1.0 ×</option><option value=".5">0.5 ×</option></select><button id="rotate">自动环视</button></div><div id="views" class="bar"><button value="home">复位</button><button value="front">正面</button><button value="side">侧面</button></div></div>
+<p id="localresult">载入后在这里查看尺寸、蒙皮、动作与识别出的标准车轮数量。</p>
+<small>按米和 +Y 向上、+Z 朝前读取。支持常规未压缩 GLB 2.0。车轮按 wheel_FL、wheel_FR、wheel_RL、wheel_RR 或 wheel_F、wheel_R 识别，轴为局部 X。识别数为零时请人工检查节点。此操作不会把模型写入正式库。</small></section>
+<section><h2>询价时直接向卖家确认</h2><p>能否提供同一个模型在 Blender 与 Unreal Engine 中使用的授权和源文件？请提供 GLB、FBX 或 Blend、贴图、真实尺寸和各档三角面数。车辆需要独立轮组、轮心、转向、车把、刹车灯和门轴。人物需要骨架、权重、原地步行与等待动作，骑手请提供握把和踏板接触的侧视循环视频。请说明品牌标识能否去除、能否修改，以及发布应用或分发源模型各自的授权范围。</p><small>先验一个样本。静态雕塑、3D 打印件和只给单一软件脚本的模型，接入成本较高。</small></section>
+</main><script>
+const choices={'电动车':'制作中国北方城市常见的外卖配送电动两轮车，整车长约 1.8 米，短轮径、低跨车架、平踏板、短鞍座、细杆后视镜、前照灯和方形保温尾箱。写实硬表面，金属漆、橡胶胎和略有磨损的塑料外壳。无人物、无商标、无文字、无高风挡、无地面。前后轮、前叉、车把、车身、尾箱及箱盖各自独立，轮心居中。','配送箱':'单件写实外卖保温箱，长宽各约 0.5 米，高约 0.45 米。软质防水面料，黑色包边、反光条、轻微压痕、拉链、翻盖和底架，箱盖与箱体分开。无品牌无文字，不含骑手、车辆或背景。','通勤自行车':'写实北京城市通勤自行车，约 1.8 米长，低跨车架、车头浅筐、挡泥板、简洁锁具、窄胎和小型尾灯。无商标、无文字、无人。拆分前后轮、车架、车把、曲柄、左右脚踏，保持前叉、轮圈、车轴和辐条的结构关系。','公交前脸':'以提供的同一辆公交车多角度照片为依据，只制作车头外壳与顶置线路牌外框。保持前风挡弧度、前灯分区、后视镜支臂、雨刷与下围检修口。玻璃与金属独立，线路牌留黑，不生成文字，不添加乘客、站牌、地面或环境。'};
+const text=document.getElementById('prompt'),buttons=document.getElementById('prompts');for(const [key,value]of Object.entries(choices)){let el=document.createElement('button');el.textContent=key;el.onclick=()=>{text.value=value+' 提供干净拓扑、独立材质及 PBR 贴图，优先 GLB 2.0。';for(const b of buttons.children)b.classList.toggle('on',b===el)};buttons.appendChild(el)}buttons.firstChild.click();document.getElementById('copy').onclick=async function(){text.select();try{await navigator.clipboard.writeText(text.value);this.textContent='已复制'}catch{this.textContent=document.execCommand('copy')?'已复制':'请按 Ctrl + C'}setTimeout(()=>this.textContent='复制提示词',1700)}
+</script><script src="viewer.js"></script></html>

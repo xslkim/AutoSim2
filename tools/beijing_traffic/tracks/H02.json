@@ -1,0 +1,726 @@
+{
+  "job": "shangdi-five",
+  "camera": {
+    "id": "D09",
+    "eye": [
+      -13140.6,
+      14339.8,
+      1.45
+    ],
+    "target": [
+      -13095.176788902245,
+      14360.698131341553,
+      1.45
+    ],
+    "hfov": 75
+  },
+  "tracks": [
+    {
+      "id": "Show_shangdi_five_00_taxi",
+      "kind": "taxi",
+      "position": [
+        -13124.487609820395,
+        14346.409370824833,
+        0.0
+      ],
+      "velocity": [
+        3.898798033864169,
+        1.7608685047830488,
+        0.0
+      ],
+      "yaw_rad": 0.42422018653003696,
+      "style": 136,
+      "surface": "road",
+      "camera_xy": [
+        17.4,
+        0.73
+      ],
+      "asset": "jing-taxi",
+      "speed_mps": 4.278,
+      "files": [
+        "portable/jing-taxi/lod0.glb",
+        "portable/jing-taxi/lod1.glb",
+        "portable/jing-taxi/lod2.glb"
+      ],
+      "size": [
+        4.906,
+        2.1,
+        1.589
+      ],
+      "stops": [
+        [
+          -13127.411708345793,
+          14345.088719446245,
+          0.0
+        ],
+        [
+          -13124.487609820395,
+          14346.409370824833,
+          0.0
+        ],
+        [
+          -13121.563511294997,
+          14347.730022203421,
+          0.0
+        ]
+      ],
+      "length_m": 6.417,
+      "revolutions": [
+        3.05778,
+        3.05778,
+        3.05778,
+        3.05778
+      ]
+    },
+    {
+      "id": "Show_shangdi_five_01_suv",
+      "kind": "suv",
+      "position": [
+        -13109.33894585664,
+        14353.199463923156,
+        0.0
+      ],
+      "velocity": [
+        3.613360085241855,
+        1.6319521850780345,
+        0.0
+      ],
+      "yaw_rad": 0.42422018653003696,
+      "style": 137,
+      "surface": "road",
+      "camera_xy": [
+        34.0,
+        0.893
+      ],
+      "asset": "suv",
+      "speed_mps": 3.9648,
+      "files": [
+        "portable/suv/lod0.glb",
+        "portable/suv/lod1.glb",
+        "portable/suv/lod2.glb"
+      ],
+      "size": [
+        4.65,
+        2.14,
+        1.7
+      ],
+      "stops": [
+        [
+          -13112.04896592057,
+          14351.975499784348,
+          0.0
+        ],
+        [
+          -13109.33894585664,
+          14353.199463923156,
+          0.0
+        ],
+        [
+          -13106.62892579271,
+          14354.423428061964,
+          0.0
+        ]
+      ],
+      "length_m": 5.9472,
+      "revolutions": [
+        2.66627,
+        2.66627,
+        2.66627,
+        2.66627
+      ]
+    },
+    {
+      "id": "Show_shangdi_five_02_car",
+      "kind": "car",
+      "position": [
+        -13095.504705372767,
+        14359.736026210085,
+        0.0
+      ],
+      "velocity": [
+        4.693503944460138,
+        2.1197926132848766,
+        0.0
+      ],
+      "yaw_rad": 0.42422018653003696,
+      "style": 138,
+      "surface": "road",
+      "camera_xy": [
+        49.3,
+        0.737
+      ],
+      "asset": "family-sedan",
+      "speed_mps": 5.15,
+      "files": [
+        "portable/family-sedan/lod0.glb",
+        "portable/family-sedan/lod1.glb",
+        "portable/family-sedan/lod2.glb"
+      ],
+      "size": [
+        4.906,
+        2.1,
+        1.445
+      ],
+      "stops": [
+        [
+          -13099.024833331112,
+          14358.14618175012,
+          0.0
+        ],
+        [
+          -13095.504705372767,
+          14359.736026210085,
+          0.0
+        ],
+        [
+          -13091.984577414421,
+          14361.325870670049,
+          0.0
+        ]
+      ],
+      "length_m": 7.725,
+      "revolutions": [
+        3.68105,
+        3.68105,
+        3.68105,
+        3.68105
+      ]
+    },
+    {
+      "id": "Show_shangdi_five_03_scooter",
+      "kind": "scooter",
+      "position": [
+        -13120.873683877673,
+        14344.296448847921,
+        0.0
+      ],
+      "velocity": [
+        2.9477027491188097,
+        1.3313120831861367,
+        0.0
+      ],
+      "yaw_rad": 0.42422018653003696,
+      "style": 139,
+      "surface": "road",
+      "camera_xy": [
+        19.8,
+        4.16
+      ],
+      "asset": "courier",
+      "speed_mps": 3.2344,
+      "files": [
+        "portable/courier/lod0.glb",
+        "portable/courier/lod1.glb",
+        "portable/courier/lod2.glb"
+      ],
+      "size": [
+        1.981,
+        0.712,
+        1.729
+      ],
+      "stops": [
+        [
+          -13123.084460939512,
+          14343.297964785532,
+          0.0
+        ],
+        [
+          -13120.873683877673,
+          14344.296448847921,
+          0.0
+        ],
+        [
+          -13118.662906815835,
+          14345.29493291031,
+          0.0
+        ]
+      ],
+      "length_m": 4.8516,
+      "revolutions": [
+        3.27185,
+        3.27185
+      ]
+    },
+    {
+      "id": "Show_shangdi_five_04_bike",
+      "kind": "bike",
+      "position": [
+        -13111.324792261046,
+        14348.30439955794,
+        0.0
+      ],
+      "velocity": [
+        2.4902000345325983,
+        1.1246837546678827,
+        0.0
+      ],
+      "yaw_rad": 0.42422018653003696,
+      "style": 140,
+      "surface": "road",
+      "camera_xy": [
+        30.15,
+        4.51
+      ],
+      "asset": "commuter",
+      "speed_mps": 2.7324,
+      "files": [
+        "portable/commuter/lod0.glb",
+        "portable/commuter/lod1.glb",
+        "portable/commuter/lod2.glb"
+      ],
+      "size": [
+        1.871,
+        0.667,
+        1.717
+      ],
+      "stops": [
+        [
+          -13113.192442286945,
+          14347.460886741937,
+          0.0
+        ],
+        [
+          -13111.324792261046,
+          14348.30439955794,
+          0.0
+        ],
+        [
+          -13109.457142235147,
+          14349.147912373941,
+          0.0
+        ]
+      ],
+      "length_m": 4.0986,
+      "revolutions": [
+        1.85844,
+        1.85844
+      ]
+    },
+    {
+      "id": "Show_shangdi_five_05_walk",
+      "kind": "walk",
+      "position": [
+        -13125.741048650132,
+        14339.085042111557,
+        0.148
+      ],
+      "velocity": [
+        -0.9360815343025316,
+        -0.43066869068672603,
+        0.0
+      ],
+      "yaw_rad": -2.710391150051779,
+      "style": 141,
+      "surface": "walk",
+      "camera_xy": [
+        13.2,
+        6.86
+      ],
+      "asset": "casual-walker",
+      "speed_mps": 1.0304000000000002,
+      "files": [
+        "portable/casual-walker/lod0.glb",
+        "portable/casual-walker/lod1.glb",
+        "portable/casual-walker/lod2.glb"
+      ],
+      "size": [
+        1.04,
+        0.624,
+        1.787
+      ],
+      "stops": [
+        [
+          -13125.038987499405,
+          14339.408043629572,
+          0.148
+        ],
+        [
+          -13125.741048650132,
+          14339.085042111557,
+          0.148
+        ],
+        [
+          -13126.443109800859,
+          14338.762040593543,
+          0.148
+        ]
+      ],
+      "length_m": 1.5456,
+      "revolutions": []
+    },
+    {
+      "id": "Show_shangdi_five_06_walk",
+      "kind": "walk",
+      "position": [
+        -13122.714481096387,
+        14338.727286828409,
+        0.148
+      ],
+      "velocity": [
+        -0.9767807314461199,
+        -0.44939341636875757,
+        0.0
+      ],
+      "yaw_rad": -2.710391150051779,
+      "style": 142,
+      "surface": "walk",
+      "camera_xy": [
+        15.8,
+        8.45
+      ],
+      "asset": "hiker",
+      "speed_mps": 1.0752000000000002,
+      "files": [
+        "portable/hiker/lod0.glb",
+        "portable/hiker/lod1.glb",
+        "portable/hiker/lod2.glb"
+      ],
+      "size": [
+        1.025,
+        0.553,
+        1.698
+      ],
+      "stops": [
+        [
+          -13121.981895547802,
+          14339.064331890686,
+          0.148
+        ],
+        [
+          -13122.714481096387,
+          14338.727286828409,
+          0.148
+        ],
+        [
+          -13123.447066644972,
+          14338.390241766132,
+          0.148
+        ]
+      ],
+      "length_m": 1.6128,
+      "revolutions": []
+    },
+    {
+      "id": "Show_shangdi_five_07_walk",
+      "kind": "walk",
+      "position": [
+        -13118.338481478198,
+        14341.896376183668,
+        0.148
+      ],
+      "velocity": [
+        1.0254947495440456,
+        0.4502893721348477,
+        0.0
+      ],
+      "yaw_rad": 0.41374821101807097,
+      "style": 143,
+      "surface": "walk",
+      "camera_xy": [
+        21.1,
+        7.4
+      ],
+      "asset": "dog-walker",
+      "speed_mps": 1.12,
+      "files": [
+        "portable/dog-walker/lod0.glb",
+        "portable/dog-walker/lod1.glb",
+        "portable/dog-walker/lod2.glb"
+      ],
+      "size": [
+        1.033,
+        0.614,
+        1.751
+      ],
+      "stops": [
+        [
+          -13119.107602540356,
+          14341.558659154567,
+          0.148
+        ],
+        [
+          -13118.338481478198,
+          14341.896376183668,
+          0.148
+        ],
+        [
+          -13117.56936041604,
+          14342.234093212768,
+          0.148
+        ]
+      ],
+      "length_m": 1.68,
+      "revolutions": []
+    },
+    {
+      "id": "Show_shangdi_five_08_walk",
+      "kind": "walk",
+      "position": [
+        -13122.772860414847,
+        14355.361919481404,
+        0.148
+      ],
+      "velocity": [
+        1.0665145395258075,
+        0.46830094702024155,
+        0.0
+      ],
+      "yaw_rad": 0.41374821101807097,
+      "style": 144,
+      "surface": "walk",
+      "camera_xy": [
+        22.7,
+        -6.686
+      ],
+      "asset": "casual-walker",
+      "speed_mps": 1.1648000000000003,
+      "files": [
+        "portable/casual-walker/lod0.glb",
+        "portable/casual-walker/lod1.glb",
+        "portable/casual-walker/lod2.glb"
+      ],
+      "size": [
+        1.04,
+        0.624,
+        1.787
+      ],
+      "stops": [
+        [
+          -13123.57274631949,
+          14355.010693771139,
+          0.148
+        ],
+        [
+          -13122.772860414847,
+          14355.361919481404,
+          0.148
+        ],
+        [
+          -13121.972974510203,
+          14355.713145191668,
+          0.148
+        ]
+      ],
+      "length_m": 1.7472,
+      "revolutions": []
+    },
+    {
+      "id": "Show_shangdi_five_09_walk",
+      "kind": "walk",
+      "position": [
+        -13119.009743273835,
+        14357.471494404783,
+        0.148
+      ],
+      "velocity": [
+        -1.1075343295075695,
+        -0.4863125219056354,
+        0.0
+      ],
+      "yaw_rad": -2.7278444425717225,
+      "style": 145,
+      "surface": "walk",
+      "camera_xy": [
+        27.0,
+        -7.03
+      ],
+      "asset": "hiker",
+      "speed_mps": 1.2096000000000002,
+      "files": [
+        "portable/hiker/lod0.glb",
+        "portable/hiker/lod1.glb",
+        "portable/hiker/lod2.glb"
+      ],
+      "size": [
+        1.025,
+        0.553,
+        1.698
+      ],
+      "stops": [
+        [
+          -13118.179092526703,
+          14357.836228796212,
+          0.148
+        ],
+        [
+          -13119.009743273835,
+          14357.471494404783,
+          0.148
+        ],
+        [
+          -13119.840394020966,
+          14357.106760013354,
+          0.148
+        ]
+      ],
+      "length_m": 1.8144,
+      "revolutions": []
+    },
+    {
+      "id": "Show_shangdi_five_10_walk",
+      "kind": "walk",
+      "position": [
+        -13109.348001747965,
+        14346.759181363834,
+        0.148
+      ],
+      "velocity": [
+        -0.9360815343025316,
+        -0.43066869068672603,
+        0.0
+      ],
+      "yaw_rad": -2.710391150051779,
+      "style": 146,
+      "surface": "walk",
+      "camera_xy": [
+        31.3,
+        6.74
+      ],
+      "asset": "dog-walker",
+      "speed_mps": 1.0304000000000002,
+      "files": [
+        "portable/dog-walker/lod0.glb",
+        "portable/dog-walker/lod1.glb",
+        "portable/dog-walker/lod2.glb"
+      ],
+      "size": [
+        1.033,
+        0.614,
+        1.751
+      ],
+      "stops": [
+        [
+          -13108.645940597238,
+          14347.082182881848,
+          0.148
+        ],
+        [
+          -13109.348001747965,
+          14346.759181363834,
+          0.148
+        ],
+        [
+          -13110.050062898692,
+          14346.43617984582,
+          0.148
+        ]
+      ],
+      "length_m": 1.5456,
+      "revolutions": []
+    },
+    {
+      "id": "Show_shangdi_five_11_walk",
+      "kind": "walk",
+      "position": [
+        -13106.467036474774,
+        14347.674559426867,
+        0.148
+      ],
+      "velocity": [
+        -0.9687889664568701,
+        -0.46637214590006326,
+        0.0
+      ],
+      "yaw_rad": -2.692937857531836,
+      "style": 147,
+      "surface": "walk",
+      "camera_xy": [
+        34.3,
+        7.113
+      ],
+      "asset": "casual-walker",
+      "speed_mps": 1.0752000000000002,
+      "files": [
+        "portable/casual-walker/lod0.glb",
+        "portable/casual-walker/lod1.glb",
+        "portable/casual-walker/lod2.glb"
+      ],
+      "size": [
+        1.04,
+        0.624,
+        1.787
+      ],
+      "stops": [
+        [
+          -13105.740444749932,
+          14348.024338536292,
+          0.148
+        ],
+        [
+          -13106.467036474774,
+          14347.674559426867,
+          0.148
+        ],
+        [
+          -13107.193628199617,
+          14347.324780317442,
+          0.148
+        ]
+      ],
+      "length_m": 1.6128,
+      "revolutions": []
+    },
+    {
+      "id": "Show_shangdi_five_12_walk",
+      "kind": "walk",
+      "position": [
+        -13108.016220832471,
+        14362.287183797926,
+        0.148
+      ],
+      "velocity": [
+        1.0331971948634813,
+        0.43232343971410314,
+        0.0
+      ],
+      "yaw_rad": 0.39629491849812776,
+      "style": 148,
+      "surface": "walk",
+      "camera_xy": [
+        39.0,
+        -6.81
+      ],
+      "asset": "hiker",
+      "speed_mps": 1.12,
+      "files": [
+        "portable/hiker/lod0.glb",
+        "portable/hiker/lod1.glb",
+        "portable/hiker/lod2.glb"
+      ],
+      "size": [
+        1.025,
+        0.553,
+        1.698
+      ],
+      "stops": [
+        [
+          -13108.791118728619,
+          14361.96294121814,
+          0.148
+        ],
+        [
+          -13108.016220832471,
+          14362.287183797926,
+          0.148
+        ],
+        [
+          -13107.241322936323,
+          14362.61142637771,
+          0.148
+        ]
+      ],
+      "length_m": 1.68,
+      "revolutions": []
+    }
+  ],
+  "rejected": [],
+  "seconds": [
+    -0.75,
+    0.75
+  ],
+  "space": "ENU, metres, seconds, +X east. yaw CCW from east. pose(t) = position + velocity*t.",
+  "continuous_xy_overlaps": [],
+  "source": "outputs\\beijing_show\\BJ13\\actors\\shangdi-five\\tracks.json",
+  "source_sha256": "fd6c062fb9ed1947a45c65e39cadf19cf6100e9cf46477db2c75b84a99923fb5",
+  "code": "H02"
+}

@@ -1,0 +1,26 @@
+{
+  "H06": [
+    "Test03_Q26_MT_F",
+    "Test03_Q26_QH_R",
+    "Review_H06_GJ_R",
+    "Test03_Q26_MT_R"
+  ],
+  "C09": [
+    "Test03_Q25_KD_R",
+    "Test03_Q25_KD_F",
+    "Review_Q01_C09_R",
+    "Ref_TYG_02_facade"
+  ],
+  "F01": [
+    "Test03_Q25_BR_F",
+    "Test03_Q25_BR_R",
+    "Test03_Q25_BK_R",
+    "Review_Q01_F01_F"
+  ],
+  "H02": [
+    "Test_Q06_GL_F",
+    "Test_Q06_GL_R",
+    "Ref_SD_03_facade",
+    "Test03_Q36_RC_F"
+  ]
+}

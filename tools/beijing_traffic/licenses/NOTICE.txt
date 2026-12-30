@@ -1,0 +1,11 @@
+AutoSim2 · Beijing traffic sample library
+The supplied original 3D assets are listed by Tevy under CC0-1.0.
+Publisher index https://tevy.dev/models.json
+Terms https://creativecommons.org/publicdomain/zero/1.0/
+Per-file original version, URLs and hashes are in catalogue.json.
+jing-taxi derives from family-sedan and casual-walker. Its fleet branding and plate are fictional.
+courier derives from delivery-scooter and cyclist. The rider is posed and recoloured.
+commuter derives from city-bicycle and cyclist. The cycling pose cycle, adjusted saddle and hand/foot targets are local additions.
+Uncompressed GLBs, derived livery, local rigging, UE preparation, tests and presentation were made for this project.
+The Three.js viewer includes Three.js under the MIT license, see three-MIT.txt.
+This notice records the publisher's statement for source assets only. It makes no representation about rights to third-party trademarks, paid assets or future generated works.

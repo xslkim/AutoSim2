@@ -1,0 +1,20 @@
+{
+  "H01": [],
+  "H03": [],
+  "H06": [
+    "Test04_Q36_QZ_R",
+    "Test04_Q36_NB_F"
+  ],
+  "C09": [
+    "Test04_Q35_NW_F",
+    "Test04_Q35_SH_R"
+  ],
+  "F01": [
+    "Test04_Q35_ST_R",
+    "Test04_Q35_RP_F"
+  ],
+  "H02": [
+    "Test04_Q36_LT_F",
+    "Test04_Q36_LT_R"
+  ]
+}
