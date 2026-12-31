@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoSim2 · 北京道路车辆实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152c34;background:#f2f4f3;font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;font-size:15px}main{max-width:1740px;padding:0 3.2vw 58px;margin:auto}header,nav,.row,.legend,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{height:66px;border-bottom:1px solid #cbd6d4}header strong{font:700 20px Consolas;letter-spacing:-.5px}header span,.tag{font:14px Consolas;color:#52696b}a{color:#056961;text-decoration:none}a:hover{text-decoration:underline}.top{margin:27px 0 20px}h1{font-size:clamp(25px,2.4vw,36px);margin:0 0 8px;letter-spacing:-1px}h2{font-size:22px;letter-spacing:-.6px;margin:0}
+p{line-height:1.68;color:#52696b;margin:6px 0 12px}button,select{font:inherit;background:white;border:1px solid #bccac7;border-radius:6px;padding:9px 15px;color:inherit;cursor:pointer}button:hover,select:hover{border-color:#077d73}button[aria-pressed=true]{background:#075d55;color:white;border-color:#075d55}
+nav{background:#e4eae7;padding:12px;border-radius:10px}.group{display:flex;gap:7px;flex-wrap:wrap}#scene button{font-size:14px}.legend{margin:18px 0 10px;font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}figure{margin:0;overflow:hidden;background:#fff;border-radius:7px;border:1px solid #d4ddda}figure img{display:block;width:100%;height:auto;cursor:zoom-in}figcaption{padding:11px 13px;display:flex;align-items:center;justify-content:space-between;font-weight:700}figcaption a{font-size:13px;font-weight:400}figure p{margin:12px 14px 15px;font-size:14px;min-height:47px}.note{border-left:3px solid #188478;padding-left:12px;margin:16px 0 28px}.movies{padding:21px;background:#11282f;color:white;border-radius:10px}.movies p,.movies a{color:#a5d7cd}.movies .row{margin-bottom:14px}video{width:100%;background:#081619;display:block;aspect-ratio:16/9}.movies .links{display:flex;gap:20px;flex-wrap:wrap;margin-top:15px}.movies select{background:#203b41;color:white;border-color:#52696b}.body{display:grid;grid-template-columns:1.25fr 1fr;gap:35px;padding:32px 0}.body h2{margin-bottom:13px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:12px 6px;border-bottom:1px solid #ccd5d2;text-align:right}td:first-child,th:first-child{text-align:left}footer{border-top:1px solid #c4d0cd;padding-top:16px;font-size:14px}.links{display:flex;gap:14px;flex-wrap:wrap}
+@media(max-width:920px){.grid,.body{grid-template-columns:1fr}figure p{min-height:0}button,select{padding:8px;font-size:14px}header{height:auto;padding:13px 0}.tag,header span{font-size:12px}.movies{padding:13px}.grid{gap:15px}main{padding:0 12px 30px}td,th{font-size:12px}.body{gap:20px}.legend{gap:3px}}
+</style></head><body><main>
+<header><strong>AutoSim2 <span> / 北京道路实验室</span></strong><a href="../../index.html">六段道路与街景 ↗</a></header>
+<div class="row top"><div><h1>车载相机中的三种车辆模型</h1><p>同一条道路、同一时刻、相同交通状态。点击图片查看完整的 UE 原帧。</p></div><span class="tag">UE 5.9　 /　1920 × 1080　 /　RTX 5090</span></div>
+<nav><div class="group" id="car"></div><div class="group" id="scene"></div></nav>
+<div class="legend"><b id="title"></b><span id="meta" class="tag"></span></div>
+<section class="grid" id="cards"></section>
+<p class="note" id="tip"></p>
+<section class="movies"><div class="row"><h2>连续行驶 · 15 秒</h2><div class="group">
+<select id="place" aria-label="路段"><option value="F01">南苑路和义南站</option><option value="H03">辉煌国际</option></select>
+<select id="family" aria-label="模型版本"><option value="select">选用组合</option><option value="stock">上轮本地改模</option><option value="tad">TAD Sim 改造</option><option value="meshy">Meshy 改造</option></select></div></div>
+<video muted playsinline controls preload="metadata" id="clip"></video><div class="links" id="links"></div>
+<p>切换模型保留播放位置。每段 450 帧，30 帧每秒，不含剪辑、补帧、调色或速度调整。选用组合采用 TAD Sim 汉 EV、荣威 SUV 和 Meshy 福田风格公交。</p>
+</section>
+<div class="body"><div><h2>这次能验证什么</h2><p>在每个路段指定三辆动态样车，其余交通沿用上轮配置。辉煌国际的对向公交用于模型测试。南苑路以 12 米单车身公交验证进站，真实快速公交 1 号线的 18 米铰接车仍待制作。</p>
+<p>距离测试是南苑路单独设置的静止工况。按前视相机沿车道至名义车尾的距离布置，切换模型保持车身中心不变。牌照和电子路牌仅供仿真，未关联真实车辆。</p>
+<div class="links"><a href="checks.json">交通与传感器核验</a><a href="models.json">资产来源与面数</a><a href="sensors.html">行驶帧深度与分割</a><a href="calibration/">定距标定</a></div></div>
+<div><h2>选用组合的实测速度</h2><table><thead><tr><th>路段</th><th>渲染 FPS</th><th>RGB FPS</th><th>交付 P95</th></tr></thead><tbody id="perf"></tbody></table>
+<p>渲染计时包含动态交通和传感器场景捕获。RGB 增加异步回读与磁盘环形缓冲区，未接入算法推理。录像写盘另计。</p><a href="perf.json">查看记录与运行编号 ↗</a></div></div>
+<footer><span>车辆资产由腾讯 TAD Sim、Meshy 及项目原授权车辆库改造。</span><div class="links"><a href="raw/TAD_LICENSE.txt">TAD Sim 许可</a><a href="report.md">复现说明</a><a href="../car-review/index.html">上一轮对照</a></div></footer>
+</main>
+<script>
+const db=__DATA__,by=id=>document.getElementById(id),models=['stock','tad','meshy'],titles=['上轮本地改模','TAD Sim 改造','Meshy 改造'];
+const groups={Han:'汉 EV · 轿车',X:'荣威 MARVEL X · SUV',Bus:'北京公交 · 12 米'},tests=['南苑路','辉煌国际','5 米','15 米','30 米'];let car='Han',test=0;
+function fill(id,arr,idx,fn){by(id).replaceChildren(...arr.map((txt,j)=>{let el=document.createElement('button');el.textContent=txt;el.setAttribute('aria-pressed',j===idx);el.onclick=()=>{fn(j);show()};return el}))}
+function show(){
+ fill('car',Object.values(groups),Object.keys(groups).indexOf(car),j=>car=Object.keys(groups)[j]);fill('scene',tests,test,j=>test=j);
+ const entry=db.views[car][test];by('title').textContent=entry.title;by('meta').textContent=entry.meta;
+ by('cards').innerHTML=models.map((k,j)=>'<figure><figcaption>'+titles[j]+'<a target="_blank" href="'+entry[k][1]+'">原帧 ↗</a></figcaption><a target="_blank" href="'+entry[k][1]+'"><img alt="'+titles[j]+' '+groups[car]+'" src="'+entry[k][0]+'"></a><p>'+db.notes[car][j]+'</p></figure>').join('');
+ by('tip').textContent=test<2?entry.tip:'独立静止标定，三版共用车位和相机。框选区域保持原始像素比例，实际车长不同会带来厘米级或分米级的车尾位置差异。';
+ if(by('place').value!==entry.c){by('place').value=entry.c;film(false)}
+}
+function film(keep){
+ const c=by('place').value,k=by('family').value,v=by('clip'),t=keep?v.currentTime:0,playing=!v.paused;
+ v.onloadedmetadata=()=>{v.currentTime=Math.min(t,14.966);if(playing)v.play().catch(()=>{})};v.src=k+'-'+c+'.mp4';v.poster='frames/'+c+'.jpg';
+ by('links').innerHTML=['select',...models].map((name,i)=>'<a href="'+name+'-'+c+'.mp4" target="_blank">'+['选用组合',...titles][i]+' ↗</a>').join('')
+}
+by('place').onchange=()=>film(false);by('family').onchange=()=>film(true);
+by('perf').innerHTML=Object.entries(db.perf).map(([c,r])=>'<tr><td>'+(c==='H03'?'辉煌国际':'南苑路')+'</td><td>'+r.render.fps+'</td><td>'+r.rgb.fps+'</td><td>'+r.rgb.latency_p95_ms+' ms</td></tr>').join('')
+show();film(false)
+</script></body></html>

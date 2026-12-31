@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北京道路实测 · AutoSim2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10161c;color:#f1f5f7;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;color-scheme:dark;--a:#68e2c2;--border:#34404a}
+header,nav,.title,.bar,.metrics,aside,section{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid var(--border);padding:16px 3.6%;background:#121b22;gap:16px}
+main{max-width:1900px;margin:0 auto;padding:18px 3.6% 65px}a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}
+strong{font-size:18px;letter-spacing:.02em}header span,label,p,footer,.small{color:#adbdc9}header span{font:13px Consolas,monospace;letter-spacing:.1em}.right{margin-left:auto}
+button,select,.cta{background:#1b2631;color:#dae3ea;border:1px solid #34424d;border-radius:7px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}button[aria-pressed=true],.cta{border-color:var(--a);color:#0a2223;background:var(--a);font-weight:600}
+nav{gap:7px}nav button{padding:7px 14px}h1{font-size:28px;margin:0;font-weight:600}h2{font-size:18px;margin:24px 0 8px}.title{margin:21px 0 13px}
+.bar{border-top:1px solid var(--border);padding:12px 0;gap:8px}.bar button{background:transparent;border:0;border-radius:0;color:#bed0de;border-bottom:2px solid transparent;padding:5px 8px}.bar button[aria-pressed=true]{border-color:var(--a);color:var(--a)}
+#actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.metrics{gap:10px 26px;background:#19232c;border-radius:8px;padding:9px 16px;margin:2px 0 14px}
+.metrics b{font:600 20px/1.2 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:white;margin-left:9px}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}figure{background:#070c12;margin:0;overflow:hidden;border-radius:8px;border:1px solid #2c3843}
+figcaption{font-size:14px;padding:7px 13px;display:flex;align-items:center;justify-content:space-between;background:#1d2832}figcaption span{color:#abc0cf;font-size:12px}
+img,video{display:block;width:100%;max-height:65vh;object-fit:contain;background:#070c12}.gallery img{aspect-ratio:1.68;cursor:zoom-in}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:9px 12px;text-align:right;border-bottom:1px solid var(--border)}th{font-weight:500;color:#b4c3ce}td:first-child,th:first-child{text-align:left}
+.scroll{overflow:auto}p{margin:10px 0}aside{margin:16px 0;gap:9px 20px}footer{font-size:13px;border-top:1px solid var(--border);padding-top:14px;margin-top:28px}
+#chart{height:auto;width:100%;max-width:900px}dialog{padding:0;border:0;background:#070c12;max-width:98vw;max-height:98vh;cursor:zoom-out}dialog::backdrop{background:#02060bec}dialog img{width:auto;max-width:98vw;max-height:96vh}
+@media(max-width:820px){.gallery{grid-template-columns:1fr}.bar .right,header .right{margin-left:0}header{gap:10px}h1{font-size:22px}#actions{width:100%}button,select,.cta{padding:6px 9px}header span{display:none}main{padding:12px}nav button{font-size:13px;padding:6px 8px}body{font-size:14px}}
+</style>
+<header><strong>AutoSim2</strong><span>BEIJING &nbsp;/&nbsp; 01</span><a class="right" href="report.md">实验报告</a><a href="drive.mp4">六段原速视频</a><a class="cta" href="blind.html" target="_blank">无提示播放 ↗</a></header>
+<main><nav id="segments"></nav>
+<div class="title"><h1 id="title"></h1><select id="site" aria-label="登记机位"></select><span class="small right" id="lens"></span></div>
+<div class="bar"><section id="modes"></section><div id="actions" class="right"></div></div>
+<div class="metrics" id="stats"></div><div id="content"></div><div id="notes"></div>
+<footer>UE 5.9　/　D3D12 SM6　/　RTX 5090　/　种子 5901　/　固定步长 1⁄30 s　 ·　照片保留原始水印，仅供本机对照。点击图片放大，按 Esc 返回。</footer>
+</main><dialog id="zoom"><img id="big" alt="放大查看"></dialog>
+<script>
+const db=__DATA__, $=s=>document.getElementById(s), keys=Object.keys(db), modeNames=['同机位对照','光照实验','车载行驶','传感器与标注','交通响应']
+let code=keys[0], site=0, tab=0, density='busy', pair='gi', sample='00000'
+const el=(s,h)=>$(s).innerHTML=h, links=rows=>'<aside>'+rows.map(([a,b])=>'<a href="'+b+'" target="_blank">'+a+' ↗</a>').join('')+'</aside>'
+const metrics=rows=>el('stats',rows.map(([a,b])=>'<label>'+a+'<b>'+b+'</b></label>').join(''))
+function tabs(id,options,current,action){
+ el(id,options.map((a,i)=>'<button aria-pressed="'+(current===i)+'">'+a+'</button>').join(''))
+ Array.from($(id).children).forEach((node,i)=>node.onclick=()=>{action(i);render()})
+}
+function selector(id,labels,idx,fn){
+ el(id,labels.map((a,i)=>'<option '+(idx===i?'selected':'')+'>'+a+'</option>').join(''))
+ $(id).onchange=()=>{fn($(id).selectedIndex);render()}
+}
+const grid=rows=>'<div class="gallery">'+rows.map(([a,b,c])=>'<figure><figcaption>'+a+'<span>'+(c||'')+'</span></figcaption><img alt="'+a+'" src="'+b+'"></figure>').join('')+'</div>'
+const table=rows=>'<div class="scroll"><table>'+rows.map((row,i)=>'<tr>'+row.map(a=>i?'<td>'+a+'</td>':'<th>'+a+'</th>').join('')+'</tr>').join('')+'</table></div>'
+const names={gi:'Lumen 间接光',explicit:'现状与显式开启',reflection:'Lumen 反射',vsm:'虚拟阴影',hw:'软件与硬件追踪',repeat:'基线复拍',swRepeat:'软件复拍',sensor_off:'车载 GI',sensor_repeat:'车载复拍',sensor_refOff:'车载反射',viewport_off:'默认视口 GI',viewport_repeat:'默认视口复拍',lock_off:'锁曝光视口 GI',lock_repeat:'锁曝光视口复拍'}
+;['抗锯齿与接触阴影','表面缓存与透明层','玻璃材质','补光与接触长度','沥青','光追阴影','树皮、铺装与标线','回到虚拟阴影'].forEach((a,i)=>names['step'+(1+i)]=a)
+function render(){
+ const s=db[code],v=s.views[site], base=code+'-'+v.k, img='check/'+base+'-', f=s.perf.bench, off=s.perf.film, g=s.motion
+ tabs('segments',keys.map(k=>k+'  '+db[k].name),keys.indexOf(code),i=>{code=keys[i];site=0;sample='00000';pair='gi'})
+ tabs('modes',modeNames,tab,i=>tab=i)
+ selector('site',s.views.map(q=>q.field[0]),site,i=>site=i)
+ $('site').hidden=tab>1
+ el('title',s.name)
+ el('lens',tab<2?'登记机位　'+v.k+'　·　水平 '+v.hfov+'°':'前视相机　·　1.47 m　·　俯角 1.3°　·　水平 '+s.hfov+'°')
+ el('actions','');el('notes','')
+ if(tab===0){
+  tabs('actions',['平峰','繁忙'],density==='busy'?1:0,i=>density=i?'busy':'normal')
+  const m=v[density],q=v.field
+  metrics([['实景估计',v.lo+'–'+v.hi],['原版可见约',v.old],['平峰',v.normal.n],['繁忙',v.busy.n],['较原版约',((m.n>=v.old)?'+':'')+(m.n-v.old)],['遮挡后面积',m.pct+'%']])
+  el('content',grid([['百度街景',v.ref,'本地原图'],['UE 5.9 · '+(density==='busy'?'繁忙':'平峰'),img+density+'.png','动态场景　t = 0'],['上轮 Cycles',v.cycles,'第五轮登记帧'],['UE 现状复现','ab/'+base+'-base.png','旧交通层 · 软件 Lumen']]))
+  el('notes','<h2>同一视野内的人车</h2><p>'+q[1]+'。'+q.at(-1)+'</p>'+table([['来源','车道机动车','停车','公交','自行车','电动两轮','行人','等候'],['百度估计',...q.slice(2,9)],['UE 平峰',...v.normal.groups],['UE 繁忙',...v.busy.groups]])+
+  '<p>出租、货车、配送包含在对应列，本档各有 '+m.types.join('、')+'。静帧不能判定车速或实际流量。照片和登记机位存在站位、焦距与遮挡差异。实景范围按各类上下限相加，繁忙档用于压力测试。</p>'+
+  links([['上轮 UE 原图',v.oldUE],['原交通掩码',img+'legacy-id.png'],['当前掩码',img+density+'-id.png'],['繁忙档投影',img+'busy-boxes.png'],['相机外参与参数',img+density+'.json'],['分项统计','visibility.json'],['路面检查图','survey/'+code+'.png'],...(code==='F01'?[['平峰桥上行人 · 1 秒','check/F01-bridge-t30.png'],['6.67 秒','check/F01-bridge-t200.png'],['14.97 秒','check/F01-bridge-t449.png']]:[])]))
+ }
+ if(tab===1){
+  const all={...v.pairs,...s.front},list=Object.keys(all)
+  if(!list.includes(pair))pair='gi'
+  el('actions','<select id="test" aria-label="对照试验"></select>')
+  selector('test',list.map(k=>names[k]),list.indexOf(pair),i=>pair=list[i])
+  let r=all[pair],group=pair.startsWith('step')?'固定样板机位':s.front[pair]?'车载机位':'当前登记机位'
+  metrics([['试验',group],['平均绝对差',r.mae],['P95',r.p95],['差值 > 4 的像素',(r.above4*100).toFixed(1)+'%']])
+  const titleOf=p=>({
+   off:'关闭全局光照',on:'开启 Lumen',noRef:'关闭反射',refOff:'关闭反射',noVSM:'关闭虚拟阴影',base:'UE 现状',sw:'软件追踪',hw:'硬件追踪',sw2:'再次运行软件追踪',repeat:'原设置复拍',step0:'调整前'
+  }[p]||names[p]||p)
+  const fig=(str,p)=>[str+' · '+titleOf(p.split('-').at(-1).split('.')[0]),p,p.split('/').at(-1)]
+  el('content',grid([fig('A',r.a),fig('B',r.b),['绝对差 ×6',r.diff,'仅诊断'],['原版基线','ab/'+base+'-base.png',v.field[0]]]))
+  el('notes','<p>通道差值按 0–255 计。对照仅比较 A 和 B。登记机位保留原始静态车流。车载与材质试验固定新版繁忙档。视口另用编辑器截图，不能和传感器逐像素互换。</p>'+
+   links([['全部差分','lighting.json'],['登记机位运行参数','ab/'+base+'-base.json'],['出片参数','film/'+code+'/camera.json']]))
+ }
+ if(tab===2){
+  metrics([['时长',s.secs+' s'],['距离',s.reg.egoMeters+' m'],['均速',s.reg.egoMean+' km/h'],['帧数',s.reg.frames],['首帧可见',s.counts.join(' → ')]])
+  el('content','<video controls playsinline preload="metadata" poster="film/'+code+'/00000.png" src="'+code+'.mp4"></video>')
+  el('notes',links([['本段 MP4',code+'.mp4'],['RGB 帧目录','film/'+code+'/'],['逐帧状态','film/'+code+'/frames.jsonl'],['时间戳校验','movie.json'],['实测数据','statistics.json'],['启动与复现','../../../tools/beijing_sim01/README.md']])+
+  '<h2>同一路段吞吐</h2>'+table([['1920 × 1080','帧数','fps','P50 ms','P95 ms','> 33.33 ms','整卡峰值 MiB'],...Object.entries(s.perf).filter(([k])=>k!=='stop').map(([k,r])=>[({bench:'传感器渲染',film:'逐帧 PNG',stream:'同步 BMP 与状态',pipe:'异步 BMP 与状态'})[k],r.count,r.fps,r.p50,r.p95,r.late,r.peakMiB])])+
+  '<p>视频以 30 fps 播放。渲染吞吐包含交通更新和末帧同步，未逐帧读回。异步发布 P95 延迟 '+s.output.latencyP95+' ms，未计入外部模型推理时间。首帧可见数依次为原版估计、平峰与繁忙。</p>')
+ }
+ if(tab===3){
+  const list=Object.keys(s.samples).sort()
+  if(!list.includes(sample))sample=list[0]
+  el('actions','<select id="frame" aria-label="帧号"></select>')
+  selector('frame',list.map(k=>'帧 '+k+'　'+(+k/30).toFixed(2)+' s'),list.indexOf(sample),i=>sample=list[i])
+  const h=s.samples[sample],p='replay/'+code+'/'+sample,raw='film/'+code+'/'+sample+'.png'
+  metrics([['时刻',h.t.toFixed(3)+' s'],['可核投影框',h.projected.length],['重放 RGB 平均绝对差',h.mae]])
+  el('content',grid([['前视 RGB',raw,'原片'],['三维框重投影',p+'-boxes.png','仅调试'],['光轴深度',p+'-depth.png','0–100 m 伪彩预览'],['参与者类别',p+'-semantic.png','背景为 0']]))
+  el('notes',links([['深度 EXR',p+'-depth.exr'],['深度米值 NPY',p+'-depth-m.npy'],['深度一致区域',p+'-valid.png'],['实例索引 PNG',p+'-instance.png'],['类别索引 PNG',p+'-category.png'],['实例颜色表',p+'-colors.json'],['标注与误差','samples.json'],['Python 读取示例','../../../tools/beijing_sim01/dataset.py'],['相机内参','film/'+code+'/camera.json']])+
+   '<p>深度与分类通过同一份轨迹在 UE 内重放采样。玻璃按实体轮廓计，建筑、道路与天空未细分。深度一致区域仅保留可反投到对应三维框内的像素，容差 20 cm。投影检查忽略跨相机平面和不足 100 像素的实例。</p>'+
+   table([['实例','类别','实例值','可见像素','深度一致率','深度中位数 m'],...h.instances.filter(x=>x.pixels>=100).sort((a,b)=>b.pixels-a.pixels).map(a=>[a.id,a.cls,a.instance,a.pixels,(100*a.depthConsistent/a.pixels).toFixed(1)+'%',a.medianDepth??'—'])]))
+ }
+ if(tab===4){
+  metrics([['最小同道间距',g.minGap+' m'],['车头时距中位数',g.medianHeadway+' s'],['单道最长队列',g.maxStopped+' 辆'],['最大队长',g.maxQueue+' m'],['包围盒相交',s.reg.collision.length]])
+  el('content','<h2>'+s.event+'</h2><p>以下为全路段繁忙档。队列按速度低于 0.5 m/s 且间隔不大于 6 m 计。占用为 0–100 m 内车身长度的时间平均占比。车道偏移向右为正。</p>'+
+   table([['车道偏移 m','峰值辆数','平均占用','最小净距 m','中位时距 s','最大排队辆数'],...Object.entries(g.lanes).sort((a,b)=>a[0]-b[0]).map(([d,l])=>[d,l.maxVehicles100m,l.meanOccupancy100m+'%',l.minBumperGap??'—',l.medianHeadway??'—',l.maxStopped])]))
+  let r=s.response
+  if(r){
+   const curve=(i,color)=>'<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+r.traces.map(t=>(40+t[0]*1.8)+','+(212-t[i]*18)).join(' ')+'"/>'
+   $('content').insertAdjacentHTML('beforeend','<h2>自车在第 2 秒制动</h2><p>同一初态下，后车从第 '+r.firstDifferent.follower+' 帧开始响应。绿线为正常行驶时的后车，橙线为制动试验中的后车，白线为制动自车。</p><svg id="chart" viewBox="0 0 880 250" aria-label="后车速度曲线"><path d="M40 25V212H850M148 25V212" stroke="#647787" fill="none"/><g fill="#a8bed1" font-size="14"><text x="0" y="16">m/s</text><text x="8" y="37">10</text><text x="16" y="215">0</text><text x="141" y="235">2</text><text x="820" y="235">15 s</text></g>'+curve(2,'#68e2c2')+curve(3,'#dde9f1')+curve(4,'#ff9f56')+'</svg>')
+  }
+  el('notes',links([['三组回归','regression.json'],['分车道数据','statistics.json'],['路面检查图','survey/'+code+'.png'],['交互控制实测','live-test.json']]))
+ }
+ document.querySelectorAll('figure img').forEach(img=>img.onclick=()=>{$('big').src=img.src;$('zoom').showModal()})
+}
+$('zoom').onclick=()=>$('zoom').close()
+render()
+</script></html>

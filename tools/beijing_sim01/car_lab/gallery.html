@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车载相机近车对照 · AutoSim2</title><style>
+*{box-sizing:border-box}body{background:#10171d;color:#eff5f8;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;margin:0}main{max-width:1352px;padding:25px 32px 55px;margin:auto}nav,header,.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #30434f;padding-bottom:15px}strong{letter-spacing:.04em}small,p{color:#b1c2ce}h1{margin:24px 0 0;font-size:26px}p{margin:6px 0 15px}a{color:#6edbbb;text-decoration:none}a:hover{text-decoration:underline}button{color:#d9e8ed;padding:8px 13px;background:#1c2831;border-radius:7px;border:1px solid #3d505b;font:inherit;cursor:pointer}button[aria-pressed=true]{color:#102825;background:#71e4bf;border-color:#71e4bf;font-weight:600}button:hover{border-color:#72e5c0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}figure{margin:0;background:#1b2731;border-radius:9px;overflow:hidden;border:1px solid #364856}figcaption{padding:8px 15px;display:flex;justify-content:space-between}img,video{width:100%;display:block}h2{font-size:18px;margin:15px 0 6px}.head{justify-content:space-between;padding:18px 0 10px}.videos{margin-top:25px}footer{margin-top:20px;color:#9aafbd}#details{padding:10px 15px;border-left:2px solid #6edbbb;margin-top:15px;background:#1b2731}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main{padding:15px}button{font-size:13px;padding:6px 9px}h1{font-size:22px}}
+</style>
+<main><header><strong>AutoSim2　/　车辆试验</strong><a href="../../index.html">返回原版六段对照 ↗</a></header>
+<h1>近车在前视相机里有什么变化</h1>
+<p>点击切换同机位截取的 620 × 330 像素区域。车身和灯光组件经过修改，相机、轨迹、光照、曝光和种子保持一致。</p>
+<nav id="picks"></nav>
+<div class="head"><strong id="frame"></strong><a href="comparison.png" target="_blank">全部六组对照 ↗</a></div>
+<div class="grid">
+<figure><figcaption>原版 UE <a id="old" target="_blank">完整帧 ↗</a></figcaption><img id="a" alt="原版近车"></figure>
+<figure><figcaption>本地改模试验 <a id="new" target="_blank">完整帧 ↗</a></figcaption><img id="b" alt="试验近车"></figure>
+</div>
+<p id="details"></p>
+<h2 class="videos">连续行驶复核</h2>
+<div class="grid">
+<figure><figcaption>辉煌国际 <small>前 5 秒　·　150 帧</small></figcaption><video controls preload="metadata" poster="full0.png" src="H03-pilot.mp4"></video></figure>
+<figure><figcaption>南苑路和义南站 <small>前 5 秒　·　150 帧</small></figcaption><video controls preload="metadata" poster="full3.png" src="F01-pilot.mp4"></video></figure>
+</div>
+<footer>UE 5.9　/　1920 × 1080　/　30 fps　/　RTX 5090　·　素材来自原有授权车库。未使用 Meshy 输出，未上传街景。<br>车身轮廓、乘员和底盘仍沿用通用模型。北京车型与公交外观尚需进一步还原。<br><a href="pairs.json">轨迹和机位校验</a>　<a href="perf.json">吞吐实测</a>　<a href="../../../../../tools/beijing_sim01/car_lab/README.md">复现说明</a></footer>
+</main><script>
+const pairs=__PAIRS__,id=s=>document.getElementById(s);
+function show(i){
+ const p=pairs[i];id('frame').textContent=p.c+'　/　第 '+p.n+' 帧　/　'+(p.n/30).toFixed(2)+' 秒';
+ id('details').textContent=p.note;id('a').src='pair'+i+'-0.png';id('b').src='pair'+i+'-1.png';
+ id('old').href=p.original;id('new').href=p.now;
+ [...id('picks').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+}
+pairs.forEach((p,i)=>{let b=document.createElement('button');b.textContent=p.title;b.onclick=()=>show(i);id('picks').append(b)})
+show(0)
+</script></html>

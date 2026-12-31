@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>北京道路仿真 · 交通参与者</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f3;color:#122631;font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif}
+header{background:#0f2631;color:white}header>div,main{width:min(1530px,94%);margin:auto}header>div,.row,nav,.tabs,.stats,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{justify-content:space-between;padding:21px 0}header a{color:#d1efe6}header .mark{font:600 14px ui-monospace,monospace;letter-spacing:2px;color:#8ce6d0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2vw,32px);margin-top:3px;letter-spacing:.02em}h2{font-size:23px}h3{font-size:17px}a{color:#026968;text-decoration:none}a:hover{text-decoration:underline}
+nav{gap:8px;margin:20px 0}button,select{font:inherit;line-height:1.3;background:white;color:#38505b;cursor:pointer;border:1px solid #ccd8d9;padding:10px 14px;border-radius:6px}
+button[aria-pressed=true]{background:#006c66;border-color:#006c66;color:white}button:hover{border-color:#006c66}select{max-width:100%}
+nav button{flex:1;min-width:138px;padding:13px 5px}nav button small{font-family:monospace;opacity:.75;margin-right:7px}
+.hero{display:grid;grid-template-columns:minmax(0,2.28fr) minmax(310px,1fr);background:#102731;color:#fff;align-items:center}
+video,img{display:block;width:100%}video{aspect-ratio:16/9;background:#09171c}
+aside{padding:18px 25px}aside p{color:#c7d9dc}aside a{color:#92e0cc}.stats{margin:17px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats div{padding:8px 0;border-top:1px solid #37505a;color:#c9d6da;font-size:13px}.stats b{display:block;font-size:26px;line-height:1.45;color:#fff;font-variant-numeric:tabular-nums}
+.tools{margin-top:12px}section{padding:26px 0 8px;border-bottom:1px solid #ccd8d9}.row{justify-content:space-between;margin-bottom:12px}.tabs{gap:7px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0;position:relative;background:#0d2330}
+figure img{aspect-ratio:16/10;object-fit:contain}figcaption{color:white;padding:7px 12px;background:#19313b;font-size:14px}
+p.note,#counts,#info{color:#445961;margin:10px 0}.proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.proof img{aspect-ratio:16/9}
+summary{cursor:pointer;color:#066661;margin-bottom:14px}.outer{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;margin:7px 0;font-variant-numeric:tabular-nums}th,td{padding:9px 12px;border-bottom:1px solid #d3dedf}th{color:#526872;font-weight:500}th:first-child,td:first-child{text-align:left}footer{padding:23px 0 50px}
+@media(max-width:920px){.hero{grid-template-columns:1fr}.proof{grid-template-columns:repeat(2,minmax(0,1fr))}aside{padding:14px}.stats{margin:8px 0}.row{align-items:flex-start}.stats b{font-size:23px}}
+@media(max-width:650px){.pair,.proof{grid-template-columns:1fr}header>div{gap:7px}nav{display:grid;grid-template-columns:1fr 1fr;margin:10px 0}nav button{font-size:14px;min-width:0}.tools{font-size:14px}button,select{font-size:14px;padding:8px 11px}h2{font-size:20px}}
+</style>
+<header><div><div><div class="mark">AUTOSIM2　 /　 UE 5.9</div><h1>北京道路仿真 · 交通参与者</h1></div><div class="tools">
+<a href="blind.html">无提示连播 ↗</a><a href="sensors.html">深度与标注</a><a href="report.md">实测报告</a></div></div></header>
+<main>
+<nav id="places" aria-label="路段"></nav>
+<div class="hero"><video id="movie" controls playsinline preload="metadata"></video><aside id="facts"></aside></div>
+<section>
+<div class="row"><h2>百度街景与 UE 同机位对照</h2><select id="view" aria-label="街景方向"></select></div>
+<div class="row">
+<div class="tabs" id="baseline"></div><div class="tabs" id="density"></div></div>
+<div id="compare" class="pair"></div>
+<p id="counts"></p><p id="info"></p>
+<details><summary>查看全部机位的计数与偏差</summary><div class="outer" id="more"></div></details>
+</section>
+<section>
+<div class="row"><h2>车型与近景检查</h2><div class="tabs" id="detail"></div></div>
+<div class="proof" id="gallery"></div><p class="note">这些是从两段交通场景另设观察机位采集的 UE 近景。车载视频全程使用固定前视相机。点击图片查看原尺寸。</p>
+</section>
+<section id="light"><div class="row"><h2>前视相机的 Lumen 开关对照</h2><div class="tabs" id="toggle"></div></div><div id="ab" class="pair"></div><p class="note" id="delta"></p></section>
+<section><div class="row"><h2>实时性与轨迹验证</h2><div class="tools"><a href="performance.json">性能</a><a href="checks.json">交通回归</a><a href="joint.json">铰接轨迹</a></div></div><div class="outer" id="performance"></div>
+<p class="note">RTX 5090 · 1920 × 1080。纯渲染不回读每帧。RGB 测试发布到滚动缓冲，完整录制还会保留逐帧原图。帧率按实测总耗时计算，视频固定按仿真时钟 30 帧/秒播放。</p></section>
+<footer><p>百度街景只在本机按原路径读取，未嵌入视频。车型取自 <a href="raw/TAD_LICENSE.txt">腾讯 TAD Sim</a> 并在本地改装。出租车、铰接车和合成车牌用于仿真。两名行人来自 Meshy。真人三秒辨识测试待做。</p><div class="tools"><a href="../../index.html">原验收与照明实验</a><a href="../fleet4/index.html">上轮三车对照</a><a href="inventory.json">六段车型清单</a><a href="S02/fleet.json">模型尺寸与轮心</a></div></footer>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id);
+let c='F01',preset='survey',view=0,base='ref',density='survey',light='off',group=0;
+const routes=['F01','H03','H01','H02','H06','C09'];
+function buttons(id,items,key,change){let el=$(id);el.replaceChildren();for(let [k,v] of items){let b=document.createElement('button');b.innerHTML=v;b.setAttribute('aria-pressed',k===key);b.onclick=()=>change(k);el.append(b)}}
+function fig(path,text){return '<figure><a target="_blank" href="'+path+'"><img alt="'+text+'" src="'+path+'"></a><figcaption>'+text+'</figcaption></figure>'}
+function table(t,rs){return '<table><thead><tr>'+t.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function pick(code,mode){
+ c=code;view=0;preset=data.survey[c]?(mode||'survey'):'busy';
+ buttons('places',routes.map(r=>[r,'<small>'+r+'</small>'+data.names[r]]),c,pick);
+ const d=preset==='survey'?data.survey[c]:data.inventory[c],r=data.checks[c][preset+'-drive'],n=data.media[c],src=(preset==='survey'?'survey-':'')+c+'.mp4';
+ $('movie').poster=preset==='survey'?'check/'+c+'-front-survey.png':'replay/'+c+'/00000.png';$('movie').src=src;
+ $('facts').innerHTML='<h2>'+data.names[c]+'</h2><p>'+(preset==='survey'?'街景时点':'较繁忙')+'　'+n.seconds+' 秒　'+r.egoMeters+' 米　均速 '+r.egoMean+' km/h</p><div class="stats">'+
+ [[d.vehicles,'机动车'],[d.park,'其中停放'],[d.registration.green||0,'新能源小客车'],[d.registration.cab||0,'出租车'],[d.twoWheel,'两轮参与者'],[d.people,'行人和候车者']].map(([v,k])=>'<div><b>'+v+'</b>'+k+'</div>').join('')+'</div><p>'+data.notes[c]+'</p><div class="tools"><a href="'+src+'">车载原片</a><a href="'+(preset==='survey'?'survey':'drives')+'/'+c+'/frames.jsonl">轨迹</a><a href="'+(preset==='survey'?'survey':'drives')+'/'+c+'/camera.json">相机参数</a></div><div id="switch" class="tools"></div>';
+ if(data.survey[c])buttons('switch',[['survey','街景时点原片'],['busy','较繁忙原片']],preset,m=>pick(c,m));
+ $('view').innerHTML=Object.entries(data.visibility[c]).filter(([k,v])=>v.field).map(([k,v],i)=>'<option value="'+i+'">'+v.field[0]+'</option>').join('');
+ pair();illumination()
+}
+function pair(){
+ const rows=Object.entries(data.visibility[c]).filter(([k,v])=>v.field), [k,v]=rows[view], d=v[density], stem='check/'+c+'-'+k+'-';
+ let old={ref:['百度街景',v.ref],cycles:['上轮基线',v.cycles],oldUE:['原始 UE',v.oldUE],previous:['调整前车流','../../check/'+c+'-'+k+'-busy.png']};
+ buttons('baseline',Object.entries(old).map(([k,v])=>[k,v[0]]),base,k=>{base=k;pair()});
+ buttons('density',[['survey','街景时点'],['normal','普通流量'],['busy','较繁忙']],density,k=>{density=k;pair()});
+ $('compare').innerHTML=fig(old[base][1],old[base][0]+' · '+v.field[0])+fig(stem+density+'.png','当前 UE · '+d.visible+' 个可见参与者');
+ $('counts').textContent='街景估计　行驶机动车 '+v.field[2]+'，停放 '+v.field[3]+'，公交 '+v.field[4]+'。当前 UE　行驶机动车 '+d.flow+(c==='C09'?'（其中辅路 '+d.service+'）':'')+'，停放 '+d.parked+'，公交 '+d.bus+'。';
+ $('info').textContent=v.field[1]+'。'+v.field[9]+'　街景按轮廓估计，UE 只计可见面积至少 100 像素的实例。视频和同机位对照可独立切换。整段统计包含画外车辆，未计自车。';
+ $('more').innerHTML=table(['观察点','原始 UE','调整前','普通','较繁忙','街景时点','行驶机动车 / 实景','停放 / 实景'],rows.map(([k,z])=>[z.field[0],z.original,z.before,z.normal.visible,z.busy.visible,z.survey.visible,z[density].flow+' / '+z.field[2],z[density].parked+' / '+z.field[3]]))
+}
+$('view').onchange=e=>{view=Number(e.target.value);pair()};
+const galleries=[['出租车与轿车',[['cab','北京出租车 · 双拼配色'],['cabRear','京 B 牌与顶灯'],['sedan','大众轿车 · 去除出租附件'],['H7','红旗 H7'],['Wuling','五菱厢式车'],['VW','大众轿车前部']]],['新能源与 SUV',[['Han','比亚迪汉 EV'],['Marvel','荣威 Marvel X'],['U8','仰望 U8'],['HS5','红旗 HS5'],['Haval','哈弗 H7']]],['公交与行人',[['bus','南苑路 · 双向铰接公交'],['joint','独立转动的折棚与中轴'],['front','快速公交 1 线 · 车头'],['Lin','辉煌国际 · 行人过街']]],['修正前后',[['../details1/cab','初次导入 · 门板断色'],['cab','修正车身色带与号牌'],['../details1/HS5','初次导入 · 号牌偏低'],['HS5','修正号牌与尾灯']]]];
+function gallery(i){group=i;buttons('detail',galleries.map(([k],j)=>[j,k]),group,gallery);$('gallery').innerHTML=galleries[i][1].map(([k,v])=>fig('details/'+k+'.png',v)).join('')}
+function illumination(){
+ const t=data.light[c];$('light').hidden=!t;if(!t)return;
+ const labels={off:'关闭全局光照',refOff:'关闭反射',repeat:'重复渲染'};
+ buttons('toggle',Object.entries(labels),light,k=>{light=k;illumination()});
+ let p='check/'+c+'-sensor-';
+ $('ab').innerHTML=fig(p+'on.png','Lumen 全局光照和反射开启')+fig(p+light+'.png',labels[light]);
+ $('delta').textContent='同帧、同镜头和固定曝光。与全开图相比，当前两图的 RGB 平均绝对差为 '+t[light].meanAbs.toFixed(2)+' / 255。全开重复拍摄的差为 '+t.repeat.meanAbs.toFixed(2)+' / 255。'
+}
+$('performance').innerHTML=table(['路段','纯渲染 fps','中位 / P95 毫秒','RGB 发布 fps','完整录制 fps','录制丢帧','最小后车间距 m'],routes.map(k=>{const p=data.performance[k],b=p.bench;return [data.names[k],b.fps,b.median+' / '+b.p95,p.pipe?.fps||'未测',p.drives.fps,p.drives.skipped.length,data.checks[k]['busy-stop'].minRearGap]}));
+pick('F01');gallery(0)
+</script></html>
