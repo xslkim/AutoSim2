@@ -1,0 +1,683 @@
+"""Unified registry of Beijing street parcels, panorama layers, traffic presets,
+optimization profiles, and standalone UE 5.9 project templates.
+
+All coordinates use the project-wide Guomao ENU frame:
+  origin_wgs84 = (39.9105 N, 116.4565 E), +X = East (m), +Y = North (m), +Z = Up (m).
+Existing ue/AutoSim2City and outputs/beijing_local/versions/* remain strictly read-only.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+CATALOG_CSV = REPO_ROOT / "docs" / "parallel" / "BJ13-catalog.csv"
+PACKS_ROOT = REPO_ROOT / "outputs" / "ue_scene_packs"
+UE_ROOT = REPO_ROOT / "ue"
+SHARED_DDC_PATH = UE_ROOT / "SharedDDC"
+CONFIGS_DIR = REPO_ROOT / "configs" / "ue_projects"
+OSM_SQLITE = REPO_ROOT / "outputs" / "beijing_city" / "source.sqlite"
+BOUNDARY_JSON = REPO_ROOT / "outputs" / "beijing_city" / "boundary.json"
+VEHICLES_DIR = REPO_ROOT / "outputs" / "beijing_sim" / "01" / "vehicles"
+
+# Newly authored procedural street & district packages stored under outputs/ue_scene_packs/districts/
+CUSTOM_PARCELS: Dict[str, Dict[str, Any]] = {
+    "hepingli-core": {
+        "job": "hepingli-core",
+        "place": "和平里西街北街十字与天丰利东单菜市场",
+        "version": "ue-pack-v1",
+        "bounds_xy_m": [-4400.0, 4800.0, -3100.0, 5800.0],
+        "district_group": "hepingli",
+    },
+    "hepingli-ditan": {
+        "job": "hepingli-ditan",
+        "place": "和平里南段与地坛东门红墙中粮置地",
+        "version": "ue-pack-v1",
+        "bounds_xy_m": [-4700.0, 4150.0, -3400.0, 4800.0],
+        "district_group": "hepingli",
+    },
+    "hepingli-bridge": {
+        "job": "hepingli-bridge",
+        "place": "北三环和平西桥至和平东桥走廊",
+        "version": "ue-pack-v1",
+        "bounds_xy_m": [-4300.0, 5800.0, -2900.0, 6480.0],
+        "district_group": "hepingli",
+    },
+    "guomao-cbd-core": {
+        "job": "guomao-cbd-core",
+        "place": "国贸桥大北窑核心地标群（中国尊/央视/国贸三期）",
+        "version": "ue-pack-v1",
+        "bounds_xy_m": [-950.0, -900.0, 1150.0, 1050.0],
+        "district_group": "guomao",
+    },
+    "wangjing-master": {
+        "job": "wangjing-master",
+        "place": "望京核心连片区全局统一BEV三维场景（望京SOHO/绿地中心260m/保利/阿里/金辉/华彩/西园四区）",
+        "version": "rev_01_bev",
+        "bounds_xy_m": [-100.0, 8900.0, 3100.0, 11400.0],
+        "district_group": "wangjing",
+    },
+    "wangjing-north-core": {
+        "job": "wangjing-north-core",
+        "place": "大望京北核心四区全域精修包（望京SOHO/绿地中心260m/保利/阿里/金辉/浦项/华彩/西园四区韩国城）",
+        "version": "rev_03_master",
+        "bounds_xy_m": [-500.0, 8850.0, 3800.0, 11400.0],
+        "district_group": "wangjing",
+    },
+    "wangjing-south-hub": {
+        "job": "wangjing-south-hub",
+        "place": "大望京南东四区全域精修包（四元桥宜家家居w996319871/京密路机场线高架/798艺术区/751蒸汽管道煤气罐）",
+        "version": "rev_03_master",
+        "bounds_xy_m": [-500.0, 6900.0, 3800.0, 8850.0],
+        "district_group": "wangjing",
+    },
+}
+
+# Multi-tier citywide Beijing Panorama layers stored under outputs/ue_scene_packs/panorama/
+PANORAMA_LAYERS: Dict[str, Dict[str, Any]] = {
+    "panorama-landmarks": {
+        "id": "panorama-landmarks",
+        "title": "北京二至六环标志建筑群（故宫/天坛/国贸/奥运/望京/首钢/颐和园/副中心/T3）",
+        "max_draw_distance_m": 45000.0,
+        "cast_shadow": True,
+    },
+    "panorama-arterials": {
+        "id": "panorama-arterials",
+        "title": "北京二环至六环主干路网、河湖水系与大型城市公园基底",
+        "max_draw_distance_m": 55000.0,
+        "cast_shadow": False,
+    },
+    "panorama-inner-fabric": {
+        "id": "panorama-inner-fabric",
+        "title": "二至四环中心城区 OSM 城市体块（含挂载高精街区自动挖孔去重）",
+        "max_draw_distance_m": 22000.0,
+        "cast_shadow": True,
+    },
+    "panorama-outer-fabric": {
+        "id": "panorama-outer-fabric",
+        "title": "四至六环外围城区与新城 OSM 远景天际线体块",
+        "max_draw_distance_m": 38000.0,
+        "cast_shadow": False,
+    },
+}
+
+# Rendering optimization tiers for DefaultEngine.ini + Scalability + Mesh Culling
+OPTIMIZATION_PROFILES: Dict[str, Dict[str, Any]] = {
+    "performance": {
+        "description": "高帧率实时仿真档（Software Lumen + TSR 75% + 精简阴影页池 + 激进远景裁剪，目标 90-140+ FPS）",
+        "screen_percentage": 75,
+        "hw_raytracing": False,
+        "vsm_max_physical_pages": 4096,
+        "vsm_lod_bias": 0.5,
+        "nanite_max_pixels_per_edge": 1.25,
+        "lumen_scene_view_distance": 18000.0,
+        "lumen_temporal_frames": 8,
+        "ssr_quality": 2,
+        "texture_pool_mb": 3072,
+        "detail_cull_m": 320.0,
+        "traffic_cull_m": 420.0,
+        "context_cull_m": 1800.0,
+        "surround_cull_m": 4500.0,
+        "foliage_lod_radius_m": 240.0,
+        "generate_distance_fields_on_surround": False,
+    },
+    "balanced": {
+        "description": "均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite 分离，目标 60-100+ FPS）",
+        "screen_percentage": 85,
+        "hw_raytracing": False,
+        "vsm_max_physical_pages": 6144,
+        "vsm_lod_bias": 0.0,
+        "nanite_max_pixels_per_edge": 1.0,
+        "lumen_scene_view_distance": 28000.0,
+        "lumen_temporal_frames": 12,
+        "ssr_quality": 3,
+        "texture_pool_mb": 4096,
+        "detail_cull_m": 500.0,
+        "traffic_cull_m": 650.0,
+        "context_cull_m": 2800.0,
+        "surround_cull_m": 7000.0,
+        "foliage_lod_radius_m": 380.0,
+        "generate_distance_fields_on_surround": False,
+    },
+    "quality": {
+        "description": "高画质视觉检视档（Hardware RayTracing Lumen + 100% 原生分辨率 + 8192 VSM 页池）",
+        "screen_percentage": 100,
+        "hw_raytracing": True,
+        "vsm_max_physical_pages": 8192,
+        "vsm_lod_bias": -0.25,
+        "nanite_max_pixels_per_edge": 0.65,
+        "lumen_scene_view_distance": 40000.0,
+        "lumen_temporal_frames": 16,
+        "ssr_quality": 4,
+        "texture_pool_mb": 6144,
+        "detail_cull_m": 850.0,
+        "traffic_cull_m": 950.0,
+        "context_cull_m": 4500.0,
+        "surround_cull_m": 12000.0,
+        "foliage_lod_radius_m": 550.0,
+        "generate_distance_fields_on_surround": True,
+    },
+}
+
+# Multi-modal traffic participant presets
+TRAFFIC_PRESETS: Dict[str, Dict[str, Any]] = {
+    "none": {
+        "description": "无附加动态/实例交通参与者（仅保留道路静态基底，用于纯建筑/帧率基准测试）",
+        "simulation_mode": "instanced",
+        "counts": {
+            "passenger_cars": 0,
+            "taxis": 0,
+            "buses": 0,
+            "vans": 0,
+            "cyclists": 0,
+            "couriers": 0,
+            "pedestrians": 0,
+            "parked_cars": 0,
+            "parked_two_wheelers": 0,
+        },
+        "nev_green_plate_ratio": 0.25,
+        "dynamic_hero_radius_m": 0.0,
+    },
+    "light": {
+        "description": "平峰稀疏交通（少量社会车辆、出租车与路侧行人）",
+        "simulation_mode": "hybrid",
+        "counts": {
+            "passenger_cars": 18,
+            "taxis": 5,
+            "buses": 2,
+            "vans": 2,
+            "cyclists": 8,
+            "couriers": 6,
+            "pedestrians": 22,
+            "parked_cars": 12,
+            "parked_two_wheelers": 16,
+        },
+        "nev_green_plate_ratio": 0.25,
+        "dynamic_hero_radius_m": 140.0,
+    },
+    "normal": {
+        "description": "日常标准城市交通（机动车、京B双色出租、公交、单车、外卖骑手与行人均衡配置）",
+        "simulation_mode": "hybrid",
+        "counts": {
+            "passenger_cars": 36,
+            "taxis": 10,
+            "buses": 4,
+            "vans": 5,
+            "cyclists": 16,
+            "couriers": 12,
+            "pedestrians": 44,
+            "parked_cars": 24,
+            "parked_two_wheelers": 32,
+        },
+        "nev_green_plate_ratio": 0.28,
+        "dynamic_hero_radius_m": 160.0,
+    },
+    "busy": {
+        "description": "早晚高峰繁忙交通（高密度主辅路车流、公交进站、密集非机动车道与过街行人）",
+        "simulation_mode": "hybrid",
+        "counts": {
+            "passenger_cars": 64,
+            "taxis": 18,
+            "buses": 7,
+            "vans": 9,
+            "cyclists": 28,
+            "couriers": 22,
+            "pedestrians": 75,
+            "parked_cars": 36,
+            "parked_two_wheelers": 48,
+        },
+        "nev_green_plate_ratio": 0.30,
+        "dynamic_hero_radius_m": 180.0,
+    },
+    "transit_hub": {
+        "description": "老城生活区/公交地铁枢纽（高比例公交、出租、共享单车接驳与社区买菜/通勤行人，适合和平里/清河）",
+        "simulation_mode": "hybrid",
+        "counts": {
+            "passenger_cars": 32,
+            "taxis": 14,
+            "buses": 8,
+            "vans": 5,
+            "cyclists": 26,
+            "couriers": 20,
+            "pedestrians": 68,
+            "parked_cars": 26,
+            "parked_two_wheelers": 54,
+        },
+        "nev_green_plate_ratio": 0.26,
+        "dynamic_hero_radius_m": 160.0,
+    },
+    "tech_campus": {
+        "description": "高校与科创园区交通（高比例新能源车、网约/出租、通勤单车、外卖配送与园区行人，适合中关村/望京/上地）",
+        "simulation_mode": "hybrid",
+        "counts": {
+            "passenger_cars": 44,
+            "taxis": 14,
+            "buses": 5,
+            "vans": 6,
+            "cyclists": 30,
+            "couriers": 26,
+            "pedestrians": 62,
+            "parked_cars": 30,
+            "parked_two_wheelers": 52,
+        },
+        "nev_green_plate_ratio": 0.38,
+        "dynamic_hero_radius_m": 170.0,
+    },
+    "panorama_highway": {
+        "description": "全景环路动脉车流（全 HISM 硬件实例化，沿二至五环与主干道分布低开销远景车队）",
+        "simulation_mode": "instanced",
+        "counts": {
+            "passenger_cars": 140,
+            "taxis": 36,
+            "buses": 18,
+            "vans": 22,
+            "cyclists": 0,
+            "couriers": 0,
+            "pedestrians": 0,
+            "parked_cars": 30,
+            "parked_two_wheelers": 0,
+        },
+        "nev_green_plate_ratio": 0.32,
+        "dynamic_hero_radius_m": 0.0,
+    },
+}
+
+# Six standalone UE 5.9 projects + two optional expansion presets
+PROJECT_SPECS: Dict[str, Dict[str, Any]] = {
+    "BeijingPanorama": {
+        "project_name": "BeijingPanorama",
+        "display_name": "1. 北京全景 UE 工程 (二至六环全域 + 多级地标 + 可选挂载高精街区)",
+        "default_map": "Beijing_Panorama_Main",
+        "mode": "hybrid",
+        "origin_enu_m": [0.0, 0.0, 0.0],
+        "default_parcels": ["guomao-cbd-core"],
+        "available_parcels": [
+            "guomao-cbd-core",
+            "wj-soho",
+            "zgc",
+            "hepingli-core",
+            "oly-axis",
+            "shangdi-ten",
+            "fengke",
+        ],
+        "panorama_layers": [
+            "panorama-landmarks",
+            "panorama-arterials",
+            "panorama-inner-fabric",
+            "panorama-outer-fabric",
+        ],
+        "include_context": False,
+        "include_surround": False,
+        "traffic_preset": "panorama_highway",
+        "optimization_profile": "balanced",
+        "sun": {"azimuth_deg": 152.0, "elevation_deg": 28.0, "exposure_ev": 0.1, "fog_density": 0.0085},
+        "cameras": [
+            {
+                "id": "Pano_CBD_WestOverview",
+                "title": "国贸 CBD 向西俯瞰故宫中轴与全城环路",
+                "eye": [1750.0, -1450.0, 460.0],
+                "target": [-1800.0, 800.0, 45.0],
+                "hfov": 74.0,
+            },
+            {
+                "id": "Pano_NorthRings_BirdEye",
+                "title": "北三环至北五环全景（中关村—奥运—和平里—望京走廊）",
+                "eye": [-2800.0, 2200.0, 920.0],
+                "target": [-3500.0, 8800.0, 30.0],
+                "hfov": 78.0,
+            },
+            {
+                "id": "Pano_ImperialAxis",
+                "title": "二环皇城中轴（故宫—景山—天安门—国贸天际线）",
+                "eye": [-5240.0, -2100.0, 260.0],
+                "target": [-4600.0, 650.0, 28.0],
+                "hfov": 72.0,
+            },
+        ],
+    },
+    "BeijingWangjing": {
+        "project_name": "BeijingWangjing",
+        "display_name": "2. 望京地区 UE 工程 (望京SOHO/绿地中心/华彩/西园四区 + 可切798/四元桥)",
+        "default_map": "Beijing_Wangjing_Main",
+        "mode": "district",
+        "origin_enu_m": [1200.0, 9500.0, 0.0],
+        "default_parcels": ["wj-soho", "wj-greenland", "wj", "wj-huacai"],
+        "available_parcels": [
+            "wangjing-north-core",
+            "wangjing-south-hub",
+            "wangjing-master",
+            "wj-soho",
+            "wj-greenland",
+            "wj",
+            "wj-huacai",
+            "art798",
+            "art751",
+            "jingmi",
+            "syq-ikea",
+        ],
+        "panorama_layers": [],
+        "include_context": True,
+        "include_surround": True,
+        "surround_radius_m": 2200.0,
+        "traffic_preset": "tech_campus",
+        "optimization_profile": "balanced",
+        "sun": {"azimuth_deg": 158.0, "elevation_deg": 31.0, "exposure_ev": 0.08, "fog_density": 0.015},
+        "cameras": [
+            {
+                "id": "WJ_SOHO_Street",
+                "title": "阜通东大街望京 SOHO 三塔驾驶主视角",
+                "from_parcel": ("wj-soho", 0),
+            },
+            {
+                "id": "WJ_Greenland_Corridor",
+                "title": "宏泰东街望京绿地中心街景",
+                "from_parcel": ("wj-greenland", 0),
+            },
+            {
+                "id": "WJ_District_Aerial",
+                "title": "望京商务区全景鸟瞰（望京SOHO—绿地中心—西园—华彩）",
+                "eye": [780.0, 8750.0, 215.0],
+                "target": [1550.0, 9650.0, 38.0],
+                "hfov": 74.0,
+            },
+        ],
+    },
+    "BeijingZhongguancun": {
+        "project_name": "BeijingZhongguancun",
+        "display_name": "3. 中关村地区 UE 工程 (中关村大街/一号桥/知春路/五道口/成府路 + 可切万柳/学院路)",
+        "default_map": "Beijing_Zhongguancun_Main",
+        "mode": "district",
+        "origin_enu_m": [-12000.0, 8000.0, 0.0],
+        "default_parcels": ["zgc", "zgc-n", "zhichun", "chengfu", "wudaokou"],
+        "available_parcels": [
+            "zgc",
+            "zgc-n",
+            "zhichun",
+            "chengfu",
+            "wudaokou",
+            "wanliu",
+            "xueyuan",
+            "xueqing",
+        ],
+        "panorama_layers": [],
+        "include_context": True,
+        "include_surround": True,
+        "surround_radius_m": 2400.0,
+        "traffic_preset": "tech_campus",
+        "optimization_profile": "balanced",
+        "sun": {"azimuth_deg": 154.0, "elevation_deg": 32.0, "exposure_ev": 0.06, "fog_density": 0.015},
+        "cameras": [
+            {
+                "id": "ZGC_Danling_Footbridge",
+                "title": "中关村大街天桥与丹棱街商业段主视角",
+                "from_parcel": ("zgc", 0),
+            },
+            {
+                "id": "ZGC_Wudaokou_Station",
+                "title": "成府路五道口 13 号线高架站视角",
+                "from_parcel": ("wudaokou", 0),
+            },
+            {
+                "id": "ZGC_Corridor_Aerial",
+                "title": "中关村—知春路—成府路科创走廊鸟瞰",
+                "eye": [-13150.0, 6950.0, 210.0],
+                "target": [-12100.0, 7950.0, 32.0],
+                "hfov": 75.0,
+            },
+        ],
+    },
+    "BeijingHepingli": {
+        "project_name": "BeijingHepingli",
+        "display_name": "4. 和平里地区 UE 工程 (和平里西街北街/天丰利/东单菜市场/地坛东门/和平桥 + 可连太阳宫)",
+        "default_map": "Beijing_Hepingli_Main",
+        "mode": "district",
+        "origin_enu_m": [-3800.0, 5250.0, 0.0],
+        "default_parcels": ["hepingli-core", "hepingli-ditan", "hepingli-bridge"],
+        "available_parcels": [
+            "hepingli-core",
+            "hepingli-ditan",
+            "hepingli-bridge",
+            "taiyanggong",
+            "taiyanggong-north",
+        ],
+        "panorama_layers": [],
+        "include_context": True,
+        "include_surround": True,
+        "surround_radius_m": 2000.0,
+        "traffic_preset": "transit_hub",
+        "optimization_profile": "balanced",
+        "sun": {"azimuth_deg": 156.0, "elevation_deg": 30.0, "exposure_ev": 0.08, "fog_density": 0.015},
+        "cameras": [
+            {
+                "id": "HPL_Subway_Crossroad",
+                "title": "和平里西街与和平里北街路口（5号线和平里北街站与红砖院落）",
+                "eye": [-3803.5, 5155.0, 1.65],
+                "target": [-3801.0, 5285.0, 3.5],
+                "hfov": 75.0,
+            },
+            {
+                "id": "HPL_Ditan_EastGate",
+                "title": "和平里西街地坛公园东门红墙牌楼与林荫道",
+                "eye": [-3796.0, 4615.0, 1.65],
+                "target": [-3822.0, 4685.0, 4.2],
+                "hfov": 74.0,
+            },
+            {
+                "id": "HPL_District_Aerial",
+                "title": "和平里全片区鸟瞰（地坛公园—和平里街区—北三环和平西桥/东桥）",
+                "eye": [-3420.0, 4520.0, 230.0],
+                "target": [-3880.0, 5480.0, 24.0],
+                "hfov": 76.0,
+            },
+        ],
+    },
+    "BeijingGuomao": {
+        "project_name": "BeijingGuomao",
+        "display_name": "5A. 国贸 CBD 泛商务区 UE 工程 (国贸桥核心超高层群 + 广渠百子湾 + 朝阳大悦城)",
+        "default_map": "Beijing_Guomao_Main",
+        "mode": "district",
+        "origin_enu_m": [200.0, 0.0, 0.0],
+        "default_parcels": ["guomao-cbd-core", "guangqu", "joy-pilot"],
+        "available_parcels": [
+            "guomao-cbd-core",
+            "guangqu",
+            "joy-pilot",
+            "gaobeidian",
+            "jinchan",
+            "jinchan-north",
+        ],
+        "panorama_layers": [],
+        "include_context": True,
+        "include_surround": True,
+        "surround_radius_m": 2500.0,
+        "traffic_preset": "busy",
+        "optimization_profile": "balanced",
+        "sun": {"azimuth_deg": 148.0, "elevation_deg": 29.0, "exposure_ev": 0.05, "fog_density": 0.014},
+        "cameras": [
+            {
+                "id": "GM_East3rdRing_Drive",
+                "title": "东三环国贸桥向北仰视中国尊、国贸三期与央视大楼",
+                "eye": [18.0, -420.0, 1.60],
+                "target": [65.0, 320.0, 85.0],
+                "hfov": 78.0,
+            },
+            {
+                "id": "GM_Guangqu_Street",
+                "title": "广渠快速与百子湾街景视角",
+                "from_parcel": ("guangqu", 0),
+            },
+            {
+                "id": "GM_CBD_Skyline",
+                "title": "国贸 CBD 核心摩天楼群高空全景",
+                "eye": [-880.0, -760.0, 265.0],
+                "target": [180.0, 240.0, 110.0],
+                "hfov": 76.0,
+            },
+        ],
+    },
+    "BeijingShangdi": {
+        "project_name": "BeijingShangdi",
+        "display_name": "5B. 上地—清河科创枢纽 UE 工程 (实创大厦/上地五街六街/十街辉煌国际/清河高铁站)",
+        "default_map": "Beijing_Shangdi_Main",
+        "mode": "district",
+        "origin_enu_m": [-13500.0, 14500.0, 0.0],
+        "default_parcels": ["shangdi-info", "shangdi-five", "shangdi-ten", "shangdi-hub", "shangdi"],
+        "available_parcels": [
+            "shangdi-info",
+            "shangdi-five",
+            "shangdi-ten",
+            "shangdi-hub",
+            "shangdi",
+        ],
+        "panorama_layers": [],
+        "include_context": True,
+        "include_surround": True,
+        "surround_radius_m": 2200.0,
+        "traffic_preset": "tech_campus",
+        "optimization_profile": "balanced",
+        "sun": {"azimuth_deg": 155.0, "elevation_deg": 31.0, "exposure_ev": 0.05, "fog_density": 0.015},
+        "cameras": [
+            {
+                "id": "SD_Ten_Huihuang",
+                "title": "上地十街与辉煌国际广场主视角",
+                "from_parcel": ("shangdi-ten", 0),
+            },
+            {
+                "id": "SD_Qinghe_Hub",
+                "title": "清河高铁站西广场与创业路视角",
+                "from_parcel": ("shangdi-hub", 0),
+            },
+            {
+                "id": "SD_Corridor_Aerial",
+                "title": "上地信息产业基地至清河站连续走廊鸟瞰",
+                "eye": [-14150.0, 13450.0, 220.0],
+                "target": [-13400.0, 14900.0, 28.0],
+                "hfov": 75.0,
+            },
+        ],
+    },
+}
+
+# Additional ready-to-activate district templates (can be initialized as standalone UE projects
+# or loaded into any existing project via manage.py configure-scene!)
+EXTRA_DISTRICT_TEMPLATES: Dict[str, Dict[str, Any]] = {
+    "BeijingOlympic": {
+        "project_name": "BeijingOlympic",
+        "display_name": "扩展地区：奥林匹克中心区 (奥运中轴鸟巢玲珑塔/盘古大观水立方/安立路BRT/大屯路连廊)",
+        "default_map": "Beijing_Olympic_Main",
+        "mode": "district",
+        "origin_enu_m": [-5500.0, 9500.0, 0.0],
+        "default_parcels": ["oly", "oly-axis", "anli", "datun", "beiyuan"],
+        "available_parcels": ["oly", "oly-axis", "anli", "datun", "beiyuan", "g6-beishatan", "g6-east"],
+        "panorama_layers": [],
+        "include_context": True,
+        "include_surround": True,
+        "surround_radius_m": 2200.0,
+        "traffic_preset": "normal",
+        "optimization_profile": "balanced",
+        "sun": {"azimuth_deg": 152.0, "elevation_deg": 32.0, "exposure_ev": 0.05, "fog_density": 0.014},
+        "cameras": [
+            {"id": "OLY_Axis_Main", "title": "国家体育场北路与奥运中轴", "from_parcel": ("oly-axis", 0)},
+            {"id": "OLY_Pangu_WaterCube", "title": "北辰西路盘古大观与水立方", "from_parcel": ("oly", 0)},
+        ],
+    },
+    "BeijingFengtai": {
+        "project_name": "BeijingFengtai",
+        "display_name": "扩展地区：丰台科技园与南苑走廊 (丰科路/总部基地/新宫万达/南苑路快速公交)",
+        "default_map": "Beijing_Fengtai_Main",
+        "mode": "district",
+        "origin_enu_m": [-10500.0, -10500.0, 0.0],
+        "default_parcels": ["fengke", "fengtai-abp", "xingong", "nanyuan-brt"],
+        "available_parcels": [
+            "fengke",
+            "fengtai-abp",
+            "xingong",
+            "xingong-south",
+            "nanyuan-brt",
+            "nanyuan-north",
+            "nanyuan-heyi",
+        ],
+        "panorama_layers": [],
+        "include_context": True,
+        "include_surround": True,
+        "surround_radius_m": 2400.0,
+        "traffic_preset": "busy",
+        "optimization_profile": "balanced",
+        "sun": {"azimuth_deg": 160.0, "elevation_deg": 33.0, "exposure_ev": 0.06, "fog_density": 0.015},
+        "cameras": [
+            {"id": "FT_Fengke_Main", "title": "丰科路商务区主视角", "from_parcel": ("fengke", 0)},
+            {"id": "FT_Nanyuan_BRT", "title": "南苑路快速公交岛站", "from_parcel": ("nanyuan-brt", 0)},
+        ],
+    },
+}
+
+
+def load_parcel_catalog() -> Dict[str, Dict[str, Any]]:
+    """Return a unified dictionary of all 44 BJ13 street parcels + 4 custom district parcels."""
+    catalog: Dict[str, Dict[str, Any]] = {}
+    with CATALOG_CSV.open("r", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            job = row["job"].strip()
+            ver = row["version"].strip()
+            base = (
+                REPO_ROOT / "outputs" / "beijing_local" / job
+                if ver == "local"
+                else REPO_ROOT / "outputs" / "beijing_local" / "versions" / ver / job
+            )
+            assign_path = base / "assignment.json"
+            bounds = (
+                json.loads(assign_path.read_bytes()).get("bounds_xy_m")
+                if assign_path.exists()
+                else None
+            )
+            catalog[job] = {
+                "job": job,
+                "place": row["place"].strip(),
+                "version": ver,
+                "path": base,
+                "core_section": base / "core" / "section.json",
+                "context_section": base / "context" / "section.json",
+                "views_json": base / "views.json",
+                "bounds_xy_m": bounds,
+                "custom": False,
+            }
+
+    for job, info in CUSTOM_PARCELS.items():
+        base = PACKS_ROOT / "districts" / job
+        catalog[job] = {
+            **info,
+            "path": base,
+            "core_section": base / "core" / "section.json",
+            "context_section": base / "context" / "section.json",
+            "views_json": base / "views.json",
+            "custom": True,
+        }
+    return catalog
+
+
+def resolve_camera(cam_spec: Dict[str, Any], catalog: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """Resolve either an explicit ENU camera or a parcel's registered camera index."""
+    if "from_parcel" in cam_spec:
+        job, idx = cam_spec["from_parcel"]
+        entry = catalog[job]
+        views_file = entry["views_json"]
+        if views_file.exists():
+            views = json.loads(views_file.read_bytes())
+            v = views[min(idx, len(views) - 1)]
+            return {
+                "id": cam_spec["id"],
+                "title": cam_spec.get("title", v.get("id", cam_spec["id"])),
+                "eye": [float(x) for x in v["eye"]],
+                "target": [float(x) for x in v["target"]],
+                "hfov": float(v.get("hfov", 75.0)),
+            }
+    return {
+        "id": cam_spec["id"],
+        "title": cam_spec.get("title", cam_spec["id"]),
+        "eye": [float(x) for x in cam_spec["eye"]],
+        "target": [float(x) for x in cam_spec["target"]],
+        "hfov": float(cam_spec.get("hfov", 75.0)),
+    }

@@ -1,0 +1,105 @@
+project_name: BeijingWangjing
+display_name: 2. 望京地区 UE 工程 (望京SOHO/绿地中心/华彩/西园四区 + 可切798/四元桥)
+default_map: Beijing_Wangjing_Main
+scene:
+  mode: district
+  origin_enu_m:
+  - 1200.0
+  - 9500.0
+  - 0.0
+  active_parcels:
+  - wangjing-north-core
+  - wangjing-south-hub
+  available_parcels:
+  - wangjing-north-core
+  - wangjing-south-hub
+  - wangjing-master
+  - wj-soho
+  - wj-greenland
+  - wj
+  - wj-huacai
+  - art798
+  - art751
+  - jingmi
+  - syq-ikea
+  panorama_layers: []
+  include_context: true
+  include_surround: true
+  surround_radius_m: 2200.0
+  show_baked_parcel_traffic: false
+  sun:
+    azimuth_deg: 158.0
+    elevation_deg: 31.0
+    exposure_ev: 0.08
+    fog_density: 0.015
+  cameras:
+  - id: WJ_SOHO_Street
+    title: 阜通东大街望京 SOHO 三塔驾驶主视角
+    eye:
+    - 1788.0
+    - 9372.6
+    - 2.48
+    target:
+    - 1728.2765927037938
+    - 9378.298966654707
+    - 13.6
+    hfov: 86.0
+  - id: WJ_Greenland_Corridor
+    title: 宏泰东街望京绿地中心街景
+    eye:
+    - 2047.936054287565
+    - 9714.33881882884
+    - 2.48
+    target:
+    - 2107.132222689738
+    - 9737.261971895154
+    - 23.2
+    hfov: 88.5
+  - id: WJ_District_Aerial
+    title: 望京商务区全景鸟瞰（望京SOHO—绿地中心—西园—华彩）
+    eye:
+    - 780.0
+    - 8750.0
+    - 215.0
+    target:
+    - 1550.0
+    - 9650.0
+    - 38.0
+    hfov: 74.0
+traffic:
+  description: 高校与科创园区交通（高比例新能源车、网约/出租、通勤单车、外卖配送与园区行人，适合中关村/望京/上地）
+  simulation_mode: hybrid
+  counts:
+    passenger_cars: 44
+    taxis: 14
+    buses: 5
+    vans: 6
+    cyclists: 30
+    couriers: 26
+    pedestrians: 62
+    parked_cars: 30
+    parked_two_wheelers: 52
+  nev_green_plate_ratio: 0.38
+  dynamic_hero_radius_m: 170.0
+  pinned_actors_file: outputs/wangjing_polish/rev_03_master/pinned_traffic.json
+  preset: tech_campus
+  seed: 5901
+optimization:
+  profile: balanced
+  description: 均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite
+    分离，目标 60-100+ FPS）
+  screen_percentage: 85
+  hw_raytracing: false
+  vsm_max_physical_pages: 6144
+  vsm_lod_bias: 0.0
+  nanite_max_pixels_per_edge: 1.0
+  lumen_scene_view_distance: 28000.0
+  lumen_temporal_frames: 12
+  ssr_quality: 3
+  texture_pool_mb: 4096
+  detail_cull_m: 650.0
+  traffic_cull_m: 1400.0
+  context_cull_m: 3200.0
+  surround_cull_m: 8500.0
+  foliage_lod_radius_m: 8500.0
+  generate_distance_fields_on_surround: false
