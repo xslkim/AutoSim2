@@ -34,41 +34,70 @@ _LEAF_RE = re.compile(r"twig|pine\d|leaf|leaves|foliage|shrub|forsythia|hedge\d|
 _PBR_TEX_DIR = Path(__file__).resolve().parents[2] / "outputs" / "wangjing_polish" / "pbr_textures"
 
 
+def _checked_tex(key: str, tile_m: float) -> Tuple[str, float]:
+    if (_PBR_TEX_DIR / f"{key}_albedo.png").is_file() or (_PBR_TEX_DIR / f"{key}_normal.png").is_file():
+        return key, tile_m
+    return "", 1.0
+
+
 def _infer_pbr_tex(mat: Dict[str, Any], glass: bool, road: bool, emit: float) -> Tuple[str, float]:
     """Return `(tex_key, default_tile_m)` when procedural PBR texture maps exist on disk."""
     if emit > 0.01 or not _PBR_TEX_DIR.is_dir():
         return "", 1.0
     explicit = str(mat.get("tex_key", "") or "").strip()
     if explicit:
-        return explicit, float(mat.get("tile_m", 2.4) or 2.4)
+        return _checked_tex(explicit, float(mat.get("tile_m", 2.4) or 2.4))
     if glass:
-        return ("glass_ripple", 4.5) if (_PBR_TEX_DIR / "glass_ripple_normal.png").is_file() else ("", 1.0)
+        return _checked_tex("glass_ripple", 4.5)
     name = str(mat.get("name", "")).lower()
     kind = str(mat.get("kind", "plain")).lower()
-    if _LEAF_RE.search(name) or any(k in name for k in ("bark", "trunk", "line", "zebra", "arrow", "sign", "haz", "wheel_stop", "rabbit", "paint_white", "paint_yellow")):
+    if _LEAF_RE.search(name) or any(
+        k in name
+        for k in (
+            "bark", "trunk", "line", "zebra", "arrow", "sign", "haz", "wheel_stop", "rabbit",
+            "paint_white", "paint_yellow", "树叶", "针叶", "树皮", "白线", "黄线", "蓝牌", "绿牌", "白字", "盲道", "黑漆",
+        )
+    ):
         return "", 1.0
-    if road or kind == "asphalt" or "asphalt" in name:
-        return "asphalt", 2.8
-    if any(k in name for k in ("paver", "sidewalk", "promenade", "plaza", "curb", "granite_step", "step_stone")):
-        return "paver", 1.8
-    if "brick" in name:
-        return "brick", 1.35
-    if any(k in name for k in ("hoard", "corrug")):
-        return "corrugated", 1.25
-    if any(k in name for k in ("viaduct", "girder", "pier", "conc", "cement", "retaining", "mortar", "apron", "median_wall")):
-        return "concrete", 3.4
-    if any(k in name for k in ("stone", "travertine", "plinth", "terracotta", "tan_", "sand_office", "warm_wall")):
-        return "stone", 2.4
-    if kind == "metal" or any(k in name for k in ("alu", "posco", "hc_charcoal", "hc_trim", "ikea_blue", "cassette", "soffit", "coping")):
-        return "metal_panel", 2.6
+    if road or kind in ("asphalt", "asphalt_damaged", "worn_asphalt") or "asphalt" in name or "沥青" in name:
+        return _checked_tex("asphalt", 2.8)
+    if kind in ("square_pavers", "granite_02", "court") or any(
+        k in name for k in ("paver", "sidewalk", "promenade", "plaza", "curb", "granite_step", "step_stone", "步道", "广场", "路缘", "地表")
+    ):
+        return _checked_tex("paver", 1.8)
+    if kind == "brick" or "brick" in name or ("砖" in name and "盲道" not in name and "步道" not in name):
+        return _checked_tex("brick", 1.35)
+    if any(k in name for k in ("hoard", "corrug", "围挡")):
+        return _checked_tex("corrugated", 1.25)
+    if kind in ("concrete", "cast", "roof") or any(
+        k in name
+        for k in (
+            "viaduct", "girder", "pier", "conc", "cement", "retaining", "mortar", "apron", "median_wall",
+            "混凝土", "箱梁", "桥墩", "桥底", "甲板", "挡墙", "压顶", "屋面",
+        )
+    ):
+        return _checked_tex("concrete", 3.4)
+    if kind in ("stone", "plaster") or any(
+        k in name
+        for k in (
+            "stone", "travertine", "plinth", "terracotta", "tan_", "sand_office", "warm_wall",
+            "花岗岩", "洞石", "石材", "砂岩", "莱姆石", "大理石", "涂料",
+        )
+    ):
+        return _checked_tex("stone", 2.4)
+    if kind == "metal" or any(
+        k in name
+        for k in ("alu", "posco", "hc_charcoal", "hc_trim", "ikea_blue", "cassette", "soffit", "coping", "铝", "钢", "不锈钢", "金属", "钛", "铜")
+    ):
+        return _checked_tex("metal_panel", 2.6)
     return "", 1.0
 
 
 def is_translucent_glass(mat: Dict[str, Any]) -> bool:
     name = str(mat.get("name", "")).lower()
     kind = str(mat.get("kind", "")).lower()
-    if kind in ("glass", "facade_glass"):
-        return not any(tok in name for tok in ("traffic", "auto", "bus", "windowcar"))
+    if kind in ("glass", "facade_glass", "curtain_glass", "clear_glass", "storefront_glass"):
+        return not any(tok in name for tok in ("traffic", "auto", "bus", "windowcar", "_t_"))
     return False
 
 
@@ -82,7 +111,12 @@ def canonical_material_spec(mat: Dict[str, Any]) -> Dict[str, Any]:
     name = str(mat.get("name", "")).lower()
     kind = str(mat.get("kind", "plain")).lower()
     glass = is_translucent_glass(mat)
-    road = kind == "asphalt" and ("asphalt" in name or "bitumen" in name or "road" in name or "hwy" in name or "avenue" in name)
+    road = (
+        kind in ("asphalt", "asphalt_damaged", "worn_asphalt")
+        and any(k in name for k in ("asphalt", "bitumen", "road", "hwy", "avenue", "沥青", "主路", "次路"))
+        and "彩铺" not in name
+        and "bike" not in name
+    )
     col = [round(min(1.0, max(0.0, float(c))), 3) for c in mat.get("color", [0.6, 0.6, 0.6])[:3]]
     rough = round(float(mat.get("rough", 0.7)), 2)
     metal = round(float(mat.get("metal", 0.0)), 2)
@@ -97,19 +131,26 @@ def canonical_material_spec(mat: Dict[str, Any]) -> Dict[str, Any]:
     else:
         family = "opaque"
 
-    shop_clear = glass and (name.endswith(("detail_clear", "detailclear")) or "crystal" in name or "glass_clear" in name)
-    mirror_glass = glass and ("mirror" in name or "sky_glass" in name)
+    shop_clear = glass and (
+        kind in ("clear_glass", "storefront_glass")
+        or name.endswith(("detail_clear", "detailclear"))
+        or "crystal" in name
+        or "glass_clear" in name
+        or "清玻" in name
+        or "橱窗" in name
+    )
+    mirror_glass = glass and (kind == "curtain_glass" or "mirror" in name or "sky_glass" in name or "幕墙" in name)
     windshield = glass and "windshield" in name
     tex_key, default_tile_m = _infer_pbr_tex(mat, glass, road, emit)
     key_raw = f"{family}|{col[0]:.2f}_{col[1]:.2f}_{col[2]:.2f}|r{rough:.2f}|m{metal:.2f}|e{emit:.2f}|s{int(shop_clear)}|mr{int(mirror_glass)}|w{int(windshield)}|tx:{tex_key}"
     prefix_mi = "MI_V2_" if tex_key else "MI_"
     pool_id = prefix_mi + family.capitalize() + "_" + sha256(key_raw.encode("ascii")).hexdigest()[:10]
     if shop_clear:
-        op_base, op_edge = 0.23, 0.76
+        op_base, op_edge = 0.22, 0.75
     elif windshield:
         op_base, op_edge = 0.46, 0.86
     elif mirror_glass:
-        op_base, op_edge = 0.44, 0.92
+        op_base, op_edge = 0.38, 0.89
     elif glass:
         op_base, op_edge = 0.35, 0.88
     else:
@@ -276,7 +317,7 @@ def export_section_optimized(
 
     sec_bytes = (section_dir / "section.json").read_bytes()
     meta = json.loads(sec_bytes)
-    pbr_rev = "pbr_v3" if _PBR_TEX_DIR.is_dir() else "pbr_v0"
+    pbr_rev = "pbr_v4" if _PBR_TEX_DIR.is_dir() else "pbr_v0"
     h = sha256(sec_bytes + json.dumps([list(origin_enu_m), layer_role, opt_profile.get("foliage_lod_radius_m", 380), pbr_rev]).encode())
     for b in meta["batches"]:
         p = section_dir / b["file"]

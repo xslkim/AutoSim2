@@ -1,0 +1,106 @@
+project_name: BeijingFengtai
+display_name: 7. 丰台科技园与南中轴京西 UE 工程 (丰科路总部基地 + 新宫槐房万达 + 南苑路BRT1南中轴 + 阜石路田村共载)
+default_map: Beijing_Fengtai_Main
+scene:
+  mode: district
+  origin_enu_m:
+  - -10500.0
+  - -10500.0
+  - 0.0
+  active_parcels:
+  - fengtai-abp-master
+  - nanyuan-xingong-master
+  - fushi-brt
+  - tiancun
+  available_parcels:
+  - fengtai-abp-master
+  - nanyuan-xingong-master
+  - fengke
+  - fengtai-abp
+  - xingong
+  - xingong-south
+  - nanyuan-brt
+  - nanyuan-north
+  - nanyuan-heyi
+  - fushi-brt
+  - tiancun
+  panorama_layers: []
+  include_context: false
+  include_surround: true
+  surround_radius_m: 2800.0
+  show_baked_parcel_traffic: false
+  sun:
+    azimuth_deg: 160.0
+    elevation_deg: 33.0
+    exposure_ev: 0.06
+    fog_density: 0.015
+  cameras:
+  - id: FT_Fengke_Main
+    title: 丰科路诺德中心与汉威国际摩天走廊主视角
+    eye:
+    - -14106.47
+    - -9520.37
+    - 2.48
+    target:
+    - -14106.35
+    - -9455.37
+    - 2.48
+    hfov: 84.9
+  - id: FT_Nanyuan_BRT
+    title: 南中轴南苑路BRT1快速公交蓝色封闭岛站与电车线网视角
+    eye:
+    - -5150.67
+    - -10658.16
+    - 2.48
+    target:
+    - -5162.2
+    - -10594.2
+    - 2.48
+    hfov: 91.6
+  - id: FT_Xingong_Wanda
+    title: 北京槐房万达广场银灰折板商业综合体主视角
+    eye:
+    - -8168.69
+    - -10718.75
+    - 2.48
+    target:
+    - -8164.2
+    - -10782.9
+    - 11.9
+    hfov: 84.9
+traffic:
+  description: 早晚高峰繁忙交通（406辆带轮GLB车队含29辆南中轴BRT公交 + 京B出租、通勤单车、外卖骑手与过街行人）
+  simulation_mode: hybrid
+  counts:
+    passenger_cars: 64
+    taxis: 18
+    buses: 8
+    vans: 9
+    cyclists: 28
+    couriers: 22
+    pedestrians: 75
+    parked_cars: 36
+    parked_two_wheelers: 48
+  nev_green_plate_ratio: 0.32
+  dynamic_hero_radius_m: 180.0
+  pinned_actors_file: outputs/fengtai_polish/rev_01_master/pinned_traffic.json
+  preset: busy
+  seed: 5901
+optimization:
+  profile: balanced
+  description: 均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite 分离 + PBR V2）
+  screen_percentage: 85
+  hw_raytracing: false
+  vsm_max_physical_pages: 6144
+  vsm_lod_bias: 0.0
+  nanite_max_pixels_per_edge: 1.0
+  lumen_scene_view_distance: 28000.0
+  lumen_temporal_frames: 12
+  ssr_quality: 3
+  texture_pool_mb: 4096
+  detail_cull_m: 650.0
+  traffic_cull_m: 1800.0
+  context_cull_m: 3400.0
+  surround_cull_m: 12000.0
+  foliage_lod_radius_m: 9500.0
+  generate_distance_fields_on_surround: false

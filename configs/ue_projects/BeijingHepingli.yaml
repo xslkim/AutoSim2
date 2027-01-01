@@ -1,0 +1,100 @@
+project_name: BeijingHepingli
+display_name: 4. 和平里地区 UE 工程 (大和平里2.1x2.55km高精连片包 + 太阳宫凯德MALL + 太阳宫北)
+default_map: Beijing_Hepingli_Main
+scene:
+  mode: district
+  origin_enu_m:
+  - -3800.0
+  - 5250.0
+  - 0.0
+  active_parcels:
+  - hepingli-master
+  - taiyanggong
+  - taiyanggong-north
+  available_parcels:
+  - hepingli-master
+  - hepingli-core
+  - hepingli-ditan
+  - hepingli-bridge
+  - taiyanggong
+  - taiyanggong-north
+  panorama_layers: []
+  include_context: false
+  include_surround: true
+  surround_radius_m: 3400.0
+  show_baked_parcel_traffic: false
+  sun:
+    azimuth_deg: 156.0
+    elevation_deg: 30.0
+    exposure_ev: 0.08
+    fog_density: 0.015
+  cameras:
+  - id: HPL_Subway_Crossroad
+    title: 和平里西街与北街十字（5号线A2白框站亭与苏式红砖坡顶院落）
+    eye:
+    - -3774.61
+    - 5208.67
+    - 2.5
+    target:
+    - -3777.8
+    - 5273.6
+    - 2.5
+    hfov: 84.9
+  - id: HPL_Tango_SouthGateway
+    title: 和平里西街南口门户（金鼎轩黄琉璃瓦·哑光黑糖果TANGO·10F紫黄住宅）
+    eye:
+    - -3958.51
+    - 4335.9
+    - 2.5
+    target:
+    - -4002.7
+    - 4288.2
+    - 2.5
+    hfov: 84.9
+  - id: HPL_District_Aerial
+    title: 和平里全域鸟瞰（地坛公园—东单菜市场—天丰利—北三环和平西桥东桥）
+    eye:
+    - -3380.0
+    - 4920.0
+    - 265.0
+    target:
+    - -3820.0
+    - 5420.0
+    - 18.0
+    hfov: 72.0
+traffic:
+  description: 老城生活区/公交地铁枢纽（高比例带轮GLB公交、京B双色出租、共享单车接驳与社区买菜/通勤行人）
+  simulation_mode: hybrid
+  counts:
+    passenger_cars: 42
+    taxis: 16
+    buses: 9
+    vans: 6
+    cyclists: 26
+    couriers: 20
+    pedestrians: 68
+    parked_cars: 28
+    parked_two_wheelers: 54
+  nev_green_plate_ratio: 0.28
+  dynamic_hero_radius_m: 160.0
+  pinned_actors_file: outputs/hepingli_polish/rev_02_polish/pinned_traffic.json
+  preset: transit_hub
+  seed: 5901
+optimization:
+  profile: balanced
+  description: 均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite 分离 + PBR V2）
+  screen_percentage: 85
+  hw_raytracing: false
+  vsm_max_physical_pages: 6144
+  vsm_lod_bias: 0.0
+  nanite_max_pixels_per_edge: 1.0
+  lumen_scene_view_distance: 28000.0
+  lumen_temporal_frames: 12
+  ssr_quality: 3
+  texture_pool_mb: 4096
+  detail_cull_m: 650.0
+  traffic_cull_m: 1500.0
+  context_cull_m: 3200.0
+  surround_cull_m: 9500.0
+  foliage_lod_radius_m: 8500.0
+  generate_distance_fields_on_surround: false

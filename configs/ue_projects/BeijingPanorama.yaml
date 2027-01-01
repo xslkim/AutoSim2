@@ -1,0 +1,112 @@
+project_name: BeijingPanorama
+display_name: 1. 北京全景 UE 工程 (二至六环全域 + 多级地标 + 可选挂载高精街区)
+default_map: Beijing_Panorama_Main
+scene:
+  mode: hybrid
+  origin_enu_m:
+  - 0.0
+  - 0.0
+  - 0.0
+  active_parcels:
+  - guomao-cbd-master
+  available_parcels:
+  - guomao-cbd-master
+  - guomao-cbd-core
+  - wangjing-north-core
+  - wangjing-south-hub
+  - zhongguancun-master
+  - hepingli-master
+  - shangdi-master
+  - olympic-master
+  - fengtai-abp-master
+  - nanyuan-xingong-master
+  - wj-soho
+  - zgc
+  - hepingli-core
+  - oly-axis
+  - shangdi-ten
+  - fengke
+  panorama_layers:
+  - panorama-landmarks
+  - panorama-arterials
+  - panorama-inner-fabric
+  - panorama-outer-fabric
+  include_context: false
+  include_surround: false
+  surround_radius_m: 2200.0
+  show_baked_parcel_traffic: false
+  sun:
+    azimuth_deg: 152.0
+    elevation_deg: 28.0
+    exposure_ev: 0.1
+    fog_density: 0.0085
+  cameras:
+  - id: Pano_CBD_WestOverview
+    title: 国贸 CBD 向西俯瞰故宫中轴与全城环路
+    eye:
+    - 1750.0
+    - -1450.0
+    - 460.0
+    target:
+    - -1800.0
+    - 800.0
+    - 45.0
+    hfov: 74.0
+  - id: Pano_NorthRings_BirdEye
+    title: 北三环至北五环全景（中关村—奥运—和平里—望京走廊）
+    eye:
+    - -2800.0
+    - 2200.0
+    - 920.0
+    target:
+    - -3500.0
+    - 8800.0
+    - 30.0
+    hfov: 78.0
+  - id: Pano_ImperialAxis
+    title: 二环皇城中轴（故宫—景山—天安门—国贸天际线）
+    eye:
+    - -5240.0
+    - -2100.0
+    - 260.0
+    target:
+    - -4600.0
+    - 650.0
+    - 28.0
+    hfov: 72.0
+traffic:
+  description: 全景环路动脉车流（全 HISM 硬件实例化，沿二至五环与主干道分布低开销远景车队）
+  simulation_mode: instanced
+  counts:
+    passenger_cars: 140
+    taxis: 36
+    buses: 18
+    vans: 22
+    cyclists: 0
+    couriers: 0
+    pedestrians: 0
+    parked_cars: 30
+    parked_two_wheelers: 0
+  nev_green_plate_ratio: 0.32
+  dynamic_hero_radius_m: 0.0
+  preset: panorama_highway
+  seed: 5901
+optimization:
+  profile: balanced
+  description: 均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite
+    分离，目标 60-100+ FPS）
+  screen_percentage: 85
+  hw_raytracing: false
+  vsm_max_physical_pages: 6144
+  vsm_lod_bias: 0.0
+  nanite_max_pixels_per_edge: 1.0
+  lumen_scene_view_distance: 28000.0
+  lumen_temporal_frames: 12
+  ssr_quality: 3
+  texture_pool_mb: 4096
+  detail_cull_m: 500.0
+  traffic_cull_m: 650.0
+  context_cull_m: 2800.0
+  surround_cull_m: 7000.0
+  foliage_lod_radius_m: 380.0
+  generate_distance_fields_on_surround: false

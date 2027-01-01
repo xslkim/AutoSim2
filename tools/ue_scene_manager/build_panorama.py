@@ -22,12 +22,15 @@ for _p in (REPO_ROOT / "tools", REPO_ROOT / "tools" / "beijing_guomao"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from ir_model import DistrictIR, triangulate_shapely_polygon  # noqa: E402
+from ir_model import DistrictIR, hex_to_rgb, triangulate_shapely_polygon  # noqa: E402
 from graphic_textures import ensure_commercial_graphic_textures  # noqa: E402
 import landmarks_hd  # noqa: E402
+import outer_beijing_districts  # noqa: E402
 import beijing_ring_landmarks  # noqa: E402
 import beijing_fifth_ring_districts  # noqa: E402
 import beijing_sixth_ring_districts  # noqa: E402
+import integrate_colleague_a1_r46  # noqa: E402
+from beijing_assets import foliage  # noqa: E402
 from ue_scene_manager.registry import BOUNDARY_JSON, CUSTOM_PARCELS, OSM_SQLITE, PACKS_ROOT  # noqa: E402
 
 
@@ -174,6 +177,195 @@ def build_guomao_cbd_core() -> Dict[str, Any]:
     return {"job": job_id, "core_faces": core_stats["total_faces"], "context_faces": ctx_stats["total_faces"]}
 
 
+def _calibrate_panorama_materials_for_ue5(ir: DistrictIR) -> None:
+    """Ensure authored_pbr/emissive materials with #ffffff multipliers carry accurate UE 5.9 PBR base colors."""
+    overrides = (
+        ("黄琉璃", "#d89e26", 0.22, 0.10, None),
+        ("蓝琉璃", "#1c478f", 0.22, 0.10, None),
+        ("青灰筒瓦", "#52575e", 0.68, 0.04, None),
+        ("灰筒瓦", "#52575e", 0.68, 0.04, None),
+        ("横幅标语", "#a81e1a", 0.38, 0.0, None),
+        ("气泡etfe", "#2a78c2", 0.16, 0.10, "curtain_glass"),
+        ("飞天渐变彩带", "#d97834", 0.32, 0.38, None),
+        ("金铜巨龙", "#c68236", 0.32, 0.62, None),
+        ("绿底高速门架", "#16683b", 0.36, 0.08, None),
+        ("G4501北京六环路", "#16683b", 0.36, 0.08, None),
+        ("卢沟晓月汉白玉石碑", "#b8b2a6", 0.56, 0.0, None),
+        ("3号航站楼门楣", "#1e3a5c", 0.24, 0.10, None),
+        ("大运河博物馆门楣", "#2c3846", 0.24, 0.10, None),
+    )
+    for mat in ir.materials:
+        nm = str(mat.get("name", ""))
+        nml = nm.lower()
+        applied = False
+        for tok, hx, rgh, mtl, k_ov in overrides:
+            if tok.lower() in nml:
+                mat["color"] = [round(c, 4) for c in hex_to_rgb(hx)]
+                mat["rough"] = rgh
+                mat["metal"] = mtl
+                if k_ov:
+                    mat["kind"] = k_ov
+                    mat["emit"] = 0.0
+                applied = True
+                break
+        if applied:
+            continue
+        if "室内暖白漫射光" in nm:
+            mat["color"] = [round(c, 4) for c in hex_to_rgb("#cca874")]
+            mat["emit"] = 0.32
+            continue
+        # Prevent bright stone plazas / airport concrete aprons from blowing out to pure white under direct sun
+        col = mat.get("color", [0.6, 0.6, 0.6])
+        lum = 0.299 * col[0] + 0.587 * col[1] + 0.114 * col[2]
+        if mat.get("emit", 0.0) <= 0.01 and any(k in nm for k in ("广场", "道面", "须弥座", "汉白玉", "条石")) and lum > 0.68:
+            scale = 0.66 / lum
+            mat["color"] = [round(c * scale, 4) for c in col]
+
+
+def _bake_panorama_hero_streetscapes(ir: DistrictIR) -> None:
+    """Bake world-space Chang'an Ave golden guardrails & 9-globe magnolia lamps, Qianmen palace lamps,
+    and Ring 2-6 landmark botanical groves directly into Nanite MeshBuffers."""
+    from random import Random
+    import numpy as np
+
+    rng = Random("BeijingPanorama-HeroGroves-2026")
+    m_gold = ir.mat("全景长安街·鎏金莲花护栏", "#d6a638", kind="metal", rough=0.26, metal=0.84)
+    m_marble = ir.mat("全景长安街·汉白玉灯座", "#c8c3b8", kind="granite_02", rough=0.50)
+    m_pole = ir.mat("全景长安街·青灰灯杆", "#4a4e54", kind="metal", rough=0.42, metal=0.55)
+    m_globe = ir.mat("全景长安街·玉兰华灯乳白灯球", "#fff3d6", kind="streetlamp", rough=0.20, emit=2.4)
+    m_lantern = ir.mat("全景前门·古典红宫灯", "#d92b22", kind="lantern_glow", rough=0.25, emit=2.2)
+    m_asphalt = ir.mat("全景长安街·黑色沥青迎宾路面", "#3c4046", kind="asphalt", rough=0.80)
+    m_line_w = ir.mat("全景长安街·车道白标线", "#e6e8ea", kind="paint", rough=0.52)
+    m_bark = ir.mat("全景树木·国槐深褐树皮", "#4b3e33", rough=0.88)
+    m_twig = ir.mat("全景树木·细枝", "#56483c", rough=0.86)
+    m_leaves = [
+        ir.mat("全景树木·夏槐翠叶A", "#3d6334", rough=0.78),
+        ir.mat("全景树木·夏槐翠叶B", "#4c743e", rough=0.78),
+    ]
+    m_ginkgo = [
+        ir.mat("全景树木·副中心银杏金翠叶A", "#6c8638", rough=0.76),
+        ir.mat("全景树木·副中心银杏金翠叶B", "#889a3c", rough=0.76),
+    ]
+    m_pines = [
+        ir.mat("全景树木·古柏苍翠针叶A", "#27472a", rough=0.82),
+        ir.mat("全景树木·古柏苍翠针叶B", "#315634", rough=0.82),
+    ]
+
+    ca = ir.batch("全景二环_长安街十车道迎宾断面与九球玉兰华灯_ChanganStreetscape")
+    # Crisp Chang'an Ave carriageway & lane lines across Tiananmen & NCPA (-6480 .. -4720)
+    ca_pts_n = [(-6480.0, -464.0), (-6228.0, -457.0), (-5570.0, -430.0), (-4720.0, -407.0)]
+    ca_pts_s = [(-4720.0, -463.0), (-5570.0, -486.0), (-6228.0, -513.0), (-6480.0, -520.0)]
+    _paint_poly(ca, s.Polygon(ca_pts_n + ca_pts_s), 0.02, m_asphalt)
+
+    for gx in np.arange(-6440.0, -4760.0, 4.0):
+        gy_c = float(np.interp(gx, [-6500.0, -6228.0, -5570.0, -4700.0], [-492.0, -485.0, -458.0, -435.0]))
+        if math.hypot(gx - (-5654.0), gy_c - (-484.5)) < 4.5 or math.hypot(gx - (-6216.0), gy_c - (-624.0)) < 4.5:
+            continue
+        for lat_g in (0.0, -18.5, 18.5):
+            gr = ca.child((float(gx), gy_c + lat_g, 0.02), 0.032)
+            gr.box((0.0, 0.0, 0.55), (0.18, 0.22, 1.08), m_gold)
+            gr.box((2.0, 0.0, 0.92), (3.82, 0.08, 0.08), m_gold)
+            gr.box((2.0, 0.0, 0.24), (3.82, 0.08, 0.08), m_gold)
+            for px_p in (-1.2, -0.4, 0.4, 1.2):
+                gr.box((2.0 + px_p, 0.0, 0.58), (0.06, 0.06, 0.62), m_gold)
+        for lane_off in (-12.4, -6.2, 6.2, 12.4):
+            if int(abs(gx) // 4) % 3 != 0:
+                ln = ca.child((float(gx), gy_c + lane_off, 0.035), 0.032)
+                ln.box((1.5, 0.0, 0.0), (2.8, 0.16, 0.015), m_line_w)
+
+    for lx_m in np.arange(-6380.0, -4780.0, 40.0):
+        ly_c = float(np.interp(lx_m, [-6500.0, -6228.0, -5570.0, -4700.0], [-492.0, -485.0, -458.0, -435.0]))
+        for sy_l in (-28.5, 28.5):
+            if math.hypot(lx_m - (-5654.0), (ly_c + sy_l) - (-484.5)) < 6.0:
+                continue
+            ml = ca.child((float(lx_m), ly_c + sy_l, 0.05), 0.0)
+            ml.box((0, 0, 0.65), (0.95, 0.95, 1.30), m_marble)
+            ml.cylinder((0, 0, 1.30), (0, 0, 9.8), 0.20, m_pole, segments=8, r2=0.14)
+            ml.cylinder((0, 0, 9.8), (0, 0, 11.3), 0.42, m_globe, segments=10)
+            for tier_z, r_arm in ((8.2, 1.35), (9.4, 0.95)):
+                for kb in range(4):
+                    ang_b = 0.5 * math.pi * kb + (0.4 if tier_z > 9.0 else 0.0)
+                    bx_g, by_g = math.cos(ang_b) * r_arm, math.sin(ang_b) * r_arm
+                    ml.beam((0, 0, tier_z - 0.5), (bx_g, by_g, tier_z), 0.07, 0.07, m_gold)
+                    ml.cylinder((bx_g, by_g, tier_z), (bx_g, by_g, tier_z + 0.70), 0.28, m_globe, segments=8)
+
+    # Qianmen Central Axis Palace-Lantern Streetlamps (`CAM_R04`)
+    for qy in np.arange(-1450.0, -1210.0, 26.0):
+        ql = ca.child((-5492.0, float(qy), 0.0), 0.0)
+        ql.cylinder((0, 0, 0.0), (0, 0, 8.5), 0.16, m_pole, segments=8, r2=0.11)
+        ql.box((0, 0, 9.0), (0.92, 0.92, 1.30), m_lantern)
+
+    # Botanical Groves at Temple of Heaven (`CAM_R05`), Summer Palace (`CAM_F03`), NCPA (`CAM_R03`), Shougang (`CAM_F01/F02`), Tongzhou (`CAM_C03`), Lugou (`CAM_C05`)
+    grv = ir.batch("全景二至六环_古典园林松柏垂柳与副中心银杏林_PanoramaHeroTrees")
+
+    # 1) Temple of Heaven ancient cypresses flanking Qiniandian altar (leaving central Danbi axis open!)
+    for tx_c in (-4358.0, -4335.0, -4312.0, -4205.0, -4182.0, -4158.0):
+        for ty_c in (-3235.0, -3202.0, -3168.0, -3132.0, -3095.0, -3058.0):
+            sc_t = grv.child((tx_c + rng.uniform(-2.5, 2.5), ty_c + rng.uniform(-2.5, 2.5), 0.0), rng.uniform(0, math.tau))
+            foliage.evergreen_cypress(sc_t, rng, m_bark, m_pines, height=rng.uniform(9.5, 13.5), radius=rng.uniform(2.3, 3.2))
+
+    # 2) Summer Palace East Causeway trees (`CAM_F03`: eye at -15538.5, 9145.0 looking NW toward -16060, 9620)
+    #    Place willow/sophora trees along causeway north & south of the camera sightline + pine canopy across Longevity Hill!
+    for wy_sp in (9085.0, 9108.0, 9126.0, 9182.0, 9204.0, 9228.0):
+        sc_w = grv.child((-15545.6, wy_sp, 0.35), rng.uniform(0, math.tau))
+        foliage.summer_sophora(sc_w, rng, m_bark, m_twig, m_leaves, scale=rng.uniform(0.88, 1.12))
+    for hx_l in np.arange(-16360.0, -15800.0, 42.0):
+        if -16136.0 < hx_l < -16052.0:
+            continue
+        for hy_l in np.arange(9585.0, 9855.0, 42.0):
+            u_el = math.hypot((hx_l - (-16095.0)) / 470.0, (hy_l - 9768.0) / 215.0)
+            if u_el < 0.86:
+                hz_l = max(0.2, 59.5 * (0.5 * (1.0 + math.cos(math.pi * u_el))) ** 1.15 - 0.8)
+                sc_h = grv.child((float(hx_l), float(hy_l), hz_l), rng.uniform(0, math.tau))
+                foliage.evergreen_cypress(sc_h, rng, m_bark, m_pines, height=rng.uniform(11.0, 16.0), radius=rng.uniform(2.8, 3.8))
+
+    # 3) NCPA west/east boulevard trees (`CAM_R03`), Shougang trees (`CAM_F01/F02`), 798 (`CAM_F04`), Lugou (`CAM_C05`)
+    for tx_s, ty_s, tz_s in (
+        (-6148.0, -645.0, 0.1), (-6148.0, -685.0, 0.1), (-6288.0, -650.0, 0.1), (-6288.0, -695.0, 0.1),
+        (-26486.0, 18.0, 0.14), (-26486.0, 52.0, 0.14), (-26486.0, 86.0, 0.14),
+        (-26334.0, 1052.0, 0.14), (-26296.0, 1052.0, 0.14),
+        (2832.0, 8074.0, 0.14), (2840.0, 8058.0, 0.14), (2752.0, 8048.0, 0.14),
+        (-20155.0, -7045.0, 0.25), (-20155.0, -6935.0, 0.25),
+    ):
+        sc_s = grv.child((tx_s, ty_s, tz_s), rng.uniform(0, math.tau))
+        foliage.summer_sophora(sc_s, rng, m_bark, m_twig, m_leaves, scale=1.05)
+
+    # 4) Tongzhou BMC Green Heart ginkgo avenue flanking Water-Mirror Esplanade (`CAM_C03`)
+    ang_w = math.radians(22.0)
+    for ky_ax in (-65.0, -25.0, 15.0, 55.0, 95.0, 135.0, 175.0):
+        for sx_ax in (-24.0, 24.0):
+            tx_w = 21625.0 + sx_ax * math.cos(ang_w) - (45.0 + ky_ax) * math.sin(ang_w)
+            ty_w = -3185.0 + sx_ax * math.sin(ang_w) + (45.0 + ky_ax) * math.cos(ang_w)
+            if math.hypot(tx_w - 21518.0, ty_w - (-3382.0)) > 12.0:
+                sc_g = grv.child((tx_w, ty_w, 0.42), rng.uniform(0, math.tau))
+                foliage.summer_sophora(sc_g, rng, m_bark, m_twig, m_ginkgo, scale=1.12)
+
+
+def _dedup_and_clean_landmark_buffers(ir: DistrictIR, exclude_bounds_list: Sequence[Sequence[float]]) -> None:
+    """Drop uninstanced prototype buffers (`proto_id != None`) and any landmark buffer whose XY centroid
+    falls inside a mounted high-detail Master District (`exclude_bounds_list`) so zero buildings double-spawn."""
+    excl_boxes = [s.box(float(b[0]) + 15.0, float(b[1]) + 15.0, float(b[2]) - 15.0, float(b[3]) - 15.0) for b in exclude_bounds_list]
+    excl_u = s.union_all(excl_boxes) if excl_boxes else s.Polygon()
+    kept = []
+    for buf in ir.buffers:
+        if getattr(buf, "proto_id", None) is not None:
+            continue
+        buf.flush_texts()
+        if buf.num_faces == 0 or len(buf.verts) < 3:
+            continue
+        if not excl_u.is_empty:
+            n_sample = min(120, len(buf.verts) // 3)
+            step = max(1, (len(buf.verts) // 3) // max(1, n_sample))
+            xs = [buf.verts[3 * i] for i in range(0, len(buf.verts) // 3, step)]
+            ys = [buf.verts[3 * i + 1] for i in range(0, len(buf.verts) // 3, step)]
+            cx = sum(xs) / len(xs)
+            cy = sum(ys) / len(ys)
+            if excl_u.covers(s.Point(cx, cy)):
+                continue
+        kept.append(buf)
+    ir.buffers = kept
+
+
 def build_panorama_layers(exclude_bounds_list: Sequence[Sequence[float]] = ()) -> Dict[str, Any]:
     """Build multi-tier Beijing 2nd-6th Ring Panorama sections under outputs/ue_scene_packs/panorama/.
 
@@ -182,22 +374,39 @@ def build_panorama_layers(exclude_bounds_list: Sequence[Sequence[float]] = ()) -
     """
     pano_root = PACKS_ROOT / "panorama"
     pano_root.mkdir(parents=True, exist_ok=True)
-    sig = hashlib.sha256(json.dumps(sorted(list(map(list, exclude_bounds_list)))).encode()).hexdigest()[:10]
+    sig = hashlib.sha256(json.dumps(["v2_polished", sorted(list(map(list, exclude_bounds_list)))]).encode()).hexdigest()[:10]
     summary: Dict[str, Any] = {"signature": sig, "layers": {}}
 
-    # --- Layer 1: 2nd-6th Ring Beijing Iconic Landmarks ---
-    lm_dir = pano_root / "panorama-landmarks"
+    # --- Layer 1: 2nd-6th Ring Beijing Iconic Landmarks + Hero Streetscapes + Yizhuang R46 ---
+    lm_dir = pano_root / f"panorama-landmarks-{sig}"
     if not (lm_dir / "section.json").exists():
         gfx = ensure_commercial_graphic_textures()
         ir_lm = DistrictIR("panorama_landmarks")
-        landmarks_hd.build_all_hd_landmarks(ir_lm)
+        # Include CBD landmarks only if no mounted parcel already covers Guomao Bridge (0, 0)
+        covers_cbd = any(float(b[0]) <= 0.0 <= float(b[2]) and float(b[1]) <= 0.0 <= float(b[3]) for b in exclude_bounds_list)
+        if not covers_cbd:
+            landmarks_hd.build_all_hd_landmarks(ir_lm)
+        outer_beijing_districts.build_outer_beijing_landmarks(ir_lm, gfx)
         beijing_ring_landmarks.build_beijing_ring_landmarks(ir_lm, gfx)
         beijing_fifth_ring_districts.build_beijing_fifth_ring_landmarks(ir_lm, gfx)
+        integrate_colleague_r46_ok = True
+        try:
+            integrate_colleague_a1_r46.build_colleague_r46_landmarks(ir_lm)
+            integrate_colleague_a1_r46.build_colleague_r46_streets_and_assets(ir_lm)
+        except Exception as exc_r46:
+            integrate_colleague_r46_ok = False
+            print(f"[Panorama] Warning: R46 integration skipped: {exc_r46}", flush=True)
         beijing_sixth_ring_districts.build_beijing_sixth_ring_landmarks(ir_lm, gfx)
+        _bake_panorama_hero_streetscapes(ir_lm)
+        # Ensure Galaxy SOHO & Sanlitun Taikoo Li courtyards punch clean holes in OSM inner fabric
+        ir_lm.exclude_footprint([(-2665.0, 865.0), (-2390.0, 865.0), (-2390.0, 1110.0), (-2665.0, 1110.0)], pad_m=6.0)
+        ir_lm.exclude_footprint([(-845.0, 2360.0), (-545.0, 2360.0), (-545.0, 2650.0), (-845.0, 2650.0)], pad_m=6.0)
+        _dedup_and_clean_landmark_buffers(ir_lm, exclude_bounds_list)
+        _calibrate_panorama_materials_for_ue5(ir_lm)
         lm_stats = ir_lm.write_section(lm_dir)
         excl_wkt = [(p if isinstance(p, s.Polygon) else s.Polygon(p)).wkt for p in ir_lm.exclusion_polys if (isinstance(p, s.Polygon) or len(p) >= 3)]
         (lm_dir / "exclusions.json").write_text(json.dumps(excl_wkt), encoding="utf-8")
-        print(f"[Panorama] Built panorama-landmarks: {lm_stats['total_faces']:,} faces", flush=True)
+        print(f"[Panorama] Built panorama-landmarks-{sig} (R46={integrate_colleague_r46_ok}): {lm_stats['total_faces']:,} faces", flush=True)
     else:
         lm_stats = json.loads((lm_dir / "section.json").read_bytes()).get("stats", {})
     summary["layers"]["panorama-landmarks"] = str(lm_dir)

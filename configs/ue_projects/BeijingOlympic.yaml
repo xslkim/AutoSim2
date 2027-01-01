@@ -1,0 +1,102 @@
+project_name: BeijingOlympic
+display_name: 6. 奥林匹克中心区与北中轴 UE 工程 (奥运4.1x3.3km高精连片包：鸟巢/水立方/盘古大观/玲珑塔/安立路BRT/大屯北苑5号线 + 北沙滩G6共载)
+default_map: Beijing_Olympic_Main
+scene:
+  mode: district
+  origin_enu_m:
+  - -5500.0
+  - 9500.0
+  - 0.0
+  active_parcels:
+  - olympic-master
+  - g6-beishatan
+  - g6-east
+  available_parcels:
+  - olympic-master
+  - oly
+  - oly-axis
+  - anli
+  - datun
+  - beiyuan
+  - g6-beishatan
+  - g6-east
+  panorama_layers: []
+  include_context: false
+  include_surround: true
+  surround_radius_m: 3000.0
+  show_baked_parcel_traffic: false
+  sun:
+    azimuth_deg: 152.0
+    elevation_deg: 32.0
+    exposure_ev: 0.05
+    fog_density: 0.014
+  cameras:
+  - id: OLY_Axis_Main
+    title: 国家体育场北路与奥运中轴鸟巢玲珑塔
+    eye:
+    - -5946.86
+    - 9565.41
+    - 2.48
+    target:
+    - -5887.2
+    - 9519.9
+    - 1.5
+    hfov: 84.9
+  - id: OLY_Pangu_WaterCube
+    title: 北辰西路盘古大观龙头白石柱廊五连塔
+    eye:
+    - -6446.88
+    - 8939.6
+    - 2.48
+    target:
+    - -6496.5
+    - 8888.0
+    - 24.4
+    hfov: 97.7
+  - id: OLY_District_Aerial
+    title: 奥林匹克中心区至安立路大屯路全景鸟瞰
+    eye:
+    - -6750.0
+    - 8150.0
+    - 1020.0
+    target:
+    - -4850.0
+    - 9650.0
+    - 35.0
+    hfov: 74.0
+traffic:
+  description: 奥林匹克中心区与安立路BRT交通（带轮GLB实景车队 + 快速公交、京B双色出租、通勤单车与游客行人）
+  simulation_mode: hybrid
+  counts:
+    passenger_cars: 44
+    taxis: 14
+    buses: 6
+    vans: 6
+    cyclists: 22
+    couriers: 16
+    pedestrians: 56
+    parked_cars: 26
+    parked_two_wheelers: 36
+  nev_green_plate_ratio: 0.32
+  dynamic_hero_radius_m: 170.0
+  pinned_actors_file: outputs/olympic_polish/rev_01_master/pinned_traffic.json
+  preset: normal
+  seed: 5901
+optimization:
+  profile: balanced
+  description: 均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite 分离 + PBR V2）
+  screen_percentage: 85
+  hw_raytracing: false
+  vsm_max_physical_pages: 6144
+  vsm_lod_bias: 0.0
+  nanite_max_pixels_per_edge: 1.0
+  lumen_scene_view_distance: 28000.0
+  lumen_temporal_frames: 12
+  ssr_quality: 3
+  texture_pool_mb: 4096
+  detail_cull_m: 650.0
+  traffic_cull_m: 1600.0
+  context_cull_m: 3400.0
+  surround_cull_m: 11000.0
+  foliage_lod_radius_m: 9000.0
+  generate_distance_fields_on_surround: false

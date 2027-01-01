@@ -8,15 +8,16 @@
 
 所有工程统一锚定国贸桥 ENU 局部米制坐标架（`WGS84 39.9105°N, 116.4565°E`），各自拥有经过浮动原点重对齐的持久化默认关卡（`.umap`）、独立 `Config/` 与一键双击启动脚本 `open_editor.cmd`：
 
-| 序号 | 区域定位 | UE 工程路径 | 默认持久化关卡 (`.umap`) | 默认加载街段 / 全景层 | 默认交通预设 |
+| 序号 | 区域定位 | UE 工程路径 | 默认持久化关卡 (`.umap`) | 默认加载五层高精街区包 / 全景层 | 交互实景对比工作台 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| **1** | **北京全景** | `ue/BeijingPanorama/BeijingPanorama.uproject` | `/Game/CityGen/Maps/Beijing_Panorama_Main` | 二至六环地标群 (`panorama-landmarks`) + 全城环路水系绿地 (`panorama-arterials`) + 二至六环 7.6 万栋去重体块 + 挂载国贸核心（支持按需挂载任意高精街段并自动挖孔去重） | `panorama_highway` |
-| **2** | **望京地区** | `ue/BeijingWangjing/BeijingWangjing.uproject` | `/Game/CityGen/Maps/Beijing_Wangjing_Main` | `wj-soho`（望京 SOHO）、`wj-greenland`（绿地中心）、`wj`（望京西园四区）、`wj-huacai`（华彩中心）；支持一键增载 `art798`、`art751`、`jingmi`、`syq-ikea` | `tech_campus` |
-| **3** | **中关村地区** | `ue/BeijingZhongguancun/BeijingZhongguancun.uproject` | `/Game/CityGen/Maps/Beijing_Zhongguancun_Main` | `zgc`（中关村大街天桥与丹棱街）、`zgc-n`（中关村一号桥）、`zhichun`（知春路 13 号线高架）、`chengfu`（清华科技园）、`wudaokou`（五道口站）；支持切换 `wanliu`、`xueyuan`、`xueqing` | `tech_campus` |
-| **4** | **和平里地区** | `ue/BeijingHepingli/BeijingHepingli.uproject` | `/Game/CityGen/Maps/Beijing_Hepingli_Main` | `hepingli-core`（和平里西街北街十字、5 号线和平里北街站、天丰利 MALL、东单菜市场、和平里医院与红砖坡顶院落）、`hepingli-ditan`（地坛东门红墙牌楼与中粮置地）、`hepingli-bridge`（北三环和平西桥—东桥立交）；支持联动 `taiyanggong` | `transit_hub` |
-| **5A** | **国贸 CBD 地区** *(推荐扩展 1)* | `ue/BeijingGuomao/BeijingGuomao.uproject` | `/Game/CityGen/Maps/Beijing_Guomao_Main` | `guomao-cbd-core`（中国尊、央视大楼、国贸三期、银泰、建外 SOHO 与国贸桥）+ `guangqu`（广渠快速百子湾）+ `joy-pilot`（朝阳大悦城）；支持增载 `gaobeidian`、`jinchan` | `busy` |
-| **5B** | **上地—清河科创区** *(推荐扩展 2)* | `ue/BeijingShangdi/BeijingShangdi.uproject` | `/Game/CityGen/Maps/Beijing_Shangdi_Main` | `shangdi-info`（实创大厦）、`shangdi-five`（上地四至六街）、`shangdi-ten`（辉煌国际）、`shangdi-hub`（清河高铁枢纽）、`shangdi`（上地站 A 口） | `tech_campus` |
-| *扩展* | **奥林匹克中心区 / 丰台科技园** | `configs/ue_projects/BeijingOlympic.yaml` / `BeijingFengtai.yaml` | 按需一键生成 (`manage.py build BeijingOlympic`) | 奥运中轴鸟巢水立方安立路 BRT / 丰科路总部基地南苑路快速公交 | `normal` / `busy` |
+| **1** | **北京二至六环全景** | `ue/BeijingPanorama/BeijingPanorama.uproject` | `/Game/CityGen/Maps/Beijing_Panorama_Main` | 二至六环地标与长安街/副中心/T3/荣京东街A1整合 (`panorama-landmarks`) + 环路水系绿地 (`panorama-arterials`) + 7.4 万栋去重体块 + 默认挂载 `guomao-cbd-master`（支持热切换挂载全部 9 套高精 Master 包并自动挖孔去重） | `outputs/panorama_polish/index.html` |
+| **2** | **望京地区（全域8子区）** | `ue/BeijingWangjing/BeijingWangjing.uproject` | `/Game/CityGen/Maps/Beijing_Wangjing_Main` | `wangjing-north-core`（望京 SOHO、绿地中心 260m、保利/阿里/金辉/浦项、华彩中心、西园四区韩国城）+ `wangjing-south-hub`（四元桥宜家、京密路机场线高架、798 艺术区、751 蒸汽管煤气罐） | `outputs/wangjing_polish/index.html` |
+| **3** | **中关村地区（全域8子区）** | `ue/BeijingZhongguancun/BeijingZhongguancun.uproject` | `/Game/CityGen/Maps/Beijing_Zhongguancun_Main` | `zhongguancun-master`（中关村大街钢箱梁天桥、鼎好 DH3、海龙科贸、e 世界、领展欧美汇、北四环一号桥、理想国际、知春路 13 号线黄钢梁站、清华科技园启迪四塔、五道口波浪高架站与华联优盛）+ 共载 `wanliu`、`xueyuan`、`xueqing` | `outputs/zhongguancun_polish/index.html` |
+| **4** | **和平里地区（全域6子区）** | `ue/BeijingHepingli/BeijingHepingli.uproject` | `/Game/CityGen/Maps/Beijing_Hepingli_Main` | `hepingli-master`（5 号线和平里北街 A2 口、东单菜市场、天丰利 MALL、苏式红砖坡顶院落、和平里医院、地坛东门红墙牌楼、金鼎轩/糖果 TANGO、中粮置地广场、北三环和平西桥—东桥）+ 共载 `taiyanggong`、`taiyanggong-north` | `outputs/hepingli_polish/index.html` |
+| **5** | **国贸 CBD 泛商务区** | `ue/BeijingGuomao/BeijingGuomao.uproject` | `/Game/CityGen/Maps/Beijing_Guomao_Main` | `guomao-cbd-master`（4.0×3.5km：中国尊、国贸桥三层立交、爱马仕/E1 口、央视总部、银泰中心、建外 SOHO 19 白塔、世贸天阶、芳草地、万达、北京 SKP/华贸、WFC/京广、通惠河）+ 共载 `guangqu`、`joy-pilot`、`gaobeidian`、`jinchan`、`jinchan-north` | `outputs/guomao_polish/index.html` |
+| **6** | **上地—清河科创枢纽** | `ue/BeijingShangdi/BeijingShangdi.uproject` | `/Game/CityGen/Maps/Beijing_Shangdi_Main` | `shangdi-master`（2.3×3.2km：信息路实创大厦、上地五街高立二千研发院落、上地十街辉煌国际广场四塔、京张高铁清河站飞翼金顶与西广场枢纽、13 号线上地站黑框拱棚与 G7 京新高速白色独塔斜拉桥） | `outputs/shangdi_polish/index.html` |
+| **7** | **奥林匹克中心区与北中轴** | `ue/BeijingOlympic/BeijingOlympic.uproject` | `/Game/CityGen/Maps/Beijing_Olympic_Main` | `olympic-master`（4.1×3.3km：国家体育场鸟巢、国家游泳中心水立方 ETFE 气泡膜、盘古大观 66 白石柱廊五连塔、玲珑塔与国家会议中心、安立路中央封闭 BRT 岛站与慧忠北里、大屯路东 5/15 号线换乘天桥、北苑路 5 号线高架与北五环隔音屏）+ 共载 `g6-beishatan`、`g6-east` | `outputs/olympic_polish/index.html` |
+| **8** | **丰台科技园与南中轴京西** | `ue/BeijingFengtai/BeijingFengtai.uproject` | `/Game/CityGen/Maps/Beijing_Fengtai_Main` | `fengtai-abp-master`（丰科路诺德中心/汉威国际双侧摩天群、丰科万达广场、丰台总部基地 ABP 独栋矩阵）+ `nanyuan-xingong-master`（北京槐房万达广场、地铁新宫站、南中轴南苑路 BRT1 蓝色封闭岛站与双源无轨电车线网、和义东里底商、大红门商贸走廊）+ 共载京西 `fushi-brt`、`tiancun` | `outputs/fengtai_polish/index.html` |
 
 ---
 

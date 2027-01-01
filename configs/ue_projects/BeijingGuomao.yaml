@@ -1,0 +1,104 @@
+project_name: BeijingGuomao
+display_name: 5A. 国贸 CBD 泛商务区 UE 工程 (大国贸4.0x3.5km核心全群 + 广渠百子湾 + 朝阳大悦城 + 高碑店 + 金蝉南北)
+default_map: Beijing_Guomao_Main
+scene:
+  mode: district
+  origin_enu_m:
+  - 200.0
+  - 0.0
+  - 0.0
+  active_parcels:
+  - guomao-cbd-master
+  - guangqu
+  - joy-pilot
+  - gaobeidian
+  - jinchan
+  - jinchan-north
+  available_parcels:
+  - guomao-cbd-master
+  - guomao-cbd-core
+  - guangqu
+  - joy-pilot
+  - gaobeidian
+  - jinchan
+  - jinchan-north
+  panorama_layers: []
+  include_context: true
+  include_surround: true
+  surround_radius_m: 2600.0
+  show_baked_parcel_traffic: false
+  sun:
+    azimuth_deg: 148.0
+    elevation_deg: 29.0
+    exposure_ev: 0.05
+    fog_density: 0.014
+  cameras:
+  - id: GM_ChinaZun_Guanghua
+    title: 光华路仰视中国尊528m外扩双曲编织裙摆与1号门抛物线拱门
+    eye:
+    - 262.62
+    - 185.43
+    - 2.48
+    target:
+    - 306.1
+    - 137.1
+    - 18.6
+    hfov: 91.6
+  - id: GM_Overpass_UnderBridge
+    title: 建国门外大街国贸桥三层多肋箱梁桥下走廊与贴墩PVC排水管
+    eye:
+    - -50.35
+    - -412.01
+    - 2.48
+    target:
+    - -115.3
+    - -410.0
+    - 3.2
+    hfov: 84.9
+  - id: GM_CBD_Skyline
+    title: 大国贸 CBD 核心摩天楼群高空鸟瞰全景
+    eye:
+    - -760.0
+    - -820.0
+    - 385.0
+    target:
+    - 135.0
+    - 65.0
+    - 115.0
+    hfov: 74.0
+traffic:
+  description: 早晚高峰繁忙交通（高密度主辅路带轮GLB车流、京B出租、公交进站、密集非机动车道与过街行人）
+  simulation_mode: hybrid
+  counts:
+    passenger_cars: 64
+    taxis: 18
+    buses: 7
+    vans: 9
+    cyclists: 28
+    couriers: 22
+    pedestrians: 75
+    parked_cars: 36
+    parked_two_wheelers: 48
+  nev_green_plate_ratio: 0.32
+  dynamic_hero_radius_m: 180.0
+  pinned_actors_file: outputs/guomao_polish/rev_02_polish/pinned_traffic.json
+  preset: busy
+  seed: 5901
+optimization:
+  profile: balanced
+  description: 均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite 分离 + PBR V2）
+  screen_percentage: 85
+  hw_raytracing: false
+  vsm_max_physical_pages: 6144
+  vsm_lod_bias: 0.0
+  nanite_max_pixels_per_edge: 1.0
+  lumen_scene_view_distance: 28000.0
+  lumen_temporal_frames: 12
+  ssr_quality: 3
+  texture_pool_mb: 4096
+  detail_cull_m: 650.0
+  traffic_cull_m: 1500.0
+  context_cull_m: 3400.0
+  surround_cull_m: 11000.0
+  foliage_lod_radius_m: 9500.0
+  generate_distance_fields_on_surround: false

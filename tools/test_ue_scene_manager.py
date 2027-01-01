@@ -35,21 +35,31 @@ class TestUESceneManager(unittest.TestCase):
             "wj-greenland",
             "wangjing-north-core",
             "wangjing-south-hub",
-            "zgc",
-            "wudaokou",
+            "guomao-cbd-core",
+            "guomao-cbd-master",
             "hepingli-core",
             "hepingli-ditan",
             "hepingli-bridge",
-            "guomao-cbd-core",
+            "hepingli-master",
+            "zhongguancun-master",
+            "shangdi-master",
+            "olympic-master",
+            "fengtai-abp-master",
+            "nanyuan-xingong-master",
+            "zgc",
+            "wudaokou",
             "shangdi-ten",
+            "fushi-brt",
+            "tiancun",
         ):
             self.assertIn(required, cat)
             self.assertTrue(cat[required]["core_section"].exists(), f"Missing core section for {required}")
 
-    def test_six_standalone_uprojects_exist_and_leave_a1_untouched(self) -> None:
-        expected = ["BeijingPanorama", "BeijingWangjing", "BeijingZhongguancun", "BeijingHepingli", "BeijingGuomao", "BeijingShangdi"]
-        for name in expected:
+    def test_all_eight_standalone_uprojects_exist_and_leave_a1_untouched(self) -> None:
+        expected_main = ["BeijingPanorama", "BeijingWangjing", "BeijingZhongguancun", "BeijingHepingli", "BeijingGuomao", "BeijingShangdi"]
+        for name in expected_main:
             self.assertIn(name, PROJECT_SPECS)
+        for name in expected_main + ["BeijingOlympic", "BeijingFengtai"]:
             uproj = UE_ROOT / name / f"{name}.uproject"
             self.assertTrue(uproj.exists(), f"Missing {uproj}")
             data = json.loads(uproj.read_text(encoding="utf-8"))

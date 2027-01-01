@@ -1,0 +1,104 @@
+project_name: BeijingZhongguancun
+display_name: 3. 中关村地区 UE 工程 (大中关村3.5x2.4km高精科创高校走廊 + 万柳巴沟 + 学院路矿大林大 + 学清路圣熙8号)
+default_map: Beijing_Zhongguancun_Main
+scene:
+  mode: district
+  origin_enu_m:
+  - -12000.0
+  - 8000.0
+  - 0.0
+  active_parcels:
+  - zhongguancun-master
+  - wanliu
+  - xueyuan
+  - xueqing
+  available_parcels:
+  - zhongguancun-master
+  - zgc
+  - zgc-n
+  - zhichun
+  - chengfu
+  - wudaokou
+  - wanliu
+  - xueyuan
+  - xueqing
+  panorama_layers: []
+  include_context: true
+  include_surround: true
+  surround_radius_m: 2800.0
+  show_baked_parcel_traffic: false
+  sun:
+    azimuth_deg: 154.0
+    elevation_deg: 32.0
+    exposure_ev: 0.06
+    fog_density: 0.015
+  cameras:
+  - id: ZGC_Danling_Footbridge
+    title: 中关村大街钢箱梁天桥、鼎好DH3与海龙科贸走廊主视角
+    eye:
+    - -12468.18
+    - 7870.0
+    - 2.5
+    target:
+    - -12477.1
+    - 7934.4
+    - 2.2
+    hfov: 91.6
+  - id: ZGC_Wudaokou_Station
+    title: 成府路五道口 13 号线波浪顶高架站与华联优盛主视角
+    eye:
+    - -10766.6
+    - 8996.34
+    - 2.5
+    target:
+    - -10701.6
+    - 8997.9
+    - 2.5
+    hfov: 84.9
+  - id: ZGC_Corridor_Aerial
+    title: 大中关村—北四环—知春路—清华科技园—五道口科创走廊鸟瞰
+    eye:
+    - -12920.0
+    - 7180.0
+    - 290.0
+    target:
+    - -12520.0
+    - 7720.0
+    - 28.0
+    hfov: 72.0
+traffic:
+  description: 高校与科创园区交通（高比例带轮GLB新能源车、京B出租、公交车、通勤单车、外卖配送与园区行人）
+  simulation_mode: hybrid
+  counts:
+    passenger_cars: 52
+    taxis: 16
+    buses: 7
+    vans: 7
+    cyclists: 32
+    couriers: 26
+    pedestrians: 64
+    parked_cars: 32
+    parked_two_wheelers: 52
+  nev_green_plate_ratio: 0.38
+  dynamic_hero_radius_m: 170.0
+  pinned_actors_file: outputs/zhongguancun_polish/rev_01_master/pinned_traffic.json
+  preset: tech_campus
+  seed: 5901
+optimization:
+  profile: balanced
+  description: 均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite 分离 + PBR V2）
+  screen_percentage: 85
+  hw_raytracing: false
+  vsm_max_physical_pages: 6144
+  vsm_lod_bias: 0.0
+  nanite_max_pixels_per_edge: 1.0
+  lumen_scene_view_distance: 28000.0
+  lumen_temporal_frames: 12
+  ssr_quality: 3
+  texture_pool_mb: 4096
+  detail_cull_m: 650.0
+  traffic_cull_m: 1500.0
+  context_cull_m: 3400.0
+  surround_cull_m: 10500.0
+  foliage_lod_radius_m: 9000.0
+  generate_distance_fields_on_surround: false

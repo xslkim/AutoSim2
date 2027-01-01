@@ -1,0 +1,98 @@
+project_name: BeijingShangdi
+display_name: 5B. 上地—清河科创枢纽 UE 工程 (上地—清河2.3x3.2km全域五层高精包：实创大厦/高立二千/十街辉煌国际/清河高铁站/13号线上地站与G7斜拉桥)
+default_map: Beijing_Shangdi_Main
+scene:
+  mode: district
+  origin_enu_m:
+  - -13500.0
+  - 14500.0
+  - 0.0
+  active_parcels:
+  - shangdi-master
+  available_parcels:
+  - shangdi-master
+  - shangdi-info
+  - shangdi-five
+  - shangdi-ten
+  - shangdi-hub
+  - shangdi
+  panorama_layers: []
+  include_context: false
+  include_surround: true
+  surround_radius_m: 2600.0
+  show_baked_parcel_traffic: false
+  sun:
+    azimuth_deg: 155.0
+    elevation_deg: 31.0
+    exposure_ev: 0.05
+    fog_density: 0.015
+  cameras:
+  - id: SD_Ten_Huihuang
+    title: 上地十街与辉煌国际广场四塔主视角
+    eye:
+    - -13807.59
+    - 15611.41
+    - 2.45
+    target:
+    - -13793.4
+    - 15674.8
+    - 7.5
+    hfov: 63.5
+  - id: SD_Qinghe_Hub
+    title: 清河高铁站飞翼金顶与西广场枢纽视角
+    eye:
+    - -12764.94
+    - 14207.5
+    - 2.45
+    target:
+    - -12724.5
+    - 14258.4
+    - 2.45
+    hfov: 91.6
+  - id: SD_Corridor_Aerial
+    title: 上地信息产业基地至清河站与G7斜拉桥连续走廊鸟瞰
+    eye:
+    - -14180.0
+    - 13020.0
+    - 960.0
+    target:
+    - -12920.0
+    - 14680.0
+    - 32.0
+    hfov: 74.0
+traffic:
+  description: 高校与科创园区交通（400辆带轮GLB实景校准车队 + 新能源车、京B出租、公交车、通勤单车、外卖配送与园区行人）
+  simulation_mode: hybrid
+  counts:
+    passenger_cars: 44
+    taxis: 14
+    buses: 5
+    vans: 6
+    cyclists: 30
+    couriers: 26
+    pedestrians: 62
+    parked_cars: 30
+    parked_two_wheelers: 52
+  nev_green_plate_ratio: 0.38
+  dynamic_hero_radius_m: 170.0
+  pinned_actors_file: outputs/shangdi_polish/rev_01_master/pinned_traffic.json
+  preset: tech_campus
+  seed: 5901
+optimization:
+  profile: balanced
+  description: 均衡画质与效率档（Software Lumen + Screen Traces + TSR 85% + Opaque/Glass Nanite 分离 + PBR V2）
+  screen_percentage: 85
+  hw_raytracing: false
+  vsm_max_physical_pages: 6144
+  vsm_lod_bias: 0.0
+  nanite_max_pixels_per_edge: 1.0
+  lumen_scene_view_distance: 28000.0
+  lumen_temporal_frames: 12
+  ssr_quality: 3
+  texture_pool_mb: 4096
+  detail_cull_m: 650.0
+  traffic_cull_m: 1600.0
+  context_cull_m: 3400.0
+  surround_cull_m: 10500.0
+  foliage_lod_radius_m: 9000.0
+  generate_distance_fields_on_surround: false
