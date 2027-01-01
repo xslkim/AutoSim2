@@ -34,7 +34,7 @@ from shapely.affinity import rotate as shp_rotate
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OSM_SQLITE = REPO_ROOT / "outputs" / "beijing_city" / "source.sqlite"
 OUT_ROOT = REPO_ROOT / "outputs" / "shangdi_polish"
-REV_SUBDIR = "rev_01_master"
+REV_SUBDIR = "rev_02_polish"
 REV_DIR = OUT_ROOT / REV_SUBDIR
 
 # Unified 2.3 x 3.2 km Greater Shangdi Master Bounds (Guomao ENU meters)
@@ -473,24 +473,65 @@ def compile_shangdi_master_plan(out_rev_dir: Path | None = None) -> Dict[str, An
 
     # Bespoke hero keepout zones where generic OSM / synthesized blocks must never collide with 1:1 hero architecture
     bespoke_keepouts = s.union_all([
-        # Node 1: Shichuang Mansion, West Pavilion & Rear Annex, NW 3rd St Portal, NE 3rd St ZGC Chuangye, SE 3rd St Xinxi Mansion
-        s.box(-13040.0, 13998.0, -12904.0, 14079.5),
+        # Node 1: Shichuang Mansion, West Pavilion, NW 3rd St Portal, NE 3rd St ZGC Chuangye, SE 3rd St Xinxi Mansion
+        s.box(-13040.0, 13998.0, -12904.0, 14066.5),
         s.box(-13065.0, 13825.0, -13025.0, 13856.0),
         s.box(-12958.0, 13842.0, -12902.0, 13883.0),
         s.box(-12952.0, 13754.0, -12894.0, 13813.0),
         # Node 2: Shangdi 4th St Inno Mansion & South Tech Complex, 5th St NE Rotunda & South Red-Brick R&D
-        s.box(-13074.0, 14034.0, -12955.0, 14170.0),
-        s.box(-13188.0, 14346.0, -13158.0, 14378.0),
+        s.box(-13074.0, 14030.0, -12945.0, 14170.0),
+        s.box(-13192.0, 14344.0, -13146.0, 14386.0),
         s.box(-13114.0, 14308.0, -13018.0, 14364.0),
         # Node 3: Huihuang International U-Podium & Towers, 9th St South `融科融智` & NE `京蒙高科`
         s.box(-13870.0, 15608.0, -13646.0, 15752.0),
         s.box(-13556.0, 15278.0, -13433.0, 15336.0),
         s.box(-13490.0, 15370.0, -13423.0, 15433.0),
-        # Node 4: Qinghe HSR Station, West Square, G7 Portal & North Qinghe Transit Hub
+        # Node 4: Qinghe HSR Station, West Square (east of Shangdi East Rd), G7 Portal & North Qinghe Transit Hub
         s.box(-12895.0, 14192.0, -12428.0, 14602.0),
         # Node 5: Shangdi East 2nd Rd Metro Line 13 Shangdi Station, Shangdi Jiayuan East Frontage & G7 Cable-Stayed Pylon
-        _rotated_box((-12205.6, 13423.0), 16.42, -59.0, -71.0, 44.0, 256.0),
+        s.Polygon([
+            (-12232.0, 13362.0), (-12132.0, 13395.0), (-12168.0, 13530.0),
+            (-12296.0, 13536.0), (-12322.0, 13495.0), (-12255.0, 13410.0),
+        ]),
+        s.box(-12335.0, 13700.0, -12265.0, 13835.0),
     ])
+
+    # Surveyed road + bike-lane + sidewalk buffers across all hero street corridors & 44 street camera eyes
+    sde2_curve = s.LineString([
+        (-12153.0, 13328.0), (-12178.0, 13387.0), (-12195.0, 13415.6),
+        (-12202.2, 13426.1), (-12214.0, 13443.5), (-12231.0, 13465.0),
+        (-12263.0, 13503.0), (-12296.0, 13542.0), (-12373.0, 13631.0), (-12540.0, 13820.0),
+    ])
+    surveyed_corridors = [
+        (s.LineString([(-13001.0, 13885.0), (-13055.1, 14000.0), (-13196.2, 14314.8), (-13315.7, 14585.9), (-13521.2, 15040.7)]), 12.8),
+        (s.LineString([(-12979.0, 13828.0), (-13035.7, 14000.0), (-13179.4, 14322.1), (-13301.5, 14592.7), (-13506.7, 15047.4)]), 12.8),
+        (s.LineString([(-12974.7, 13815.1), (-12958.4, 13763.9), (-12944.5, 13705.0), (-12918.3, 13607.5), (-12879.2, 13457.5), (-12765.3, 13025.0)]), 10.8),
+        (s.LineString([(-12960.0, 13820.1), (-12942.3, 13768.0), (-12900.8, 13610.4), (-12880.3, 13531.8), (-12748.3, 13027.8)]), 10.8),
+        (s.LineString([(-13028.8, 14702.1), (-12911.1, 14464.0), (-12860.1, 14374.4), (-12814.8, 14289.7), (-12765.3, 14205.8), (-12636.0, 13988.5)]), 11.8),
+        (s.LineString([(-12621.0, 13988.5), (-12739.1, 14184.3), (-12753.7, 14206.4), (-12836.8, 14346.5), (-12892.9, 14450.3), (-13008.0, 14678.0)]), 11.8),
+        (s.LineString([(-14022.0, 15548.9), (-13866.4, 15596.4), (-13688.5, 15651.3), (-13493.1, 15708.5)]), 17.6),
+        (s.LineString([(-13937.2, 15221.6), (-13605.0, 15322.5), (-13495.0, 15356.0), (-13360.0, 15398.0), (-13100.0, 15527.0)]), 14.8),
+        (s.LineString([(-13660.0, 14979.4), (-13521.2, 15040.7), (-13371.1, 15108.6), (-13256.4, 15160.3)]), 11.4),
+        (s.LineString([(-13704.0, 14723.1), (-13435.3, 14843.5), (-13282.6, 14908.3), (-13152.4, 14947.9)]), 13.4),
+        (s.LineString([(-13590.8, 14462.1), (-13456.6, 14524.7), (-13308.0, 14589.5), (-13165.2, 14654.6), (-13024.6, 14714.1)]), 12.2),
+        (s.LineString([(-13467.0, 14191.6), (-13187.8, 14318.4), (-13045.2, 14383.1), (-12901.2, 14447.1)]), 12.4),
+        (s.LineString([(-13368.4, 13952.5), (-13220.9, 13995.3), (-13065.8, 14046.2), (-12920.0, 14107.9), (-12753.3, 14186.0)]), 10.2),
+        (s.LineString([(-13293.0, 13722.4), (-13030.5, 13804.2), (-12972.0, 13822.0), (-12776.0, 13881.0)]), 15.2),
+        (s.LineString([(-13282.6, 14908.3), (-13045.2, 14383.1), (-12920.0, 14107.9), (-12848.0, 13965.0)]), 10.4),
+        (s.LineString([(-13630.0, 15669.0), (-13555.0, 15505.0), (-13497.0, 15357.0)]), 11.2),
+        (sde2_curve, 13.6),
+    ]
+    for c_ln, c_buf in surveyed_corridors:
+        road_buffers.append(c_ln.buffer(c_buf, cap_style=2, join_style=2))
+    cam_file = OUT_ROOT / "cameras.json"
+    if cam_file.is_file():
+        cam_spec = json.loads(cam_file.read_text(encoding="utf-8"))
+        for pcl in cam_spec.get("parcels", []):
+            if pcl.get("group") == "bev":
+                continue
+            for vw in pcl.get("views", []):
+                ex_c, ey_c = float(vw["eye"][0]), float(vw["eye"][1])
+                road_buffers.append(s.Point(ex_c, ey_c).buffer(8.5))
 
     for kind, sub, osm_id, ts, blob in rows:
         tags = json.loads(ts)
@@ -522,7 +563,7 @@ def compile_shangdi_master_plan(out_rev_dir: Path | None = None) -> Dict[str, An
                 }
             )
             if not is_bridge:
-                road_buffers.append(inter.buffer(hw + 1.0, cap_style=2, join_style=2))
+                road_buffers.append(inter.buffer(hw + 3.8, cap_style=2, join_style=2))
         elif kind in ("railway", "rail"):
             inter = g.intersection(clip_box)
             if not inter.is_empty:
@@ -551,7 +592,24 @@ def compile_shangdi_master_plan(out_rev_dir: Path | None = None) -> Dict[str, An
             osm_polys_for_clash.append(poly.buffer(0.8))
 
     road_keepout = s.union_all(road_buffers) if road_buffers else s.Polygon()
-    existing_keepout = (s.union_all(osm_polys_for_clash) if osm_polys_for_clash else s.Polygon()).union(bespoke_keepouts)
+
+    # Clip ALL OSM building footprints against road + bike-lane + sidewalk buffers so zero walls intrude onto streets
+    clipped_osm_buildings: List[Dict[str, Any]] = []
+    clipped_osm_polys = []
+    for ob in osm_buildings:
+        cpoly = ob["poly"].difference(road_keepout).difference(bespoke_keepouts)
+        if cpoly.is_empty or cpoly.area < 28.0:
+            continue
+        parts = [pt for pt in s.get_parts(cpoly) if pt.geom_type == "Polygon" and pt.area >= 28.0]
+        if not parts:
+            continue
+        ob_clean = dict(ob)
+        ob_clean["poly"] = s.MultiPolygon(parts) if len(parts) > 1 else parts[0]
+        clipped_osm_buildings.append(ob_clean)
+        clipped_osm_polys.append(ob_clean["poly"].buffer(0.8))
+
+    osm_buildings = clipped_osm_buildings
+    existing_keepout = (s.union_all(clipped_osm_polys) if clipped_osm_polys else s.Polygon()).union(bespoke_keepouts)
 
     synth_kept: List[Dict[str, Any]] = []
     for sb in synthesize_missing_shangdi_buildings():
@@ -579,12 +637,12 @@ def compile_shangdi_master_plan(out_rev_dir: Path | None = None) -> Dict[str, An
         ("六街弘源首著/研华/自主创新", [(-13450, 14530), (-13220, 14530), (-13220, 14682), (-13450, 14682)]),
         ("辉煌国际广场阶梯塔群", [(-13870, 15615), (-13650, 15615), (-13650, 15750), (-13870, 15750)]),
         ("九街丁字口·数码科技/融科", [(-13665, 15285), (-13426, 15285), (-13426, 15560), (-13665, 15560)]),
-        ("清河高铁站飞翼金顶 & 西广场", [(-12855, 14205), (-12535, 14205), (-12535, 14475), (-12855, 14475)]),
+        ("清河高铁站飞翼金顶 & 西广场", [(-12805, 14212), (-12535, 14212), (-12535, 14465), (-12805, 14465)]),
         ("清河交通枢纽 & 直梯通道", [(-12905, 14455), (-12764, 14455), (-12764, 14596), (-12905, 14596)]),
-        ("13号线上地站 & 双层车棚", [(-12202, 13380), (-12142, 13380), (-12142, 13515), (-12202, 13515)]),
-        ("G7京新高速独塔斜拉桥", [(-12262, 13575), (-12205, 13575), (-12205, 13672), (-12262, 13672)]),
+        ("13号线上地站 & 双层车棚", [(-12198, 13405), (-12138, 13405), (-12138, 13522), (-12198, 13522)]),
+        ("G7京新高速独塔斜拉桥", [(-12328, 13720), (-12272, 13720), (-12272, 13816), (-12328, 13816)]),
     ]
-    render_bev_master_plan_png(OUT_ROOT / "bev_master_plan.png", roads, railways, all_buildings, hero_boxes)
+    render_bev_master_plan_png(rev_dir / "bev_master_plan.png", roads, railways, all_buildings, hero_boxes)
 
     meta = {
         "bounds_xy_m": MASTER_BOUNDS,

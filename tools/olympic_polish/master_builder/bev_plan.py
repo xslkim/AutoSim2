@@ -31,13 +31,15 @@ from shapely.geometry import Point
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OSM_SQLITE = REPO_ROOT / "outputs" / "beijing_city" / "source.sqlite"
 OUT_ROOT = REPO_ROOT / "outputs" / "olympic_polish"
-REV_SUBDIR = "rev_01_master"
+REV_SUBDIR = "rev_02_polish"
 REV_DIR = OUT_ROOT / REV_SUBDIR
 
-# Primary Unified 4.13 x 3.25 km Olympic & North Axis Bounds (strictly E >= -6980 > -7000 for zero G6 overlap!)
+# Primary Unified 4.13 x 3.25 km Olympic & North Axis Bounds (strictly E >= -6980.0 for zero G6 overlap!)
 MASTER_BOUNDS = [-6980.0, 7900.0, -2850.0, 11150.0]
 # North 5th Ring Highway Corridor Strip covering `N5R_01_barrier` (-7532, 12211) & `N5R_01_axis` (-4789, 12266)
 N5R_CORRIDOR_BOUNDS = [-7850.0, 12020.0, -4450.0, 12480.0]
+# Unified Co-Loaded G6 Jingzang Expressway & Beishatan Overpass Master Parcel (`1.77 x 1.90 km`)
+G6_MASTER_BOUNDS = [-8750.0, 8950.0, -6980.0, 10850.0]
 
 ROAD_HALF_WIDTH = {
     "motorway": 15.5,
@@ -101,6 +103,11 @@ EXACT_OSM_SPECS: Dict[str, Dict[str, Any]] = {
     "w441945413": {"name": "国家网球中心钻石球场", "height_m": 34.0, "levels": 6, "tier": "corridor", "style": "cbd_glass_silver"},
     "r17670564": {"name": "布拉德球场", "height_m": 16.0, "levels": 3, "tier": "corridor", "style": "office_stone_glass"},
     "w269758966": {"name": "奥林匹克森林公园会议中心", "height_m": 18.0, "levels": 4, "tier": "corridor", "style": "office_stone_glass"},
+    "w274469180": {"name": "洛克时代中心", "height_m": 76.0, "levels": 20, "tier": "corridor", "style": "cbd_glass_dark"},
+    "w279963330": {"name": "安立路东亚运村高层A", "height_m": 80.0, "levels": 25, "tier": "corridor", "style": "res_terracotta_pink"},
+    "w279963319": {"name": "安立路东亚运村高层B", "height_m": 78.0, "levels": 25, "tier": "corridor", "style": "res_warm_beige"},
+    "w279963331": {"name": "安立路东亚运村高层C", "height_m": 82.0, "levels": 26, "tier": "corridor", "style": "res_terracotta_pink"},
+    "w279963317": {"name": "安立路东亚运村高层D", "height_m": 76.0, "levels": 24, "tier": "corridor", "style": "res_warm_beige"},
 }
 
 
@@ -149,22 +156,31 @@ def synthesize_missing_olympic_buildings() -> List[Dict[str, Any]]:
     for sid, nm, cx, cy, w, d, h, lv, st in n5r_towers:
         add(sid, nm, rect_poly(cx, cy, w, d, -2.0), h, lv, st)
 
-    # 2. Anli Rd Northern Receding High-Rise Residential Canyon (`YYC_01_axis` & `B06-R` north perspective!)
-    for idx, ny in enumerate((10435.0, 10482.0, 10530.0, 10578.0)):
-        add(f"syn_anli_w_res_{idx}", f"慧忠北里北段高层{idx+1}", rect_poly(-4746.0, ny, 32.0, 28.0, 1.0), 74.0 - idx * 3.0, 23 - idx, "res_warm_beige")
-        add(f"syn_anli_e_res_{idx}", f"安立路东侧红白高层{idx+1}", rect_poly(-4628.0, ny + 8.0, 34.0, 28.0, 1.0), 78.0 - idx * 2.5, 24 - idx, "res_terracotta_pink")
+    # 2. Anli Rd Continuous 18-28F Asian Games Village (`亚运村/阳光广场/飘亮购物中心/洛克时代`) Canyon!
+    add("syn_anli_yg_mall", "飘亮购物中心商业裙房", rect_poly(-4752.0, 10346.0, 56.0, 96.0, 0.5), 21.5, 4, "mall_warm_stone")
+    add("syn_anli_yg_tw1", "阳光广场A座", rect_poly(-4744.0, 10324.0, 34.0, 28.0, 0.5), 80.0, 25, "res_warm_beige")
+    add("syn_anli_yg_tw2", "阳光广场B座", rect_poly(-4742.0, 10378.0, 36.0, 30.0, 0.5), 84.0, 26, "res_warm_beige")
+    for idx, ny in enumerate((10428.0, 10474.0, 10522.0, 10572.0, 10624.0, 10676.0)):
+        add(f"syn_anli_w_res_{idx}", f"慧忠北里北段高层{idx+1}", rect_poly(-4744.0, ny, 34.0, 28.0, 1.0), 80.0 - idx * 2.2, 25 - (idx // 2), "res_warm_beige")
+        add(f"syn_anli_e_res_{idx}", f"安立路东侧亚运村高层{idx+1}", rect_poly(-4626.0, ny - 24.0, 36.0, 28.0, 1.0), 82.0 - idx * 2.0, 26 - (idx // 2), "res_terracotta_pink" if idx % 2 == 0 else "res_warm_beige")
+    # SW Anli Rd x Datun Rd Stepped Dark-Glass Office High-Rises (`B06-F` & `B06-AL-F` center-right skyline!)
+    add("syn_anli_sw_locke_n", "兰华国际大厦A座", rect_poly(-4746.0, 10046.0, 42.0, 36.0, 0.0), 82.0, 21, "cbd_glass_dark")
+    add("syn_anli_sw_locke_s", "洛克时代中心北塔", rect_poly(-4748.0, 9982.0, 44.0, 38.0, 0.0), 76.0, 20, "cbd_glass_dark")
+    add("syn_anli_se_off_s", "天创世缘南塔", rect_poly(-4628.0, 10025.0, 44.0, 38.0, 0.0), 72.0, 19, "cbd_glass_dark")
 
     # 3. Datun Rd East Post-Viaduct Office & High-Rise Vista (`YYC_02_axis` & `B07-R` under-viaduct skyline!)
     add("syn_datun_ne_off", "大屯路东口现代写字楼", rect_poly(-3778.0, 10164.0, 48.0, 32.0, 0.0), 22.5, 5, "office_stone_glass")
     add("syn_datun_far_tw", "大屯东远景高层住宅", rect_poly(-3675.0, 10134.0, 26.0, 26.0, 0.0), 58.0, 18, "res_warm_beige")
-    add("syn_datun_se_htl", "大屯路东南角商务酒店", rect_poly(-3802.0, 10052.0, 34.0, 30.0, 0.0), 38.0, 10, "office_stone_glass")
+    add("syn_datun_se_grid", "大屯路东南角灰框写字楼", rect_poly(-3806.0, 10064.0, 42.0, 24.0, 0.0), 22.0, 5, "cbd_glass_dark")
+    add("syn_datun_se_htl", "大屯路东南角商务酒店", rect_poly(-3804.0, 10028.0, 36.0, 28.0, 0.0), 46.0, 12, "office_stone_glass")
 
     # 4. Beiyuan Rd Sunshine Express Northern E-W 20F Horizon Tower (`TYG_01_axis` & `B08-R` north horizon!)
     add("syn_by_north_b4", "阳光新干线北端20层板楼", rect_poly(-3918.0, 9954.0, 34.0, 26.0, 0.0), 64.5, 20, "res_warm_beige")
 
     # 5. ENE Bird's Nest Backdrop Corporate Towers (`OLY_01_facade` right-hand horizon!)
-    add("syn_bn_ene_tw1", "亚运村北辰东高层A", rect_poly(-5268.0, 9162.0, 36.0, 30.0, 0.0), 72.0, 19, "cbd_glass_dark")
-    add("syn_bn_ene_tw2", "亚运村北辰东高层B", rect_poly(-5225.0, 9128.0, 38.0, 30.0, 0.0), 64.0, 17, "office_stone_glass")
+    add("syn_bn_ene_tw1", "亚运村北辰东高层A", rect_poly(-5328.0, 9125.0, 44.0, 32.0, 0.0), 78.0, 20, "cbd_glass_silver")
+    add("syn_bn_ene_tw2", "亚运村北辰东高层B", rect_poly(-5272.0, 9085.0, 42.0, 30.0, 0.0), 66.0, 17, "office_stone_glass")
+    add("syn_bn_ene_tw3", "亚运村北辰东高层C", rect_poly(-5218.0, 9042.0, 46.0, 28.0, 0.0), 58.0, 15, "res_warm_beige")
 
     return synth
 
@@ -252,8 +268,8 @@ def infer_osm_building_spec(osm_id: str, sub: str, tags: Dict[str, Any], poly: s
 
 
 def compute_bev_viewport_transform(W: int = 1920, H: int = 1080) -> Tuple[float, float, float, List[float]]:
-    vx0, vy0, vx1, vy1 = -8050.0, 7820.0, -2750.0, 12560.0
-    pad_px = 44.0
+    vx0, vy0, vx1, vy1 = -8820.0, 7820.0, -2780.0, 12560.0
+    pad_px = 40.0
     sc = min((W - 2 * pad_px) / (vx1 - vx0), (H - 2 * pad_px) / (vy1 - vy0))
     ox = 0.5 * W - 0.5 * (vx0 + vx1) * sc
     oy = 0.5 * H + 0.5 * (vy0 + vy1) * sc
@@ -289,7 +305,7 @@ def render_bev_master_plan_png(
         return (ox + x * sc, oy - y * sc)
 
     # 1km / 500m coordinate grid
-    for gx in range(-8000, -2500, 500):
+    for gx in range(-8500, -2500, 500):
         dr.line([w2p(gx, vy0), w2p(gx, vy1)], fill=(28, 39, 50), width=1)
         if gx % 1000 == 0:
             dr.text((w2p(gx, vy0)[0] + 4, H - 24), f"E={gx}m", fill=(90, 114, 138), font=font_sm)
@@ -297,11 +313,12 @@ def render_bev_master_plan_png(
         dr.line([w2p(vx0, gy), w2p(vx1, gy)], fill=(28, 39, 50), width=1)
         dr.text((12, w2p(vx0, gy)[1] - 16), f"N={gy}m", fill=(90, 114, 138), font=font_sm)
 
-    # Olympic Forest Park, Central Axis Green Belt & Dragon-Shaped Water System (`龙形水系`)
+    # Olympic Forest Park, Central Axis Green Belt, CAU Campus & Dragon-Shaped Water System (`龙形水系`)
     for pk_box in (
         (-6900, 10550, -5050, 12460),  # Olympic Forest Park South & N5R Green Belt
         (-6220, 8620, -5340, 10550),   # Olympic Central Green & Venue Parkland
         (-3845, 9350, -3650, 9980),    # Beiyuan East Park Belt
+        (-8740, 9450, -8280, 10550),   # China Agricultural University East Campus Green
     ):
         a = w2p(pk_box[0], pk_box[3])
         b = w2p(pk_box[2], pk_box[1])
@@ -315,10 +332,10 @@ def render_bev_master_plan_png(
     ):
         dr.rectangle([w2p(wb[0], wb[3]), w2p(wb[2], wb[1])], fill=(26, 78, 108))
 
-    # Co-loaded G6 boundary outline (`[-8000..-7000, 9000..11000]`)
-    dr.rectangle([w2p(-8000, 11000), w2p(-7000, 9000)], outline=(82, 118, 146), width=1)
-    dr.text(w2p(-7965, 10930), "Co-Loaded G6", fill=(116, 152, 180), font=font_sm)
-    dr.text(w2p(-7965, 10820), "(g6-east / beishatan)", fill=(116, 152, 180), font=font_sm)
+    # Unified G6 Beishatan Master Parcel boundary outline (`[-8750..-6980, 8950..10850]`)
+    dr.rectangle([w2p(-8750, 10850), w2p(-6980, 8950)], outline=(82, 168, 214), width=2)
+    dr.text(w2p(-8715, 10790), "g6-beishatan-master (1.77x1.90km)", fill=(128, 198, 236), font=font_sm)
+    dr.text(w2p(-8715, 10685), "G6 Jingzang / Beishatan Bridge / MACALLINE / CAU", fill=(116, 172, 206), font=font_sm)
 
     # Master Bounds & N5R Corridor outlines
     dr.rectangle([w2p(-6980, 11150), w2p(-2850, 7900)], outline=(64, 152, 128), width=2)
@@ -332,11 +349,13 @@ def render_bev_master_plan_png(
             if part.geom_type == "LineString" and len(part.coords) >= 2:
                 dr.line([w2p(x, y) for x, y in part.coords], fill=col, width=w_px)
 
-    # Metro Line 5 Viaduct amber-cyan trace & Anli BRT sky-blue corridor trace
+    # Metro Line 5 Viaduct amber-cyan trace, Anli BRT slate-blue trace & G6 Jingzang Expressway green trace
     l5_pts = [w2p(x, y) for x, y in [(-3864, 7900), (-3863.7, 9850), (-3842.5, 10050), (-3842.5, 11150)]]
     dr.line(l5_pts, fill=(238, 182, 48), width=4)
     brt_pts = [w2p(x, y) for x, y in [(-4696, 8520), (-4686, 10220), (-4660, 11150)]]
     dr.line(brt_pts, fill=(56, 168, 236), width=3)
+    g6_pts = [w2p(x, y) for x, y in [(-7332, 8950), (-7708.5, 9594.2), (-7958.3, 10021.4), (-8442, 10850)]]
+    dr.line(g6_pts, fill=(64, 212, 146), width=4)
 
     # Urban & Corridor buildings
     for b in buildings:
@@ -387,9 +406,9 @@ def compile_olympic_master_plan(out_rev_dir: Path | None = None) -> Dict[str, An
     rev_dir.mkdir(parents=True, exist_ok=True)
     rng = Random("BeijingOlympic-BEV-Master-2026")
 
-    # Exact union of primary 4.13x3.25km Olympic block (strictly E >= -6980.0!) + North 5th Ring highway strip
-    main_box = s.box(*MASTER_BOUNDS)
-    n5r_box = s.box(*N5R_CORRIDOR_BOUNDS)
+    # Exact union of primary 4.13x3.25km Olympic block (inset to E >= -6979.2 so +0.25m spandrel buffers stay >= -6980.0!) + N5R strip
+    main_box = s.box(-6979.2, MASTER_BOUNDS[1] + 0.5, MASTER_BOUNDS[2] - 0.5, MASTER_BOUNDS[3] - 0.5)
+    n5r_box = s.box(N5R_CORRIDOR_BOUNDS[0] + 0.5, N5R_CORRIDOR_BOUNDS[1] + 0.5, N5R_CORRIDOR_BOUNDS[2] - 0.5, N5R_CORRIDOR_BOUNDS[3] - 0.5)
     clip_box = s.union_all([main_box, n5r_box])
     q_bounds = clip_box.bounds  # (-7850, 7900, -2850, 12480)
 
@@ -417,7 +436,7 @@ def compile_olympic_master_plan(out_rev_dir: Path | None = None) -> Dict[str, An
 
     bespoke_keepouts = s.union_all(
         [
-            s.box(-5822.0, 8675.0, -5490.0, 9162.0),   # Bird's Nest & SW Ice-Crack Forecourt
+            s.box(-5830.0, 8705.0, -5490.0, 9162.0),   # Bird's Nest & SW Ice-Crack Forecourt (preserving N<=8705 Beichen/Stadium South Rd!)
             s.box(-4965.0, 8530.0, -4840.0, 8685.0),   # B05-NC East Ring Plaza & Gate H/GH Facade
             s.box(-6402.0, 8872.0, -6158.0, 9066.0),   # Water Cube 177x177m ETFE Box & East Gate Plaza
             s.box(-6542.0, 8575.0, -6460.0, 9104.0),   # Pangu 7-Star Plaza 5 Towers & Colonnade
@@ -524,8 +543,45 @@ def compile_olympic_master_plan(out_rev_dir: Path | None = None) -> Dict[str, An
         ("大屯路东5/15号线换乘站", [(-3925, 10100), (-3742, 10100), (-3742, 10280), (-3925, 10280)]),
         ("北苑路5号线高架与阳光新干线", [(-3955, 9665), (-3852, 9665), (-3852, 9965), (-3955, 9965)]),
         ("北五环林萃声屏障与仰山桥", [(-7580, 12255), (-4680, 12255), (-4680, 12325), (-7580, 12325)]),
+        ("北沙滩桥与G6京藏高速", [(-7985, 9920), (-7910, 9920), (-7910, 10040), (-7985, 10040)]),
+        ("红星美凯龙MACALLINE", [(-7918, 10002), (-7816, 10002), (-7816, 10162), (-7918, 10162)]),
+        ("亚奥国际酒店", [(-7832, 9868), (-7772, 9868), (-7772, 9932), (-7832, 9932)]),
+        ("中国农大东校区", [(-8680, 9980), (-8460, 9980), (-8460, 10460), (-8680, 10460)]),
     ]
-    bev_img_bounds = render_bev_master_plan_png(OUT_ROOT / "bev_master_plan.png", roads, all_buildings, hero_boxes)
+    # Query G6 Master roads & buildings solely for full-corridor 2D GIS map rendering (kept separate from olympic-master 3D!)
+    g6_map_roads: List[Dict[str, Any]] = []
+    g6_map_bldgs: List[Dict[str, Any]] = []
+    g6_box = s.box(*G6_MASTER_BOUNDS)
+    with sqlite3.connect(OSM_SQLITE.as_uri() + "?mode=ro", uri=True) as con_g6:
+        g6_rows = con_g6.execute(
+            """
+            SELECT f.kind, f.subtype, f.tags, f.geom
+            FROM spatial sp JOIN features f USING(id)
+            WHERE sp.x1 >= ? AND sp.x0 <= ? AND sp.y1 >= ? AND sp.y0 <= ?
+            """,
+            (G6_MASTER_BOUNDS[0], G6_MASTER_BOUNDS[2], G6_MASTER_BOUNDS[1], G6_MASTER_BOUNDS[3]),
+        ).fetchall()
+    for gk, gsub, gts, gblob in g6_rows:
+        gtags = json.loads(gts)
+        if is_underground_osm(gtags):
+            continue
+        gg = s.from_wkb(gblob)
+        if not gg.is_valid:
+            gg = s.make_valid(gg)
+        gi = gg.intersection(g6_box)
+        if gi.is_empty:
+            continue
+        if gk == "road":
+            g6_map_roads.append({"subtype": gsub, "half_width_m": ROAD_HALF_WIDTH.get(gsub, 4.5), "geom": gi})
+        elif gk == "building" and gi.area >= 24.0:
+            g6_map_bldgs.append({"tier": "corridor" if gi.area >= 450.0 else "fabric", "poly": gi})
+
+    bev_img_bounds = render_bev_master_plan_png(
+        rev_dir / "bev_master_plan.png",
+        roads + g6_map_roads,
+        all_buildings + g6_map_bldgs,
+        hero_boxes,
+    )
 
     meta = {
         "bounds_xy_m": MASTER_BOUNDS,

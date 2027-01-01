@@ -20,6 +20,7 @@ Features:
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,8 @@ def discover_revisions() -> List[Dict[str, str]]:
             label = child.name
             if child.name == "rev_01_master":
                 label = "五层全局精修 rev_01_master"
+            elif child.name == "rev_02_polish":
+                label = "二轮深度精修版 rev_02_polish"
             elif child.name.startswith("rev_02"):
                 label = f"二轮微调精修 {child.name}"
             if meta_file.is_file():
@@ -54,6 +57,8 @@ def discover_revisions() -> List[Dict[str, str]]:
                 except Exception:
                     pass
             revs.append({"id": child.name, "label": label, "dir": str(child)})
+    # Ensure rev_02_polish is ordered as the default latest revision while preserving baseline & rev_01_master
+    revs.sort(key=lambda r: (1 if r["id"] == "rev_02_polish" else 0, r["id"]))
     return revs
 
 
@@ -125,12 +130,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "西侧暗红非机动车道、京式白护栏、双臂镀锌路灯与机动车道 GLB 轿车车流连续衔接。",
         ),
         "Pano_ZGC_02_facade": (
-            "鼎好电子大厦 DH3 标志性悬挑大外框门廊 + 微弧折面深炭灰水平百叶幕墙 + 翠青高透中庭玻璃与海淀大街路口",
+            "鼎好电子大厦 20F (~88.5m) 现代银蓝竖梃办公主塔 + 6F 流线弧形银铝蓝灰商业裙房 + 亮银悬挑门廊 + 海淀大街路口",
             "基于海淀大街路口实测 panoid (-12584.1m, 7854.6m, 航向 318.41°, 俯仰 +6.49°) 仰视标定。",
-            "按真实 OSM 足迹 w160352114 完整还原鼎好 DH3 高塔与裙房三维体量，消除任何场地挤压变形。",
-            "精准构建东南主立面巨型银灰铝板悬挑门廊外框、微弧深炭灰密集水平遮阳百叶幕墙与中央翠青高透采光中庭 + 日间办公百叶内衬。",
-            "首层挑高通透商业大堂、数码旗舰店招、入口花岗岩散水台阶与路口斑马线退距严丝合缝。",
-            "海淀大街双黄中心线、人行横道斑马线、交通信号龙门架与沿街夏槐绿化完整呈现。",
+            "彻底修复一轮低矮纯黑盒缺陷！按真实实景构建鼎好大厦 6 层流线弧形银铝与蓝灰玻璃商业裙房，上方挺拔耸立 20 层银蓝竖向装饰肋办公主塔，与东侧海龙大厦及北侧中钢国际广场弧幕呼应。",
+            "裙房采用阳极氧化银灰铝板、银蓝水平遮阳百叶、波浪形亮银入口雨棚、竖向商业 LED/品牌海报仓与翠青高透中庭（彻底根除金属暗面死黑）。",
+            "首层挑高通透商业门厅、科技旗舰店招、花岗岩阻车石球、路口红绿灯立杆及西侧 5°LAB 商业侧翼与蓝色交通诱导屏逐一到位。",
+            "海淀大街双黄线、红彩铺非机动车道、人行横道斑马线、冬季涂白行道树与繁忙车流完整呈现。",
         ),
         "Pano_ZGC_03": (
             "丹棱街商务峡谷：领展购物广场(原欧美汇 ECMall)暖米陶板+橙红折板立面 + 跨丹棱街空中玻璃连廊 + 双黄线与墨绿防寒罩红花箱",
@@ -157,12 +162,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "左侧暗红色彩铺非机动车道、停止线斑马线、悬臂交通信号龙门架与涂白冬季行道树一应俱全。",
         ),
         "Pano_ZGC_01_facade": (
-            "北四环西路理想国际大厦深蓝灰横向条窗+浅灰铝板分格幕墙 + 西侧标志性圆柱形全玻鼓楼裙房 + 首层旗舰银行商业门头",
-            "基于海淀中街北口实测 panoid (-12948m, 8136m) 向南偏东正视标定，与 B01-F/R 多站共视核验。",
-            "按真实 OSM 轮廓还原理想国际大厦主楼与西侧独立圆柱形玻璃鼓楼（新浪/联想历史地标节点），东接辉煌时代与国电大厦。",
-            "主楼采用浅银灰铝板横梁竖梃分格 + 深蓝灰半透明幕墙玻璃 + 0.48m 日间办公百叶层板；圆柱鼓楼采用环形通透青蓝幕墙与银色环梁。",
-            "首层挑高深灰花岗岩门廊、银行/科技旗舰店招、善缘街/海淀中街路口斑马线与前场铺装齐备。",
-            "北四环南辅路深棕/白色护栏、涂白冬季国槐、双臂路灯与辅路公交轿车车流层次丰富。",
+            "北四环西路理想国际大厦深蓝灰横向条带玻璃幕墙 + 极细暗银竖梃 + 西侧圆柱全玻鼓楼 + 辅路深棕护栏与冬树",
+            "基于海淀中街北口实测 panoid (-12944.0m, 8135.5m) 向西南仰视标定，与 B01-F/R 多站共视核验。",
+            "按真实 OSM 轮廓还原理想国际大厦 19F 主楼、西侧独立圆柱玻璃鼓楼及西邻 11F 浅白办公配楼。",
+            "彻底消除一轮夸张亮白竖条纹！精准还原实景平整深蓝灰反射幕墙玻璃 + 逐层深银灰横向层间条带 + 0.055m 极细暗银平齐竖梃与顶部『理想国际大厦』立体红字。",
+            "首层深灰花岗岩内退柱廊、白色新能源汽车标识、路口配电箱与海淀中街双向斑马线齐备。",
+            "北四环南辅路深棕机非隔离护栏、暗红非机动车道、楼前冬季落叶乔木、骑行者与等候过街白车一应俱全。",
         ),
         "Pano_ZGC_01_axis": (
             "北四环西路东向主辅路走廊：左前景白 V 字出口导流线 + 黄红防撞桶 + 『出口 中关村大街』蓝牌 + 右侧中成大厦重檐传统阁楼冠顶",
@@ -253,12 +258,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "前景夏季国槐行道树列、步道停放电动车阵与知春路南辅路车流自然融合。",
         ),
         "Pano_WDK_01_facade": (
-            "成府路清华科技园（TusPark）启迪科技大厦 A/B/C/D 四座超高层玻璃幕墙塔楼簇 + 顶部标志性冠架 + 前场大台阶与树状玻璃雨棚",
-            "基于成府路南侧实测 panoid 向北偏东仰视标定，与 A04-F/R/D 共同锁定四塔天际线。",
-            "彻底修复旧单地块在 Y=9000m 处将启迪四塔拦腰截断的缺陷！按真实 OSM 足迹完整拔起 A/B/C/D 四座挺拔摩天塔楼与创新大厦配楼。",
-            "四塔采用高透冰蓝/深蓝幕墙玻璃 + 密集亮银竖向金属肋条 + 顶部悬挑铝合金构架冠顶 + 室内多层日间办公百叶与楼板内衬。",
-            "南门前场完整构建芝麻黑花岗岩礼仪大台阶、中央阶梯叠水景观池与标志性纯白树状分叉钢柱折面玻璃雨棚。",
-            "成府路中央修剪整齐的深绿冬青绿篱隔离带、南北两侧京式白护栏、冬季行道树与双向车流气势恢宏。",
+            "成府路清华科技园（TusPark）启迪科技大厦 A/B/C/D 四座 110–115m 银蓝双子高塔 + 避难层百叶带 + 深灰花岗岩沿街矮墙绿篱与导视碑",
+            "基于成府路南侧实测 panoid 向北偏东仰视标定，与 A04-F/R/D 共同锁定四塔及创新/威盛/搜狐天际线。",
+            "完整拔起启迪四座 110–115m 摩天主塔及西侧威盛创新大厦(54m)、搜狐网络大厦(76m)，重现宇宙中心科创天际线。",
+            "四塔精准刻画银灰挑檐、内退深色百叶避难层腰带与屋顶『TusPark 启迪科技大厦 / 阳光保险 / 启迪控股』企业冠标。",
+            "彻底消除一轮挤占人行道的裸白三角斜坡侧墙！将礼仪大台阶严格内收于 C/D 双塔之间，沿街还原真实深灰花岗岩基座矮墙、修剪冬青绿篱、冬季乔木与金属蓝银企业导视精神堡垒。",
+            "成府路主辅路冬青绿篱分隔带、京式白护栏、冬季行道树与多车道车流严丝合缝。",
         ),
         "Pano_A04": (
             "成府路清华科技园东西对看 (A04-F / A04-R)：启迪四塔簇挺拔天际线、裙房银灰挑檐、南门树状雨棚广场与中央绿篱走廊",
@@ -330,7 +335,55 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "检验五道口高架站以东成府路—王庄路交叉口及两侧真实 OSM 商业/高校建筑体量、道路宽度与天际线连续性。",
             "全区 100% 四面立体开窗与 PBR 砖石/幕墙材质确保盲测转身方向绝无任何『无窗白模盲盒』。",
             "沿街商业基座、路口斑马线/信号灯龙门架与人行道铺装自然闭合。",
-            "五道口东段橙红路缘浅绿机非隔离带、中央白护栏、冬季行道树与带轮车流与主视角无缝贯通。",
+            "五道口东段橙红路缘浅绿机非隔离带、王庄路口白护栏干净断口、冬季行道树与带轮车流与主视角无缝贯通。",
+        ),
+        "Pano_A06_QH": (
+            "清华东路×北京林业大学主景（xueyuan-xueqing-master）：16F 暖米莱姆石竖肋『学研大厦』+ 中央通高玻璃幕墙与五层阶梯斗拱石材收口 + 校园红砖铁艺围墙退界",
+            "由 A06-QH-F、A06-QH-R 与 WDK_02_bonus 三站共线标定，彻底取代旧版紧贴路缘的低矮白方盒！",
+            "严格执行『主路+机非绿隔树带+辅路+宽步道+校园围墙退界』真实断面，按 OSM w329967739 原位竖起 62.5m 北京林业大学学研大厦，西配中国石化红罩棚加油站，南对矿大校园围墙与艺海大厦。",
+            "学研大厦完整还原左右双翼密集暖米石材竖向遮阳肋、中央 12 层深凹冰蓝玻璃中庭、三道阶梯 L 形石材门框及顶部标志性五层三维悬挑阶梯斗拱方格冠顶！",
+            "沿街退界构建红砖墙墩+深色铁艺透空校墙、深红褐花岗岩『北京林业大学』校名景墙、门卫玻璃岗亭与成排校园单车。",
+            "主辅路暖黄冬草分车树带、高大冬季涂白国槐枝干、悬臂信号杆与双向轿车/SUV 车流同街景如出一辙。",
+        ),
+        "Pano_WDK_02_bonus": (
+            "清华东路东向走廊全景（WDK_02_bonus）：左侧北京林业大学学研大厦高塔与红砖铁艺校墙 + 右侧中国矿业大学北院围墙与双侧高大冬槐林荫道",
+            "基于清华东路西段实测 panoid (-9826.6m, 9881.8m) 东向平视标定。",
+            "南北双侧高校建筑全面退后于校园红砖铁艺围墙与乔木林带之后，完整打开清华东路林荫大道真实高宽比。",
+            "左侧学研大厦暖米莱姆石竖肋立面与右侧矿大红砖/石材教学楼材质温润真实，零 #ffffff 纯白假材质。",
+            "两侧红砖墩铁艺围栏、冬青绿篱衬底与校门出入口细节连续。",
+            "双侧主辅路绿篱分车带、成列高大冬季国槐枝干光影与路面车流层次分明。",
+        ),
+        "Pano_WDK_02": (
+            "学院路中国矿业大学(北京)东门（xueyuan-xueqing-master）：32m 弧形亮银铝板彩虹校门 + 拱顶红字『中国矿业大学』与双红灯笼 + 九头玉兰灯 + 科技楼与民族楼传统重檐顶",
+            "采用学院路西辅路实测 panoid (-9386.3m, 9420.2m) 北向走廊与西向校门同站双角标定，与 A06-F/R 互锁。",
+            "西侧依次展开 4F 银灰体育馆、32m 跨度矿大弧形彩虹东门、9F 暖灰褐『科技楼』(w245754401) 及门内退界 4F 民国褐红砖+传统红琉璃重檐歇山顶『民族楼』(w245754515)；东侧对望 5F 古典柱廊教学楼与远景跨街天桥。",
+            "彩虹拱门精准刻画弧形银铝箱体、底面采光藻井、细圆柱支撑、拱脊六枚独立三维立体红字与两盏大红金穗灯笼。",
+            "拱下正中设置带矿大圆形校徽的玻璃门卫亭、右侧白色尖顶安检帐篷、伸缩栏杆、阻车柱及两侧标志性九头暖金玉兰华灯。",
+            "学院路主辅路『浅绿机非护板+修剪冬青球+高大冬槐』分隔带、辅路路侧银色泊车与斑马线骑行者真实还原。",
+        ),
+        "Pano_A06_": (
+            "学院路矿大东门南北正反斜视（A06-F / A06-R）：左前景『中国矿业大学』公交候车亭遮挡关系、黑黄警示砖石校墙、彩虹拱门红灯笼与民族楼重檐屋顶",
+            "采用学院路西辅路南北双站 panoid 对向标定，严密检验公交亭、行道树、校门拱圈与民族楼大屋顶的三维视差反转。",
+            "彻底清除旧版路边突兀白盒，真实留出矿大校门前场开敞集散广场与校园纵深。",
+            "体育馆浅银灰金属墙板、科技楼通透幕墙与民族楼褐红砖墙+重檐红瓦屋顶色彩协调。",
+            "南段围墙底部黑黄斜纹警示带、校园宣传栏、西辅路公交站亭灯箱与门前白色/银色泊车逐一对位。",
+            "全线高大冬季国槐冠幅自然舒展，主辅路分层车流顺畅。",
+        ),
+        "Pano_QH_01": (
+            "学清路×石板房南路『圣熙8号购物中心』（xueyuan-xueqing-master）：暖米洞石商业MALL立面 + 屋顶全宽银灰钢网架『圣熙8号购物中心/美食娱乐街』 + 中央珊瑚粉商业巨幕 + 白护栏与路侧泊车",
+            "采用石板房南路正看(QH_01_facade)与学清路北望(QH_01_axis)双站标定，与 A07-F/R 闭环。",
+            "按 OSM w167320566 / w167320565 完整构建 186m 宽圣熙8号购物中心南北商业综合体，东邻 4F 欧式古典砂岩柱廊商业楼(w167321095)，北端学清路消失点耸立 22F 现代高层塔楼。",
+            "主立面采用暖米色洞石与赤陶饰带分格，屋顶架设全宽透空银色钢桁架招牌冠顶，西翼嵌深框户外 LED 大屏，正中内凹门廊悬挂暖粉高亮『圣熙8号』主视觉巨幕。",
+            "首层连续构建 OPPO、荣耀 HONOR、华为 HUAWEI、好利来、喜茶、肯德基、海底捞等 15 间 3D 内透品牌店招与前场地下车库石材风亭、电单车停放阵。",
+            "石板房南路增补实景中央双黄线京式白护栏、护栏后京B双色出租车与多辆路侧泊车；学清路还原初夏翠绿国槐林荫道与公交港湾。",
+        ),
+        "Pano_A07_": (
+            "石板房南路东西斜视圣熙8号购物中心（A07-F / A07-R）：屋顶透空钢网架大字、前场冬树双臂路灯、东侧欧式古典柱廊楼与白护栏两侧密集泊车流",
+            "采用石板房南路东点 A07-F (-9262.4m) 与西点 A07-R (-9329.0m) 东西对向斜视标定。",
+            "A07-R 右侧自然展开东邻 4F 欧式古典砂岩壁柱商业楼与东北远景 18F 红褐高层住宅塔楼，天际线层次完整。",
+            "洞石外墙分缝、透空钢构网架冠顶与首层通透玻璃橱窗在斜向阳光下立体感鲜明。",
+            "前场宽幅花岗岩停车广场、双臂弧形镀锌路灯与成排非机动车停放细节丰富。",
+            "前景中央连续京式白色弧顶护栏及紧贴护栏停放的白色轿车、厢式面包车、银色 SUV 与行驶车流高度吻合街景。",
         ),
     }
 
@@ -390,7 +443,7 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def build_payload() -> Dict[str, Any]:
+def build_payload(diag_out: Path | None = None) -> Dict[str, Any]:
     cam_file = OUT_ROOT / "cameras.json"
     catalog = json.loads(cam_file.read_bytes())
     revisions = discover_revisions()
@@ -415,7 +468,16 @@ def build_payload() -> Dict[str, Any]:
     if gi_meta["on_rel"]:
         verify_rel(gi_meta["on_rel"], "gi_proof_on")
 
-    bev_map_rel = "bev_master_plan.png" if (OUT_ROOT / "bev_master_plan.png").is_file() else None
+    rev02_bev = OUT_ROOT / "rev_02_polish" / "bev_master_plan.png"
+    if rev02_bev.is_file():
+        bev_map_rel = "rev_02_polish/bev_master_plan.png"
+        bev_bounds_enu = [-15447.47, 6590.49, -6702.53, 11509.51]
+    elif (OUT_ROOT / "bev_master_plan.png").is_file():
+        bev_map_rel = "bev_master_plan.png"
+        bev_bounds_enu = [-14077.73, 6681.28, -9122.27, 9468.72]
+    else:
+        bev_map_rel = None
+        bev_bounds_enu = [-15447.47, 6590.49, -6702.53, 11509.51]
     if bev_map_rel:
         verify_rel(bev_map_rel, "bev_master_plan")
 
@@ -458,21 +520,24 @@ def build_payload() -> Dict[str, Any]:
                 }
             }
             has_any_ue = base_rel is not None
+            last_valid_ue = base_rel
             for rev in revisions:
                 rev_p = Path(rev["dir"]) / pid / f"{vid}.png"
                 if rev_p.is_file():
                     has_any_ue = True
+                    rel_ue = verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue")
+                    last_valid_ue = rel_ue
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue"),
+                        "ue": rel_ue,
                         "cycles": None,
                     }
-                elif base_rel:
+                elif last_valid_ue:
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": base_rel,
+                        "ue": last_valid_ue,
                         "cycles": None,
                     }
 
@@ -536,20 +601,21 @@ def build_payload() -> Dict[str, Any]:
             f"Broken local image links detected ({len(missing_files)}):\n  " + "\n  ".join(missing_files[:25])
         )
 
-    # Exact pixel-to-ENU viewport of `render_bev_master_plan_png` (1920x1080, sc=988/2550 around [-11600, 8075])
     payload = {
         "project": catalog["project"],
         "ue_map": catalog["ue_map"],
         "origin_enu_m": catalog["origin_enu_m"],
         "origin_wgs84": catalog["origin_wgs84"],
         "bev_map_rel": bev_map_rel,
-        "bev_bounds_enu": [-14077.73, 6681.28, -9122.27, 9468.72],
+        "bev_bounds_enu": bev_bounds_enu,
         "revisions": [{"id": "baseline", "label": "精修前 Baseline"}] + [{"id": r["id"], "label": r["label"]} for r in revisions],
         "gi_meta": gi_meta,
         "verified_images": checked_count,
         "parcels": parcels_payload,
     }
-    (OUT_ROOT / "diagnostics.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    target_diag = diag_out if diag_out is not None else (OUT_ROOT / "diagnostics.json")
+    target_diag.parent.mkdir(parents=True, exist_ok=True)
+    target_diag.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     return payload
 
 
@@ -1678,11 +1744,26 @@ renderAll();
 
 
 def main() -> None:
-    payload = build_payload()
+    ap = argparse.ArgumentParser(description="Build interactive Zhongguancun HTML comparison workbench.")
+    ap.add_argument("--diag-out", default="", help="Optional custom output path for diagnostics.json")
+    ap.add_argument("--no-write-html", action="store_true", help="Validate payload & write diag-out without writing index.html")
+    args = ap.parse_args()
+
+    diag_path = Path(args.diag_out) if args.diag_out else None
+    payload = build_payload(diag_out=diag_path)
+    total_views = sum(len(p["views"]) for p in payload["parcels"])
+    if args.no_write_html:
+        print(
+            f"[ZHONGGUANCUN PAYLOAD VALIDATED] Revisions={[r['id'] for r in payload['revisions']]} "
+            f"(default_latest={payload['revisions'][-1]['id']}) | "
+            f"{len(payload['parcels'])} groups, {total_views} views, "
+            f"{payload['verified_images']} local image links verified (0 broken)"
+        )
+        return
+
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
     out_html = OUT_ROOT / "index.html"
     out_html.write_text(HTML_TEMPLATE.replace("__APP_DATA_JSON__", data_json), encoding="utf-8")
-    total_views = sum(len(p["views"]) for p in payload["parcels"])
     print(
         f"[ZHONGGUANCUN HTML OK] Built {out_html} ({out_html.stat().st_size:,} bytes) | "
         f"{len(payload['parcels'])} groups, {total_views} views, "

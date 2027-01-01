@@ -32,14 +32,15 @@ def make_street_and_fabric_palette(ir: Any) -> Dict[str, Any]:
 
     p: Dict[str, Any] = {
         # Roads, red bike lanes, permeable brick walks, granite sidewalks, plazas & parks
-        "asphalt_main": m("市政·上地主干路沥青_asphalt_road", "#44484f", "asphalt", rough=0.80, tile_m=4.5),
-        "asphalt_branch": m("市政·园区支路沥青_asphalt_road", "#4c5058", "asphalt", rough=0.82, tile_m=4.0),
+        "asphalt_main": m("市政·上地主干路沥青_asphalt_road", "#383c42", "asphalt", rough=0.80, tile_m=4.5),
+        "asphalt_branch": m("市政·园区支路沥青_asphalt_road", "#3f444b", "asphalt", rough=0.82, tile_m=4.0),
         "bikelane_red": m("市政·信息路暗红非机动车道", "#723c36", "paint", rough=0.76, tile_m=3.2),
         "sidewalk_paver": m("市政·步道浅灰花岗岩方砖_sidewalk_paver", "#a6a29a", "square_pavers", rough=0.76, tile_m=1.8),
         "brick_walk": m("市政·上地红褐透水步道砖_brick", "#9b6b60", "brick", rough=0.78, tile_m=1.4),
         "plaza_granite": m("市政·清河西广场花岗岩_granite", "#b6b2aa", "granite_02", rough=0.60, tile_m=2.0),
         "curb_granite": m("市政·花岗岩路缘石_curb", "#908d86", "cast", rough=0.70, tile_m=1.6),
-        "curb_yellow": m("市政·上地站禁停黄缘石_paint", "#dba628", "paint", rough=0.46, tile_m=1.6),
+        "curb_yellow": m("市政·上地站禁停黄缘石_curb", "#dba628", "paint", rough=0.46, tile_m=1.6),
+        "curb_black": m("市政·黄黑警示黑缘石_curb", "#23262b", "paint", rough=0.52, tile_m=1.6),
         "tactile_yellow": m("市政·黄色盲道砖_paint", "#d4a232", "paint", rough=0.62, tile_m=0.8),
         "subgrade": m("市政·全域基底封底_concrete", "#3f3d39", "concrete", rough=0.90, tile_m=8.0),
         "park_grass": m("景观·园区绿地草坪_grass", "#536d3e", "grass", rough=0.86, tile_m=4.5),
@@ -175,6 +176,54 @@ SDE_EAST_NB = LineString([
     (-13008.00, 14678.00),
 ])
 
+# True OSM Information Rd South V-Splay (`w26139159` west SB & `w161444976` east NB, passing cleanly under H01-SJ-R!)
+INFO_SOUTH_WEST_SB = LineString([
+    (-12974.70, 13818.00),
+    (-12958.40, 13763.90),
+    (-12944.45, 13705.00),
+    (-12918.30, 13607.50),
+    (-12879.20, 13457.50),
+    (-12828.80, 13258.80),
+    (-12765.30, 13025.00),
+])
+
+INFO_SOUTH_EAST_NB = LineString([
+    (-12748.30, 13027.80),
+    (-12810.70, 13263.90),
+    (-12880.30, 13531.80),
+    (-12900.80, 13610.40),
+    (-12925.80, 13705.00),
+    (-12942.30, 13768.00),
+    (-12960.00, 13820.10),
+])
+
+# True curved OSM Shangdi East 2nd Rd (`上地东二路`, `w1248991766` + `w1248991770`, passing cleanly under A08-R, SD_04 & A08-F!)
+SDE2_CENTER_LINE = LineString([
+    (-12153.20, 13328.50),
+    (-12169.80, 13367.00),
+    (-12182.00, 13393.80),
+    (-12194.20, 13415.60),
+    (-12201.40, 13426.40),
+    (-12214.00, 13444.20),
+    (-12229.80, 13464.80),
+    (-12257.50, 13497.50),
+    (-12285.00, 13530.00),
+    (-12373.00, 13631.00),
+    (-12540.00, 13820.00),
+])
+
+
+def _sde2_pose(s_dist: float, right_off: float = 0.0) -> Tuple[float, float, float]:
+    """Sample `(wx, wy, tangent_yaw_rad)` along `SDE2_CENTER_LINE` at arc-length `s_dist` and right-hand offset `right_off`."""
+    L = SDE2_CENTER_LINE.length
+    sc = max(0.0, min(L, float(s_dist)))
+    p0 = SDE2_CENTER_LINE.interpolate(max(0.0, sc - 0.5))
+    p1 = SDE2_CENTER_LINE.interpolate(min(L, sc + 0.5))
+    pc = SDE2_CENTER_LINE.interpolate(sc)
+    yaw = math.atan2(p1.y - p0.y, p1.x - p0.x)
+    rx, ry = math.sin(yaw), -math.cos(yaw)
+    return (pc.x + rx * right_off, pc.y + ry * right_off, yaw)
+
 
 def _x_at_y(line: LineString, wy: float) -> float:
     pts = list(line.coords)
@@ -237,21 +286,16 @@ def build_continuous_ground_roads_and_viaducts(
     cyn_line = LineString([(-13630.0, 15669.0), (-13555.0, 15505.0), (-13497.0, 15357.0)])  # Stops cleanly at 9th St T-junction!
     hub_bus_loop = LineString([(-12896.5, 14453.5), (-12852.0, 14463.2), (-12798.0, 14475.5), (-12827.0, 14540.1), (-12852.2, 14590.4), (-12915.0, 14555.0)])
 
-    # Rotated Shangdi East 2nd Rd (`上地东二路` at Line 13 Shangdi Station, heading 343.58°)
-    rad_sd = radians(16.42)
-    ca_sd, sa_sd = cos(rad_sd), sin(rad_sd)
-    def _sd_w(lx: float, ly: float) -> Tuple[float, float]:
-        return (-12205.6 + lx * ca_sd - ly * sa_sd, 13423.0 + lx * sa_sd + ly * ca_sd)
-    sde2_line = LineString([_sd_w(0.0, -90.0), _sd_w(0.0, 275.0)])
+    sde2_line = SDE2_CENTER_LINE
 
     corridor_overrides = [
         (INFO_WEST_LINE, 8.2),
         (INFO_EAST_LINE, 8.2),
         # Unified Information Rd single wide corridor between 3rd St (`13818`) and 4th St (`13962`)
         (LineString([(-12972.0, 13820.0), (-13008.0, 13920.0), (-13026.0, 13962.0)]), 17.5),
-        # Information Rd South V-Splay carriageways south of 3rd St (`H01-SJ-F` / `H01-SJ-R`)
-        (LineString([(-12975.5, 13818.0), (-12973.5, 13758.0), (-12952.0, 13520.0), (-12835.0, 13025.0)]), 6.2),
-        (LineString([(-12960.0, 13820.0), (-12942.3, 13768.0), (-12895.0, 13520.0), (-12760.0, 13025.0)]), 6.2),
+        # Information Rd South V-Splay carriageways south of 3rd St (`w26139159` & `w161444976`)
+        (INFO_SOUTH_WEST_SB, 6.8),
+        (INFO_SOUTH_EAST_NB, 6.8),
         (SDE_WEST_SB, 7.2),
         (SDE_EAST_NB, 7.2),
         (LineString([(-12898.0, 14440.0), (-12753.5, 14195.0)]), 13.8),
@@ -266,7 +310,7 @@ def build_continuous_ground_roads_and_viaducts(
         (cy_line, 5.6),
         (cyn_line, 6.8),
         (hub_bus_loop, 4.5),
-        (sde2_line, 7.4),
+        (sde2_line, 9.0),
     ]
     for ln, hw_ov in corridor_overrides:
         surface_bufs.append(ln.buffer(hw_ov, cap_style=1, join_style=1))
@@ -284,10 +328,16 @@ def build_continuous_ground_roads_and_viaducts(
             info_median_islands.append(mp)
 
     ne_3rd_tri_island = Polygon([(-12985.5, 13885.0), (-12961.5, 13836.0), (-12926.0, 13848.0)]).buffer(-1.2)
-    south_3rd_v_garden = Polygon([
-        (-12967.5, 13808.0), (-12961.5, 13810.0), (-12948.0, 13764.0),
-        (-12904.0, 13530.0), (-12945.0, 13525.0), (-12967.2, 13756.0),
-    ]).buffer(-0.8)
+    raw_v_garden = Polygon([
+        (-12968.5, 13808.0), (-12960.5, 13810.0), (-12943.0, 13766.0),
+        (-12901.0, 13610.0), (-12880.5, 13530.0), (-12918.0, 13607.5), (-12958.0, 13763.5),
+    ])
+    south_3rd_v_garden = (
+        raw_v_garden
+        .difference(INFO_SOUTH_WEST_SB.buffer(6.9, cap_style=2, join_style=2))
+        .difference(INFO_SOUTH_EAST_NB.buffer(6.9, cap_style=2, join_style=2))
+        .buffer(-0.35)
+    )
     hub_sep_island = Polygon([(-12881.5, 14434.5), (-12824.0, 14448.0), (-12820.0, 14456.5), (-12883.5, 14445.0)])
 
     all_median_cutouts = unary_union([*info_median_islands, ne_3rd_tri_island, south_3rd_v_garden, hub_sep_island])
@@ -341,22 +391,26 @@ def build_continuous_ground_roads_and_viaducts(
 
     # ------------------------------------------------------------------
     # CONTINUOUS ELEVATED G7 JINGXIN EXPRESSWAY VIADUCT & BEIJING-ZHANGJIAKOU HSR / LINE 13 CORRIDOR
-    # Seamlessly bridges south/north of the bespoke G7 Cable-Stayed Pylon (`N≈13565..13715`) & Qinghe Station Portal (`N≈14288..14458`)!
+    # Seamlessly bridges south/north of the bespoke G7 Cable-Stayed Pylon (`N≈13702..13834`) & Qinghe Station Portal (`N≈14250..14445`)!
     # ------------------------------------------------------------------
     vd = ir.batch("shangdi_g7_viaduct_and_rail_corridor", category="core")
     hero_g7_skip = unary_union([
-        sbox(-12310.0, 13565.0, -12170.0, 13715.0),  # Built 1:1 in Node 5 Cable-Stayed Bridge
-        sbox(-12785.0, 14288.0, -12585.0, 14458.0),  # Built 1:1 in Node 4 Qinghe Station G7 Portal
+        sbox(-12355.0, 13700.0, -12245.0, 13836.0),  # Built 1:1 in Node 5 Cable-Stayed Bridge
+        sbox(-12785.0, 14250.0, -12635.0, 14445.0),  # Built 1:1 in Node 4 Qinghe Station G7 Portal
     ])
     g7_spine = [
         (-11960.0, 12860.0, 8.2),
-        (-12065.0, 13180.0, 9.6),
-        (-12206.0, 13566.0, 12.1),
-        (-12266.0, 13714.0, 12.1),
-        (-12455.0, 14045.0, 8.4),
-        (-12606.0, 14290.0, 6.72),
-        (-12702.0, 14456.0, 6.72),
-        (-12995.0, 14980.0, 7.6),
+        (-12021.8, 13310.0, 9.6),
+        (-12061.4, 13426.6, 10.4),
+        (-12156.3, 13590.3, 11.8),
+        (-12258.0, 13704.0, 12.15),
+        (-12342.0, 13832.0, 12.15),
+        (-12408.7, 13878.3, 10.4),
+        (-12579.2, 14082.4, 8.2),
+        (-12668.7, 14235.5, 6.85),
+        (-12718.0, 14345.0, 6.72),
+        (-12764.8, 14456.0, 6.72),
+        (-12948.7, 14811.7, 7.6),
         (-13365.0, 15660.0, 8.2),
         (-13595.0, 16140.0, 8.2),
     ]
@@ -469,14 +523,25 @@ def _street_lamp(scope: Any, x: float, y: float, yaw: float, p: Dict[str, Any], 
                 lp.cylinder((0.0, ly_l, 4.65 + dz_l - 0.13), (0.0, ly_l, 4.65 + dz_l + 0.13), 0.16, p["bar_red"], segments=10)
 
 
-def _blue_gantry_sign(scope: Any, x: float, y: float, yaw: float, top_txt: str, bot_txt: str, p: Dict[str, Any], *, dark_post: bool = False) -> None:
+def _blue_gantry_sign(
+    scope: Any,
+    x: float,
+    y: float,
+    yaw: float,
+    top_txt: str,
+    bot_txt: str,
+    p: Dict[str, Any],
+    *,
+    dark_post: bool = False,
+    arm_dir: float = -1.0,
+) -> None:
     gs = scope.child((x, y, 0.12), yaw)
     pm = p["pole_dark"] if dark_post else p["pole_galv"]
     gs.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 6.6), 0.18, pm, segments=10)
-    gs.beam((0.0, 0.0, 5.95), (-5.5, 0.0, 5.95), 0.18, 0.48, pm)
-    gs.box((-3.0, -0.14, 5.75), (4.6, 0.12, 2.35), p["sign_blue"])
-    gs.text_3d(top_txt, (-3.0, -0.23, 6.30), 0.40, p["sign_white"], max_width=4.1, depth=0.03)
-    gs.text_3d(bot_txt, (-3.0, -0.23, 5.28), 0.31, p["sign_white"], max_width=4.1, depth=0.025)
+    gs.beam((0.0, 0.0, 5.95), (arm_dir * 5.5, 0.0, 5.95), 0.18, 0.48, pm)
+    gs.box((arm_dir * 3.0, -0.14, 5.75), (4.6, 0.12, 2.35), p["sign_blue"])
+    gs.text_3d(top_txt, (arm_dir * 3.0, -0.23, 6.30), 0.40, p["sign_white"], max_width=4.1, depth=0.03)
+    gs.text_3d(bot_txt, (arm_dir * 3.0, -0.23, 5.28), 0.31, p["sign_white"], max_width=4.1, depth=0.025)
 
 
 def _traffic_signal_gantry(scope: Any, x: float, y: float, yaw: float, p: Dict[str, Any], *, arm_len: float = 7.6, road_name: str = "") -> None:
@@ -566,10 +631,16 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
         p,
         u_end_cap=True,
     )
-    _beijing_arch_guardrail(st, (-12969.2, 13808.0), (-12954.0, 13540.0), p)
+    # South V-Splay white U-arch guardrail along east side of west southbound carriageway (`w26139159`)
+    _beijing_arch_guardrail(st, (-12968.2, 13808.0), (-12951.8, 13764.0), p)
+    _beijing_arch_guardrail(st, (-12951.8, 13764.0), (-12937.8, 13705.0), p)
+    _beijing_arch_guardrail(st, (-12937.8, 13705.0), (-12911.5, 13607.5), p)
+    _dashed_line(mk, (-12974.5, 13812.0), (-12918.3, 13607.5), (-1.75, 1.75), p)
+    _dashed_line(mk, (-12900.8, 13610.4), (-12959.5, 13814.0), (-1.75, 1.75), p)
+    _zebra_crosswalk(mk, -12971.0, 13825.0, 22.0, radians(18.0), p)
 
-    # South of 3rd St West Curb Stainless & Glass Bus Shelter (`信息路南站`)
-    bs_s3 = st.child((-12981.2, 13756.0, 0.15), radians(-82.0))
+    # South of 3rd St West Curb Stainless & Glass Bus Shelter (`信息路南站`, set back cleanly on west sidewalk!)
+    bs_s3 = st.child((-12968.5, 13756.0, 0.15), radians(-76.0))
     for sx_p in (-1.6, 1.6):
         bs_s3.cylinder((sx_p, 0.0, 0.0), (sx_p, 0.0, 2.55), 0.08, p["pole_galv"], segments=10)
     bs_s3.box((0.0, 0.0, 2.62), (3.8, 1.45, 0.10), p["pole_dark"])
@@ -588,27 +659,39 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
         _dashed_line(mk, (_x_at_y(INFO_WEST_LINE, ny_seg0), ny_seg0), (_x_at_y(INFO_WEST_LINE, ny_seg1), ny_seg1), (-1.75, 1.75), p)
         _dashed_line(mk, (_x_at_y(INFO_EAST_LINE, ny_seg0), ny_seg0), (_x_at_y(INFO_EAST_LINE, ny_seg1), ny_seg1), (-1.75, 1.75), p)
 
-    # Shangdi 6th St South Approach 3-Lane Compound Arrows (`一左兼掉头 + 一直 + 一直右`, `H02-LJ-F/R`!)
-    for ya_6 in (14536.0, 14555.5):
-        xc_e6 = _x_at_y(INFO_EAST_LINE, ya_6)
-        _compound_arrow(mk, xc_e6 - 3.3, ya_6, 336.5, "left_uturn", p)
-        _compound_arrow(mk, xc_e6 + 0.1, ya_6, 336.5, "straight", p)
-        _compound_arrow(mk, xc_e6 + 3.4, ya_6, 336.5, "straight_right", p)
+    # Information Rd 4th St, 5th St & 6th St Zebra Crosswalks & Compound Directional Lane Arrows (`SD_01_axis`, `N01-SJ-F`, `N02-WJ-F`, `H02-LJ-F/R`)
+    _zebra_crosswalk(mk, _info_mid_x(14034.5), 14034.5, 24.0, info_yaw - pi * 0.5, p)
+    _zebra_crosswalk(mk, _info_mid_x(14055.8), 14055.8, 24.0, info_yaw - pi * 0.5, p)
+    _zebra_crosswalk(mk, _info_mid_x(14303.5), 14303.5, 24.0, info_yaw - pi * 0.5, p)
+    _zebra_crosswalk(mk, _info_mid_x(14332.5), 14332.5, 24.0, info_yaw - pi * 0.5, p)
+    _zebra_crosswalk(mk, _info_mid_x(14575.5), 14575.5, 24.0, info_yaw - pi * 0.5, p)
+    _zebra_crosswalk(mk, _info_mid_x(14603.0), 14603.0, 24.0, info_yaw - pi * 0.5, p)
 
-    # Evergreen Cypresses inside Information Rd Central Median Islands + Streetlights (with Red Lanterns) + Winter Trees!
-    for idx_im, ym_c in enumerate(list(range(13968, 14030, 11)) + list(range(14066, 14298, 16)) + list(range(14342, 14568, 16)) + list(range(14612, 14828, 18)) + list(range(14886, 15024, 18))):
-        evergreen_cypress(st.child((_info_mid_x(float(ym_c)), float(ym_c), 0.20)), Random(1100 + idx_im), p["bark"], pine_mats, height=5.8, radius=1.35)
+    for ya_app in (13982.0, 14015.0, 14282.0, 14536.0, 14555.5):
+        xc_app = _x_at_y(INFO_EAST_LINE, ya_app)
+        _compound_arrow(mk, xc_app - 3.3, ya_app, 336.5, "left_uturn" if ya_app > 14200 else "straight_left", p)
+        _compound_arrow(mk, xc_app + 0.1, ya_app, 336.5, "straight", p)
+        _compound_arrow(mk, xc_app + 3.4, ya_app, 336.5, "straight_right", p)
+    for ya_sb in (14076.0, 14354.0, 14624.0):
+        xc_sb = _x_at_y(INFO_WEST_LINE, ya_sb)
+        _compound_arrow(mk, xc_sb + 3.2, ya_sb, 156.5, "left_uturn", p)
+        _compound_arrow(mk, xc_sb - 0.1, ya_sb, 156.5, "straight", p)
+        _compound_arrow(mk, xc_sb - 3.3, ya_sb, 156.5, "straight_right", p)
 
-    hero_info_ys = (13880, 14075, 14285, 14655)
-    for idx_it, ny_t in enumerate(range(13845, 15025, 15)):
-        if any(lo <= ny_t <= hi for lo, hi in ((14030, 14062), (14300, 14338), (14570, 14608), (14832, 14878))):
+    # Evergreen Cypresses inside Information Rd Central Median Islands + Streetlights (with Red Lanterns) + Dense 7.5m Whitewashed Winter Trees!
+    for idx_im, ym_c in enumerate(list(range(13972, 14028, 18)) + list(range(14070, 14296, 22)) + list(range(14346, 14566, 22)) + list(range(14616, 14826, 24)) + list(range(14890, 15022, 24))):
+        evergreen_cypress(st.child((_info_mid_x(float(ym_c)), float(ym_c), 0.20)), Random(1100 + idx_im), p["bark"], pine_mats, height=5.4, radius=1.25)
+
+    hero_info_ys = (13870, 14085, 14275, 14665)
+    for idx_it, ny_t in enumerate(np.arange(13842.0, 15028.0, 7.5)):
+        if any(lo <= ny_t <= hi for lo, hi in ((14029, 14063), (14299, 14339), (14569, 14609), (14831, 14879))):
             continue
         xw_c = _x_at_y(INFO_WEST_LINE, float(ny_t)) - 9.6
         xe_c = _x_at_y(INFO_EAST_LINE, float(ny_t)) + 9.6
         is_hero_t = (hero_info_ys[0] <= ny_t <= hero_info_ys[1]) or (hero_info_ys[2] <= ny_t <= hero_info_ys[3] and abs(ny_t - 14460) > 75)
-        winter_street_tree(st.child((xw_c, float(ny_t), 0.15)), Random(1300 + idx_it), p["bark"], p["twig"], scale=0.98, fine_branches=is_hero_t, lime=p["bark_white"])
-        winter_street_tree(st.child((xe_c, float(ny_t), 0.15)), Random(1500 + idx_it), p["bark"], p["twig"], scale=0.98, fine_branches=is_hero_t, lime=p["bark_white"])
-        if idx_it % 2 == 0:
+        winter_street_tree(st.child((xw_c, float(ny_t), 0.15)), Random(1300 + idx_it), p["bark"], p["twig"], scale=1.00, fine_branches=(is_hero_t and idx_it % 2 == 0), lime=p["bark_white"])
+        winter_street_tree(st.child((xe_c, float(ny_t), 0.15)), Random(1700 + idx_it), p["bark"], p["twig"], scale=1.00, fine_branches=(is_hero_t and idx_it % 2 == 0), lime=p["bark_white"])
+        if idx_it % 4 == 0:
             _street_lamp(st, xw_c + 1.1, float(ny_t), radians(24.0), p, double_arm=False, h=9.8, red_lanterns=True)
             _street_lamp(st, xe_c - 1.1, float(ny_t), radians(-156.0), p, double_arm=False, h=9.8, red_lanterns=True, white_pole=(14025 <= ny_t <= 14075))
 
@@ -640,8 +723,8 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     s4_mk.beam((29.5, -4.05, 0.001), (41.5, -2.05, 0.001), 0.13, 0.005, p["paint_yellow"])
     s4_mk.beam((29.5, -2.05, 0.001), (41.5, -4.05, 0.001), 0.13, 0.005, p["paint_yellow"])
 
-    # Overhead Dark-Grey Cantilever Blue Sign on 4th St North Sidewalk (`H02-CX-F/R`, `H02-TC-R`!)
-    _blue_gantry_sign(st, -12982.5, 14087.2, sd4_yaw - pi * 0.5, "上地四街", "← 信息路     创业路 →", p, dark_post=True)
+    # Overhead Dark-Grey Cantilever Blue Sign on 4th St North Sidewalk (`H02-CX-F/R`, `H02-TC-F/R` — arm_dir=+1.0 cantilevers south over road!)
+    _blue_gantry_sign(st, -12980.8, 14088.0, sd4_yaw - pi * 0.5, "创业路 ↑←→", "← 上地三街     上地五街 →", p, dark_post=True, arm_dir=1.0)
 
     # 4th St x Chuangye Rd NE Red-Circle No-Entry Sign (`禁止驶入`) & NW Blue One-Way Sign (`H06-CY-F/R`!)
     ne_no = st.child((-12915.2, 14121.0, 0.15), radians(-66.0))
@@ -677,7 +760,7 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     s5_mk.box((68.0, 3.65, 0.001), (8.2, 0.13, 0.005), p["paint_yellow"])
     s5_mk.beam((64.0, 5.60, 0.001), (72.0, 3.70, 0.001), 0.12, 0.005, p["paint_yellow"])
     s5_mk.beam((64.0, 3.70, 0.001), (72.0, 5.60, 0.001), 0.12, 0.005, p["paint_yellow"])
-    _blue_gantry_sign(st, -13148.5, 14344.8, sd5_yaw - pi * 0.5, "上地五街", "信息路       创业路", p)
+    _blue_gantry_sign(st, -13148.5, 14344.8, sd5_yaw - pi * 0.5, "上地五街", "信息路       创业路", p, arm_dir=1.0)
 
     for idx_5t, d5_t in enumerate(range(14, 134, 12)):
         for sgn_5 in (-8.2, 8.2):
@@ -715,17 +798,27 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     _frost_cloth_hedge_divider(st, _pt10(-30.0, -7.3), _pt10(56.5, -7.3), p)
     _frost_cloth_hedge_divider(st, _pt10(77.5, -7.3), _pt10(245.0, -7.3), p)
 
-    # South Gate 1 Zebra Crosswalk across Shangdi 10th St (`s = 61.5`, `H03-SJ-F/R`!)
-    zx10, zy10 = _pt10(61.5, 0.0)
-    _zebra_crosswalk(mk, zx10, zy10, 21.0, sd10_yaw + pi * 0.5, p, stripe_len=4.0)
+    # South Gate 1 & East Mid-Block Zebra Crosswalks across Shangdi 10th St (`s = 61.5` & `s = 154.0`, `H03-SJ-F/R`!)
+    for s_zx in (61.5, 154.0):
+        zx10, zy10 = _pt10(s_zx, 0.0)
+        _zebra_crosswalk(mk, zx10, zy10, 21.0, sd10_yaw + pi * 0.5, p, stripe_len=4.0)
+    # White solid bike-lane lines + white bike stencils + approach white U-arch guardrails on Shangdi 10th St
+    for v_bl in (-6.8, 6.8):
+        mk.beam((*_pt10(-65.0, v_bl), 0.007), (*_pt10(255.0, v_bl), 0.007), 0.14, 0.005, p["paint_white"])
+    for s_bk, v_bk, h_bk in ((72.5, -8.8, 72.9), (92.0, 8.8, 252.9)):
+        _compound_arrow(mk, *_pt10(s_bk, v_bk), h_bk, "straight", p)
+    _beijing_arch_guardrail(st, _pt10(-78.0, 0.0), _pt10(-34.0, 0.0), p)
+    _beijing_arch_guardrail(st, _pt10(196.0, 0.0), _pt10(258.0, 0.0), p)
+    _beijing_arch_guardrail(st, _pt10(246.0, 7.2), _pt10(278.0, 7.2), p)
+    _beijing_arch_guardrail(st, _pt10(246.0, -7.2), _pt10(278.0, -7.2), p)
     _blue_gantry_sign(st, *_pt10(138.0, -11.2), sd10_yaw - pi * 0.5, "上地十街", "上地东路   京新高速 G7", p)
 
-    for idx_10t, s10_t in enumerate(range(-24, 240, 13)):
-        if 56 <= s10_t <= 78:
+    for idx_10t, s10_t in enumerate(np.arange(-26.0, 244.0, 7.5)):
+        if 56.0 <= s10_t <= 77.5 or 149.0 <= s10_t <= 159.0:
             continue
-        winter_street_tree(st.child((*_pt10(float(s10_t), 12.6), 0.15)), Random(3100 + idx_10t), p["bark"], p["twig"], scale=1.00, fine_branches=(-10 <= s10_t <= 185), lime=p["bark_white"])
-        winter_street_tree(st.child((*_pt10(float(s10_t), -12.6), 0.15)), Random(3200 + idx_10t), p["bark"], p["twig"], scale=0.98, fine_branches=(-10 <= s10_t <= 185), lime=p["bark_white"])
-        if idx_10t % 2 == 0:
+        winter_street_tree(st.child((*_pt10(float(s10_t), 12.6), 0.15)), Random(3100 + idx_10t), p["bark"], p["twig"], scale=1.04, fine_branches=(-10 <= s10_t <= 185 and idx_10t % 2 == 0), lime=p["bark_white"])
+        winter_street_tree(st.child((*_pt10(float(s10_t), -12.6), 0.15)), Random(3300 + idx_10t), p["bark"], p["twig"], scale=1.02, fine_branches=(-10 <= s10_t <= 185 and idx_10t % 2 == 0), lime=p["bark_white"])
+        if idx_10t % 4 == 0:
             _street_lamp(st, *_pt10(float(s10_t), 11.4), sd10_yaw, p, double_arm=False, h=10.2)
             _street_lamp(st, *_pt10(float(s10_t), -11.4), sd10_yaw + pi, p, double_arm=False, h=10.2)
 
@@ -762,22 +855,46 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     # ------------------------------------------------------------------
     # D. SHANGDI EAST RD (`上地东路` — QINGHE WEST SQUARE & NORTH HUB, `H06-QH`, `H06-GJ`, `H06-ZY`, `H06-SN`)
     # ------------------------------------------------------------------
-    # Central Double-Yellow Line + White U-Arch Guardrail with Prominent Cast-Iron South Base (`栏脚`, `H06-ZY-F/R`!)
-    for idx_sg, (ya_g, yb_g) in enumerate(((14203.4, 14273.5), (14289.5, 14432.5))):
-        p_s = (_sde_mid_x(ya_g), ya_g)
-        p_n = (_sde_mid_x(yb_g), yb_g)
+    # Central Double-Yellow Line + White U-Arch Guardrail with Prominent Cast-Iron South Base (`栏脚`, `H06-ZY-F/R`, `H06-QH-F/R`, `H06-GJ-F/R`!)
+    def _sde_median_x(wy: float) -> float:
+        t_m = (wy - 14204.2) / (14432.5 - 14204.2)
+        return -12758.2 + t_m * (-12884.6 - (-12758.2))
+
+    for idx_sg, (ya_g, yb_g) in enumerate(((14204.2, 14262.0), (14269.5, 14432.5))):
+        p_s = (_sde_median_x(ya_g), ya_g)
+        p_n = (_sde_median_x(yb_g), yb_g)
         _double_yellow(mk, p_s, p_n, p)
         _beijing_arch_guardrail(st, p_s, p_n, p, prominent_start_foot=(idx_sg == 0))
 
-    # 3 Southbound Motor Lanes + Outer West Bike Lane + Yellow `礼让行人` Stencils (`H06-ZY-F/R`!)
+    # 3 Southbound Motor Lanes + Outer West Bike Lane + Crisp White Directional Arrows + Yellow `礼让行人` Stencils (`H06-QH`, `H06-GJ`, `H06-ZY`!)
     sde_yaw = math.atan2(14205.76 - 14431.15, -12765.29 - (-12891.94))
-    _dashed_line(mk, (_x_at_y(SDE_WEST_SB, 14430.0), 14430.0), (_x_at_y(SDE_WEST_SB, 14205.0), 14205.0), (-1.9, 1.3), p)
+    _dashed_line(mk, (_x_at_y(SDE_WEST_SB, 14430.0), 14430.0), (_x_at_y(SDE_WEST_SB, 14215.0), 14215.0), (-1.9, 1.3), p)
     _dashed_line(mk, (_x_at_y(SDE_EAST_NB, 14205.0), 14205.0), (_x_at_y(SDE_EAST_NB, 14430.0), 14430.0), (-2.2, 2.2), p)
-    # Continuous solid white bike-lane line on west side of Shangdi East Rd
+    # Solid white lane separators approaching 4th St south stop line (`H06-ZY-F/R` & `H06-QH-F`!)
+    for off_s in (-1.9, 1.3):
+        mk.beam((_x_at_y(SDE_WEST_SB, 14228.0) + off_s, 14228.0, 0.006), (_x_at_y(SDE_WEST_SB, 14204.2) + off_s, 14204.2, 0.006), 0.14, 0.005, p["paint_white"])
+    # Continuous solid white bike-lane lines on west & east sides of Shangdi East Rd
     mk.beam((_x_at_y(SDE_WEST_SB, 14428.0) - 4.4, 14428.0, 0.006), (_x_at_y(SDE_WEST_SB, 14204.0) - 4.4, 14204.0, 0.006), 0.14, 0.005, p["paint_white"])
+    mk.beam((_x_at_y(SDE_EAST_NB, 14206.0) + 4.8, 14206.0, 0.006), (_x_at_y(SDE_EAST_NB, 14428.0) + 4.8, 14428.0, 0.006), 0.14, 0.005, p["paint_white"])
+
+    # Crisp White Directional Lane Arrows along Shangdi East Rd (`H06-QH-F/R`, `H06-GJ-F/R`, `H06-ZY-F/R`)
+    for ya_sde in (14212.0, 14238.0, 14292.0, 14355.0, 14415.0):
+        xw_a = _x_at_y(SDE_WEST_SB, ya_sde)
+        _compound_arrow(mk, xw_a + 2.8, ya_sde, 150.7, "left" if ya_sde < 14225 else "straight", p)
+        _compound_arrow(mk, xw_a - 0.3, ya_sde, 150.7, "straight", p)
+        _compound_arrow(mk, xw_a - 3.1, ya_sde, 150.7, "right" if ya_sde < 14225 else "straight_right", p)
+        xe_a = _x_at_y(SDE_EAST_NB, ya_sde)
+        _compound_arrow(mk, xe_a - 2.6, ya_sde, 330.7, "straight", p)
+        _compound_arrow(mk, xe_a + 0.4, ya_sde, 330.7, "straight", p)
+        _compound_arrow(mk, xe_a + 3.2, ya_sde, 330.7, "straight_right", p)
+
+    # Yellow-and-black alternating curb stones along Qinghe West Plaza east curb (`>= 7.5m` east of SDE_EAST_NB!)
+    for idx_cb, ny_cb in enumerate(np.arange(14208.0, 14432.0, 1.8)):
+        xcb = _x_at_y(SDE_EAST_NB, float(ny_cb)) + 7.45
+        st.box((xcb, float(ny_cb), 0.08), (1.76, 0.24, 0.16), p["curb_yellow"] if idx_cb % 2 == 0 else p["curb_black"], local_yaw=sde_yaw)
 
     _zebra_crosswalk(mk, _sde_mid_x(14197.5), 14197.5, 22.0, sde_yaw + pi * 0.5, p)
-    _zebra_crosswalk(mk, _sde_mid_x(14281.5), 14281.5, 22.0, sde_yaw + pi * 0.5, p)
+    _zebra_crosswalk(mk, _sde_median_x(14265.8), 14265.8, 22.0, sde_yaw + pi * 0.5, p)
     _zebra_crosswalk(mk, -12881.2, 14456.8, 8.6, radians(14.0), p)
     _zebra_crosswalk(mk, -12904.0, 14462.5, 21.0, sde_yaw + pi * 0.5, p)
 
@@ -791,81 +908,116 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     bus_sc.text_3d("公交专用", (0.0, 0.0, 0.0), 0.70, p["paint_yellow"], local_yaw=pi * 0.5, max_width=2.6, depth=0.004)
     bus_sc.text_3d("17-19", (-2.6, 0.0, 0.0), 0.62, p["paint_white"], local_yaw=pi * 0.5, max_width=2.3, depth=0.004)
 
-    for idx_se, ny_se in enumerate(range(14198, 14625, 22)):
-        xe_lp = _x_at_y(SDE_EAST_NB, float(ny_se)) + 7.6
-        xw_lp = _x_at_y(SDE_WEST_SB, float(ny_se)) - 8.2
-        _street_lamp(st, xe_lp, float(ny_se), sde_yaw + pi * 0.5, p, double_arm=True, h=11.0, red_lanterns=(ny_se <= 14440))
-        winter_street_tree(st.child((xw_lp, float(ny_se), 0.15)), Random(4100 + idx_se), p["bark"], p["twig"], scale=0.98, fine_branches=(14195 <= ny_se <= 14510))
-    _traffic_signal_gantry(st, _x_at_y(SDE_EAST_NB, 14201.5) + 7.4, 14201.5, sde_yaw + pi * 0.5, p, arm_len=8.2, road_name="上地东路")
+    for idx_se, ny_se in enumerate(range(14200, 14625, 10)):
+        xe_lp = _x_at_y(SDE_EAST_NB, float(ny_se)) + 8.6
+        xw_lp = _x_at_y(SDE_WEST_SB, float(ny_se)) - 8.6
+        if idx_se % 2 == 0:
+            _street_lamp(st, xe_lp - 0.6, float(ny_se), sde_yaw + pi * 0.5, p, double_arm=True, h=11.0, red_lanterns=(ny_se <= 14445))
+        winter_street_tree(st.child((xw_lp, float(ny_se), 0.15)), Random(4100 + idx_se), p["bark"], p["twig"], scale=0.98, fine_branches=(14195 <= ny_se <= 14510 and idx_se % 2 == 0), lime=p["bark_white"])
+        if 14212 <= ny_se <= 14425:
+            winter_street_tree(st.child((xe_lp + 2.4, float(ny_se), 0.15)), Random(4300 + idx_se), p["bark"], p["twig"], scale=0.90, fine_branches=(idx_se % 2 == 0), lime=p["bark_white"])
+    _traffic_signal_gantry(st, _x_at_y(SDE_EAST_NB, 14201.5) + 8.2, 14201.5, sde_yaw + pi * 0.5, p, arm_len=8.2, road_name="上地东路")
 
     # ------------------------------------------------------------------
-    # E. SHANGDI EAST 2ND RD (`上地东二路` — LINE 13 SHANGDI STATION, `SD_04`, `SD_detail_01`, `A08-F/R/D`)
+    # E. SHANGDI EAST 2ND RD (`上地东二路` — LINE 13 SHANGDI STATION, TRUE CURVED OSM CORRIDOR, `SD_04`, `A08-F/R/D`)
     # ------------------------------------------------------------------
-    sde2 = st.child((-12205.6, 13423.0, 0.0), radians(16.42))
-    mke2 = mk.child((-12205.6, 13423.0, 0.0), radians(16.42))
+    # Arc-length key stations along `SDE2_CENTER_LINE`:
+    #   s ≈ 97m  -> A08_R `(-12195.4, 13415.6)`
+    #   s ≈ 110m -> SD_04 `(-12202.6, 13426.1)`
+    #   s ≈ 132m -> Exit A Crosswalk
+    #   s ≈ 158m -> A08_F `(-12232.8, 13464.6)`
+    for s_seg in np.arange(18.0, 340.0, 6.0):
+        x0_c, y0_c, _ = _sde2_pose(float(s_seg), 0.0)
+        x1_c, y1_c, _ = _sde2_pose(float(s_seg + 6.0), 0.0)
+        mk.beam((x0_c, y0_c, 0.007), (x1_c, y1_c, 0.007), 0.18, 0.005, p["paint_yellow"])
+        for off_bl in (-5.6, 5.6):
+            xb0, yb0, _ = _sde2_pose(float(s_seg), off_bl)
+            xb1, yb1, _ = _sde2_pose(float(s_seg + 6.0), off_bl)
+            mk.beam((xb0, yb0, 0.007), (xb1, yb1, 0.007), 0.13, 0.005, p["paint_white"])
+        if 60.0 <= s_seg <= 185.0:
+            xy0, yy0, _ = _sde2_pose(float(s_seg), 9.15)
+            xy1, yy1, _ = _sde2_pose(float(s_seg + 6.0), 9.15)
+            st.beam((xy0, yy0, 0.09), (xy1, yy1, 0.09), 0.28, 0.18, p["curb_yellow"])
 
-    # Double-Yellow Centerline, Exit A Zebra Crosswalk, Golden-Yellow Station Curb & Herringbone Scooter Stalls!
-    for sgn_dy in (-0.16, 0.16):
-        mke2.box((sgn_dy, 95.0, 0.007), (0.12, 310.0, 0.005), p["paint_yellow"])
-    for ky_z in range(-5, 6):
-        mke2.box((ky_z * 1.15, 18.8, 0.008), (0.52, 3.6, 0.005), p["paint_white"])
-    # Golden-yellow painted station curb (`x = 7.42, y in [-38..+52]`, `A08-D`, `A08-R`, `SD_04_facade`!)
-    sde2.box((7.42, 7.0, 0.09), (0.28, 92.0, 0.18), p["curb_yellow"])
-    # White comb/herringbone scooter parking stall lines (`x in [4.5..7.2], y in [5..62]`) + bicycle stencil
-    mke2.box((4.42, 26.0, 0.007), (0.12, 86.0, 0.005), p["paint_white"])
-    for ys_c in np.arange(5.5, 58.0, 1.85):
-        if 16.5 <= ys_c <= 21.2:
-            continue
-        mke2.beam((4.48, float(ys_c), 0.007), (7.25, float(ys_c) + 0.75, 0.007), 0.09, 0.004, p["paint_white"])
+    # White bike-lane guardrails on approaches north & south of the station scooter apron
+    for s_gr0, s_gr1 in ((22.0, 58.0), (192.0, 265.0)):
+        gx0, gy0, _ = _sde2_pose(s_gr0, 5.75)
+        gx1, gy1, _ = _sde2_pose(s_gr1, 5.75)
+        _beijing_arch_guardrail(st, (gx0, gy0), (gx1, gy1), p)
 
-    # White bicycle pavement stencil (`(+5.8, -1.6)`, `SD_04_facade` bottom-right!)
-    for wy_b in (-2.04, -1.16):
-        for ki_b in range(10):
-            a0, a1 = ki_b * tau / 10, (ki_b + 1) * tau / 10
-            mke2.beam((5.85 + 0.28 * cos(a0), wy_b + 0.28 * sin(a0), 0.008), (5.85 + 0.28 * cos(a1), wy_b + 0.28 * sin(a1), 0.008), 0.055, 0.004, p["paint_white"])
-    mke2.box((5.72, -0.45, 0.008), (0.12, 0.95, 0.004), p["paint_white"])
+    # White roadway pedestrian warning diamonds (`A08-F` & `SD_detail_01` foreground!) & Exit A Zebra Crosswalk
+    for s_dm, r_dm in ((118.5, 2.2), (146.5, -2.2)):
+        xdm, ydm, yw_dm = _sde2_pose(s_dm, r_dm)
+        dsc = mk.child((xdm, ydm, 0.008), yw_dm)
+        for p_da, p_db in (((-1.6, 0.0, 0.0), (0.0, 0.75, 0.0)), ((0.0, 0.75, 0.0), (1.6, 0.0, 0.0)), ((1.6, 0.0, 0.0), (0.0, -0.75, 0.0)), ((0.0, -0.75, 0.0), (-1.6, 0.0, 0.0))):
+            dsc.beam(p_da, p_db, 0.14, 0.004, p["paint_white"])
 
-    # Hero Solar-Panel Streetlight (`(+7.55, +4.2)`), Yellow Warning Triangle Sign (`(+7.62, +5.4)`), & White CCTV Dome Pole (`(+7.60, +0.2)`)!
-    _street_lamp(sde2, 7.55, 4.20, pi * 0.5, p, double_arm=False, h=8.8)
-    sde2.box((7.42, 4.18, 3.35), (0.24, 0.28, 0.36), p["pole_galv"])
-    sde2.beam((7.18, 4.06, 3.68), (7.52, 4.26, 3.98), 0.50, 0.04, p["pole_dark"])
-    sde2.cylinder((7.62, 5.45, 0.15), (7.62, 5.45, 2.52), 0.035, p["pole_galv"], segments=8)
-    sde2.poly3d(((7.58, 5.45, 2.78), (7.40, 5.18, 2.22), (7.76, 5.72, 2.22)), p["haz_yellow"])
-    sde2.cylinder((7.60, 0.20, 0.15), (7.60, 0.20, 5.18), 0.09, p["pole_white"], segments=10, r2=0.065)
-    sde2.box((7.66, 0.16, 3.25), (0.22, 0.34, 0.56), p["pole_white"])
-    sde2.cylinder((7.82, -0.24, 5.02), (7.82, -0.24, 5.24), 0.13, p["pole_white"], segments=12)
+    xz_a, yz_a, ywz_a = _sde2_pose(133.5, 1.5)
+    _zebra_crosswalk(mk, xz_a, yz_a, 14.5, ywz_a + pi * 0.5, p, stripe_len=3.8)
 
-    for yl_e2 in (-24.0, 32.0, 62.0, 94.0, 128.0, 162.0, 196.0):
-        _street_lamp(sde2, 7.55, yl_e2, pi * 0.5, p, double_arm=False, h=8.8)
-        _street_lamp(sde2, -7.55, yl_e2 + 14.0, -pi * 0.5, p, double_arm=False, h=8.8)
-
-    # West Curb Dark-Green Frost-Cloth Hedge Divider Boxes (`SD_04_axis` left!)
-    _frost_cloth_hedge_divider(sde2, (-7.15, -38.0), (-7.15, 195.0), p)
-
-    # Dense Curbside Commuter Scooter & Shared-Bike Hub (`x in [5.6..6.4], y in [6.5..58.0]`, leaving Exit A `16.4..20.8` open!)
+    # Herringbone Scooter Stalls & Commuter Scooter/Shared-Bike Hub along East Apron (`right_off = 7.4..8.7m`, >= 8m from all cameras!)
     rng_sc = Random(80108)
     sc_cols = (cyc_pal["scooter_white"], cyc_pal["scooter_dark"], cyc_pal["blue_bike"], cyc_pal["yellow_bike"], cyc_pal["cyan_bike"])
-    for i_sc in range(44):
-        y_sc = 6.4 + i_sc * 1.18
-        if 8.5 < y_sc < 10.1 or 16.3 < y_sc < 20.9:
+    for i_sc, s_sc in enumerate(np.arange(114.0, 168.0, 1.45)):
+        if 129.5 <= s_sc <= 137.5:
             continue
+        xs0, ys0, yws = _sde2_pose(float(s_sc), 6.2)
+        xs1, ys1, _ = _sde2_pose(float(s_sc) + 0.65, 8.8)
+        mk.beam((xs0, ys0, 0.007), (xs1, ys1, 0.007), 0.09, 0.004, p["paint_white"])
+        x_bk, y_bk, _ = _sde2_pose(float(s_sc), 7.65 + rng_sc.uniform(-0.12, 0.12))
         shared_cycle(
-            sde2.child((5.98 + rng_sc.uniform(-0.08, 0.08), y_sc, 0.01), 0.42 + (pi if i_sc % 5 == 3 else 0.0)),
+            st.child((x_bk, y_bk, 0.01), yws - pi * 0.35 + (pi if i_sc % 5 == 3 else 0.0)),
             cyc_pal,
             sc_cols[i_sc % len(sc_cols)],
             electric=(i_sc % 4 != 2),
         )
 
-    # Winter Street Trees with Yellow/Dark Painted Trunk Bands (`SD_04_axis` & `SD_04_facade`!)
-    winter_street_tree(sde2.child((9.62, 7.42, 0.15), 0.0), Random(5100), p["bark"], p["twig"], scale=1.20, fine_branches=True)
-    for idx_e2, y_tr in enumerate((28.5, 39.0, 49.5, 60.5, 72.0, 84.0, 96.5, 109.5, 123.0, 138.0, 154.0)):
-        winter_street_tree(sde2.child((9.18, y_tr, 0.15), 0.0), Random(5110 + idx_e2), p["bark"], p["twig"], scale=1.02 if y_tr < 52 else 0.88, fine_branches=(y_tr < 75))
-        if y_tr < 55:
-            sde2.cylinder((9.18, y_tr, 0.65), (9.18, y_tr, 0.95), 0.18, p["haz_yellow"], segments=8)
-    for idx_w2 in range(18):
-        yw_tr = -24.0 + 11.0 * idx_w2
-        winter_street_tree(sde2.child((-7.90, yw_tr, 0.15), 0.0), Random(5200 + idx_w2), p["bark"], p["twig"], scale=1.00, fine_branches=(idx_w2 < 12))
-        sde2.cylinder((-7.90, yw_tr, 0.65), (-7.90, yw_tr, 0.95), 0.18, p["haz_yellow"], segments=8)
+    # White bicycle pavement stencil (`SD_04_facade` & `A08-R` foreground!)
+    for s_bicy in (106.0, 152.0):
+        xb_st, yb_st, ywb_st = _sde2_pose(s_bicy, 7.2)
+        bsc = mk.child((xb_st, yb_st, 0.008), ywb_st)
+        for dx_w in (-0.45, 0.45):
+            for ki_b in range(10):
+                a0, a1 = ki_b * tau / 10, (ki_b + 1) * tau / 10
+                bsc.beam((dx_w + 0.28 * cos(a0), 0.28 * sin(a0), 0.0), (dx_w + 0.28 * cos(a1), 0.28 * sin(a1), 0.0), 0.055, 0.004, p["paint_white"])
+        bsc.box((0.95, 0.0, 0.0), (0.95, 0.12, 0.004), p["paint_white"])
+
+    # Hero Solar-Panel Streetlight, Yellow Warning Triangle Sign & White CCTV Dome Pole on East Curb (`right_off = +9.45m`!)
+    xl_s, yl_s, ywl_s = _sde2_pose(115.5, 9.45)
+    _street_lamp(st, xl_s, yl_s, ywl_s, p, double_arm=False, h=8.8)
+    sl_acc = st.child((xl_s, yl_s, 0.0), ywl_s)
+    sl_acc.box((0.0, 0.14, 3.35), (0.28, 0.24, 0.36), p["pole_galv"])
+    sl_acc.beam((-0.10, 0.36, 3.68), (0.10, 0.02, 3.98), 0.50, 0.04, p["pole_dark"])
+    sl_acc.cylinder((1.35, -0.06, 0.15), (1.35, -0.06, 2.52), 0.035, p["pole_galv"], segments=8)
+    sl_acc.poly3d(((1.35, -0.02, 2.78), (1.08, 0.12, 2.22), (1.62, -0.14, 2.22)), p["haz_yellow"])
+    xc_p, yc_p, ywc_p = _sde2_pose(111.0, 9.45)
+    cc_sc = st.child((xc_p, yc_p, 0.0), ywc_p)
+    cc_sc.cylinder((0.0, 0.0, 0.15), (0.0, 0.0, 5.18), 0.09, p["pole_white"], segments=10, r2=0.065)
+    cc_sc.box((-0.04, -0.06, 3.25), (0.34, 0.22, 0.56), p["pole_white"])
+    cc_sc.cylinder((-0.38, -0.22, 5.02), (-0.38, -0.22, 5.24), 0.13, p["pole_white"], segments=12)
+
+    for s_lp in range(55, 315, 28):
+        xle, yle, ywle = _sde2_pose(float(s_lp), 9.5)
+        xlw, ylw, ywlw = _sde2_pose(float(s_lp + 14), -9.5)
+        _street_lamp(st, xle, yle, ywle, p, double_arm=False, h=8.8)
+        _street_lamp(st, xlw, ylw, ywlw + pi, p, double_arm=False, h=8.8)
+
+    # West Curb Dark-Green Frost-Cloth Hedge Divider Boxes (`left_off = -9.3m`, >= 6.8m from A08-F!)
+    for s_fc in np.arange(52.0, 275.0, 2.6):
+        xf0, yf0, _ = _sde2_pose(float(s_fc), -9.3)
+        xf1, yf1, _ = _sde2_pose(float(s_fc + 2.45), -9.3)
+        _frost_cloth_hedge_divider(st, (xf0, yf0), (xf1, yf1), p)
+
+    # Dense Winter Street Trees along both sidewalks of Shangdi East 2nd Rd (`7.8m` spacing)
+    for idx_e2, s_tr in enumerate(np.arange(56.0, 305.0, 8.2)):
+        if not (126.0 <= s_tr <= 141.0):
+            xte, yte, _ = _sde2_pose(float(s_tr), 11.2)
+            winter_street_tree(st.child((xte, yte, 0.15), 0.0), Random(5100 + idx_e2), p["bark"], p["twig"], scale=1.08 if 110 <= s_tr <= 175 else 0.94, fine_branches=(90 <= s_tr <= 195 and idx_e2 % 2 == 0))
+            if s_tr <= 175.0:
+                st.cylinder((xte, yte, 0.65), (xte, yte, 0.95), 0.18, p["haz_yellow"], segments=8)
+        xtw, ytw, _ = _sde2_pose(float(s_tr), -10.8)
+        winter_street_tree(st.child((xtw, ytw, 0.15), 0.0), Random(5300 + idx_e2), p["bark"], p["twig"], scale=1.02, fine_branches=(75 <= s_tr <= 195 and idx_e2 % 2 == 0))
+        st.cylinder((xtw, ytw, 0.65), (xtw, ytw, 0.95), 0.18, p["haz_yellow"], segments=8)
 
     # ------------------------------------------------------------------
     # F. PERIPHERAL ARTERIAL TREES & CAMPUS GROVES (SHANGDI WEST RD, 3RD/6TH/7TH/8TH ST & SOFTWARE PARK)

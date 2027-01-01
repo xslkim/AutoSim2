@@ -2,7 +2,7 @@
 across all 8 Greater Wangjing Districts + 3D BEV Views.
 
 Usage:
-  python -B tools/wangjing_polish/generate_qa_strips.py --subdir rev_03_master
+  python -B tools/wangjing_polish/generate_qa_strips.py --subdir rev_04_polish
 """
 
 from __future__ import annotations
@@ -63,17 +63,17 @@ AUDIT_SPECS: Dict[str, List[Tuple[str, float, float, float, str]]] = {
         ("Pano_C03_R", 0.48, 0.46, 2.3, "2.3x C03-R 京密路东北向高架延伸"),
     ],
     "art798": [
-        ("Ref_ART_01_axis", 0.48, 0.46, 2.4, "2.4x 706北一街包豪斯锯齿红砖厂房"),
-        ("Ref_ART_03_bauhaus", 0.50, 0.46, 2.5, "2.5x 悦·美术馆锈钢板门头与折拱窗"),
-        ("Ref_ART_04_factory", 0.50, 0.48, 2.4, "2.4x 红砖厂房立面肌理与高侧窗"),
-        ("Pano_C01_UC_F", 0.48, 0.46, 2.3, "2.3x 798路 UCCA红砖展馆与白拱门"),
-        ("Pano_C01_NG_F", 0.50, 0.48, 2.3, "2.3x 酒仙桥北路 798北门入口"),
+        ("Ref_ART_01_axis", 0.48, 0.46, 2.4, "2.4x 酒仙桥北路出租车与冬树林"),
+        ("Ref_ART_03_798Bauhaus", 0.50, 0.46, 2.5, "2.5x 悦·美术馆锈钢板门头与折拱窗"),
+        ("Ref_ART_04_798GallerySt", 0.50, 0.48, 2.4, "2.4x 798路UCCA外摆咖啡伞与海报"),
+        ("Pano_C01_UC_F", 0.48, 0.46, 2.3, "2.3x 798路 UCCA红砖展馆与外摆伞"),
+        ("Pano_C01_JX_F", 0.50, 0.48, 2.3, "2.3x 酒仙桥北路 798北门入口"),
     ],
     "art751": [
-        ("Ref_ART_01_facade", 0.50, 0.45, 2.4, "2.4x 751北路架空蒸汽管道与螺旋煤气罐"),
+        ("Ref_ART_01_facade", 0.52, 0.45, 2.4, "2.4x 751北路蒸汽管架+远景螺旋煤气罐+白面包车"),
         ("Ref_ART_02_closeup", 0.50, 0.48, 2.5, "2.5x 格构钢支架与铝皮保温弯头特写"),
-        ("Pano_C02_F", 0.50, 0.45, 2.3, "2.3x C02-F 751北路正看双烟囱与裂解炉"),
-        ("Pano_C02_MS_F", 0.50, 0.46, 2.4, "2.4x 751中街四层重型架空管廊"),
+        ("Pano_C02_F", 0.50, 0.45, 2.3, "2.3x C02-F 751北路正看双烟囱与三轮车"),
+        ("Pano_C02_ZJ_F", 0.50, 0.46, 2.4, "2.4x 751中街四层重型架空管廊"),
     ],
 }
 
@@ -90,7 +90,7 @@ def _crop_zoom(img: Image.Image, cx: float, cy: float, zoom: float, out_wh: Tupl
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--subdir", default="rev_03_master")
+    ap.add_argument("--subdir", default="rev_04_polish")
     args = ap.parse_args()
 
     cam_spec = json.loads((OUT_ROOT / "cameras.json").read_bytes())

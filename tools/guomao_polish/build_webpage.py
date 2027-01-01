@@ -19,6 +19,7 @@ Features:
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -116,12 +117,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "光华路中央橙黄隔离路缘台 + 双排京式白色莲花护栏 + 31m 三扇区镀锌通信单管塔与路面带轮车流完整还原。",
         ),
         "Pano_GM_05": (
-            "中信大厦·中国尊(528m) Z=0..36m 外扩 8.6m 双曲编织银肋裙摆 + 1号门/2号门抛物线波浪拱门 + 凹入超白玻大堂与北前场",
-            "采用光华路中国尊北前场东西两端实测 panoid (262.6m / 368.8m, Y=186m, HFOV=91.6°) 双角度交叉锁定。",
-            "528m 尊形双曲收分塔身、顶部波浪四冠口与底部 Z=0..36m 向外平滑舒展的双曲裙摆曲率一气呵成。",
-            "裙摆同时编织 64 道双曲竖向香槟银铝翼与斜交菱形编织肋，外层银蓝幕墙内嵌多层日间办公百叶底衬。",
-            "四面正中向上掀起 Z_apex=15.8m 抛物线波浪入口大拱，内退超白清玻大堂、暖光藻井、深蓝『1号门/2号门』导视碑与『中信大厦』铜字石碑。",
-            "北前场浅灰花岗岩平铺广场、深灰方形挡车石柱、墨绿防风单车围挡、成排美团黄单车与深灰方形扁臂综合智慧灯杆齐全。",
+            "中信大厦·中国尊(528m) Z=0..36m 外扩双曲银肋裙摆 + 北侧1号门/东侧2号门双曲拱门玻璃雨棚 + 金和东路畅通车道、多色共享单车廊与行政黑轿车",
+            "采用光华路北前场与金和东路实测 panoid (262.6m / 368.8m, Y=186m, HFOV=91.6°) 双角度交叉锁定，彻底打通 GM-05-R 金和东路路面。",
+            "528m 尊形双曲收分塔身、顶部波浪四冠口与底部 Z=0..36m 向外平滑舒展的双曲裙摆及深银内凹拱腹一气呵成。",
+            "裙摆编织 64 道双曲竖向香槟银铝翼与横向分格梁，外层银蓝幕墙内嵌多层日间办公百叶底衬。",
+            "北侧1号门与东侧2号门均配置悬挑银框清玻迎宾雨棚、深蓝『中信大厦 1/2号门』岗亭、旋转门与超白清玻暖光大堂。",
+            "北/东两侧步道齐备深灰方形花岗岩阻车石墩、三角木桩涂白冬槐、墨绿防风围挡、美团黄/哈啰蓝/青桔青三色单车矩阵、金和东路L形电警杆与黑色行政轿车。",
         ),
         "Pano_GM_06": (
             "光华路东段正大中心(2×238m)双塔 + 4 层纯白竖向百叶商业裙房 + 北侧临街 6 层红砖居民楼/华润白楼 + 综合智慧灯杆",
@@ -179,6 +180,38 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "东三环西辅路连续步道、通惠河跨河桥栏与庆丰公园垂柳/常绿树带自然衔接。",
             "无地块拼缝、无远景裁切断层，验证 4.0×3.5km 全局统一建图的泛化可靠性。",
         ),
+        "Ref_SV09_ThePlace": (
+            "世贸天阶(SV09) 3.2m深黑空间钢桁架边框 + 18根高耸亮银圆钢巨柱 + 616单元多色流光波浪LED天幕 + 南北欧式暖赭砂岩拱窗古典商业立面",
+            "按 SV09 实景广场机位 (-986.0m, 514.2m, Hdg=88.3°) 东向纵览 220m 天幕长廊与东端白色贝壳剧场罩。",
+            "天幕采用暴露式三维深黑空间钢桁架边框、9对18根带花岗岩底座与线阵音箱的银灰圆柱，内嵌616格多色流光波浪LED发光面板。",
+            "南北两侧重建欧式古典砂岩商场立面：首二层半圆券石雕拱窗与暖金奢品橱窗、古典壁柱、三层挑出檐口、铁艺朱丽叶阳台与北侧室外大台阶。",
+            "南侧精准还原外挂透明钢构观光电梯塔与双层斜撑连廊、首层深黑『天阶·CAFE & BAR』外摆亭及抬高石材树池。",
+            "地面升级为暖珊瑚红/米白洞石/深灰板岩三色拼花步行广场铺装，搭配漫步行人。",
+        ),
+        "Ref_SV11_Wanda": (
+            "建国路CBD万达广场与新世界百货(SV11) 香槟米白竖向石材壁柱 + 双层石材柱廊与A口玻璃雨棚 + 多彩商业巨幅灯箱 + 前场修剪绿篱球形灌木",
+            "按 SV11 实景辅路机位 (634.0m, -345.2m, Hdg=72.5°) 仰视万达裙房、三栋阶梯塔楼与右侧金地中心双塔。",
+            "裙房与上部三塔统一采用高密度香槟米白干挂石材竖肋 + 深灰蓝内凹反射玻璃幕墙，还原万达标志性竖向韵律。",
+            "首二层构建厚重米白石材方形柱廊、深凹双层清玻店面、悬挑钢玻A口大雨棚与屋顶立体红字『万达广场 WANDA PLAZA』『新世界百货』。",
+            "立面增设『万达影城 IMAX』等大型彩色发光商业灯箱，左前场还原独立三维蓝天绿茵向日葵LED展亭。",
+            "前场完整还原成对修剪绿篱花坛、球形冬青灌木、斜向拼花步道、三座黄黑反光锥桶及建国路林荫车流。",
+        ),
+        "Ref_SV15_Tonghui": (
+            "通惠河庆丰公园走廊(SV15) 连续汉白玉雕花石栏杆与莲花望柱 + 传统三孔石拱景观桥 + 临水垂柳长枝 + 镜面翡翠河水倒映CBD天际线",
+            "按 SV15 庆丰公园南岸滨河步道机位 (72.0m, -892.8m, Hdg=67.6°) 沿河东望，彻底修复旧版河床被封底遮挡与绿草误盖问题。",
+            "打通 Z=-0.82m 镜面反射翡翠水面与深色河床，中景横跨传统三孔驼峰石拱桥（双侧连续汉白玉雕花桥栏）。",
+            "南北两岸连续布设镂空浮雕汉白玉石栏杆与莲花头望柱，临水密植倾斜下垂嫩绿枝条的北京垂柳。",
+            "步道左侧还原修剪绿篱与球形冬青交替带，右侧还原绿篱、水泥通信电杆、圆锥桧柏与路边停靠黑色轿车。",
+            "右上方补齐 17 层珍嘉大厦石材玻璃塔楼，与北岸国贸/北电天际线隔河呼应。",
+        ),
+        "Ref_SV21_Beijing_SKP": (
+            "北京SKP与华贸中心三塔(SV21) 烟熏玫瑰古铜/香槟金属竖肋格栅 + 1F-2F奢品暖光转角橱窗 + 红色SKP屋顶大字 + 西大望路古铜金护栏",
+            "按 SV21 西大望路机位 (1274.5m, -338.0m, Hdg=59.9°) 越过古铜金色中央护栏仰视 SKP 西南转角与华贸三栋国际写字楼。",
+            "SKP 3-6层采用深烟熏古铜反射玻璃 + 细密玫瑰古铜/香槟银竖向金属格栅 + 双层阶梯香槟金属挑檐，西南角香槟金属堡垒镶嵌圆徽『北京SKP』与醒目红色立体顶字『SKP』。",
+            "1-2层环绕深古铜悬挑迎宾雨棚与高透奢品旗舰橱窗（Prada/Gucci/Chanel/LV 暖金内透展台），南侧衔接斜向水晶玻璃中庭。",
+            "后方完整耸立华贸中心 1/2/3 号全部三栋银灰国际甲级写字楼（154-174m）及万豪/丽思卡尔顿酒店群。",
+            "前景精准落位西大望路金黄基座古铜金色莲花柱中央护栏、白色SUV与黑色行政轿车车流及涂白冬季国槐。",
+        ),
     }
 
     matched = None
@@ -203,6 +236,20 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
         c3 = "升级跨材质 PBR 纹理（沥青/步道砖/干挂石材/清水混凝土）与 Non-Nanite 通透玻璃反射。"
         c4 = "首层商业门头、悬挑玻璃雨棚、地铁出入口亭与石雕护栏细节齐全。"
         c5 = "带轮高模 GLB 车辆、涂白国槐/庆丰垂柳与市政标线护栏完整配套。"
+    elif pid == "joy-pilot":
+        hl = f"朝阳大悦城 1.45×1.3km 连片高精主包 (joy-pilot-master)：{v['title']}"
+        c1 = "共载新编译 joy-pilot-master [4100..5550, 750..2050]，完整覆盖 E11 与 C10 全部 6 组正反实景标定机位。"
+        c2 = "精准构建朝阳大悦城陶土橙与香槟银横百叶多退台综合体、28层(104m)大悦公寓塔楼、西北角17层暖石国益大厦及东延至 E>5300 的高层商住天际线。"
+        c3 = "彻底替换旧版白色打孔侧翼盒体！还原 teamLab 青蓝巨幅灯箱、56m 亮银设备百叶塔、东南转角巨幕与维密粉红橱窗。"
+        c4 = "南侧还原『小辣妹烤鱼』深胡桃木竖格栅餐饮排铺、美团黄单车阵与必胜客首层商业界面。"
+        c5 = "朝阳北路/青年路深色沥青车道、京式圆头白护栏、紫叶小檗分车绿篱、指路蓝牌龙门架、涂白冬树与车流完整配套。"
+    elif pid in ("jinchan", "jinchan-north"):
+        hl = f"金蝉西路与富力又一城 1.2×2.3km 连片高精主包 (jinchan-master)：{v['title']}"
+        c1 = "共载新编译 jinchan-master [2750..3950, -5850..-3550]，无缝贯通原 jinchan 与 jinchan-north 全部 12 组街景机位。"
+        c2 = "在北段 N∈[-4250..-3580] 完整补齐富力又一城 25-30F(84-98m)暖米与深褐高层住宅塔楼群，彻底修复 C14-JB-F 北望天际线缺失！"
+        c3 = "按实景构建厚俸桥跨京哈高速G1高架与东侧竖肋预制混凝土挡土墙(C14-DT-F/FL-F)、华侨城大剧院银波金属壳、欢乐谷过山车与维吉妮亚三拱跨街连廊。"
+        c4 = "沿街完整还原酷车小镇红灯笼二层砖墙底商(C14-BD-F)、砖柱铁艺大院围墙(C13-CK-F)、华瀚商业围挡与欧式坡顶转角商铺。"
+        c5 = "金蝉西路墨绿铁艺护栏、京哈高速指路蓝牌门架、水泥电杆、涂白行道树阵与路侧成排停放车辆真实自然。"
     else:
         hl = f"朝阳东部连片子区实景核验：{v['title']}"
         c1 = "在统一 BeijingGuomao 关卡中与核心区共载渲染（朝阳大悦城/广渠百子湾/高碑店/金蝉南北），支持正反街景一键联动。"
@@ -237,7 +284,7 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def build_payload() -> Dict[str, Any]:
+def build_payload_core() -> Dict[str, Any]:
     cam_file = OUT_ROOT / "cameras.json"
     catalog = json.loads(cam_file.read_bytes())
     revisions = discover_revisions()
@@ -262,7 +309,12 @@ def build_payload() -> Dict[str, Any]:
     if gi_meta["on_rel"]:
         verify_rel(gi_meta["on_rel"], "gi_proof_on")
 
-    bev_map_rel = "bev_master_plan.png" if (OUT_ROOT / "bev_master_plan.png").is_file() else None
+    if (OUT_ROOT / latest_rev_id / "bev_master_plan.png").is_file():
+        bev_map_rel = f"{latest_rev_id}/bev_master_plan.png"
+    elif (OUT_ROOT / "bev_master_plan.png").is_file():
+        bev_map_rel = "bev_master_plan.png"
+    else:
+        bev_map_rel = None
     if bev_map_rel:
         verify_rel(bev_map_rel, "bev_master_plan")
 
@@ -305,21 +357,23 @@ def build_payload() -> Dict[str, Any]:
                 }
             }
             has_any_ue = base_rel is not None
+            latest_rendered_rel = base_rel
             for rev in revisions:
                 rev_p = Path(rev["dir"]) / pid / f"{vid}.png"
                 if rev_p.is_file():
                     has_any_ue = True
+                    latest_rendered_rel = verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue")
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue"),
+                        "ue": latest_rendered_rel,
                         "cycles": None,
                     }
-                elif base_rel:
+                elif latest_rendered_rel:
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": base_rel,
+                        "ue": latest_rendered_rel,
                         "cycles": None,
                     }
 
@@ -389,7 +443,13 @@ def build_payload() -> Dict[str, Any]:
         "verified_images": checked_count,
         "parcels": parcels_payload,
     }
-    (OUT_ROOT / "diagnostics.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    return payload
+
+
+def build_payload_with_diag_out(out_diag: Path) -> Dict[str, Any]:
+    payload = build_payload_core()
+    out_diag.parent.mkdir(parents=True, exist_ok=True)
+    out_diag.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     return payload
 
 
@@ -1519,14 +1579,22 @@ renderAll();
 
 
 def main() -> None:
-    payload = build_payload()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out-html", default=str(OUT_ROOT / "index.html"))
+    ap.add_argument("--out-diag", default=str(OUT_ROOT / "diagnostics.json"))
+    args = ap.parse_args()
+
+    out_html = Path(args.out_html)
+    out_diag = Path(args.out_diag)
+    payload = build_payload_with_diag_out(out_diag)
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
-    out_html = OUT_ROOT / "index.html"
+    out_html.parent.mkdir(parents=True, exist_ok=True)
     out_html.write_text(HTML_TEMPLATE.replace("__APP_DATA_JSON__", data_json), encoding="utf-8")
     total_views = sum(len(p["views"]) for p in payload["parcels"])
     print(
         f"[GUOMAO HTML OK] Built {out_html} ({out_html.stat().st_size:,} bytes) | "
         f"{len(payload['parcels'])} groups, {total_views} views, "
+        f"revisions={[r['id'] for r in payload['revisions']]}, "
         f"{payload['verified_images']} local image links verified (0 broken)"
     )
 

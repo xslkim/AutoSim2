@@ -21,6 +21,7 @@ Features:
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -48,7 +49,9 @@ def discover_revisions() -> List[Dict[str, str]]:
             meta_file = child / "meta.json"
             label = child.name
             if child.name == "rev_01_master":
-                label = "五层双主包精修 rev_01_master"
+                label = "五层双主包初修 rev_01_master"
+            elif child.name == "rev_02_polish":
+                label = "三主包全要素深修 rev_02_polish"
             elif child.name.startswith("rev_02"):
                 label = f"二轮微调精修 {child.name}"
             if meta_file.is_file():
@@ -184,20 +187,20 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "槐房西路单根橙黄机非分隔实线、车行道白虚线、红灯笼路灯、涂白冬季行道树与绿色公交车队完整呈现。",
         ),
         "Pano_S17_facade": (
-            "北京槐房万达广场北主立面 (槐房南路直视)：顶部连续银灰水平折面铝百叶挑檐 + 右侧陶红圆弧悬挑体与巨型蓝底LED屏 + 2号门通透采光幕墙与左侧槐房金街连廊",
+            "北京槐房万达广场北主立面 (槐房南路直视)：银白与暖金褐斜交 3D 菱形网格幕墙 + 多层内凹通透玻璃门厅与『万达广场 WANDA PLAZA』立体红白大字 + 彩色商户竖向灯箱群与首层星巴克",
             "采用重标定后的百度 panoid 真值 (-8168.7m, -10718.8m, 航向 176.0°, 俯仰 +8.34°)，直接从槐房南路正对真实 OSM w705955724 北立面！",
-            "彻底解决旧单地块 X=-8000m 切割与旧机位偏移冲突：按真实 48,730m² OSM 足迹一次性完整构建北京槐房万达广场商业巨舰！",
-            "精准构建上沿横向银灰金属百叶挑檐、右侧陶红色水平百叶圆弧悬挑体（嵌高清蓝底万达 LED 巨幕）、中部三层高透玻璃幕墙及左中白色菱形网格梯形门套。",
-            "首层完整构建 2 号门深色结构柱廊、STARBUCKS 星巴克/麦当劳/优衣库 3D 内透店面、左侧『槐房金街』银百叶商业体与陶红空中连廊，前场排布花岗岩石球阻车阵。",
-            "槐房南路沥青路面、机非线、两侧涂白冬季行道树与北侧高层住区环境完整闭合。",
+            "在 rev_02_polish 中彻底告别旧纯棕平滑墙面：按实景重构银白铝板与暖陶金褐斜交 3D 立体菱形网格幕墙 (Diamond/Argyle Lattice)、顶部连续水平折面银灰挑檐及右侧陶红圆弧悬挑 LED 巨幕体！",
+            "精准构建多层挑高内凹采光玻璃主入口门厅、红白立体『万达广场 WANDA PLAZA』店标及成组彩色商户灯箱竖幅（万达影城/永辉超市/大玩家/大歌星/海底捞）。",
+            "首层完整构建 2 号门深色结构柱廊、STARBUCKS 星巴克/麦当劳/优衣库 3D 内透店面、智能快递柜、高杆环形投光灯塔、石球阻车阵与成排共享单车。",
+            "槐房南路沥青路面、路侧顺停车列、修剪绿篱、两侧 7-9m 涂白冬季行道树与北侧建发璟院 18F 高层住区完整闭合。",
         ),
         "Pano_F05_XG": (
-            "槐房万达广场西北转角与北立面双站对看 (F05-XG-F / F05-XG-R)：西北圆弧陶红悬挑体覆银灰百叶顶冠 vs 东端邻金街锐角银灰折角视差反转",
+            "槐房万达广场西北转角与北立面双站对看 (F05-XG-F / F05-XG-R)：银白暖金斜交 3D 菱形网格幕墙 + 西北圆弧陶红悬挑 LED 体 vs 东端邻金街锐角银灰折角视差反转",
             "采用商场西北路口 (-8231.3m, -10715.8m, 132°) 与北门偏东点 (-8142.2m, -10718.5m, 224°) 双站交叉标定。",
-            "F 图完整展现朝向槐房西路的陶红西立面与朝向槐房南路的北立面双面转角（左远景带出北侧建发璟院 18F 陶红高板群）；R 图视角反转将金街锐角银灰折角移至左上近景。",
-            "圆弧陶红百叶体、锐角银灰铝百叶檐口与首层双层挑高玻璃通廊在硬件光追 GI 下光影过渡细腻。",
-            "2 号门与 STARBUCKS 下方深色结构柱列、石球广场及首层连续 3D 商业橱窗在正反视角下一一对应。",
-            "槐房南路双向车道、行道冬树与周边城市天际线无缝衔接。",
+            "F 图展现朝向槐房西路的陶红西立面、西北圆弧悬挑体及北立面 3D 斜交菱形网格幕墙；R 图视角反转将槐房金街锐角银灰折角与彩色商户竖向灯箱移至近景。",
+            "3D 斜交银白/暖金褐菱形网格肋条、内凹多层高透玻璃中庭、万达影城/永辉超市竖幅灯箱在硬件光追 GI 下凹凸光影鲜明。",
+            "2 号门与 STARBUCKS 下方深色结构柱列、高杆广场投光灯、石球广场、共享单车列及首层连续 3D 商业橱窗在正反视角下一一对应。",
+            "槐房南路双向车道、路侧顺停轿车、涂白行道冬树与周边城市天际线无缝衔接。",
         ),
         "Pano_F05_DM": (
             "槐房万达北立面东段与地下车库坡道核验 (F05-DM-F / F05-DM-R)：蓝顶『P』字地下停车场下沉石材坡道 + 米黄端跨阶降灰白横条纹主墙 + 东北端镂空方亭装饰角塔与万槐金街竖招",
@@ -240,19 +243,19 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "专用道赭红铺装与『快速公交专用 BRT』地面黄字、蓝色 BRT 公交车与社会车道车流分道井然。",
         ),
         "Pano_F01_JM": (
-            "南苑路东辅路和义东里院门与慢行断面核验 (F01-JM-F / F01-JM-R)：白实线本色沥青慢行带 + 橙黄路缘方形涂白乔木树池 + 浅橘粉抹灰院墙阶梯门柱 + 黄黑警示电杆与后院6F粉红板楼",
+            "南苑路东辅路和义东里院门与真实退距断面核验 (F01-JM-F / F01-JM-R)：白实线本色沥青慢行带 + 4.5m宽混凝土人行道与7.2m密植涂白冬树 + 浅橘粉壁柱院墙门楼与后院6F粉红板楼",
             "采用东辅路院门南点 (-5157.5m, -10404.9m, 57°) 与北点 (-5158.1m, -10388.5m, 145°) 近景正反标定。",
-            "严格还原自西向东真实横断面：东辅路机动车道 → 白实线分隔本色沥青非机动慢行带（零假红铺）→ 橙黄路缘与灰砖人行道 → 石砌勒脚浅橘粉院墙 → 院内退距两栋 6 层粉红砖白楼梯住宅楼（15/16号楼）。",
-            "院门两侧构建带浅米阶梯柱帽的橘粉砖砌门洞边柱与灰铁双扇院门，后院 6F 板楼四面立体开窗并配空调外机。",
+            "rev_02_polish 彻底修正东辅路退距：将 _NY_ES 锁定实测辅路中线，完整展开 4.5m 宽灰砖人行道、7.2m 间距方形树池涂白冬树列、水泥电力杆及退后于壁柱院墙之后的 6 层砖红白楼梯住宅楼（彻底消除旧贴路缘白墙）！",
+            "院门两侧构建带浅米阶梯柱帽的橘粉砖砌门洞边柱、青砖勒脚压顶与灰铁双扇院门，后院 6F 板楼配立体内凹窗格、白阳台与空调外机。",
             "南门柱正前方人行道精准竖立带斜撑黄黑警示纹独立水泥电杆，向北紧接铁路支线道口交叉警示闪光灯杆。",
-            "沿橙黄路缘成列排布方形石框涂白树干冬季行道树池，右侧主辅灌木带立中国结双挑路灯，并且严格保持该段东辅路零临停车辆。",
+            "沿橙黄路缘成列排布 7.2m 间距涂白树干冬季行道树，右侧主辅灌木带立中国结双挑路灯，并保持该段东辅路畅通。",
         ),
         "Pano_F01_BK": (
-            "南苑路北行东辅路主辅入口与瓷砖高院墙核验 (F01-BK-F / F01-BK-R)：主辅石缘绿篱端头『南苑路 入口』机非蓝牌与双挑灯杆 + 橙黄路缘涂白树列 + 东侧黑砖勒脚浅米瓷砖扇纹高墙直角折口",
+            "南苑路北行东辅路主辅入口与退距瓷砖院墙商业核验 (F01-BK-F / F01-BK-R)：『南苑路 入口』机非蓝牌 + 4.5m宽人行道7.2m涂白冬树列 + 扇纹瓷砖院墙折口与院内五金汽修多层楼群",
             "采用主辅入口南点 (-5169.0m, -10101.9m, 33.3°) 与北侧回望点 (-5170.3m, -10070.9m, 169.1°) 双站对拍标定。",
-            "明确区分于南段 F01-JM 橘粉墙：此段所有东侧建筑大幅退于步道外侧带黑砖勒脚与白色扇形浮雕的浅米色瓷砖高院墙之后，院墙在 N=-10086.5m 直角东折形成蓝门单位出入口。",
-            "浅米瓷砖墙面、深灰勒脚、白色立体扇形雕花与院内商贸建筑层次清晰。",
-            "左侧主辅分隔带圆弧石缘南端头内精准立『机动车道 | 非机动车道 / 南苑路 入口』蓝牌立柱与双挑银色路灯杆，东侧院墙折角立橙色凸面镜杆，路面保持畅通无侵入。",
+            "rev_02_polish 严格兑现真实南苑路四幅路退距：东辅路外侧设橙黄路缘与 4.5m 宽人行道、7.2m 密植涂白冬树与电杆，黑砖勒脚白色扇形浮雕瓷砖院墙大幅退于步道外侧并在 N=-10086.5m 直角东折。",
+            "院墙后方完整构建 5-6F 暖米与砖红多层商贸住宅楼群（首层五金机电/汽车养护/便利超市彩色店招 + 2-6F 内凹窗格与空调机盒）。",
+            "左侧主辅分隔带圆弧石缘南端头内精准立『机动车道 | 非机动车道 / 南苑路 入口』蓝牌立柱与双挑银色路灯杆，东侧院墙折角立橙色凸面镜杆与阻车桩。",
             "单位口东辅路地面施划黄色网格禁停线，步道设橙黄路缘与方形涂白乔木树池。",
         ),
         "Pano_F01_TL_F": (
@@ -309,7 +312,39 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "精准复现关键道路拓扑变化：西侧主辅绿化带在 N=-9532m 圆球灌木端头正式终结（西辅路折向西北大红门南路），越过该口向北不再设西辅路，西主路直接贴邻涂白行道树步道与 2.2m 院墙，国际电商大厦大幅退后于西侧；东侧中央 BRT 白栏与东主辅带继续地面北延！",
             "国际电商大厦 (OSM w1025443574 + 东翼) 采用暖米干挂石材、横向遮阳挑板与标志性东北转角青蓝弧形玻璃角塔。",
             "分流鼻端圆球冬青灌木、双红中国结高杆路灯及横跨西主路的悬臂过街信号横杆正反完全对应。",
-            "中央 BRT 白色圆拱护栏断口、连续架空电车接触网、东侧久敬庄公园绿林与带轮车流完整衔接。",
+            "中央 12.9m 标准双车道 BRT 白色圆拱护栏、连续架空电车接触网、东侧久敬庄公园绿林与带轮车流完整衔接。",
+        ),
+        "Pano_W21_facade": (
+            "全新统一主包 fushi-tiancun-master · 田村京粮广场主立面 (W21_facade)：暖米石材与蓝灰幕墙两翼 + 中央横向银百叶嵌标志性宝蓝阶梯『W』折带裙房 + 首层和合谷/BHG超市 + 前场共享单车与白护栏",
+            "基于旱河路东辅路实测 panoid (-17875.9m, 2052.3m, 航向 28.77°) 标定，彻底消除旧 tiancun N=2000m 边界外的无窗灰盒盲区！",
+            "在全新 1.80×1.70km fushi-tiancun-master 主包 ([-18850..-17050, 950..2650]) 内按真实 OSM w679644066 构建 190m 长京粮广场商业办公综合体及周边玉海园/景宜里完整住区。",
+            "精准还原南北两翼暖米干挂石材与青蓝竖框办公幕墙、中央银色水平百叶商业中庭、标志性宝蓝色阶梯状『W』几何折带及 6 层彩色品牌灯箱与『京粮广场』顶标。",
+            "首层完整构建『个人快餐 和合谷』、『BHG 生活超市』、北京银行等连续 3D 内透门头、南角草绿箱变柜、宽阔花岗岩前场与成排共享单车/顺停轿车。",
+            "旱河路主辅绿篱带、机非白色圆拱隔离护栏、涂白树干冬季行道树列与双向车流严丝合缝。",
+        ),
+        "Pano_W21_axis": (
+            "全新统一主包 fushi-tiancun-master · 阜石路 1.86km 连续箱梁高架与快速公交 BRT4 走廊 (W21_axis)：双柱门式桥墩 + 桥面隔音屏与绿底指路龙门牌 + 桥腹红铺岛与北侧 180° 折返斜坡天桥",
+            "基于阜石路北幅主路实测 panoid (-17970.5m, 1612.7m, 航向 106.27°) 标定，彻底消除旧 fushi-brt 在 E=-18000m 处的高架桥断头截断！",
+            "横贯整个 E∈[-18885, -17015] 连续架设 1.86km 多跨带肋混凝土箱梁高架快速路，桥面设 BRT4 封闭站箱、半透明隔音屏及『阜石路 / 西四环 / 西五环』绿底高架指路牌。",
+            "双柱门式钢筋混凝土桥墩下部刷蓝灰防撞涂层并附 PVC 落水管，桥腹中央设暗红方砖分隔岛与地面快速公交站亭。",
+            "左侧真实衔接变截面牛腿门式人行天桥与 180° 弧形折返无障碍坡道（坡道后方按实景还原开阔公园绿林，清除旧虚构红条板楼），远景耸立龙徽 1910 文创园与格构高压铁塔。",
+            "地面双向车道、京式白圆拱护栏、涂白冬树与桥上桥下钴蓝色 BRT4 公交车队完整呈现。",
+        ),
+        "Pano_H04_": (
+            "fushi-tiancun-master · 阜石路高架桥腹门式墩、南北差异化天桥梯道与地面 BRT4 走廊多站核验 (H04-PT / H04-PD / H04-ND)",
+            "采用阜石路北幅与南幅 6 站正反配对 panoid 交叉标定，全面检验 1.86km 连续高架桥腹三维空间透视。",
+            "严格区分南北两侧天桥落梯形态：北侧为 180° 弧形折返无障碍斜坡道（后接公园密林），南侧为平行高架三跑直行混凝土梯道（后接灰石挡土墙与 42m 格构钢高压铁塔）。",
+            "高架箱梁翼缘横向加劲肋、门式横梁、桥墩蓝灰下涂与桥面 BRT4 站箱材质肌理真实自然。",
+            "东口旱河路交叉口四周按真实 OSM 构建龙徽 1910 葡萄酒博物馆、玉泉商业中心与周边多层住区商业底商。",
+            "桥下暗红中央安全岛、白色圆拱机非护栏、悬臂信号灯架与双向车流净空严谨（全相机 >=4.5m 零遮挡）。",
+        ),
+        "Pano_H05_YS": (
+            "fushi-tiancun-master · 阜石路×旱河路交口东南回望高架连续性与桥南梯道核验 (H05-YS-F / H05-YS-R)",
+            "采用交口南侧双站配对标定，从东南侧仰视检验阜石路高架跨越旱河路大跨度门式墩与桥面 BRT4 站箱。",
+            "高架主梁自东向西连续不断开跨越 E=-18000m 旧接缝直抵西远景，桥面隔音屏、绿底高架路牌与桥上车流清晰可见。",
+            "近景完整呈现南侧三跑直行混凝土天桥梯道、灰石护坡挡墙与高耸四角钢格构高压输电铁塔。",
+            "地面交叉口多向导流斑马线、悬臂交通信号灯与转角行道冬树层次丰富。",
+            "与北段田村路京粮广场在同一 fushi-tiancun-master 主包内无缝共载，彻底告别跨包拼接缝隙。",
         ),
     }
 
@@ -411,19 +446,24 @@ def build_payload() -> Dict[str, Any]:
     if gi_meta["on_rel"]:
         verify_rel(gi_meta["on_rel"], "gi_proof_on")
 
-    bev_map_rel = "bev_master_plan.png" if (OUT_ROOT / "bev_master_plan.png").is_file() else None
+    bev_map_rel = None
+    for cand_bev in ("rev_02_polish/bev_master_plan.png", "bev_master_plan.png"):
+        if (OUT_ROOT / cand_bev).is_file():
+            bev_map_rel = cand_bev
+            break
     if bev_map_rel:
         verify_rel(bev_map_rel, "bev_master_plan")
 
     bev_panels = _default_bev_panels()
-    plan_meta_file = OUT_ROOT / "rev_01_master" / "master_plan_meta.json"
-    if plan_meta_file.is_file():
-        try:
-            pm = json.loads(plan_meta_file.read_bytes())
-            if pm.get("bev_panels"):
-                bev_panels = pm["bev_panels"]
-        except Exception:
-            pass
+    for cand_pm in (OUT_ROOT / "rev_02_polish" / "master_plan_meta.json", OUT_ROOT / "rev_01_master" / "master_plan_meta.json"):
+        if cand_pm.is_file():
+            try:
+                pm = json.loads(cand_pm.read_bytes())
+                if pm.get("bev_panels"):
+                    bev_panels = pm["bev_panels"]
+                    break
+            except Exception:
+                pass
 
     parcels_payload = []
     for p in catalog["parcels"]:
@@ -464,21 +504,24 @@ def build_payload() -> Dict[str, Any]:
                 }
             }
             has_any_ue = base_rel is not None
+            prev_rev_rel = base_rel
             for rev in revisions:
                 rev_p = Path(rev["dir"]) / pid / f"{vid}.png"
                 if rev_p.is_file():
                     has_any_ue = True
+                    cur_rel = verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue")
+                    prev_rev_rel = cur_rel
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue"),
+                        "ue": cur_rel,
                         "cycles": None,
                     }
-                elif base_rel:
+                elif prev_rev_rel:
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": base_rel,
+                        "ue": prev_rev_rel,
                         "cycles": None,
                     }
 
@@ -554,8 +597,14 @@ def build_payload() -> Dict[str, Any]:
         "verified_images": checked_count,
         "parcels": parcels_payload,
     }
-    (OUT_ROOT / "diagnostics.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     return payload
+
+
+def write_diagnostics_json(payload: Dict[str, Any], out_dir: Path | None = None) -> Path:
+    dest = (out_dir if out_dir is not None else OUT_ROOT) / "diagnostics.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    return dest
 
 
 HTML_TEMPLATE = r"""<!doctype html>
@@ -815,9 +864,9 @@ dialog::backdrop{background:rgba(12,22,30,.55)}
   </div>
 </dialog>
 
-<dialog id="bevDialog" style="max-width:min(95vw,1440px)">
+<dialog id="bevDialog" style="max-width:min(96vw,1560px)">
   <div class="dlg-head">
-    <h3>北京丰台双枢纽全域 BEV 总图（左：丰台科技园与总部基地 2.35×1.5km | 右：新宫万达与南苑路BRT1走廊 4.2×2.5km，点击圆点跳转机位）</h3>
+    <h3>北京丰台—南中轴—京西三主包全域 BEV 总图（1：丰科与总部基地 2.35×1.5km | 2：新宫槐房万达与南苑BRT1 4.2×2.5km | 3：阜石路高架BRT4与田村京粮广场 1.8×1.7km，点击圆点跳转机位）</h3>
     <button id="closeBev">关闭</button>
   </div>
   <div class="dlg-body">
@@ -1689,13 +1738,20 @@ renderAll();
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description="Build BeijingFengtai interactive comparison webpage (supports baseline_ue, rev_01_master, rev_02_polish)")
+    ap.add_argument("--out-dir", type=Path, default=OUT_ROOT, help="Output directory for index.html and diagnostics.json (default: outputs/fengtai_polish)")
+    args = ap.parse_args()
+
     payload = build_payload()
+    write_diagnostics_json(payload, args.out_dir)
     data_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
-    out_html = OUT_ROOT / "index.html"
+    out_html = args.out_dir / "index.html"
     out_html.write_text(HTML_TEMPLATE.replace("__APP_DATA_JSON__", data_json), encoding="utf-8")
     total_views = sum(len(p["views"]) for p in payload["parcels"])
+    rev_ids = [r["id"] for r in payload["revisions"]]
     print(
         f"[FENGTAI HTML OK] Built {out_html} ({out_html.stat().st_size:,} bytes) | "
+        f"revisions={rev_ids} (default={rev_ids[-1]}) | "
         f"{len(payload['parcels'])} groups, {total_views} views, "
         f"{payload['verified_images']} local image links verified (0 broken)"
     )

@@ -1,4 +1,4 @@
-"""Master Assembler for Full 8-District Greater Wangjing (`rev_03_master`, `4.3 x 4.5 km`).
+"""Master Assembler for Full 8-District Greater Wangjing (`rev_04_polish`, `4.3 x 4.5 km`).
 
 Compiles ONE unified `4.3 x 4.5 km` Greater Wangjing BEV Master Plan (`E in [-500..3800], N in [6900..11400]`)
 into two seamless co-loaded DistrictIR packages meeting flush at `N = 8850.0 m`:
@@ -164,7 +164,7 @@ def build_wangjing_master() -> Dict[str, Any]:
         json.dumps(
             {
                 "id": REV_SUBDIR,
-                "label": f"大望京8区全域精修版 {REV_SUBDIR}",
+                "label": f"大望京8区深度街景还原版 {REV_SUBDIR}",
                 "bounds_xy_m": FULL_BOUNDS,
                 "packages": ["wangjing-north-core", "wangjing-south-hub"],
             },

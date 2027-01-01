@@ -9,10 +9,10 @@ scene:
   - 0.0
   active_parcels:
   - olympic-master
-  - g6-beishatan
-  - g6-east
+  - g6-beishatan-master
   available_parcels:
   - olympic-master
+  - g6-beishatan-master
   - oly
   - oly-axis
   - anli
@@ -79,7 +79,7 @@ traffic:
     parked_two_wheelers: 36
   nev_green_plate_ratio: 0.32
   dynamic_hero_radius_m: 170.0
-  pinned_actors_file: outputs/olympic_polish/rev_01_master/pinned_traffic.json
+  pinned_actors_file: outputs/olympic_polish/rev_02_polish/pinned_traffic.json
   preset: normal
   seed: 5901
 optimization:
@@ -95,8 +95,8 @@ optimization:
   ssr_quality: 3
   texture_pool_mb: 4096
   detail_cull_m: 650.0
-  traffic_cull_m: 1600.0
+  traffic_cull_m: 1800.0
   context_cull_m: 3400.0
   surround_cull_m: 11000.0
-  foliage_lod_radius_m: 9000.0
+  foliage_lod_radius_m: 9500.0
   generate_distance_fields_on_surround: false

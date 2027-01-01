@@ -40,6 +40,7 @@ DISTRICTS_BJ = REPO_ROOT / "districts" / "beijing"
 
 from beijing_assets.foliage import evergreen_cypress, hedge_fringe, winter_street_tree  # noqa: E402
 from beijing_assets.road import crack_seals, iron_cover, worn_tracks  # noqa: E402
+from beijing_assets.traffic import cycle as shared_cycle  # noqa: E402
 
 from .bev_plan import SOUTH_BOUNDS  # noqa: E402
 from .fabric_and_roads import _extrude_architectural_building, _paint_arterial_markings  # noqa: E402
@@ -103,12 +104,40 @@ def _build_true_world_siyuanqiao_ikea(ir: Any, syq_mods: Dict[str, Any]) -> Tupl
         include_vehicles=False,  # High-poly wheeled GLB vehicles spawned via pinned_traffic.json!
         shop_index_base=40,
     )
-    # Tone IKEA's blue metal panels to natural winter atmospheric blue (`SYQ_01_facade` & `C04-R`)
+    # Calibrate IKEA's corrugated metal panels to authentic cobalt blue (`#23529c`) & bold golden-yellow (`#f7c816`)
     for m_entry in getattr(ir, "materials", []):
         m_nm = str(m_entry.get("name", "")).lower()
-        if "ikea_blue" in m_nm:
-            m_entry["color"] = [0.175, 0.380, 0.615]
+        if m_nm.endswith("ikea_blue"):
+            m_entry["color"] = [0.137, 0.322, 0.612]  # #23529c authentic IKEA corrugated cobalt blue
+            m_entry["rough"] = 0.44
+            m_entry["metal"] = 0.16
+            m_entry["tile_m"] = 2.2
+        elif "ikea_blue_dk" in m_nm:
+            m_entry["color"] = [0.094, 0.231, 0.467]  # #183b77 deep corrugation shadow rib
             m_entry["rough"] = 0.48
+            m_entry["metal"] = 0.18
+        elif "ikea_blue_lt" in m_nm:
+            m_entry["color"] = [0.173, 0.380, 0.690]  # #2c61b0 sunlit cobalt cassette highlight
+            m_entry["rough"] = 0.42
+            m_entry["metal"] = 0.15
+        elif m_nm.endswith("ikea_yellow"):
+            m_entry["color"] = [0.969, 0.784, 0.086]  # #f7c816 bold IKEA golden-yellow
+            m_entry["rough"] = 0.36
+            m_entry["emit"] = 0.06
+
+    # Reinforce corrugated vertical rib relief, bold golden-yellow `IKEA 宜家家居` lettering & yellow entrance accent
+    ik_rib = ir.mat("SYQ_IK_CorrugRib", "#173972", kind="metal", rough=0.46, metal=0.20)
+    ik_yel = ir.mat("SYQ_IK_BoldYellow", "#f7c816", kind="paint", rough=0.34, emit=0.08)
+    ik_yel_dk = ir.mat("SYQ_IK_BoldYellowDk", "#c49808", kind="paint", rough=0.48)
+    ik_sc = world_sc.child((59.3015, 7219.1515, 0.0), math.radians(-39.96))
+    for u_rib in range(-88, -16, 2):
+        ik_sc.box((float(u_rib) + 0.35, -0.045, 13.7), (0.075, 0.07, 18.8), ik_rib)
+    # Proud high-legibility golden-yellow `IKEA` + `宜家家居` channel letters + yellow entrance portal fascia accent
+    ik_sc.text_3d("IKEA", (-54.95, -0.16, 19.28), 3.32, ik_yel_dk, local_yaw=0.0, max_width=14.6, bold=True, depth=0.14)
+    ik_sc.text_3d("IKEA", (-55.00, -0.24, 19.32), 3.32, ik_yel, local_yaw=0.0, max_width=14.6, bold=True, depth=0.16)
+    ik_sc.text_3d("宜家家居", (-54.95, -0.15, 15.18), 2.74, ik_yel_dk, local_yaw=0.0, max_width=14.1, bold=True, depth=0.12)
+    ik_sc.text_3d("宜家家居", (-55.00, -0.22, 15.22), 2.74, ik_yel, local_yaw=0.0, max_width=14.1, bold=True, depth=0.14)
+    ik_sc.box((-28.0, -1.32, 4.14), (24.4, 0.16, 0.44), ik_yel)
 
     # 2. TRUE WORLD SIYUAN WEST BRIDGE & NORTH 4TH RING RD EAST 4-CARRIAGEWAY CORRIDOR
     #    Shifted +151.4 m SE along the -42.0 deg ring road from (-135.0, 7191.0) -> (-22.49, 7089.69)
@@ -306,6 +335,24 @@ def _build_true_world_siyuanqiao_ikea(ir: Any, syq_mods: Dict[str, Any]) -> Tupl
             r_faces.append((ba + i, ba + j, bb + j, bb + i))
             r_fmats.append(ramp_rmats[i])
     root.mesh(r_verts, r_faces, r_fmats)
+    # White steel bridge parapet railings atop the sweeping interchange ramp & main Siyuan West Bridge deck
+    for k in range(n_rt):
+        bx0, by0, bz0, nx0, ny0 = bezier_ramp(k / n_rt)
+        bx1, by1, bz1, nx1, ny1 = bezier_ramp((k + 1) / n_rt)
+        for s_side in (-3.40, 3.40):
+            ra = (bx0 + nx0 * s_side, by0 + ny0 * s_side, bz0 + 1.56)
+            rb = (bx1 + nx1 * s_side, by1 + ny1 * s_side, bz1 + 1.56)
+            root.cylinder((ra[0], ra[1], ra[2]), (ra[0], ra[1], ra[2] + 0.56), 0.032, white_rail, segments=6)
+            root.cylinder((ra[0], ra[1], ra[2] + 0.28), (rb[0], rb[1], rb[2] + 0.28), 0.022, white_rail, segments=6)
+            root.cylinder((ra[0], ra[1], ra[2] + 0.54), (rb[0], rb[1], rb[2] + 0.54), 0.026, white_rail, segments=6)
+    for bx_br in (55.62, 72.38):
+        by_s = -27.5
+        while by_s + 2.5 <= 90.0:
+            root.cylinder((bx_br, by_s, 9.62), (bx_br, by_s, 10.22), 0.035, white_rail, segments=6)
+            root.cylinder((bx_br, by_s, 9.92), (bx_br, by_s + 2.5, 9.92), 0.022, white_rail, segments=6)
+            root.cylinder((bx_br, by_s, 10.20), (bx_br, by_s + 2.5, 10.20), 0.028, white_rail, segments=6)
+            by_s += 2.5
+
     for t_pier in (0.12, 0.30, 0.50, 0.76, 0.94):
         bx, by, bz, nx, ny = bezier_ramp(t_pier)
         if 54.5 <= bx <= 73.5 and any(abs(by - py_u) < 3.5 for py_u in island_pier_ys):
@@ -314,14 +361,40 @@ def _build_true_world_siyuanqiao_ikea(ir: Any, syq_mods: Dict[str, Any]) -> Tupl
         root.cylinder((bx, by, 0.14), (bx, by, bz - 0.68), 0.56, bm["pier"], segments=16)
         root.box((bx, by, bz - 0.36), (4.30, 1.30, 0.66), bm["cap"], local_yaw=yaw_p)
 
-    # 4. CURVED TWIN HIGHWAY LAMPS, BLUE `四元桥 / 京密路` SIGN & WINTER GREENBELT TREES (`Ref_SYQ_01_facade`!)
-    #    Note: `Ref_SYQ_01_facade` is at `lx = -45.9, ly = -1.0` looking `67 deg`:
-    #    - Right foreground curved twin lamppost in Screenshot 1 Left is on the SW separator island at `lx = -31.5, ly = 5.4`!
-    #    - Right-edge blue exit directional sign in Screenshot 1 Left is at `lx = -18.5, ly = 5.4` (or central median `lx = -12.0, ly = 19.3`)!
+    # Outer NE roadside white modular guardrail (`ly = 41.55`) & low grey auxiliary concrete wall (`ly = 44.55`, `h = 1.48m`)
+    aux_wall = ir.mat("SYQ_WE_AuxWallGrey", "#8c8982", rough=0.78)
+    aux_coping = ir.mat("SYQ_WE_AuxWallCoping", "#6d6b64", rough=0.74)
+    lime_wash = ir.mat("SYQ_WE_TreeLime", "#e2dfd6", rough=0.82)
+    bark_poplar = ir.mat("SYQ_WE_PoplarPale", "#8b887e", rough=0.84)
+    for gx_range in ((x_lo + 8.0, 21.5), (75.0, x_hi - 8.0)):
+        gx = gx_range[0]
+        while gx + 2.40 <= gx_range[1]:
+            root.box((gx, 41.58, 0.18), (0.14, 0.22, 0.06), cast_iron)
+            root.box((gx, 41.58, 0.52), (0.06, 0.06, 0.68), white_rail)
+            root.cylinder((gx + 0.04, 41.58, 0.30), (gx + 2.36, 41.58, 0.30), 0.018, white_rail, segments=8)
+            root.cylinder((gx + 0.04, 41.58, 0.82), (gx + 2.36, 41.58, 0.82), 0.024, white_rail, segments=8)
+            for pk in range(4):
+                px_k = gx + 0.32 + pk * 0.58
+                root.cylinder((px_k, 41.58, 0.30), (px_k, 41.58, 0.81), 0.013, white_rail, segments=6)
+            gx += 2.40
+
+    # Continuous low grey auxiliary concrete wall (`h = 1.48 m`) along roadside in front of IKEA (`SYQ_01_facade` & `C04-R`!)
+    aw_x0, aw_x1 = -168.0, 18.5
+    aw_span = aw_x1 - aw_x0
+    aw_mid = 0.5 * (aw_x0 + aw_x1)
+    root.box((aw_mid, 44.55, 0.24), (aw_span, 0.44, 0.24), curb_conc)
+    root.box((aw_mid, 44.55, 0.88), (aw_span, 0.34, 1.08), aux_wall)
+    root.box((aw_mid, 44.55, 1.46), (aw_span + 0.12, 0.46, 0.10), aux_coping)
+    for px_w in range(-164, 18, 6):
+        root.box((float(px_w), 44.55, 0.86), (0.44, 0.44, 1.24), aux_coping)
+
+    # 4. CURVED TWIN HIGHWAY LAMPS, AUXILIARY LAMP POLES, BLUE `四元桥 / 京密路` SIGN & TALL WINTER POPLAR/WILLOW SCREEN!
     for lx_l in (-145.0, -106.0, -68.0, -31.5, 6.0, 44.0, 92.0, 134.0):
         env_mod.curved_twin_lamp(root, steel_galv, lamp_emit, lx_l, 5.4, z0=0.22, yaw=0.0, height=11.8)
-    for lx_r in (-125.0, -86.0, -48.0, -10.0, 28.0, 84.0, 122.0):
+    for lx_r in (-148.0, -118.0, -88.0, -58.0, -28.0, 2.0, 28.0, 84.0, 122.0):
         env_mod.curved_twin_lamp(root, steel_galv, lamp_emit, lx_r, 32.7, z0=0.18, yaw=0.0, height=11.5)
+    for lx_aux in (-140.0, -106.0, -72.0, -38.0, -6.0, 17.5):
+        env_mod.curved_twin_lamp(root, white_rail, lamp_emit, lx_aux, 43.6, z0=0.16, yaw=0.0, height=10.6)
     for ly_b in (-8.0, 24.0, 56.0):
         env_mod.curved_twin_lamp(root, steel_galv, lamp_emit, 57.2, ly_b, z0=9.60, yaw=math.pi * 0.5, height=8.6)
 
@@ -329,37 +402,79 @@ def _build_true_world_siyuanqiao_ikea(ir: Any, syq_mods: Dict[str, Any]) -> Tupl
     env_mod._exit_sign_gantry(root, steel_galv, sign_blue, sign_white, dark_back, x_pos=-2.5)
     env_mod._exit_sign_gantry(root, steel_galv, sign_blue, sign_white, dark_back, x_pos=42.0)
 
-    # Clipped winter hedge + natural deciduous winter trees & scattered conifers in the greenbelt between ring road & IKEA
-    # (Spaced naturally so IKEA's blue facade & golden-yellow `IKEA / 宜家家居` letters read clearly through the bare winter branches!)
-    for hx0, hx1, sh in ((-150.0, -12.0, 71101), (82.0, 155.0, 71102)):
+    # Clipped winter hedge along separator island (`ly = 32.7`) & auxiliary wall base (`ly = 43.9`)
+    for hx0, hx1, sh in ((-156.0, -6.0, 71101), (80.0, 158.0, 71102)):
         hlen = hx1 - hx0
         root.box((0.5 * (hx0 + hx1), 32.70, 0.52), (hlen, 0.86, 0.68), hedge_core)
         hedge_fringe(root.child((hx0, 32.70, 0.18)), Random(sh), twig, hedge_leaves, hlen, 0.86, 0.68)
+    root.box((aw_mid, 43.85, 0.46), (aw_span - 2.0, 0.88, 0.62), hedge_core)
+
+    # Dense double-staggered row of tall `11–14.5m` bare winter poplar/willow trees along the roadside in front of IKEA!
+    # Screens IKEA's lower wall in `Ref_SYQ_01_facade` & `Pano_C04_R` while letting upper cobalt blue & yellow `IKEA 宜家家居` shine through!
+    def _tall_ikea_poplar(tsc: Any, trng: Random, h_m: float) -> None:
+        lx_t = trng.uniform(-0.18, 0.18)
+        ly_t = trng.uniform(-0.18, 0.18)
+        tsc.cylinder((0.0, 0.0, 0.0), (0.08 * lx_t, 0.08 * ly_t, 1.35), 0.21, lime_wash, segments=9, r2=0.185)
+        tsc.cylinder((0.08 * lx_t, 0.08 * ly_t, 1.35), (0.3 * lx_t, 0.3 * ly_t, 3.0), 0.185, bark, segments=9, r2=0.15)
+        tsc.cylinder((0.3 * lx_t, 0.3 * ly_t, 3.0), (lx_t, ly_t, h_m * 0.78), 0.15, bark_poplar, segments=8, r2=0.062)
+        tsc.cylinder((lx_t, ly_t, h_m * 0.78), (1.25 * lx_t, 1.25 * ly_t, h_m), 0.062, twig, segments=6, r2=0.015)
+        for bi in range(16):
+            tf = (bi + 0.35) / 16.0
+            zb = h_m * (0.24 + 0.64 * tf)
+            bx_i = lx_t * (0.2 + 0.8 * tf)
+            by_i = ly_t * (0.2 + 0.8 * tf)
+            az = bi * 2.399 + trng.uniform(-0.20, 0.20)
+            reach = (2.45 - 1.15 * tf) * trng.uniform(0.88, 1.16)
+            dz = trng.uniform(1.55, 2.45) * (1.06 - 0.34 * tf)
+            j1 = (bx_i + reach * math.cos(az), by_i + reach * math.sin(az), zb + dz)
+            tsc.cylinder((bx_i, by_i, zb), j1, 0.048 * (1.1 - 0.55 * tf), bark_poplar if tf < 0.45 else twig, segments=6, r2=0.015)
+            for s_br in (-1, 0, 1):
+                a2 = az + s_br * trng.uniform(0.30, 0.58)
+                r2_b = reach * trng.uniform(0.45, 0.75)
+                tip = (j1[0] + r2_b * math.cos(a2), j1[1] + r2_b * math.sin(a2), j1[2] + trng.uniform(0.75, 1.45))
+                tsc.cylinder(j1, tip, 0.015, twig, segments=4, r2=0.005)
 
     rng_t = Random(71099)
-    for idx_t, tx in enumerate(range(-155, 150, 9)):
-        if 20 <= tx <= 74:
-            continue
-        ty = 46.5 + (idx_t % 4) * 5.2
-        fine = -110 <= tx <= 25
-        winter_street_tree(
-            root.child((float(tx), float(ty), 0.15)),
-            Random(71200 + idx_t),
-            bark,
-            twig,
-            scale=rng_t.uniform(0.96, 1.22),
-            fine_branches=fine,
-            trunk_sides=10 if fine else 8,
-        )
-        if idx_t % 5 == 2 and tx < 15:
+    tx_f = -164.0
+    idx_t = 0
+    while tx_f <= 16.5:
+        ty_front = 46.2 + (idx_t % 2) * 1.35
+        if idx_t % 3 != 2:
+            _tall_ikea_poplar(root.child((tx_f, ty_front, 0.14)), Random(71200 + idx_t), rng_t.uniform(11.6, 14.4))
+        else:
+            winter_street_tree(
+                root.child((tx_f, ty_front + 0.6, 0.14)),
+                Random(71200 + idx_t),
+                bark,
+                twig,
+                scale=rng_t.uniform(1.18, 1.36),
+                fine_branches=(-115.0 <= tx_f <= 16.5),
+                trunk_sides=10,
+                lime=lime_wash,
+            )
+        if idx_t % 2 == 0 and tx_f <= 12.0:
+            _tall_ikea_poplar(root.child((tx_f + 2.3, 58.5 + (idx_t % 3) * 3.5, 0.13)), Random(71600 + idx_t), rng_t.uniform(11.2, 13.8))
+        if idx_t % 4 == 1 and tx_f < 14.0:
             evergreen_cypress(
-                root.child((float(tx) + 4.5, float(ty) + 12.0, 0.13)),
+                root.child((tx_f + 1.8, 52.0 + (idx_t % 2) * 4.5, 0.13)),
                 Random(71400 + idx_t),
                 bark,
                 pines,
-                height=rng_t.uniform(5.6, 7.4),
-                radius=1.55,
+                height=rng_t.uniform(5.8, 7.6),
+                radius=1.65,
             )
+        tx_f += 4.6
+        idx_t += 1
+    for idx_e, tx_e in enumerate(range(78, 152, 7)):
+        winter_street_tree(
+            root.child((float(tx_e), 47.0 + (idx_e % 3) * 3.5, 0.14)),
+            Random(71800 + idx_e),
+            bark,
+            twig,
+            scale=1.15,
+            fine_branches=False,
+            lime=lime_wash,
+        )
 
     # Distant dark charcoal modernist office high-rise behind Siyuan West Bridge (`Ref_SYQ_01_facade` center-right skyline!)
     tx0, tx1, ty0, ty1, th = 96.0, 114.0, 74.0, 94.0, 34.0
@@ -431,7 +546,8 @@ def build_wangjing_south_hub(
         fn_k = f"build_{key}"
         sc = ir.batch(f"south_hub_jingmi_{key}", category="core").child(jm_origin, jm_rot)
         getattr(jm_mods[mod_k], fn_k)(ir, sc)
-    jm_ko = LineString([(740.0, 6895.0), (1120.0, 7345.0)]).buffer(105.0, cap_style=2)
+    _polish_jingmi_corridor(ir, f_pal, jm_mods, jm_origin, jm_rot)
+    jm_ko = LineString([(740.0, 6895.0), (1185.0, 7420.0)]).buffer(105.0, cap_style=2)
 
     # 3. 798 Art Zone — All 3 Sectors (`art798`: 706 North 1st St, 798 Rd UCCA, Jiuxianqiao North Rd)
     a798_mods = _load_district_modules("art798", ["street", "landmark", "env_traffic", "context"])
@@ -441,15 +557,16 @@ def build_wangjing_south_hub(
         fn_k = f"build_{key}"
         sc = ir.batch(f"south_hub_art798_{key}", category="core").child(a798_origin, 0.0)
         getattr(a798_mods[mod_k], fn_k)(ir, sc)
+    _polish_art798_sectors(ir, f_pal, a798_origin)
     a798_ko = s.union_all(
         [
             sbox(2740.0, 8185.0, 3032.0, 8485.0),  # Sector A: 706 North 1st St & Enjoy Art Museum
             sbox(2675.0, 7995.0, 2905.0, 8120.0),  # Sector B: 798 Rd UCCA
-            sbox(2520.0, 8405.0, 2785.0, 8520.0),  # Sector C: Jiuxianqiao North Rd gate
+            sbox(2465.0, 8405.0, 2790.0, 8558.0),  # Sector C: Jiuxianqiao North Rd gate & north winter tree belt
         ]
     )
 
-    # 4. 751 D·Park — Overhead Steam Mains, 79 Gasometer, Twin Smokestacks & 751 Middle St (`art751`)
+    # 4. 751 D·Park — Overhead Steam Mains, 79 Spiral Gasometer, Twin Smokestacks & 751 Middle St (`art751`)
     a751_mods = _load_district_modules("art751", ["street", "landmark", "env_traffic", "context"])
     a751_origin = (3145.0, 8278.0, 0.0)
     for key in ("street", "landmark", "env", "context"):
@@ -457,7 +574,8 @@ def build_wangjing_south_hub(
         fn_k = f"build_{key}"
         sc = ir.batch(f"south_hub_art751_{key}", category="core").child(a751_origin, 0.0)
         getattr(a751_mods[mod_k], fn_k)(ir, sc)
-    a751_ko = sbox(3002.0, 8162.0, 3380.0, 8392.0)
+    _polish_art751_gasholder_and_vehicles(ir, f_pal, a751_mods, a751_origin)
+    a751_ko = sbox(3002.0, 8162.0, 3385.0, 8392.0)
 
     # 5. Seamless 4.3 x 1.95 km GIS Ground, Surface Roads, Elevated Interchange Ramps & Background OSM Fabric
     street_keepout = s.union_all([syq_street_ko, jm_ko, a798_ko, a751_ko])
@@ -520,3 +638,248 @@ def build_wangjing_south_hub(
         "south_elevated_ramps": n_ramps,
         "south_gis_faces": g_sc.buf.num_faces + b_sc.buf.num_faces,
     }
+
+
+def _polish_jingmi_corridor(
+    ir: Any,
+    f_pal: Dict[str, Any],
+    jm_mods: Dict[str, Any],
+    jm_origin: Tuple[float, float, float],
+    jm_rot: float,
+) -> None:
+    """Extend Jingmi Rd G101 viaduct, hoardings, road & dense winter poplars past the old X=1080 single-tile cut (`SYQ_01_axis`, `C03-R`)!"""
+    sc = ir.batch("south_hub_jingmi_polish", category="core").child(jm_origin, jm_rot)
+    st_mod = jm_mods["street"]
+    env_mod = jm_mods["env_traffic"]
+    vm = st_mod.viaduct_palette(ir, prefix="JM_PLV_")
+    hm = st_mod.hoarding_palette(ir, prefix="JM_PLH_")
+    bark_pale = ir.mat("JM_PL_PoplarPale", "#8e8b81", rough=0.84)
+    bark_dark = ir.mat("JM_PL_PoplarBase", "#524d45", rough=0.89)
+    twig = ir.mat("JM_PL_Twig", "#60594f", rough=0.86)
+    median_mesh = ir.mat("JM_PL_MedianMesh", "#62867b", rough=0.86)
+    dry_grass = ir.mat("JM_PL_DryGrass", "#9a8663", kind="leaf", rough=0.85)
+
+    z_top_ext = 2.26  # Matches `CREST_RISE = 2.26` at `ly >= 354`
+    y_a, y_b = 330.0, 442.0
+    span_ext = y_b - y_a
+    mid_y = 0.5 * (y_a + y_b)
+    sc.box((-4.0, mid_y, 0.5 * z_top_ext - 0.12), (48.0, span_ext, z_top_ext + 0.24), f_pal["subgrade"])
+    sc.box((1.6, mid_y, z_top_ext - 0.01), (14.0, span_ext, 0.04), f_pal["asphalt_main"])
+    sc.box((-13.7, mid_y, z_top_ext - 0.01), (12.2, span_ext, 0.04), f_pal["asphalt_main"])
+    sc.box((-6.5, mid_y, z_top_ext + 0.19), (2.2, span_ext, 0.38), f_pal["curb_granite"])
+    sc.quad((-7.2, y_a, z_top_ext + 0.385), (-5.8, y_a, z_top_ext + 0.385), (-5.8, y_b, z_top_ext + 0.385), (-7.2, y_b, z_top_ext + 0.385), median_mesh)
+    for solid_x in (-5.14, 5.26, -7.86, -16.95):
+        sc.quad((solid_x - 0.075, y_a, z_top_ext + 0.015), (solid_x + 0.075, y_a, z_top_ext + 0.015), (solid_x + 0.075, y_b, z_top_ext + 0.015), (solid_x - 0.075, y_b, z_top_ext + 0.015), f_pal["paint_white"])
+    for yd in range(332, 438, 10):
+        for dx_l in (-1.70, 1.75, -10.90, -13.95):
+            sc.quad((dx_l - 0.075, float(yd), z_top_ext + 0.016), (dx_l + 0.075, float(yd), z_top_ext + 0.016), (dx_l + 0.075, float(yd + 4.0), z_top_ext + 0.016), (dx_l - 0.075, float(yd + 4.0), z_top_ext + 0.016), f_pal["paint_white"])
+
+    # Continue Airport Express twin-box girder & T-piers (`ly = 330.2 .. 438.0`) + green corrugated hoardings + winter poplars!
+    ext_piers = (343.4, 367.4, 391.4, 415.4)
+    ext_cuts = [330.2, *ext_piers, 438.0]
+    ext_spans = [(sa + (0.0 if i == 0 else 0.06), sb - (0.0 if i == len(ext_cuts) - 2 else 0.06)) for i, (sa, sb) in enumerate(zip(ext_cuts, ext_cuts[1:]))]
+    st_mod.build_viaduct_spans_and_piers(sc, vm, ext_spans, ext_piers, max_wx=None, ground_z_fn=lambda _y: z_top_ext)
+
+    hsc = sc.child((0.0, 0.0, z_top_ext))
+    xv_far = st_mod.x_viaduct(335.0) - 2.55
+    st_mod.build_hoarding_run(hsc, hm, [(xv_far, 327.2), (xv_far, 435.0)], face_sign=-1.0, start_idx=95, allow_red=True)
+    st_mod.build_hoarding_run(hsc, hm, [(-20.60, 364.2), (-20.60, 435.0)], face_sign=1.0, start_idx=115, allow_red=True)
+
+    # Enrich bare winter poplars & whitewashed winter street trees along both NE & mid-corridor (`SYQ_01_axis` & `C03-F/R`!)
+    rng_jm = Random(70888)
+    for idx_p, yp in enumerate(range(196, 434, 8)):
+        z_g = z_top_ext if yp >= 332 else float(jm_mods["context"].z_grade(float(yp)))
+        px_r = st_mod.x_viaduct(float(yp)) + 4.4 + (idx_p % 2) * 1.4
+        if not (253 <= yp <= 264):
+            env_mod.winter_poplar(sc.child((px_r, float(yp), z_g + 0.12)), Random(70900 + idx_p), bark_pale, bark_dark, twig, scale=rng_jm.uniform(0.96, 1.16))
+        winter_street_tree(
+            sc.child((-24.2 - (idx_p % 2) * 1.5, float(yp), z_g + 0.15)),
+            Random(70960 + idx_p),
+            f_pal["bark"],
+            f_pal["twig_winter"],
+            scale=rng_jm.uniform(1.04, 1.20),
+            fine_branches=(yp <= 265),
+            lime=f_pal["lime_wash"],
+        )
+        for _ in range(3):
+            sa = rng_jm.random() * math.tau
+            sc.cylinder((-6.5, float(yp), z_g + 0.39), (-6.5 + 0.24 * math.cos(sa), float(yp) + 0.24 * math.sin(sa), z_g + 0.82), 0.016, dry_grass, segments=4, r2=0.006)
+
+
+def _polish_art798_sectors(ir: Any, f_pal: Dict[str, Any], a798_origin: Tuple[float, float, float]) -> None:
+    """Enrich 798 Rd UCCA (`C01-UC-F`) with outdoor café parasols/tables/posters & Jiuxianqiao North Rd (`ART_01_axis`) with winter trees & bike corral!"""
+    root = ir.batch("south_hub_art798_polish", category="core").child(a798_origin, 0.0)
+    pk_pal = f_pal["parked_car_pal"]
+
+    para_yellow = ir.mat("A798_PL_ParasolYellow", "#f2be22", kind="paint", rough=0.58)
+    para_cream = ir.mat("A798_PL_ParasolCream", "#ebe3cf", rough=0.64)
+    para_brown = ir.mat("A798_PL_ParasolBrown", "#4a382e", rough=0.68)
+    cafe_wood = ir.mat("A798_PL_CafeWood", "#7c583a", rough=0.72)
+    poster_cyan = ir.mat("A798_PL_PosterCyan", "#2ea8df", kind="paint", rough=0.38, emit=0.14)
+    poster_red = ir.mat("A798_PL_PosterRed", "#c9322b", kind="paint", rough=0.40, emit=0.10)
+    poster_white = ir.mat("A798_PL_PosterWhite", "#f4f2ec", rough=0.42, emit=0.08)
+
+    # 1. Sector B: 798 Rd UCCA (`uc` scope: `(-100.3, -200.1, 0.0)`, `yaw = radians(178.37)`)
+    #    Note: `Pano_C01_UC_F` is at `(u=38.9, v=-0.55)` looking ESE `-U`; `Ref_ART_04` is at `(u=0, v=0)` looking `+U`.
+    #    All parasols/posters sit at `|v| >= 4.05m` and `u in [12..33]`, >= 7.0m clear of every camera!
+    uc = root.child((-100.3, -200.1, 0.0), math.radians(178.37))
+
+    def _cafe_parasol_set(psc: Any, u_p: float, v_p: float, z_p: float, canopy_mat: int, r_can: float = 1.48) -> None:
+        c = psc.child((u_p, v_p, z_p))
+        c.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 0.05), 0.26, f_pal["dark_steel"], segments=10)
+        c.cylinder((0.0, 0.0, 0.05), (0.0, 0.0, 2.38), 0.032, f_pal["dark_steel"], segments=8)
+        c.cylinder((0.0, 0.0, 1.98), (0.0, 0.0, 2.42), r_can, canopy_mat, segments=8, r2=0.08)
+        c.cylinder((0.0, 0.0, 1.90), (0.0, 0.0, 1.99), r_can, canopy_mat, segments=8)
+        # Round wooden café table + 2 bistro chairs
+        c.cylinder((0.0, 0.0, 0.72), (0.0, 0.0, 0.76), 0.46, cafe_wood, segments=10)
+        c.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 0.72), 0.04, f_pal["dark_steel"], segments=6)
+        for s_ch in (-0.68, 0.68):
+            c.box((s_ch, 0.0, 0.44), (0.38, 0.38, 0.04), cafe_wood)
+            c.box((s_ch + (0.17 if s_ch > 0 else -0.17), 0.0, 0.66), (0.04, 0.38, 0.44), cafe_wood)
+            c.cylinder((s_ch, 0.0, 0.0), (s_ch, 0.0, 0.44), 0.03, f_pal["dark_steel"], segments=6)
+
+    for u_umb, v_umb, cm_umb in (
+        (32.6, -5.95, para_yellow),
+        (29.4, -6.10, para_yellow),
+        (26.0, -5.90, para_cream),
+        (22.4, -6.05, para_yellow),
+        (16.8, -5.85, para_brown),
+        (13.2, -5.85, para_brown),
+    ):
+        _cafe_parasol_set(uc, u_umb, v_umb, 0.66, cm_umb)
+
+    # Signature tilted bright cyan/sky-blue A-frame exhibition poster board on left sidewalk of `Pano_C01_UC_F`!
+    af = uc.child((31.6, -4.15, 0.16), 0.18)
+    af.box((0.0, 0.0, 0.68), (0.10, 0.86, 1.32), f_pal["dark_steel"])
+    af.box((0.06, 0.0, 0.70), (0.025, 0.78, 1.18), poster_cyan)
+    af.box((0.075, 0.0, 1.02), (0.015, 0.62, 0.24), poster_white)
+    af.box((-0.06, 0.0, 0.70), (0.025, 0.78, 1.18), poster_cyan)
+
+    # Second chalkboard / exhibition easel at `(u = 25.0, v = -4.18)` & vertical UCCA exhibition poster vitrines on south brick walk (`v = +4.65`)
+    ea = uc.child((25.0, -4.18, 0.16), -0.12)
+    ea.box((0.0, 0.0, 0.62), (0.08, 0.68, 1.18), cafe_wood)
+    ea.box((0.05, 0.0, 0.66), (0.02, 0.58, 0.96), poster_red)
+    for u_vit, pm_v in ((28.5, poster_red), (21.0, poster_cyan), (14.2, poster_white)):
+        vt = uc.child((u_vit, 4.68, 0.16))
+        vt.box((0.0, 0.0, 1.12), (0.14, 0.92, 2.16), f_pal["dark_steel"])
+        vt.box((0.08, 0.0, 1.22), (0.02, 0.78, 1.56), pm_v)
+        vt.box((-0.08, 0.0, 1.22), (0.02, 0.78, 1.56), pm_v)
+
+    # 2. Sector C: Jiuxianqiao North Rd (`jx` scope: `(-235.2, 204.6, 0.0)`, `yaw = radians(181.40)`)
+    #    Dense winter tree canopy + conifers along north park verge (`v in [-14.2..-21.0]`, `ART_01_axis` right!) & shared bikes in south corral!
+    jx = root.child((-235.2, 204.6, 0.0), math.radians(181.40))
+    pines = (f_pal["pine0"], f_pal["pine1"])
+    jx_rng = Random(79855)
+    jx.box((62.0, -23.0, 1.10), (186.0, 0.42, 2.10), f_pal["brick_trim"])
+    for kt_j, u_j in enumerate(range(-20, 152, 7)):
+        winter_street_tree(
+            jx.child((float(u_j), -14.2 - (kt_j % 2) * 3.2, 0.15)),
+            Random(79860 + kt_j),
+            f_pal["bark"],
+            f_pal["twig_winter"],
+            scale=jx_rng.uniform(1.12, 1.32),
+            fine_branches=(-8 <= u_j <= 88),
+            trunk_sides=10,
+            lime=f_pal["lime_wash"],
+        )
+        if kt_j % 3 == 1:
+            evergreen_cypress(
+                jx.child((float(u_j) + 2.5, -20.2, 0.15)),
+                Random(79920 + kt_j),
+                f_pal["bark"],
+                pines,
+                height=jx_rng.uniform(6.4, 8.6),
+                radius=1.80,
+            )
+    bike_cols = (pk_pal["sun"], pk_pal["bike_cyan"], pk_pal["blue"])
+    for kb_c in range(9):
+        shared_cycle(
+            jx.child((6.8 + kb_c * 0.92, 9.35, 0.14), 1.45 + 0.06 * ((kb_c % 3) - 1)),
+            pk_pal,
+            bike_cols[kb_c % 3],
+            electric=(kb_c % 3 == 0),
+        )
+
+
+def _polish_art751_gasholder_and_vehicles(
+    ir: Any,
+    f_pal: Dict[str, Any],
+    a751_mods: Dict[str, Any],
+    a751_origin: Tuple[float, float, float],
+) -> None:
+    """Add the iconic distant spiral-guided steel gasholder (`螺旋煤气罐`) on the ENE skyline of `Ref_ART_01_facade`,
+    upgrade `79罐` with helical spiral rails & X-bracing, and place the parked white Wuling microvan & yellow cargo tricycle!
+    """
+    sc = ir.batch("south_hub_art751_polish", category="core").child(a751_origin, 0.0)
+    pk_pal = f_pal["parked_car_pal"]
+    env_mod = a751_mods["env_traffic"]
+
+    tank_iron = ir.mat("A751_PL_GasholderIron", "#3a454f", kind="metal", rough=0.48, metal=0.54)
+    tank_lift = ir.mat("A751_PL_GasholderLift", "#465460", kind="metal", rough=0.46, metal=0.50)
+    frame_steel = ir.mat("A751_PL_FrameSteel", "#2a2f35", kind="metal", rough=0.42, metal=0.58)
+    spiral_rail = ir.mat("A751_PL_SpiralRail", "#58626c", kind="metal", rough=0.38, metal=0.64)
+
+    def _build_spiral_gasholder(
+        cx: float,
+        cy: float,
+        r_tank: float,
+        r_frame: float,
+        h_frame: float,
+        *,
+        include_tank_body: bool = True,
+    ) -> None:
+        h_bell = h_frame * 0.84
+        if include_tank_body:
+            # 3-lift telescoping cylindrical steel gasholder bell + shallow conical crown
+            sc.cylinder((cx, cy, 0.0), (cx, cy, h_bell * 0.38), r_tank, tank_iron, segments=28)
+            sc.cylinder((cx, cy, h_bell * 0.38), (cx, cy, h_bell * 0.72), r_tank * 0.965, tank_lift, segments=28)
+            sc.cylinder((cx, cy, h_bell * 0.72), (cx, cy, h_bell), r_tank * 0.93, tank_iron, segments=28)
+            sc.cylinder((cx, cy, h_bell), (cx, cy, h_bell + 2.4), r_tank * 0.92, tank_lift, segments=28, r2=2.6)
+        # Signature 45-degree helical spiral guide rails (`螺旋导轨`) wrapping all telescoping lifts!
+        n_helices = 10
+        n_hsteps = 12
+        for hk in range(n_helices):
+            a_base = math.tau * hk / n_helices
+            for hs in range(n_hsteps):
+                t0, t1 = hs / n_hsteps, (hs + 1) / n_hsteps
+                z0, z1 = 1.2 + t0 * (h_bell - 1.6), 1.2 + t1 * (h_bell - 1.6)
+                rr0 = (r_tank * (1.01 - 0.07 * t0))
+                rr1 = (r_tank * (1.01 - 0.07 * t1))
+                ang0 = a_base + t0 * 1.65
+                ang1 = a_base + t1 * 1.65
+                sc.beam(
+                    (cx + rr0 * math.cos(ang0), cy + rr0 * math.sin(ang0), z0),
+                    (cx + rr1 * math.cos(ang1), cy + rr1 * math.sin(ang1), z1),
+                    0.16,
+                    0.22,
+                    spiral_rail,
+                )
+        # Outer steel guide frame columns, multi-tier ring girders, diagonal X-bracing & crown railing
+        n_cols = 16
+        ring_zs = [h_frame * f for f in (0.20, 0.40, 0.60, 0.80, 1.00)]
+        pts = [(cx + r_frame * math.cos(math.tau * i / n_cols), cy + r_frame * math.sin(math.tau * i / n_cols)) for i in range(n_cols)]
+        for i in range(n_cols):
+            xa, ya = pts[i]
+            xb, yb = pts[(i + 1) % n_cols]
+            if include_tank_body:
+                sc.beam((xa, ya, 0.0), (xa, ya, h_frame), 0.44, 0.44, frame_steel)
+            z_prev = 0.4
+            for rz in ring_zs:
+                if include_tank_body:
+                    sc.beam((xa, ya, rz), (xb, yb, rz), 0.34, 0.38, frame_steel)
+                # Criss-cross X-bracing lattice in every bay
+                sc.beam((xa, ya, z_prev), (xb, yb, rz), 0.11, 0.11, frame_steel)
+                sc.beam((xb, yb, z_prev), (xa, ya, rz), 0.11, 0.11, frame_steel)
+                z_prev = rz
+
+    # 1. Distant ENE Spiral Steel Gasholder (`螺旋煤气罐`) rising above the east terracotta roof in `Ref_ART_01_facade`!
+    _build_spiral_gasholder(176.0, 5.5, r_tank=15.4, r_frame=16.9, h_frame=37.6, include_tank_body=True)
+    # 2. Add helical spiral guide rails & diagonal X-bracing onto `79罐` (`(158.0, 56.0)`, `BEV_06`!)
+    _build_spiral_gasholder(158.0, 56.0, r_tank=16.0, r_frame=17.3, h_frame=28.5, include_tank_body=False)
+
+    # 3. Signature parked white/silver Wuling microvan (`lx=19.65, ly=5.45`) & yellow 3-wheel cargo tricycle (`lx=29.6, ly=2.45`)
+    #    using `WJM_PK_` materials (NO `_T_` substring -> preserved as crisp Nanite meshes in UE 5.9 for `ART_01_facade`, `C02-F`, `C02-D`!)
+    env_mod._microvan(sc.child((19.65, 5.45, 0.15), -math.pi * 0.5 - 0.28), pk_pal, pk_pal["pearl"])
+    env_mod._cargo_tricycle(sc.child((29.6, 2.45, 0.0), math.pi * 0.5), pk_pal)
+    shared_cycle(sc.child((18.2, -4.15, 0.16), math.pi * 0.5), pk_pal, pk_pal["blue"], basket=True)
+    shared_cycle(sc.child((19.1, -4.15, 0.16), math.pi * 0.5 + 0.08), pk_pal, pk_pal["ink"], basket=True)

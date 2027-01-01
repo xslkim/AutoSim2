@@ -1,10 +1,12 @@
-"""Master Assembler for Full Greater Guomao (`BeijingGuomao`, `rev_01_master`).
+"""Master Assembler for Full Greater Guomao & East Chaoyang (`BeijingGuomao`, `rev_03_polish`).
 
-Compiles the unified `4.0 x 3.5 km` Greater Guomao Master DistrictIR Package (`guomao-cbd-master`,
-`E in [-1650..2350], N in [-1850..1650]`), plus `pinned_traffic.json` high-poly wheeled GLB fleet,
-and syncs `outputs/ue_scene_packs/districts/guomao-cbd-master/` for co-loading alongside the
-5 East Chaoyang sub-districts (`guangqu`, `joy-pilot`, `gaobeidian`, `jinchan`, `jinchan-north`)
-in `ue/BeijingGuomao/BeijingGuomao.uproject`!
+Compiles all 3 custom DistrictIR Master Packages strictly within allowed paths:
+  1. `guomao-cbd-master` (`[-1650.0, -1850.0, 2350.0, 1650.0]`)
+  2. `joy-pilot-master`  (`[4100.0, 750.0, 5550.0, 2050.0]`)
+  3. `jinchan-master`    (`[2750.0, -5850.0, 3950.0, -3550.0]`)
+plus `outputs/guomao_polish/rev_03_polish/pinned_traffic.json` and
+`outputs/guomao_polish/rev_03_polish/bev_master_plan.png`, and syncs all 3 packages
+into `outputs/ue_scene_packs/districts/` for UE 5.9 co-loading alongside `guangqu` & `gaobeidian`.
 """
 
 from __future__ import annotations
@@ -21,7 +23,6 @@ for _p in (REPO_ROOT / "tools" / "beijing_guomao", REPO_ROOT / "tools"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from graphic_textures import ensure_commercial_graphic_textures  # noqa: E402
 from ir_model import DistrictIR  # noqa: E402
 from guomao_polish.master_builder.bev_plan import (  # noqa: E402
     MASTER_BOUNDS,
@@ -36,22 +37,28 @@ from guomao_polish.master_builder.bridges_and_streetscapes import (  # noqa: E40
     build_hero_corridor_streetscapes,
     make_street_and_fabric_palette,
 )
+from guomao_polish.master_builder.east_chaoyang_masters import (  # noqa: E402
+    JINCHAN_MASTER_BOUNDS,
+    JOY_MASTER_BOUNDS,
+    build_jinchan_master,
+    build_joy_pilot_master,
+)
 from guomao_polish.master_builder.landmarks_guomao import build_all_guomao_landmarks  # noqa: E402
 from guomao_polish.master_builder.pinned_traffic_gen import generate_pinned_traffic  # noqa: E402
 
 
 def build_guomao_master() -> Dict[str, Any]:
     t0 = time.monotonic()
-    plan = compile_guomao_master_plan()
+    REV_DIR.mkdir(parents=True, exist_ok=True)
+    plan = compile_guomao_master_plan(REV_DIR)
     buildings = plan["buildings"]
     roads = plan["roads"]
     hero_buildings = [b for b in buildings if b["tier"] == "hero"]
 
-    gfx = ensure_commercial_graphic_textures()
     ir = DistrictIR("guomao_cbd_master")
 
     t_lm0 = time.monotonic()
-    lm_stats = build_all_guomao_landmarks(ir, gfx, hero_buildings)
+    lm_stats = build_all_guomao_landmarks(ir, None, hero_buildings)
     t_lm = round(time.monotonic() - t_lm0, 2)
 
     t_st0 = time.monotonic()
@@ -70,15 +77,15 @@ def build_guomao_master() -> Dict[str, Any]:
 
     assign_meta = {
         "job": pkg_name,
-        "place": "大国贸全域4.0x3.5km高精连片包 (中国尊裙摆/国贸桥三层立交/爱马仕E1口/央视/银泰镂空石塔/建外SOHO19塔/世贸天阶/万达SKP/WFC京广/通惠河)",
+        "place": "大国贸全域4.0x3.5km高精连片包 (中国尊1号/2号门裙摆/国贸桥三层立交/爱马仕E1口/央视/银泰镂空石塔/建外SOHO19塔/世贸天阶空间桁架天幕与欧式拱窗/万达香槟石竖肋/华贸SKP玫瑰古铜与三塔/WFC京广/通惠河汉白玉栏杆拱桥垂柳)",
         "version": REV_SUBDIR,
         "bounds_xy_m": MASTER_BOUNDS,
         "origin_enu_m": [200.0, 0.0, 0.0],
     }
     views_summary = [
-        {"id": "Pano_GM_05_F", "eye": [262.62, 185.43, 2.48], "target": [306.1, 137.1, 18.6], "hfov": 91.6},
-        {"id": "Pano_GM_02_R", "eye": [-50.35, -412.01, 2.48], "target": [-115.3, -410.0, 3.2], "hfov": 84.9},
-        {"id": "Pano_GM_08_F", "eye": [-172.28, -422.12, 2.48], "target": [-227.9, -447.1, 24.7], "hfov": 91.6},
+        {"id": "Pano_GM_05_F", "eye": [262.62, 185.43, 2.32], "target": [306.1, 137.1, 18.6], "hfov": 91.6},
+        {"id": "Ref_SV09_ThePlace_SkyScreen", "eye": [-986.0, 514.2, 1.8], "target": [-910.0, 516.5, 9.6], "hfov": 86.0},
+        {"id": "Ref_SV21_Beijing_SKP", "eye": [1274.5, -338.0, 1.75], "target": [1348.0, -295.0, 16.5], "hfov": 84.0},
     ]
     (ver_pkg / "assignment.json").write_text(json.dumps(assign_meta, indent=2, ensure_ascii=False), encoding="utf-8")
     (ver_pkg / "views.json").write_text(json.dumps(views_summary, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -88,14 +95,21 @@ def build_guomao_master() -> Dict[str, Any]:
         shutil.rmtree(ue_pkg)
     shutil.copytree(ver_pkg, ue_pkg)
 
+    t_ec0 = time.monotonic()
+    joy_stats = build_joy_pilot_master()
+    jinchan_stats = build_jinchan_master()
+    t_ec = round(time.monotonic() - t_ec0, 2)
+
     pinned_path = generate_pinned_traffic(REV_DIR)
     (REV_DIR / "meta.json").write_text(
         json.dumps(
             {
                 "id": REV_SUBDIR,
-                "label": f"大国贸全域6区统一精修版 {REV_SUBDIR}",
+                "label": f"大国贸与东朝阳全域深度精修版 {REV_SUBDIR}",
                 "bounds_xy_m": MASTER_BOUNDS,
-                "packages": [pkg_name, "guangqu", "joy-pilot", "gaobeidian", "jinchan", "jinchan-north"],
+                "joy_pilot_master_bounds_xy_m": JOY_MASTER_BOUNDS,
+                "jinchan_master_bounds_xy_m": JINCHAN_MASTER_BOUNDS,
+                "packages": [pkg_name, "joy-pilot-master", "jinchan-master", "guangqu", "gaobeidian"],
             },
             indent=2,
             ensure_ascii=False,
@@ -108,13 +122,18 @@ def build_guomao_master() -> Dict[str, Any]:
         "elapsed_s": round(time.monotonic() - t0, 2),
         "landmarks_s": t_lm,
         "streets_and_fabric_s": t_st,
+        "east_chaoyang_masters_s": t_ec,
         "plan_counts": plan["meta"]["counts"],
         "landmark_stats": lm_stats,
         "fabric_stats": bldg_stats,
-        "section_stats": sec_stats,
+        "guomao_cbd_master_stats": sec_stats,
+        "joy_pilot_master_stats": joy_stats,
+        "jinchan_master_stats": jinchan_stats,
         "pinned_traffic_file": str(pinned_path),
+        "bev_master_plan_png": str(REV_DIR / "bev_master_plan.png"),
     }
-    print("[GUOMAO MASTER BUILT]", json.dumps(summary, ensure_ascii=False))
+    (REV_DIR / "build_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    print("[GUOMAO REV_03 MASTER BUILT]", json.dumps(summary, ensure_ascii=False))
     return summary
 
 

@@ -31,11 +31,12 @@ from shapely.affinity import rotate as shp_rotate
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OSM_SQLITE = REPO_ROOT / "outputs" / "beijing_city" / "source.sqlite"
 OUT_ROOT = REPO_ROOT / "outputs" / "zhongguancun_polish"
-REV_SUBDIR = "rev_01_master"
+REV_SUBDIR = "rev_02_polish"
 REV_DIR = OUT_ROOT / REV_SUBDIR
 
-# Unified 3.5 x 2.4 km Zhongguancun Master Bounds (Guomao ENU meters)
+# Unified 3.5 x 2.4 km Zhongguancun Master Bounds + Co-Loaded Xueyuan-Xueqing Bounds (Guomao ENU meters)
 MASTER_BOUNDS = [-13350.0, 6850.0, -9850.0, 9250.0]
+XUEYUAN_XUEQING_BOUNDS = [-9850.0, 8950.0, -8750.0, 11250.0]
 
 ROAD_HALF_WIDTH = {
     "motorway": 14.0,
@@ -64,8 +65,8 @@ HERO_SKIP_OSM_IDS = {
     "w239268547", "w239268555", "w239268563", "w978626940",
     # Node C: Zhichun Rd Line 13 Viaduct Station & Aging Peeling-Tile / AC Residential Frontage
     "w72592100", "w122350030", "w141481488", "w1066691717",
-    # Node D: Chengfu Rd TusPark Qidi 4 Glass Skyscraper Cluster (Towers A, B, C, D)
-    "w84729855", "w207890265", "w207890263", "w207890269",
+    # Node D: Chengfu Rd TusPark Qidi 4 Glass Skyscraper Cluster (Towers A, B, C, D) + VIA/Innovation & Sohu Towers
+    "w84729855", "w207890265", "w207890263", "w207890269", "w105276039", "w33457774",
     # Node E: Chengfu Rd Wudaokou Line 13 Station, Police Kiosk, Telecom Mast, NW Retail, BHG Mall & Food Court
     "w72591068", "w953235185", "w953235184", "w1149696623",
     "w33457828", "w868296025", "w239265520", "w1004693607",
@@ -282,7 +283,7 @@ def render_bev_master_plan_png(
     except Exception:
         font_hd = font_sm = ImageFont.load_default()
 
-    vx0, vy0, vx1, vy1 = -13450.0, 6800.0, -9750.0, 9350.0
+    vx0, vy0, vx1, vy1 = -13450.0, 6800.0, -8700.0, 11300.0
     pad_px = 46.0
     sc = min((W - 2 * pad_px) / (vx1 - vx0), (H - 2 * pad_px) / (vy1 - vy0))
     ox = 0.5 * W - 0.5 * (vx0 + vx1) * sc
@@ -299,12 +300,14 @@ def render_bev_master_plan_png(
         dr.line([w2p(vx0, gy), w2p(vx1, gy)], fill=(29, 39, 50), width=1)
         dr.text((12, w2p(vx0, gy)[1] - 16), f"N={gy}m", fill=(86, 108, 130), font=font_sm)
 
-    # Campus green parks (PKU South Campus, Zhongguancun West Central Green, CAS Green Mall, TusPark Plaza)
+    # Campus green parks (PKU South Campus, Zhongguancun West Central Green, CAS Green Mall, TusPark Plaza, BJFU & CUMTB Campuses)
     for pk_box in (
         (-13100, 8420, -12550, 9260),
         (-12930, 7590, -12720, 7830),
         (-11950, 7520, -11450, 7950),
         (-11310, 8995, -11200, 9145),
+        (-9845, 9910, -9420, 10580),
+        (-9680, 9320, -9415, 9845),
     ):
         a = w2p(pk_box[0], pk_box[3])
         b = w2p(pk_box[2], pk_box[1])
@@ -358,18 +361,21 @@ def render_bev_master_plan_png(
             if r.get("is_holdout") or sid.endswith(("_axis", "-F")):
                 dr.text((px + 6, py - 9), sid, fill=c_dot, font=font_sm)
 
-    dr.rectangle([(18, 14), (920, 74)], fill=(14, 20, 28), outline=(72, 108, 144))
-    dr.text((30, 22), "ZHONGGUANCUN 3.5x2.4km UNIFIED BEV MASTER PLAN (OSM GIS + 54 CALIBRATED PANOIDS)", fill=(238, 245, 252), font=font_hd)
-    dr.text((30, 47), "Gold = Tier-1 Bespoke Landmarks & Viaducts | Blue = Tier-2 Corridor | Green = Calibrated Panoids | Red = Blind Holdouts (A01-K2 / A05-WD-R)", fill=(168, 196, 220), font=font_sm)
+    dr.rectangle([(18, 14), (1040, 74)], fill=(14, 20, 28), outline=(72, 108, 144))
+    dr.text((30, 22), "ZHONGGUANCUN + XUEYUAN-XUEQING UNIFIED BEV MASTER PLAN (rev_02_polish · OSM GIS + 54 CALIBRATED PANOIDS)", fill=(238, 245, 252), font=font_hd)
+    dr.text((30, 47), "Gold = Tier-1 Bespoke Landmarks (鼎好主塔/理想国际/启迪四塔/五道口站/林大学研大厦/矿大东门/圣熙8号) | Green = Calibrated Panoids | Red = Blind Holdouts", fill=(168, 196, 220), font=font_sm)
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png)
 
 
-def compile_zgc_master_plan(out_rev_dir: Path | None = None) -> Dict[str, Any]:
+def compile_zgc_master_plan(
+    out_rev_dir: Path | None = None,
+    extra_plan: Dict[str, Any] | None = None,
+) -> Dict[str, Any]:
     rev_dir = out_rev_dir if out_rev_dir is not None else REV_DIR
     rev_dir.mkdir(parents=True, exist_ok=True)
     x0, y0, x1, y1 = MASTER_BOUNDS
-    margin = 54.0  # Keeps N_max = 9304.0 < 9314.7 (zero overlap with co-loaded `xueyuan`!)
+    margin = 54.0
     rng = Random("Zhongguancun-BEV-Master-2026")
 
     with sqlite3.connect(OSM_SQLITE.as_uri() + "?mode=ro", uri=True) as con:
@@ -383,9 +389,9 @@ def compile_zgc_master_plan(out_rev_dir: Path | None = None) -> Dict[str, Any]:
             (x0 - margin, x1 + margin, y0 - margin, y1 + margin),
         ).fetchall()
 
-    # Explicitly exclude co-loaded `xueyuan` corner (`E >= -9920, N >= 9308`) for 100% clean co-loading
+    # Explicitly exclude co-loaded `xueyuan-xueqing-master` bounds `[-9850, 8950, -8750, 11250]` for 100% zero-overlap co-loading
     clip_box = s.box(x0 - margin, y0 - margin, x1 + margin, y1 + margin).difference(
-        s.box(-9925.0, 9306.0, -9000.0, 10200.0)
+        s.box(-9850.0, 8950.0, -8700.0, 11300.0)
     )
     roads: List[Dict[str, Any]] = []
     road_buffers = []
@@ -397,7 +403,9 @@ def compile_zgc_master_plan(out_rev_dir: Path | None = None) -> Dict[str, Any]:
         s.box(-10718.0, 8912.0, -10675.0, 8984.0),  # U-CENTER (`优盛大厦`) missing in OSM, built in landmarks_zgc.py
         s.box(-10676.0, 8932.0, -10646.0, 9076.0),  # Wudaokou Line 13 Station
         s.box(-10496.0, 7108.0, -10444.0, 7260.0),  # Zhichunlu Line 13 Station & Parallel Rail Bridge
-        s.box(-11271.5, 8992.0, -11232.5, 9036.0),  # TusPark Ceremonial Steps & Tree-Branch Canopy Court
+        s.box(-11442.0, 8992.0, -11195.0, 9075.0),  # TusPark Front Towers, Plinth, VIA/Innovation & Sohu Towers
+        s.box(-12738.0, 7876.0, -12695.0, 7936.0),  # Haidian Ave West 5°LAB Commercial Wing (`ZGC_02_facade` left)
+        s.box(-13108.0, 8045.0, -13072.0, 8095.0),  # Ideal Plaza West 11F Office Neighbor (`ZGC_01_facade` right)
     ])
 
     for kind, sub, osm_id, ts, blob in rows:
@@ -467,17 +475,20 @@ def compile_zgc_master_plan(out_rev_dir: Path | None = None) -> Dict[str, Any]:
 
     hero_boxes = [
         ("天桥 & 海龙/科贸", [(-12602, 7895), (-12330, 7895), (-12330, 8014), (-12602, 8014)]),
-        ("鼎好 DH3", [(-12689, 7881), (-12611, 7881), (-12611, 8120), (-12689, 8120)]),
+        ("鼎好大厦20F主塔 & DH3弧裙", [(-12689, 7881), (-12611, 7881), (-12611, 8120), (-12689, 8120)]),
         ("中关村e世界 & 中钢", [(-12798, 7692), (-12521, 7692), (-12521, 7835), (-12798, 7835)]),
         ("领展欧美汇 & 新中关", [(-12748, 7350), (-12493, 7350), (-12493, 7572), (-12748, 7572)]),
-        ("理想国际 & 辉煌鼓楼", [(-13063, 8047), (-12824, 8047), (-12824, 8112), (-13063, 8112)]),
+        ("理想国际横条幕墙 & 辉煌", [(-13063, 8047), (-12824, 8047), (-12824, 8112), (-13063, 8112)]),
         ("中关村一号桥四向天桥", [(-12540, 8140), (-12464, 8140), (-12464, 8212), (-12540, 8212)]),
         ("13号线知春路黄钢梁站", [(-10496, 7110), (-10445, 7110), (-10445, 7258), (-10496, 7258)]),
         ("知春路剥落白瓷老楼群", [(-10860, 7094), (-10701, 7094), (-10701, 7144), (-10860, 7144)]),
-        ("清华科技园启迪四塔簇", [(-11307, 9000), (-11200, 9000), (-11200, 9140), (-11307, 9140)]),
+        ("清华科技园启迪四塔 & 创新搜狐", [(-11438, 8995), (-11200, 8995), (-11200, 9140), (-11438, 9140)]),
         ("五道口波浪高架站 & 华联/优盛", [(-10718, 8832), (-10502, 8832), (-10502, 9088), (-10718, 9088)]),
     ]
-    render_bev_master_plan_png(OUT_ROOT / "bev_master_plan.png", roads, all_buildings, hero_boxes)
+    map_roads = list(roads) + (list(extra_plan.get("roads", [])) if extra_plan else [])
+    map_bldgs = list(all_buildings) + (list(extra_plan.get("buildings", [])) if extra_plan else [])
+    map_heroes = list(hero_boxes) + (list(extra_plan.get("hero_boxes", [])) if extra_plan else [])
+    render_bev_master_plan_png(rev_dir / "bev_master_plan.png", map_roads, map_bldgs, map_heroes)
 
     meta = {
         "bounds_xy_m": MASTER_BOUNDS,

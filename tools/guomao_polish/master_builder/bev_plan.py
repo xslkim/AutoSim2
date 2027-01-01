@@ -31,7 +31,7 @@ from shapely.affinity import rotate as shp_rotate
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OSM_SQLITE = REPO_ROOT / "outputs" / "beijing_city" / "source.sqlite"
 OUT_ROOT = REPO_ROOT / "outputs" / "guomao_polish"
-REV_SUBDIR = "rev_02_polish"
+REV_SUBDIR = "rev_03_polish"
 REV_DIR = OUT_ROOT / REV_SUBDIR
 
 # Unified 4.0 x 3.5 km Greater Guomao Master Bounds (covers Core CBD + The Place + Parkview Green +
@@ -72,11 +72,12 @@ HERO_SKIP_OSM_IDS = {
     # 6. BRTV (北京广播电视台 239m)
     "w220881238", "w764434383",
     # 7. Four-Direction Expanded Landmarks: The Place, Wanda/Gemdale, Jingguang 209m, WFC Twins, Parkview Green, Beijing SKP & Huamao
-    "w233513050", "w116944494", "w233513051",
+    "w233513050", "w116944494", "w233513051", "w233513052", "w233513053", "w233513054",
     "w295949274", "w764431903", "w295949273",
     "w156297781", "w156297789",
     "w156297801",
-    "w289331432", "w289331433", "w289331434", "w1259094560", "w1259094561",
+    "w289331432", "w289331433", "w289331434", "w289331435", "w289331436",
+    "w764453125", "w764453126", "w1259094560", "w1259094561",
 }
 
 # Exact physical heights & architectural styles for Jianwai SOHO (all 18 towers + villas!) and major named corridor buildings
@@ -189,6 +190,10 @@ def synthesize_missing_guomao_buildings() -> List[Dict[str, Any]]:
     # 2. Twin high-rise residential towers seen north of Guanghua Rd in `GM-04-F` right-center (`光华里/光华北巷高层塔楼`)
     add("syn_gh_north_apt1", "光华东里高层住宅1号楼", rect_poly(266.0, 332.0, 28.0, 24.0, 0.0), 66.0, 21, "res_warm_beige")
     add("syn_gh_north_apt2", "光华东里高层住宅2号楼", rect_poly(312.0, 336.0, 28.0, 24.0, 0.0), 68.0, 22, "res_warm_beige")
+
+    # 3. Tonghui River South Bank (`SV15` upper-right midground: `珍嘉大厦` 17F grey-stone office tower + 5F podium!)
+    add("syn_th_zhenjia_tower", "珍嘉大厦主楼", rect_poly(226.0, -892.0, 42.0, 28.0, -18.0), 64.0, 17, "office_stone_glass")
+    add("syn_th_zhenjia_podium", "珍嘉大厦南裙楼", rect_poly(202.0, -882.0, 34.0, 22.0, -18.0), 21.5, 5, "cbd_glass_dark")
 
     return synth
 
@@ -369,9 +374,35 @@ def render_bev_master_plan_png(
             if sid.endswith("-F") or r.get("is_holdout"):
                 dr.text((px + 6, py - 8), sid.replace("-F", ""), fill=c_dot)
 
-    dr.rectangle([(16, 16), (720, 74)], fill=(15, 20, 28), outline=(72, 104, 138))
-    dr.text((28, 26), "GUOMAO CBD UNIFIED BEV MASTER PLAN (OSM GIS + 22 GM_001 PANOID STATIONS)", fill=(235, 242, 250))
+    dr.rectangle([(16, 16), (810, 78)], fill=(15, 20, 28), outline=(72, 104, 138))
+    dr.text((28, 26), "GUOMAO CBD & EAST CHAOYANG UNIFIED BEV MASTER PLAN (REV_03_POLISH)", fill=(235, 242, 250))
     dr.text((28, 48), "Gold = Tier-1 Bespoke Landmarks | Blue = Tier-2 Fenestrated Corridor | Green = GM-01..10 | Red = Blind Holdouts HO1/HO2", fill=(168, 192, 216))
+
+    # Top-right overview inset showing co-loaded East Chaoyang custom master parcels (`joy-pilot-master`, `jinchan-master`, `guangqu`, `gaobeidian`)
+    ix0, iy0, ix1, iy1 = W - 384, 16, W - 16, 284
+    dr.rectangle([(ix0, iy0), (ix1, iy1)], fill=(14, 19, 26), outline=(78, 112, 146))
+    dr.text((ix0 + 12, iy0 + 8), "CO-LOADED EAST CHAOYANG PARCELS (ENU km)", fill=(224, 236, 248))
+    ex_min, ey_min, ex_max, ey_max = -1900.0, -6100.0, 6200.0, 2300.0
+    isc = min((ix1 - ix0 - 28) / (ex_max - ex_min), (iy1 - iy0 - 40) / (ey_max - ey_min))
+    iox = ix0 + 14 - ex_min * isc
+    ioy = iy1 - 12 + ey_min * isc
+
+    def e2p(ex: float, ey: float) -> Tuple[float, float]:
+        return (iox + ex * isc, ioy - ey * isc)
+
+    parcel_boxes = [
+        ("guomao-cbd-master", MASTER_BOUNDS, (228, 152, 56)),
+        ("joy-pilot-master", [4100.0, 750.0, 5550.0, 2050.0], (72, 212, 168)),
+        ("jinchan-master", [2750.0, -5850.0, 3950.0, -3550.0], (86, 178, 245)),
+        ("guangqu", [3000.0, -3000.0, 4000.0, -2000.0], (156, 168, 186)),
+        ("gaobeidian", [5000.0, -2000.0, 6000.0, -1000.0], (156, 168, 186)),
+    ]
+    for pname, bnd, pcol in parcel_boxes:
+        pa = e2p(bnd[0], bnd[3])
+        pb = e2p(bnd[2], bnd[1])
+        dr.rectangle([pa, pb], outline=pcol, width=2)
+        dr.text((pa[0] + 4, pa[1] + 3), pname, fill=pcol)
+
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png)
 
@@ -478,9 +509,9 @@ def compile_guomao_master_plan(out_rev_dir: Path | None = None) -> Dict[str, Any
         ("The Place", [(-1008, 455), (-784, 455), (-784, 578), (-1008, 578)]),
         ("Wanda/Gemdale", [(638, -312), (1095, -312), (1095, -242), (638, -242)]),
         ("WFC & Jingguang", [(-348, 726), (-145, 726), (-145, 962), (-348, 962)]),
-        ("Beijing SKP/Huamao", [(1348, -308), (1630, -308), (1630, -98), (1348, -98)]),
+        ("Beijing SKP/Huamao", [(1348, -308), (1688, -308), (1688, -98), (1348, -98)]),
     ]
-    render_bev_master_plan_png(OUT_ROOT / "bev_master_plan.png", roads, all_buildings, hero_boxes)
+    render_bev_master_plan_png(rev_dir / "bev_master_plan.png", roads, all_buildings, hero_boxes)
 
     meta = {
         "bounds_xy_m": MASTER_BOUNDS,

@@ -31,7 +31,7 @@ from shapely.affinity import rotate as shp_rotate
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OSM_SQLITE = REPO_ROOT / "outputs" / "beijing_city" / "source.sqlite"
 OUT_ROOT = REPO_ROOT / "outputs" / "wangjing_polish"
-REV_SUBDIR = "rev_03_master"
+REV_SUBDIR = "rev_04_polish"
 REV_DIR = OUT_ROOT / REV_SUBDIR
 
 FULL_BOUNDS = [-500.0, 6900.0, 3800.0, 11400.0]    # 4.3 km x 4.5 km Greater Wangjing (all 8 districts!)
@@ -67,9 +67,9 @@ EXACT_OSM_SPECS: Dict[str, Dict[str, Any]] = {
     "w827549844": {"name": "望京绿地中心折面裙房", "height_m": 19.2, "levels": 4, "tier": "hero", "hero_kind": "greenland_podium", "style": "cbd_jade_podium"},
     "w563841888": {"name": "望京绿地中心A/B座(中国锦)", "height_m": 84.0, "levels": 20, "tier": "hero", "hero_kind": "greenland_ab_stepped", "style": "cbd_glass_silver"},
     "w1015200635": {"name": "宏泰东街折面百叶商业裙楼", "height_m": 17.5, "levels": 4, "tier": "hero", "hero_kind": "hongtai_louver_pavilion", "style": "cbd_glass_dark"},
-    "w827550903": {"name": "保利中央公园北1号楼", "height_m": 78.0, "levels": 25, "tier": "corridor", "style": "res_poly_striped"},
-    "w827550904": {"name": "保利中央公园北2号楼", "height_m": 78.0, "levels": 25, "tier": "corridor", "style": "res_poly_striped"},
-    "w1015201791": {"name": "保利中央公园南3号楼", "height_m": 78.0, "levels": 25, "tier": "corridor", "style": "res_poly_striped"},
+    "w827550903": {"name": "保利中央公园北1号楼", "height_m": 79.0, "levels": 25, "tier": "hero", "hero_kind": "poly_central_park", "style": "res_poly_striped"},
+    "w827550904": {"name": "保利中央公园北2号楼", "height_m": 80.0, "levels": 26, "tier": "hero", "hero_kind": "poly_central_park", "style": "res_poly_striped"},
+    "w1015201791": {"name": "保利中央公园南3号楼", "height_m": 78.0, "levels": 25, "tier": "hero", "hero_kind": "poly_central_park", "style": "res_poly_striped"},
     "w860279453": {"name": "阿里中心·望京A座", "height_m": 161.0, "levels": 31, "tier": "hero", "hero_kind": "alibaba_a", "style": "cbd_glass_silver"},
     "w691614972": {"name": "阿里中心·望京B座", "height_m": 136.0, "levels": 28, "tier": "hero", "hero_kind": "alibaba_b", "style": "cbd_glass_silver"},
     "w860279452": {"name": "阿里健康大厦", "height_m": 94.0, "levels": 21, "tier": "corridor", "style": "cbd_glass_silver"},
@@ -103,8 +103,8 @@ EXACT_OSM_SPECS: Dict[str, Dict[str, Any]] = {
     "w1151945963": {"name": "富泽人寿大厦", "height_m": 108.0, "levels": 24, "tier": "corridor", "style": "cbd_glass_silver"},
     "w1151945962": {"name": "大望京商务楼", "height_m": 96.0, "levels": 21, "tier": "corridor", "style": "cbd_glass_dark"},
     "w951993631": {"name": "朗悦空间", "height_m": 88.0, "levels": 20, "tier": "corridor", "style": "cbd_glass_dark"},
-    "w352424115": {"name": "融科望京中心", "height_m": 79.9, "levels": 22, "tier": "corridor", "style": "cbd_glass_silver"},
-    "w297314730": {"name": "利星行戴姆勒大厦A座", "height_m": 84.0, "levels": 20, "tier": "corridor", "style": "cbd_glass_silver"},
+    "w352424115": {"name": "望京银峰", "height_m": 82.0, "levels": 22, "tier": "corridor", "style": "cbd_glass_silver"},
+    "w297314730": {"name": "戴姆勒大厦", "height_m": 88.0, "levels": 21, "tier": "corridor", "style": "office_stone_glass"},
     "w297314731": {"name": "利星行微软大厦C座", "height_m": 84.0, "levels": 20, "tier": "corridor", "style": "cbd_glass_silver"},
     "w297314732": {"name": "利星行卡特彼勒大厦B座", "height_m": 84.0, "levels": 20, "tier": "corridor", "style": "cbd_glass_silver"},
     "r18717248": {"name": "利星行中心E座", "height_m": 72.0, "levels": 17, "tier": "corridor", "style": "cbd_glass_dark"},
@@ -201,6 +201,10 @@ def synthesize_missing_buildings() -> List[Dict[str, Any]]:
         st = "school_cream" if "小学" in nm else "res_xiyuan_white"
         add(sid, nm, rect_poly(cx, cy, w, d, ang), h, lv, st)
 
+    # NE side of Wangjing St (望京西园三区西南沿街高层, framing Est_C05_F left & WJ_04_axis right!)
+    add("syn_xy3_sw1", "望京西园三区西南1楼", rect_poly(918.0, 9694.0, 44.0, 19.0, -39.4), 74.0, 24, "res_warm_beige")
+    add("syn_xy3_sw2", "望京西园三区西南2楼", rect_poly(968.0, 9652.0, 44.0, 19.0, -39.4), 72.0, 23, "res_warm_beige")
+
     # Also add Kirin Place (合生麒麟社双塔) above/adjacent to 合生麒麟新天地 (`w452372058`)
     add("syn_kirin_t1", "合生麒麟社A座", rect_poly(1248.0, 9492.0, 36.0, 24.0, -42.0), 76.0, 22, "cbd_glass_dark")
     add("syn_kirin_t2", "合生麒麟社B座", rect_poly(1316.0, 9434.0, 36.0, 24.0, -42.0), 74.0, 21, "cbd_glass_dark")
@@ -256,7 +260,7 @@ def synthesize_missing_buildings() -> List[Dict[str, Any]]:
     )
     baoxing_wanhe = [
         # East side of 阜通东大街 (heading 157.63 deg -> angle -67.6 deg), behind/SE of 嫣然医院 (1823, 9430)
-        ("syn_bx_1", "宝星国际1号楼", 1862.0, 9386.0, 22.0, 68.0, 22.4, 50.0, 16, "res_baoxing_espresso"),
+        ("syn_bx_1", "宝星国际", 1862.0, 9386.0, 22.0, 68.0, 22.4, 52.0, 17, "res_baoxing_espresso"),
         ("syn_bx_2", "宝星国际2号楼", 1894.0, 9308.0, 22.0, 68.0, 22.4, 50.0, 16, "res_baoxing_espresso"),
         ("syn_bx_3", "宝星华庭东栋", 1938.0, 9388.0, 64.0, 20.0, 22.4, 48.0, 15, "res_baoxing_espresso"),
         ("syn_bx_4", "宝星园南组团A", 1608.0, 9785.0, 66.0, 20.0, -12.0, 54.0, 17, "res_baoxing_espresso"),
@@ -264,8 +268,6 @@ def synthesize_missing_buildings() -> List[Dict[str, Any]]:
         # SW side of 宏泰东街 (southeast of 融科橄榄城 505/507, opposite POSCO Center -> seen on right of WJ_02_axis!)
         ("syn_wh_s1", "橄榄城东组团1号楼", 2108.0, 9566.0, 68.0, 21.0, -43.1, 74.0, 23, "res_donghuwan_brown"),
         ("syn_wh_s2", "橄榄城东组团2号楼", 2168.0, 9508.0, 68.0, 21.0, -43.1, 74.0, 23, "res_donghuwan_brown"),
-        ("syn_wh_s3", "保利中央公园西1栋", 2238.0, 9478.0, 64.0, 21.0, -10.0, 78.0, 25, "res_poly_striped"),
-        ("syn_wh_s4", "保利中央公园东2栋", 2485.0, 9608.0, 66.0, 20.0, 0.0, 78.0, 25, "res_poly_striped"),
         # 远洋万和公馆 north/east luxury slabs (around N=9950..10120, E=1950..2120)
         ("syn_wanhe_1", "远洋万和公馆1号楼", 2092.0, 9986.0, 58.0, 22.0, -35.0, 72.0, 21, "res_donghuwan_brown"),
         ("syn_wanhe_8", "远洋万和公馆8号楼", 1986.0, 10045.0, 64.0, 21.0, 0.0, 72.0, 21, "res_donghuwan_brown"),
@@ -273,12 +275,14 @@ def synthesize_missing_buildings() -> List[Dict[str, Any]]:
     ]
     for sid, nm, cx, cy, w, d, ang, h, lv, st in baoxing_wanhe:
         add(sid, nm, rect_poly(cx, cy, w, d, ang), h, lv, st)
+    add("syn_wh_s3", "保利中央公园西1栋", rect_poly(2238.0, 9478.0, 64.0, 21.0, -10.0), 79.0, 25, "res_poly_striped", tier="hero", hero_kind="poly_central_park")
+    add("syn_wh_s4", "保利中央公园东2栋", rect_poly(2485.0, 9608.0, 66.0, 20.0, 0.0), 79.0, 25, "res_poly_striped", tier="hero", hero_kind="poly_central_park")
 
     # ------------------------------------------------------------------
     # GAP 5 & 6: 方恒国际中心 / 万科时代中心(悠乐汇) & 大西洋新城 (BEV_3D_09, BEV_3D_10)
     # ------------------------------------------------------------------
     fangheng_daxiyang = [
-        ("syn_fh_a", "方恒国际中心A座(140m)", 1184.0, 9028.0, 46.0, 36.0, -45.0, 140.0, 36, "cbd_glass_silver"),
+        ("syn_fh_a", "方恒国际(140m)", 1184.0, 9028.0, 46.0, 36.0, -45.0, 140.0, 36, "cbd_glass_silver"),
         ("syn_fh_b", "方恒国际中心B座", 1244.0, 9084.0, 58.0, 24.0, -45.0, 88.0, 24, "cbd_glass_dark"),
         ("syn_fh_c", "方恒国际中心C座", 1296.0, 9136.0, 58.0, 24.0, -45.0, 86.0, 23, "cbd_glass_dark"),
         ("syn_vanke_a", "万科时代中心·望京(悠乐汇)", 1352.0, 9016.0, 82.0, 32.0, -45.0, 56.0, 14, "office_stone_glass"),
@@ -388,7 +392,7 @@ def infer_osm_building_spec(osm_id: str, sub: str, tags: Dict[str, Any], poly: s
             h = rng.uniform(38.0, 68.0)
 
     lv = max(1, int(round(h / (3.9 if "cbd" in style or "office" in style else 3.1))))
-    tier = "corridor" if h >= 55.0 or style.startswith(("cbd_", "mall_")) else "fabric"
+    tier = "corridor" if (h >= 44.0 or style.startswith(("cbd_", "mall_")) or (in_olive_wanhe and h >= 32.0)) else "fabric"
     return {
         "name": nm,
         "height_m": round(float(h), 1),

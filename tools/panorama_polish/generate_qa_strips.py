@@ -61,7 +61,7 @@ def _crop_zoom(img: Image.Image, cx: float, cy: float, zoom: float, out_wh: Tupl
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--subdir", default="rev_01_master")
+    ap.add_argument("--subdir", default="rev_02_polish")
     args = ap.parse_args()
 
     cam_spec = json.loads((OUT_ROOT / "cameras.json").read_bytes())

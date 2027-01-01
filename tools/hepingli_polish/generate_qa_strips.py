@@ -1,7 +1,8 @@
 """Generate Multi-Panel Visual Audit Sheets (`100%` + `50% Onion-Skin` + `2.5x Sync-Zoom Crop`)
-across all Greater Hepingli Groups (`hepingli-core`, `hepingli-ditan`, `hepingli-bridge`,
-2 Independent Blind Holdouts `HPL-HO1-S` & `HPL-HO2-S`, Northeast `taiyanggong` / `taiyanggong-north`,
-and 6 3D BEV Views).
+across all Greater Hepingli & Greater Taiyanggong Groups (`hepingli-core`, `hepingli-ditan`,
+`hepingli-bridge`, 2 Independent Blind Holdouts `HPL-HO1-S` & `HPL-HO2-S`, Northeast
+`taiyanggong` / `taiyanggong-north` backed by unified `taiyanggong-master`, and 6 3D BEV Views).
+Defaults to `--subdir rev_03_polish`.
 """
 
 from __future__ import annotations
@@ -20,26 +21,26 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
     "hpl_core_landmarks": (
         "hepingli-core",
         [
-            ("Pano_HPL_01_F", 0.34, 0.44, 2.4, "2.4x 5号线A2白框站亭、中央白护栏收头与红砖阳台楼"),
+            ("Pano_HPL_01_F", 0.34, 0.44, 2.4, "2.4x 5号线A2白框站亭、双侧夏树浓荫与红砖阳台楼"),
             ("Pano_HPL_01_R", 0.56, 0.46, 2.4, "2.4x 北口回望A2站亭、注意交通安全牌与西南红檐楼"),
-            ("Pano_HPL_02_F", 0.48, 0.40, 2.4, "2.4x 东单菜市场4层深炭灰石材楼与内退红门头"),
+            ("Pano_HPL_02_F", 0.48, 0.40, 2.4, "2.4x 东单菜市场4层深炭灰石材楼与3D红金门头"),
             ("Pano_HPL_02_R", 0.50, 0.38, 2.5, "2.5x 东单菜市场东北角2-4F蓝灰幕墙与石材矮挡墙"),
-            ("Pano_HPL_03_F", 0.40, 0.38, 2.4, "2.4x 北京商报5F蓝灰转角铁塔楼与天丰利深靛蓝铝板"),
-            ("Pano_HPL_03_R", 0.64, 0.36, 2.5, "2.5x 天丰利东北折角巨型白网格LED屏与肯德基挑檐"),
-            ("Pano_HPL_04_F", 0.28, 0.40, 2.4, "2.4x 和平里七区4F苏式红坡顶板楼与1.1m涂白国槐"),
-            ("Pano_HPL_05_F", 0.54, 0.36, 2.4, "2.4x 和平里医院灰砖绿瓦影壁与5F 17开间白门诊楼"),
+            ("Pano_HPL_03_F", 0.40, 0.38, 2.4, "2.4x 北京商报5F稻香村转角楼与天丰利灰蓝多屏商业立面"),
+            ("Pano_HPL_03_R", 0.64, 0.36, 2.5, "2.5x 天丰利多彩商业广告屏、肯德基红白门头与行道树单车"),
+            ("Pano_HPL_04_F", 0.28, 0.40, 2.4, "2.4x 和平里七区4F苏式红坡顶烟囱板楼与细密铁艺院墙"),
+            ("Pano_HPL_05_F", 0.54, 0.36, 2.4, "2.4x 和平里医院绿琉璃瓦歇山金字影壁与17开间门诊楼"),
         ],
     ),
     "hpl_ditan_bridge_and_holdouts": (
         "MULTI",
         [
-            ("hepingli-ditan:Pano_HPL_06_F", 0.46, 0.46, 2.5, "2.5x 地坛东门红金牌楼、6座阻车石墩与暗红骑行道"),
-            ("hepingli-ditan:Pano_HPL_07_F", 0.68, 0.38, 2.5, "2.5x 金鼎轩黄琉璃瓦+黑盒糖果TANGO+10F紫黄住宅"),
-            ("hepingli-ditan:Pano_HPL_07_R", 0.38, 0.42, 2.4, "2.4x 南口回望10F紫黄住宅、内退灰盒与黑盒糖果"),
+            ("hepingli-ditan:Pano_HPL_06_F", 0.46, 0.46, 2.5, "2.5x 地坛东门歇山琉璃牌楼、6石墩与松柏宫墙"),
+            ("hepingli-ditan:Pano_HPL_07_F", 0.68, 0.38, 2.5, "2.5x 金鼎轩黄琉璃瓦重檐牌楼+哑光黑糖果TANGO+12F粉米住宅"),
+            ("hepingli-ditan:Pano_HPL_07_R", 0.38, 0.42, 2.4, "2.4x 南口回望12F粉米阳台空调楼、灰石辅楼与黑石糖果"),
             ("hepingli-ditan:Pano_HPL_08_F", 0.62, 0.36, 2.4, "2.4x 中粮置地16F深炭灰密肋双塔与浅灰花岗岩基座"),
-            ("hepingli-ditan:Pano_HPL_08_R", 0.36, 0.36, 2.4, "2.4x 中粮4F斜切石框玻璃附楼(平安银行)与天桥"),
-            ("hepingli-bridge:Pano_HPL_09_F", 0.48, 0.36, 2.4, "2.4x 和平西桥连续箱梁铭牌、黄黑墩柱与蓝星/贵州大厦"),
-            ("hepingli-bridge:Pano_HPL_10_F", 0.32, 0.38, 2.4, "2.4x 和平东桥无声屏障悬挑箱梁与桥下白护栏停车场"),
+            ("hepingli-ditan:Pano_HPL_08_R", 0.36, 0.36, 2.4, "2.4x 中粮4F斜切石框玻璃附楼(平安银行)、公交站与天桥"),
+            ("hepingli-bridge:Pano_HPL_09_F", 0.48, 0.36, 2.4, "2.4x 和平西桥3D铭牌绿指路牌、黄黑墩柱与蓝星/贵州大厦"),
+            ("hepingli-bridge:Pano_HPL_10_F", 0.32, 0.38, 2.4, "2.4x 和平东桥悬挑箱梁、金鸡百花影城底商与桥下停车场"),
             ("hepingli-core:Holdout_HPL_HO1_S", 0.50, 0.44, 2.3, "2.3x [独立盲测留验 HO1] 和平里中街东望西街交口"),
             ("hepingli-ditan:Holdout_HPL_HO2_S", 0.48, 0.46, 2.3, "2.3x [独立盲测留验 HO2] 东辅路北望地坛东门与林荫轴"),
         ],
@@ -47,11 +48,15 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
     "hpl_taiyanggong_ext": (
         "MULTI",
         [
-            ("taiyanggong:Pano_TYG_02_facade", 0.50, 0.42, 2.4, "2.4x 太阳宫凯德MALL蓝色镜面玻璃商业综合体"),
-            ("taiyanggong:Pano_C09_KD_F", 0.50, 0.42, 2.3, "2.3x C09-KD-F 凯德MALL东北仰视"),
-            ("taiyanggong:Pano_C09_BY_F", 0.50, 0.46, 2.3, "2.3x C09-BY-F 太阳宫中路北段"),
-            ("taiyanggong-north:Pano_C09_HK_F", 0.50, 0.46, 2.3, "2.3x C09-HK-F 太阳宫北街住区断面"),
-            ("taiyanggong-north:Pano_C09_NE_F", 0.50, 0.46, 2.3, "2.3x C09-NE-F 太阳宫北端主干道"),
+            ("taiyanggong:Pano_TYG_02_facade", 0.50, 0.42, 2.4, "2.4x 凯德MALL香槟银灰流线横带幕墙与海底捞/BHG灯箱"),
+            ("taiyanggong:Pano_C09_KD_F", 0.50, 0.42, 2.3, "2.3x C09-KD-F 凯德MALL东北仰视与太阳公元高层群"),
+            ("taiyanggong:Pano_C09_KD_R", 0.42, 0.42, 2.3, "2.3x C09-KD-R 凯德MALL弧形入口中庭、10号线C口与后塔"),
+            ("taiyanggong:Pano_C09_BY_F", 0.50, 0.46, 2.3, "2.3x C09-BY-F 太阳宫中路北段联通灰石楼与中建玖合府"),
+            ("taiyanggong-north:Pano_C09_BY_R", 0.48, 0.44, 2.3, "2.3x C09-BY-R 太阳宫北街口回望太阳公元28-32F塔群"),
+            ("taiyanggong-north:Pano_C09_HK_F", 0.50, 0.46, 2.3, "2.3x C09-HK-F 太阳宫北街L型信号杆、绿路名牌与太阳公元"),
+            ("taiyanggong:Pano_C09_HK_R", 0.48, 0.46, 2.3, "2.3x C09-HK-R 太阳宫北街东段车道箭头、护栏与人朝分红砖楼"),
+            ("taiyanggong-north:Pano_C09_NE_F", 0.50, 0.46, 2.3, "2.3x C09-NE-F 太阳宫北延灰瓦白院墙、双侧冬树与双侧高层"),
+            ("taiyanggong-north:Pano_C09_NE_R", 0.50, 0.46, 2.3, "2.3x C09-NE-R 太阳宫北延回望双绿灯龙门架、停车场与双通信塔"),
         ],
     ),
 }
@@ -69,7 +74,7 @@ def _crop_zoom(img: Image.Image, cx: float, cy: float, zoom: float, out_wh: Tupl
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--subdir", default="rev_01_master")
+    ap.add_argument("--subdir", default="rev_03_polish")
     args = ap.parse_args()
 
     cam_spec = json.loads((OUT_ROOT / "cameras.json").read_bytes())

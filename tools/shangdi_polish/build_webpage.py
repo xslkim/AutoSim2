@@ -47,6 +47,8 @@ def discover_revisions() -> List[Dict[str, str]]:
             label = child.name
             if child.name == "rev_01_master":
                 label = "五层全局精修 rev_01_master"
+            elif child.name == "rev_02_polish":
+                label = "深度街景对齐精修 rev_02_polish"
             elif child.name.startswith("rev_02"):
                 label = f"二轮微调精修 {child.name}"
             if meta_file.is_file():
@@ -59,20 +61,25 @@ def discover_revisions() -> List[Dict[str, str]]:
 
 
 def load_bev_bounds_enu() -> List[float]:
-    meta_file = OUT_ROOT / "rev_01_master" / "master_plan_meta.json"
-    if meta_file.is_file():
-        try:
-            meta = json.loads(meta_file.read_bytes())
-            bounds = meta.get("bev_bounds_enu")
-            if isinstance(bounds, list) and len(bounds) == 4:
-                return [float(x) for x in bounds]
-        except Exception:
-            pass
+    for sub_m in ("rev_02_polish", "rev_01_master"):
+        meta_file = OUT_ROOT / sub_m / "master_plan_meta.json"
+        if meta_file.is_file():
+            try:
+                meta = json.loads(meta_file.read_bytes())
+                bounds = meta.get("bev_bounds_enu")
+                if isinstance(bounds, list) and len(bounds) == 4:
+                    return [float(x) for x in bounds]
+            except Exception:
+                pass
     return list(DEFAULT_BEV_BOUNDS_ENU)
 
 
 def load_gi_proof_meta(latest_rev: str) -> Dict[str, Any]:
-    sub = latest_rev if (OUT_ROOT / f"ue_capture_{latest_rev}_report.json").is_file() else "baseline_ue"
+    sub = "baseline_ue"
+    for cand in (latest_rev, "rev_02_polish", "rev_01_master", "baseline_ue"):
+        if (OUT_ROOT / f"ue_capture_{cand}_report.json").is_file():
+            sub = cand
+            break
     rep_file = OUT_ROOT / f"ue_capture_{sub}_report.json"
     off_name = f"gi_proof_{sub}_off.png"
     on_name = f"gi_proof_{sub}_on.png"
@@ -485,7 +492,11 @@ def build_payload() -> Dict[str, Any]:
     if gi_meta["on_rel"]:
         verify_rel(gi_meta["on_rel"], "gi_proof_on")
 
-    bev_map_rel = "bev_master_plan.png" if (OUT_ROOT / "bev_master_plan.png").is_file() else None
+    bev_map_rel = (
+        "rev_02_polish/bev_master_plan.png"
+        if (OUT_ROOT / "rev_02_polish" / "bev_master_plan.png").is_file()
+        else ("bev_master_plan.png" if (OUT_ROOT / "bev_master_plan.png").is_file() else None)
+    )
     if bev_map_rel:
         verify_rel(bev_map_rel, "bev_master_plan")
 
@@ -528,21 +539,24 @@ def build_payload() -> Dict[str, Any]:
                 }
             }
             has_any_ue = base_rel is not None
+            last_valid_ue = base_rel
             for rev in revisions:
                 rev_p = Path(rev["dir"]) / pid / f"{vid}.png"
                 if rev_p.is_file():
                     has_any_ue = True
+                    rev_ue_rel = verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue")
+                    last_valid_ue = rev_ue_rel
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue"),
+                        "ue": rev_ue_rel,
                         "cycles": None,
                     }
-                elif base_rel:
+                elif last_valid_ue:
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": base_rel,
+                        "ue": last_valid_ue,
                         "cycles": None,
                     }
 

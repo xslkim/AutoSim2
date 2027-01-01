@@ -89,6 +89,9 @@ def prepare_project_build_plan(
     catalog = load_parcel_catalog()
 
     cache_dir = PACKS_ROOT / "obj_cache" / project_name
+    if cache_dir.exists():
+        import shutil
+        shutil.rmtree(cache_dir, ignore_errors=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
     report_dir = PACKS_ROOT / "reports" / project_name
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -384,6 +387,8 @@ def cmd_build(args: argparse.Namespace) -> None:
         if not args.export_only:
             rep = execute_ue_build(plan_file)
             summaries.append(rep)
+            import shutil
+            shutil.rmtree(PACKS_ROOT / "obj_cache" / name, ignore_errors=True)
     if summaries:
         (PACKS_ROOT / "reports" / "all_projects_summary.json").write_text(
             json.dumps(summaries, indent=2, ensure_ascii=False), encoding="utf-8"

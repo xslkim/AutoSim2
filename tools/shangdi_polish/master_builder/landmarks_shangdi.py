@@ -95,8 +95,9 @@ def make_shangdi_landmark_palette(ir: Any) -> SimpleNamespace:
         stone_cream=m("上地·门式大楼浅米莱姆石_stone", "#dfd8c8", "stone", rough=0.56, tile_m=2.2),
         stone_grey=m("上地·昊海浅灰花岗岩_stone", "#9a9fa5", "stone", rough=0.60, tile_m=2.2),
         stone_rustic=m("上地·科技综合楼粗面灰麻石_stone", "#a6a39b", "stone", rough=0.68, tile_m=1.8),
-        granite_charcoal=m("辉煌·深炭灰干挂花岗岩_stone", "#363a40", "stone", rough=0.56, tile_m=2.0),
-        granite_mid=m("辉煌·中灰花岗岩竖肋_stone", "#4c525b", "stone", rough=0.54, tile_m=2.0),
+        granite_charcoal=m("辉煌·深暖灰干挂花岗岩_stone", "#464c54", "stone", rough=0.52, tile_m=2.0),
+        granite_mid=m("辉煌·中暖灰花岗岩竖肋_stone", "#636b75", "stone", rough=0.50, tile_m=2.0),
+        mullion_silver=m("辉煌·银白铝合金细竖梃_alu", "#939ca6", "metal", rough=0.30, metal=0.54),
         granite_light=m("上地·浅灰广场花岗岩_granite", "#b4b1a9", "granite_02", rough=0.60, tile_m=2.0),
         granite_black=m("园区·芝麻黑门牌景墙_stone", "#202429", "stone", rough=0.38, tile_m=1.8),
         stone_seam=m("辉煌·干挂石材深灰胶缝", "#1b1e23", "plain", rough=0.74),
@@ -109,10 +110,10 @@ def make_shangdi_landmark_palette(ir: Any) -> SimpleNamespace:
         viaduct_pier=m("桥梁·G7桥墩清水混凝土_concrete", "#84827b", "concrete", rough=0.78, tile_m=2.8),
         pylon_white=m("斜拉桥·京新高速纯白索塔", "#e6e9ec", "paint", rough=0.38, metal=0.06),
         pylon_shade=m("斜拉桥·索塔浅灰凹槽_concrete", "#c3c8ce", "concrete", rough=0.54, tile_m=3.0),
-        # Qinghe HSR Golden-Wood Soffit, White Wing Roof & Metals
-        hsr_roof_white=m("清河站·飞翼纯白金属屋面_alu", "#eceff2", "metal", rough=0.28, metal=0.34),
-        hsr_gold_soffit=m("清河站·金棕木纹铝板檐底_alu", "#bf8b52", "metal", rough=0.38, metal=0.24),
-        hsr_gold_warm=m("清河站·暖金木纹内檐_alu", "#cfa068", "metal", rough=0.36, metal=0.22),
+        # Qinghe HSR Golden-Wood Soffit, Champagne-White Wing Roof & Metals
+        hsr_roof_white=m("清河站·飞翼香槟白金属屋面_alu", "#efede7", "metal", rough=0.26, metal=0.34),
+        hsr_gold_soffit=m("清河站·金棕木纹格栅檐底_alu", "#c58e52", "metal", rough=0.36, metal=0.22),
+        hsr_gold_warm=m("清河站·暖金木纹内檐_alu", "#d8a56a", "metal", rough=0.34, metal=0.20),
         alu_bright=m("金属·亮银不锈钢拉索_alu", "#cfd6dd", "metal", rough=0.24, metal=0.80),
         alu_silver=m("金属·现代银灰铝板_alu", "#b3bac2", "metal", rough=0.32, metal=0.60),
         station_alu=m("上地站·银灰模数铝板_alu", "#9fa5ac", "metal", rough=0.38, metal=0.48),
@@ -125,6 +126,7 @@ def make_shangdi_landmark_palette(ir: Any) -> SimpleNamespace:
         roof_dark=m("屋面·深灰防水平屋顶_roof", "#484c52", "roof", rough=0.84, tile_m=3.6),
         # Signage, Storefront Fascias & Foliage
         sign_red=m("标识·中国红站名门头_sign", "#c42824", "paint", rough=0.30, emit=0.32),
+        sign_orange=m("标识·橙色停车便利门头_sign", "#d86422", "paint", rough=0.32, emit=0.18),
         sign_blue=m("标识·北京地铁国铁深蓝_sign", "#17529e", "paint", rough=0.32, emit=0.16),
         sign_green=m("标识·药房邮政翠绿_sign", "#1b6d44", "paint", rough=0.34, emit=0.10),
         sign_teal=m("标识·海淀驾校青蓝_sign", "#186b7a", "paint", rough=0.34, emit=0.10),
@@ -408,8 +410,11 @@ def build_node_1_info_shichuang(ir: Any, m: SimpleNamespace, osm_polys: Dict[str
         n1.extrude_shapely(_orient_ccw(tower_poly.buffer(0.06)), z_gl1, zf0 + fh, wall_mat=m.alu_silver)
 
     for mx_c, my_c in (
-        (-12994.8, 14029.0), (-12990.2, 14028.0), (-12985.4, 14027.3), (-12980.4, 14028.3),
-        (-12975.2, 14029.4), (-12969.6, 14031.6), (-12963.8, 14034.4), (-12958.2, 14037.1),
+        (-12998.8, 14038.6), (-12997.4, 14033.2), (-12996.4, 14029.5),
+        (-12994.8, 14029.0), (-12992.5, 14028.5), (-12990.2, 14028.0), (-12987.8, 14027.6),
+        (-12985.4, 14027.3), (-12982.9, 14027.8), (-12980.4, 14028.3), (-12977.8, 14028.8),
+        (-12975.2, 14029.4), (-12972.4, 14030.5), (-12969.6, 14031.6), (-12966.7, 14033.0),
+        (-12963.8, 14034.4), (-12961.0, 14035.8), (-12958.2, 14037.1),
     ):
         n1.box((mx_c, my_c, 0.5 * (z_base + z_top)), (0.16, 0.28, z_top - z_base), m.alu_silver)
 
@@ -417,6 +422,15 @@ def build_node_1_info_shichuang(ir: Any, m: SimpleNamespace, osm_polys: Dict[str
     n1.extrude_shapely(_orient_ccw(tower_poly.buffer(0.16)), z_top + 1.45, z_top + 1.72, wall_mat=m.terra_trim, top_mat=m.terra_trim)
     crown_west = _orient_ccw(Polygon(SHICHUANG_TOWER_OSM[:7] + [(-12966.0, 14056.0), (-12996.0, 14044.5)]))
     n1.extrude_shapely(crown_west, z_top + 1.72, z_top + 2.82, wall_mat=m.terra_shichuang, top_mat=m.roof_dark)
+
+    # Rooftop Red 3D `实创大厦` Illuminated Signage on Structural Crown Frame facing Information Rd (`SD_01_axis`, `SD_01_facade`, `N01-SC-F`)
+    rt_sign = n1.child((-12986.2, 14028.2, z_top + 2.82), radians(16.0))
+    for rx_p in (-7.2, -2.4, 2.4, 7.2):
+        rt_sign.box((rx_p, 0.35, 1.35), (0.16, 0.16, 2.70), m.steel_dark)
+        rt_sign.beam((rx_p, 0.35, 2.55), (rx_p, 1.95, 0.10), 0.12, 0.12, m.steel_dark)
+    for rz_b in (0.75, 2.15):
+        rt_sign.box((0.0, 0.24, rz_b), (16.2, 0.14, 0.16), m.steel_dark)
+    rt_sign.text_3d("实 创 大 厦", (0.0, 0.12, 1.48), 2.15, m.sign_red, max_width=15.4, bold=True, depth=0.18)
 
     # Twin Full-Height Cylindrical Blue-Grey Curtain-Glass Drums (`N01-SJ-F/R` & `N01-SC-R`!)
     for hx, hy, rad_d in ((-12951.2, 14036.2, 3.25), (-12999.6, 14044.2, 2.75)):
@@ -466,20 +480,15 @@ def build_node_1_info_shichuang(ir: Any, m: SimpleNamespace, osm_polys: Dict[str
     for fi_p in (-2.0, 0.0, 2.0):
         m_sc.cylinder((fi_p, 1.6, 0.0), (fi_p, 1.6, 10.5), 0.045, m.alu_bright, segments=8)
 
-    # Low 2F West Annex Pavilion (`SD_01_facade` left of Shichuang — never occludes Shichuang upper floors!) + Rear Slate Annex
+    # Low 2F West Annex Pavilion (`SD_01_facade` left of Shichuang — strictly south of 4th St sidewalk!) + Campus Wrought-Iron Perimeter Fence
     west_pav = _orient_ccw(Polygon([(-13036.5, 14030.5), (-13022.5, 14006.5), (-13006.5, 14006.5), (-13014.5, 14034.5)]))
     _add_daytime_blind_core(n1, west_pav, 0.8, 7.8, m, inset=0.38, floor_h=3.5, seed=105)
     n1.extrude_shapely(west_pav, 0.14, 0.85, wall_mat=m.granite_mid)
     n1.extrude_shapely(west_pav, 0.85, 7.85, wall_mat=m.glass_sapphire, top_mat=m.roof_dark)
     n1.extrude_shapely(_orient_ccw(west_pav.buffer(0.12)), 4.10, 4.55, wall_mat=m.podium_white)
     n1.extrude_shapely(_orient_ccw(west_pav.buffer(0.16)), 7.85, 8.28, wall_mat=m.podium_white, top_mat=m.podium_white)
-
-    rear_annex = _orient_ccw(Polygon([(-12994.0, 14061.0), (-12949.0, 14064.5), (-12953.0, 14078.0), (-12997.5, 14078.0)]))
-    _add_daytime_blind_core(n1, rear_annex, 0.9, 25.0, m, inset=0.40, floor_h=3.5, seed=106)
-    n1.extrude_shapely(rear_annex, 0.14, 25.2, wall_mat=m.glass_charcoal, top_mat=m.roof_dark)
-    for fi_ra in range(7):
-        zra = 0.8 + fi_ra * 3.5
-        n1.extrude_shapely(_orient_ccw(rear_annex.buffer(0.08)), zra, zra + 0.95, wall_mat=m.stone_grey)
+    _wrought_iron_fence_world(n1, m, [(-12976.0, 13968.0), (-12992.5, 13996.5)], with_hedge=True)
+    _wrought_iron_fence_world(n1, m, [(-13037.5, 14032.5), (-13014.5, 14041.0)], with_hedge=True)
 
     # Shichuang Courtyard Evergreens, Low Hedge & SE 4th St Directory Showcase (`N01-SJ-F/R`!)
     for idx_sp, (px_t, py_t) in enumerate(((-12994.0, 13962.0), (-12988.0, 13968.0), (-12976.0, 13988.0), (-13002.0, 13996.0))):
@@ -758,18 +767,23 @@ def build_node_2_shangdi_five_gaoli(ir: Any, m: SimpleNamespace, osm_polys: Dict
         if 0.0 <= yr <= dep_y:
             b.box((0.10, yr, z_top + 0.36), (0.16, 0.16, 0.72), m.trellis_white)
 
-    # Gaoli 2000 Campus Gatehouse, Electric Scissor Gate, Parcel Boxes & Boom Barrier (`SD_detail_02`, `N02-GL-F/R`)
+    # Gaoli 2000 Campus Gatehouse, Grey Permeable Paver Apron, Electric Scissor Gate, Parcel Boxes & Boom Barrier (`SD_detail_02`, `N02-GL-F/R`)
     g = n2.child((P5_0[0], P5_0[1], 0.0), YAW5)
     bz = 0.14
+    g.box((53.5, 9.20, 0.148), (18.2, 4.60, 0.016), m.granite_light)
+    for mh_x, mh_y in ((48.2, 8.4), (55.4, 7.6), (56.8, 8.3)):
+        g.cylinder((mh_x, mh_y, 0.152), (mh_x, mh_y, 0.162), 0.36, m.granite_mid, segments=12)
+    g.cylinder((60.8, 7.85, 0.15), (60.8, 7.85, 0.72), 0.18, m.steel_dark, segments=10, r2=0.04)
+
     g.box((41.65, 9.45, bz + 0.96), (6.1, 0.52, 1.92), m.granite_black)
     g.box((41.65, 9.45, bz + 1.96), (6.26, 0.62, 0.08), m.alu_silver)
     g.text_3d("高立二千大厦", (41.6, 9.16, bz + 1.24), 0.32, m.alu_bright, max_width=4.8, depth=0.03)
-    g.text_3d("GAOLI 2000 · 望海大厦", (41.6, 9.16, bz + 0.78), 0.19, m.alu_bright, max_width=4.8, depth=0.02)
+    g.text_3d("GAOLI 2000 · 昊海大厦", (41.6, 9.16, bz + 0.78), 0.19, m.alu_bright, max_width=4.8, depth=0.02)
 
     _scissor_gate(g.child((0.0, 0.0, bz)), m, 45.3, 52.8, 10.65, height=1.46)
     g.box((54.4, 10.85, bz + 1.22), (1.95, 2.55, 2.44), m.steel_dark)
-    g.box((54.4, 10.75, bz + 2.52), (2.75, 3.35, 0.18), m.alu_silver)
-    g.box((54.7, 11.25, bz + 2.86), (0.78, 0.34, 0.52), m.trellis_white)
+    g.box((54.4, 10.75, bz + 2.52), (2.75, 3.35, 0.18), m.stone_cream)
+    g.box((55.1, 11.15, bz + 2.86), (0.82, 0.36, 0.56), m.trellis_white)
     _pane(g, 54.4, 9.55, bz + 1.05, 1.70, 1.10, m.glass_shop)
     g.box((55.85, 9.65, bz + 0.26), (0.58, 0.48, 0.52), m.cardboard)
     g.box((56.35, 9.95, bz + 0.20), (0.44, 0.42, 0.40), m.cardboard)
@@ -789,9 +803,10 @@ def build_node_2_shangdi_five_gaoli(ir: Any, m: SimpleNamespace, osm_polys: Dict
             for rf in range(8):
                 g.box((fp_s + 0.6 + rf * 0.62, 9.4, bz + 0.92), (0.04, 0.04, 1.00), m.steel_dark)
 
-    # Courtyard pines inside Gaoli 2000 & Haohai yard (`SD_03_facade`!)
-    for idx_gp, (gx_p, gy_p) in enumerate(((49.0, 18.0), (66.0, 15.5), (78.0, 15.0), (92.0, 15.0))):
-        evergreen_cypress(g.child((gx_p, gy_p, 0.16)), Random(220 + idx_gp), m.bark, pine_mats, height=8.2, radius=1.65)
+    # Authentic bare winter deciduous trees east of Gaoli 2000 driveway (`SD_03_facade` right!) + deep rear pines
+    for idx_gt, (gx_t, gy_t) in enumerate(((69.0, 12.2), (80.5, 12.5), (92.0, 12.5))):
+        winter_street_tree(g.child((gx_t, gy_t, 0.15)), Random(220 + idx_gt), m.bark, m.twig, scale=1.08, fine_branches=True)
+    evergreen_cypress(g.child((34.0, 22.0, 0.16)), Random(229), m.bark, pine_mats, height=7.8, radius=1.55)
 
     # 2B. HAOHAI MANSION (`昊海大厦`, `w915293659`), 5TH ST NE CYLINDRICAL ROTUNDA (`N02-WJ-F/R`) & SOUTH RED-BRICK R&D
     hh_poly = osm_polys.get("w915293659") or _rot_box_poly(-13168.0, 14392.0, 22.0, 16.0, 24.5)
@@ -804,15 +819,27 @@ def build_node_2_shangdi_five_gaoli(ir: Any, m: SimpleNamespace, osm_polys: Dict
     _add_poly_pilasters_world(n2, hh_poly, 4.1, 24.0, spacing=4.6, pw=0.68, pd=0.30, mat=m.stone_grey)
     n2.extrude_shapely(_orient_ccw(hh_poly.buffer(0.16)), 23.8, 24.5, wall_mat=m.stone_cream, top_mat=m.stone_cream)
 
-    # NE Corner of Information Rd x 5th St Cylindrical Glass Rotunda (`海淀留学人员发展园`, `N02-WJ-F/R`) + White Monopole Mast!
-    rot_x, rot_y = -13173.8, 14361.2
-    n2.cylinder((rot_x, rot_y, 0.14), (rot_x, rot_y, 17.6), 9.4, m.glass_sky, segments=26)
-    n2.cylinder((rot_x, rot_y, 0.25), (rot_x, rot_y, 17.1), 8.8, m.blinds[0], segments=22)
-    for kz_rt in range(5):
-        zr = 0.8 + kz_rt * 4.1
-        n2.cylinder((rot_x, rot_y, zr), (rot_x, rot_y, zr + 0.92), 9.52, m.podium_white, segments=26)
-    n2.cylinder((rot_x, rot_y, 17.6), (rot_x, rot_y, 18.4), 9.75, m.podium_white, segments=26)
-    _wrought_iron_fence_world(n2, m, [(-13184.5, 14358.5), (-13176.2, 14343.5), (-13152.0, 14354.5)])
+    # NE Corner of Information Rd x 5th St Stepped 5F Off-White Stone L-Wing + Projecting 2F Curved Rotunda Drum (`海淀留学人员发展园`, `N02-WJ-F/R`) + White Monopole!
+    rot_wing = _orient_ccw(Polygon([
+        (-13189.0, 14378.0), (-13176.5, 14356.5), (-13149.5, 14368.5),
+        (-13156.0, 14383.5), (-13175.0, 14375.5), (-13181.0, 14384.5),
+    ]))
+    _add_daytime_blind_core(n2, rot_wing, 0.9, 19.8, m, inset=0.40, floor_h=3.8, seed=205)
+    n2.extrude_shapely(rot_wing, 0.14, 4.1, wall_mat=m.granite_mid)
+    n2.extrude_shapely(_orient_ccw(rot_wing.buffer(-0.20)), 4.1, 20.0, wall_mat=m.glass_charcoal, top_mat=m.roof_dark)
+    for fi_rw in range(5):
+        z_rw = 0.8 + fi_rw * 3.82
+        n2.extrude_shapely(rot_wing, z_rw, z_rw + 1.35, wall_mat=m.stone_cream)
+    _add_poly_pilasters_world(n2, rot_wing, 0.8, 20.2, spacing=4.8, pw=0.82, pd=0.32, mat=m.stone_cream)
+    n2.extrude_shapely(_orient_ccw(rot_wing.buffer(0.14)), 20.0, 20.7, wall_mat=m.stone_cream, top_mat=m.roof_dark)
+
+    rot_x, rot_y = -13173.8, 14360.8
+    n2.cylinder((rot_x, rot_y, 0.14), (rot_x, rot_y, 4.15), 7.6, m.granite_mid, segments=24)
+    n2.cylinder((rot_x, rot_y, 4.15), (rot_x, rot_y, 9.65), 8.5, m.glass_charcoal, segments=26)
+    n2.cylinder((rot_x, rot_y, 4.25), (rot_x, rot_y, 9.30), 7.9, m.blinds[0], segments=22)
+    for zr_b, zh_b in ((4.15, 1.35), (7.85, 1.85)):
+        n2.cylinder((rot_x, rot_y, zr_b), (rot_x, rot_y, zr_b + zh_b), 8.65, m.stone_cream, segments=26)
+    _wrought_iron_fence_world(n2, m, [(-13186.0, 14360.0), (-13177.0, 14344.2), (-13152.0, 14355.2)])
     # Tall white telecom monopole behind rotunda (`N02-WJ-F` skyline!)
     n2.cylinder((-13163.5, 14378.0, 0.14), (-13163.5, 14378.0, 36.5), 0.42, m.pylon_white, segments=14, r2=0.18)
     for za_m in (30.5, 34.2):
@@ -872,28 +899,34 @@ def build_node_2_shangdi_five_gaoli(ir: Any, m: SimpleNamespace, osm_polys: Dict
         n2.cylinder((ux_f, uy_f, 0.42), (ux_f, uy_f, 0.72), 0.38, m.podium_white, segments=12, r2=0.44)
         n2.cylinder((ux_f, uy_f, 0.70), (ux_f, uy_f, 0.86), 0.34, m.hedge_dark, segments=10)
 
-    # South Side of Shangdi 4th St: `上地科技综合楼` (`H02-TC-F/R`) + Cylindrical Drum + Folded Hedge + White Monument!
+    # South Side of Shangdi 4th St: 5-Story `上地科技综合楼` (`H02-TC-F/R`) + Cylindrical Drum + Folded Hedge + White Monument + Set-Back East Campus Fence!
     shichuang_keep = Polygon(SHICHUANG_TOWER_OSM + SHICHUANG_PODIUM_OSM).convex_hull.buffer(1.0)
     tc_poly = _orient_ccw(
-        Polygon([_pt4(16.5, -29.5), _pt4(47.5, -29.5), _pt4(47.5, -15.6), _pt4(16.5, -15.6)]).difference(shichuang_keep)
+        Polygon([_pt4(11.0, -30.5), _pt4(59.5, -30.5), _pt4(59.5, -15.8), _pt4(11.0, -15.8)]).difference(shichuang_keep)
     )
-    _add_daytime_blind_core(n2, tc_poly, 1.4, 26.5, m, inset=0.40, floor_h=3.2, seed=210)
-    n2.extrude_shapely(tc_poly, 0.14, 7.45, wall_mat=m.stone_rustic)
-    for z_w1 in (1.55, 4.45):
-        n2.extrude_shapely(_orient_ccw(tc_poly.buffer(-0.18)), z_w1, z_w1 + 1.85, wall_mat=m.glass_sapphire)
-    fh_tc = 3.20
-    for fi_t in range(6):
-        zf0 = 7.45 + fi_t * fh_tc
+    _add_daytime_blind_core(n2, tc_poly, 1.4, 17.1, m, inset=0.40, floor_h=3.35, seed=210)
+    n2.extrude_shapely(tc_poly, 0.14, 7.05, wall_mat=m.stone_rustic)
+    for z_w1 in (1.45, 4.25):
+        n2.extrude_shapely(_orient_ccw(tc_poly.buffer(-0.18)), z_w1, z_w1 + 1.80, wall_mat=m.glass_sapphire)
+    fh_tc = 3.40
+    for fi_t in range(3):
+        zf0 = 7.05 + fi_t * fh_tc
         n2.extrude_shapely(tc_poly, zf0, zf0 + 1.15, wall_mat=m.brick_red)
-        n2.extrude_shapely(_orient_ccw(tc_poly.buffer(-0.18)), zf0 + 1.15, zf0 + fh_tc - 0.18, wall_mat=m.glass_sky if fi_t >= 4 else m.glass_sapphire)
+        n2.extrude_shapely(_orient_ccw(tc_poly.buffer(-0.18)), zf0 + 1.15, zf0 + fh_tc - 0.18, wall_mat=m.glass_sky if fi_t == 2 else m.glass_sapphire)
         n2.extrude_shapely(tc_poly, zf0 + fh_tc - 0.18, zf0 + fh_tc, wall_mat=m.brick_red)
-    n2.extrude_shapely(_orient_ccw(tc_poly.buffer(0.14)), 26.65, 27.15, wall_mat=m.stone_rustic, top_mat=m.roof_dark)
+    n2.extrude_shapely(_orient_ccw(tc_poly.buffer(0.14)), 17.25, 17.85, wall_mat=m.stone_rustic, top_mat=m.roof_dark)
+    _wrought_iron_fence_world(n2, m, [_pt4(61.5, -9.8), _pt4(118.0, -9.8)], with_hedge=True)
+    # Orange `P` curbside parking tariff sign on 4th St north sidewalk (`H02-CX-F` foreground left, >= 8.2m from camera!)
+    p4_sg = n2.child((*_pt4(73.2, 6.35), 0.15), YAW4)
+    p4_sg.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 2.25), 0.035, m.alu_silver, segments=8)
+    p4_sg.box((0.0, -0.04, 1.85), (0.48, 0.05, 0.86), m.sign_orange)
+    p4_sg.text_3d("P", (0.0, -0.08, 2.02), 0.28, m.sign_white, depth=0.015)
 
     cx_cyl, cy_cyl = _pt4(24.4, -15.3)
-    n2.cylinder((cx_cyl, cy_cyl, 7.45), (cx_cyl, cy_cyl, 26.85), 2.55, m.glass_sky, segments=18)
-    n2.cylinder((cx_cyl, cy_cyl, 7.55), (cx_cyl, cy_cyl, 26.50), 2.15, m.blinds[1], segments=14)
-    for fi_c in range(7):
-        zc_r = 7.45 + fi_c * fh_tc
+    n2.cylinder((cx_cyl, cy_cyl, 7.05), (cx_cyl, cy_cyl, 17.55), 2.55, m.glass_sky, segments=18)
+    n2.cylinder((cx_cyl, cy_cyl, 7.15), (cx_cyl, cy_cyl, 17.20), 2.15, m.blinds[1], segments=14)
+    for fi_c in range(4):
+        zc_r = 7.05 + fi_c * fh_tc
         n2.cylinder((cx_cyl, cy_cyl, zc_r - 0.06), (cx_cyl, cy_cyl, zc_r + 0.06), 2.62, m.alu_silver, segments=18)
 
     s4_sc = n2.child((P4_0[0], P4_0[1], 0.0), YAW4)
@@ -1019,7 +1052,7 @@ def _build_huihuang_stepped_tower(
     for fi in range(n_lower):
         zf = z_base + fi * fh_lo
         scope.extrude_shapely(poly, zf, zf + 0.86, wall_mat=m.granite_charcoal)
-    _add_poly_pilasters_world(scope, poly, z_base, z_step, spacing=3.8, pw=0.56, pd=0.38, mat=m.granite_mid, sub_mullion_mat=m.steel_dark)
+    _add_poly_pilasters_world(scope, poly, z_base, z_step, spacing=3.6, pw=0.56, pd=0.38, mat=m.granite_mid, sub_mullion_mat=m.mullion_silver)
     scope.extrude_shapely(_orient_ccw(poly.buffer(0.18)), z_step, z_step + 0.75, wall_mat=m.stone_grey, top_mat=m.stone_grey)
 
     poly_up = _orient_ccw(poly.buffer(-2.2, join_style=2))
@@ -1032,7 +1065,7 @@ def _build_huihuang_stepped_tower(
     for fi in range(n_upper):
         zf = z_step + 0.75 + fi * fh_up
         scope.extrude_shapely(poly_up, zf, zf + 0.82, wall_mat=m.granite_charcoal)
-    _add_poly_pilasters_world(scope, poly_up, z_step + 0.75, z_top, spacing=3.8, pw=0.48, pd=0.34, mat=m.granite_mid, sub_mullion_mat=m.steel_dark)
+    _add_poly_pilasters_world(scope, poly_up, z_step + 0.75, z_top, spacing=3.6, pw=0.48, pd=0.34, mat=m.granite_mid, sub_mullion_mat=m.mullion_silver)
     scope.extrude_shapely(_orient_ccw(poly_up.buffer(0.16)), z_top, z_top + 0.85, wall_mat=m.stone_grey, top_mat=m.roof_dark)
 
     poly_cr = _orient_ccw(poly_up.buffer(-2.0, join_style=2))
@@ -1083,8 +1116,12 @@ def build_node_3_shangdi_ten_huihuang(ir: Any, m: SimpleNamespace, osm_polys: Di
                 s10.box((cx, 21.36, z_sp), (5.5, 0.30, 0.85), m.granite_charcoal)
 
     s10.box((48.5, 20.1, 4.35), (14.2, 2.8, 0.52), m.granite_mid)
-    s10.box((48.5, 18.75, 3.92), (13.4, 0.36, 0.76), m.sign_dark)
-    s10.text_3d("辉煌国际商业街 · 移动营业厅", (48.5, 18.52, 3.92), 0.36, m.sign_white, max_width=12.0, depth=0.03)
+    s10.box((44.8, 18.75, 3.92), (6.6, 0.36, 0.78), m.sign_dark)
+    s10.text_3d("星巴克 STARBUCKS", (44.8, 18.52, 3.92), 0.36, m.sign_white, max_width=6.0, depth=0.03)
+    s10.box((52.0, 18.75, 3.92), (6.6, 0.36, 0.78), m.sign_red)
+    s10.text_3d("肯德基 KFC", (52.0, 18.52, 3.92), 0.40, m.sign_white, max_width=5.8, depth=0.03)
+    s10.box((32.5, 21.10, 3.95), (13.6, 0.38, 0.84), m.sign_dark)
+    s10.text_3d("辉煌国际 · 商务美食街", (32.5, 20.86, 3.95), 0.42, m.sign_gold, max_width=12.4, depth=0.035)
     for sx_cp in (42.0, 48.5, 55.0):
         s10.box((sx_cp, 19.0, 2.15), (0.68, 0.68, 4.02), m.granite_charcoal)
 
@@ -1129,9 +1166,13 @@ def build_node_3_shangdi_ten_huihuang(ir: Any, m: SimpleNamespace, osm_polys: Di
     n_cb = 13
     c_pitch = cw_len / n_cb
     brand_fascias = (
-        ("中国电信", m.sign_red, m.sign_white),
-        ("瑞幸咖啡", m.sign_dark, m.sign_white),
+        ("肯德基 KFC", m.sign_red, m.sign_white),
+        ("麦当劳 M", m.sign_red, m.haz_yellow),
+        ("星巴克咖啡", m.sign_green, m.sign_white),
+        ("辉煌国际大堂", m.sign_dark, m.sign_gold),
+        ("7-ELEVEn", m.sign_orange, m.sign_white),
         ("罗森便利", m.sign_blue, m.sign_white),
+        ("瑞幸咖啡", m.sign_dark, m.sign_white),
         ("吉野家", m.sign_red, m.sign_white),
         ("和合谷", m.sign_red, m.sign_white),
         ("赛百味", m.sign_green, m.haz_yellow),
@@ -1197,6 +1238,30 @@ def build_node_3_shangdi_ten_huihuang(ir: Any, m: SimpleNamespace, osm_polys: Di
     s10.box((69.4, 18.2, bz + 0.55), (0.36, 0.36, 1.10), m.haz_yellow)
     for kz_b in range(9):
         s10.box((69.4, 18.2, bz + 1.32 + kz_b * 0.45), (0.14, 0.22, 0.44), m.haz_yellow if kz_b % 2 == 0 else m.sign_dark)
+    # Blue `出口 EXIT` & `行人禁行` forecourt signs (`SD_02_facade`, `SD_detail_03`)
+    for ex_x, ex_txt in ((65.6, "机动车通道"), (74.2, "出口 EXIT")):
+        s10.box((ex_x, 16.4, bz + 0.72), (0.88, 0.08, 0.92), m.sign_blue)
+        s10.text_3d(ex_txt, (ex_x, 16.33, bz + 0.76), 0.16, m.sign_white, max_width=0.80, depth=0.015)
+
+    # 2F illuminated corner restaurant signboards on East Tower Podium (`麦当劳` & `肯德基`)
+    s10.box((162.5, 18.85, 4.10), (8.2, 0.34, 0.86), m.sign_red)
+    s10.text_3d("M 麦当劳餐厅", (162.5, 18.63, 4.10), 0.44, m.haz_yellow, max_width=7.4, depth=0.035)
+    s10.box((176.5, 18.85, 4.10), (8.2, 0.34, 0.86), m.sign_green)
+    s10.text_3d("星巴克臻选", (176.5, 18.63, 4.10), 0.42, m.sign_white, max_width=7.4, depth=0.035)
+    s10.text_3d("辉煌国际", (174.0, 23.10, 65.8), 1.95, m.sign_red, max_width=14.0, bold=True, depth=0.14)
+
+    # Horizon Cable-Stayed A-Pylon Accent on Western Horizon (`H03-SJ-R` looking west) & East Cross-Expressway Overpass (`SD_02_axis` looking east)
+    w_pyl = n3.child((-14235.0, 15510.0, 0.0), YAW10)
+    w_pyl.box((0.0, 0.0, 9.6), (14.0, 110.0, 1.5), m.viaduct_conc)
+    for s_wl in (-1, 1):
+        w_pyl.beam((0.0, s_wl * 7.4, 0.0), (0.0, s_wl * 1.1, 38.0), 2.4, 3.0, m.pylon_white)
+        w_pyl.beam((0.0, s_wl * 0.9, 37.5), (0.0, s_wl * 0.7, 66.0), 1.5, 3.0, m.pylon_white)
+    w_pyl.box((0.0, 0.0, 24.0), (3.2, 8.2, 1.6), m.pylon_shade)
+    for ci_w in range(10):
+        za_w = 40.0 + ci_w * 2.4
+        dx_w = 14.0 + ci_w * 3.8
+        for sgn_w in (-1.0, 1.0):
+            w_pyl.cylinder((0.0, 0.0, za_w), (sgn_w * dx_w, 0.0, 10.4), 0.09, m.stay_cable, segments=6)
 
     # 3B. HUIHUANG INTERNATIONAL STEPPED 20F HIGH-RISE OFFICE TOWERS (`w690228444/445/446`, `w284596729`, East Slab & West Wing)
     _build_huihuang_stepped_tower(
@@ -1339,26 +1404,55 @@ def _transparent_walkway_shelter(scope: Any, m: SimpleNamespace, wx: float, wy: 
 
 def build_node_4_qinghe_hsr_hub(ir: Any, m: SimpleNamespace, osm_polys: Dict[str, Polygon]) -> None:
     n4 = ir.batch("node4_qinghe_hsr_station_and_hub", category="core")
-    stn = n4.child((-12668.0, 14372.0, 0.0), radians(-61.23))
+    # Multi-view stereo-calibrated Qinghe HSR Station frame (`H06-QH-F/R`, `H06-GJ-F/R`, `H06-ZY-F/R`)
+    stn = n4.child((-12656.0, 14344.0, 0.0), radians(-61.23))
 
     # ------------------------------------------------------------------
-    # 4A. WEST SQUARE (`西广场`): White `清河站` Monument Stele, Plaza Planters, Floodlights & SE Glass Elevator!
+    # 4A. WEST SQUARE (`西广场` — STRICTLY EAST OF SHANGDI EAST RD CURB! ZERO ROADWAY INTRUSION!):
+    #     Stereo-triangulated North & South `清河站` Steles, SE Glass Elevator, Green Perimeter Fencing & Shelters
     # ------------------------------------------------------------------
-    n4.extrude_shapely(_orient_ccw(sbox(-12855.0, 14205.0, -12670.0, 14440.0).intersection(
-        _rot_box_poly(-12755.0, 14322.0, 74.0, 96.0, 28.77)
-    )), 0.0, 0.155, wall_mat=m.granite_mid, top_mat=m.granite_light)
+    # East curb of Shangdi East Rd (`SDE_EAST_NB`) runs from (-12747, 14210) to (-12872, 14425).
+    # Set West Plaza granite apron strictly >= 8.8m east of `SDE_EAST_NB` centerline so Shangdi East Rd asphalt is 100% open!
+    west_plaza_poly = _orient_ccw(Polygon([
+        (-12744.0, 14212.0),
+        (-12662.0, 14252.0),
+        (-12748.0, 14418.0),
+        (-12852.0, 14396.0),
+        (-12826.5, 14346.5),
+        (-12776.5, 14261.2),
+    ]))
+    n4.extrude_shapely(west_plaza_poly, 0.0, 0.152, wall_mat=m.granite_mid, top_mat=m.granite_light)
 
-    stele = stn.child((-18.0, -94.0, 0.155), 0.0)
-    stele.box((0.0, 0.0, 0.30), (2.90, 1.95, 0.60), m.viaduct_pier)
-    stele.box((0.0, 0.0, 4.15), (1.58, 0.82, 7.20), m.hsr_roof_white)
-    stele.cylinder((0.0, -0.41, 7.72), (0.0, 0.41, 7.72), 0.79, m.hsr_roof_white, segments=14)
-    stele.box((-0.60, -0.43, 4.30), (0.15, 0.05, 6.40), m.sign_blue)
-    for idx_ch, ch_txt in enumerate(("清", "河", "站")):
-        stele.text_3d(ch_txt, (0.10, -0.46, 6.45 - idx_ch * 0.82), 0.56, m.sign_blue, max_width=1.05, depth=0.04)
+    # Green wire-mesh perimeter plaza fencing along north & south ramp throats (`绿色站前围栏`, >= 11m east of cameras!)
+    _green_mesh_low_wall_world(n4, m, [(-12738.0, 14214.0), (-12702.0, 14231.5)])
+    _green_mesh_low_wall_world(n4, m, [(-12832.0, 14366.0), (-12844.0, 14390.0), (-12795.0, 14402.0)])
+
+    # Stereo-Triangulated South & North White `清河站` Vertical Monument Steles (`(-12751.97, 14226.61)` & `(-12782.78, 14302.60)`)
+    for st_wx, st_wy, st_yaw in ((-12751.97, 14226.61, -61.23), (-12782.78, 14302.60, -61.23)):
+        stele = n4.child((st_wx, st_wy, 0.152), radians(st_yaw))
+        stele.box((0.0, 0.0, 0.30), (2.60, 1.75, 0.60), m.viaduct_pier)
+        stele.box((0.0, 0.0, 4.35), (1.58, 0.82, 7.60), m.hsr_roof_white)
+        stele.cylinder((0.0, -0.41, 8.12), (0.0, 0.41, 8.12), 0.79, m.hsr_roof_white, segments=14)
+        stele.box((-0.60, -0.43, 4.50), (0.15, 0.05, 6.70), m.sign_blue)
+        for idx_ch, ch_txt in enumerate(("清", "河", "站")):
+            stele.text_3d(ch_txt, (0.10, -0.46, 6.85 - idx_ch * 0.86), 0.58, m.sign_blue, max_width=1.05, depth=0.04)
+            stele.text_3d(ch_txt, (-0.10, 0.46, 6.85 - idx_ch * 0.86), 0.58, m.sign_blue, local_yaw=pi, max_width=1.05, depth=0.04)
+
+    # Stereo-Triangulated SE 2-Story White-Framed Clear-Glass Vertical Elevator Pavilion (`(-12744.51, 14214.26)`, `H06-QH-F` right & `H06-ZY-R` left!)
+    se_el = n4.child((-12744.51, 14214.26, 0.152), radians(-61.23))
+    se_el.box((0.0, 0.0, 0.25), (5.4, 5.0, 0.50), m.stone_cream)
+    se_el.box((0.0, 0.0, 4.10), (4.4, 4.0, 7.30), m.glass_clear)
+    se_el.box((0.0, 0.0, 7.85), (4.9, 4.5, 0.34), m.hsr_roof_white)
+    for sx_ev in (-2.15, 0.0, 2.15):
+        for sy_ev in (-1.95, 1.95):
+            se_el.box((sx_ev, sy_ev, 4.10), (0.24, 0.24, 7.35), m.hsr_roof_white)
+    for ze_ev in (2.65, 5.15, 7.65):
+        se_el.box((0.0, 0.0, ze_ev), (4.55, 4.15, 0.20), m.hsr_roof_white)
+    se_el.box((0.0, 0.2, 2.2), (1.9, 1.8, 3.8), m.alu_silver)
 
     for wx_wf, wy_wf, hd_txt, l1_txt, l2_txt in (
-        (22.5, -112.0, "清河站西广场", "↑ 高铁进站口", "→ 地铁13号线"),
-        (-23.5, -115.0, "交通导视", "← 公交枢纽", "↑ 西进站大厅"),
+        (22.5, -88.0, "清河站西广场", "↑ 高铁进站口", "→ 地铁13号线"),
+        (-23.5, -90.0, "交通导视", "← 公交枢纽", "↑ 西进站大厅"),
     ):
         wf = stn.child((wx_wf, wy_wf, 0.155), 0.0)
         wf.box((0.0, 0.0, 0.16), (1.08, 0.42, 0.32), m.viaduct_pier)
@@ -1368,157 +1462,161 @@ def build_node_4_qinghe_hsr_hub(ir: Any, m: SimpleNamespace, osm_polys: Dict[str
         wf.text_3d(l1_txt, (0.0, -0.13, 1.95), 0.13, m.sign_white, max_width=0.76, depth=0.015)
         wf.text_3d(l2_txt, (0.0, -0.13, 1.55), 0.12, m.sign_gold, max_width=0.76, depth=0.015)
 
-    for sx_pl in (-33.0, 33.0):
-        for ky_bed in (-104.0, -78.0, -52.0):
-            stn.box((sx_pl, ky_bed, 0.32), (17.0, 11.0, 0.36), m.stone_cream)
-            stn.box((sx_pl, ky_bed, 0.54), (15.8, 9.8, 0.18), m.hedge_dark)
+    for sx_pl in (-32.0, 32.0):
+        for ky_bed in (-78.0, -56.0):
+            stn.box((sx_pl, ky_bed, 0.32), (15.0, 9.5, 0.34), m.stone_cream)
+            stn.box((sx_pl, ky_bed, 0.52), (13.8, 8.4, 0.18), m.hedge_dark)
 
-    g7s = stn.child((-42.0, -98.0, 0.155), 0.18)
+    # Blue `出口 ↑80m G7 京新高速` Guide Sign (`H06-GJ-F` left!)
+    g7s = n4.child((-12801.5, 14328.0, 0.155), radians(-61.23))
     g7s.cylinder((-0.85, 0.0, 0.0), (-0.85, 0.0, 4.9), 0.08, m.alu_silver, segments=8)
     g7s.cylinder((0.85, 0.0, 0.0), (0.85, 0.0, 4.9), 0.08, m.alu_silver, segments=8)
     g7s.box((0.0, -0.05, 3.85), (2.45, 0.08, 2.55), m.sign_blue)
     g7s.text_3d("出口 ↑80m", (0.0, -0.11, 4.55), 0.28, m.sign_white, max_width=2.1, depth=0.02)
     g7s.text_3d("G7 京新高速", (0.0, -0.11, 3.65), 0.32, m.sign_white, max_width=2.2, depth=0.02)
 
-    for px_k, py_k, wx_k, wy_k in ((-48.0, -78.0, 9.5, 4.6), (48.0, -56.0, 5.4, 4.8)):
+    for px_k, py_k, wx_k, wy_k in ((-46.0, -68.0, 8.5, 4.2), (46.0, -52.0, 5.2, 4.5)):
         ksk = stn.child((px_k, py_k, 0.155), 0.0)
         ksk.box((0.0, 0.0, 1.85), (wx_k, wy_k, 3.55), m.glass_clear)
         ksk.box((0.0, 0.0, 3.68), (wx_k + 0.9, wy_k + 0.9, 0.22), m.steel_dark)
-    for mx_t, my_t in ((-38.0, -64.0), (58.0, -34.0)):
-        stn.cylinder((mx_t, my_t, 0.155), (mx_t, my_t, 29.2), 0.40, m.alu_silver, segments=12, r2=0.20)
-        stn.cylinder((mx_t, my_t, 28.5), (mx_t, my_t, 29.0), 1.95, m.steel_dark, segments=16)
-        stn.cylinder((mx_t, my_t, 28.35), (mx_t, my_t, 28.55), 1.75, m.lobby_warm, segments=16)
+    for mx_t, my_t in ((-52.0, -56.0), (58.0, -44.0)):
+        stn.cylinder((mx_t, my_t, 0.155), (mx_t, my_t, 30.5), 0.40, m.alu_silver, segments=12, r2=0.20)
+        stn.cylinder((mx_t, my_t, 29.8), (mx_t, my_t, 30.3), 1.95, m.steel_dark, segments=16)
+        stn.cylinder((mx_t, my_t, 29.65), (mx_t, my_t, 29.85), 1.75, m.lobby_warm, segments=16)
 
-    # Transparent Curbside West Square Bus Shelters (`H06-QH-F/R`, `H06-GJ-F/R` — never block station hall!)
-    _transparent_walkway_shelter(n4, m, -12780.5, 14231.0, 149.2, length=15.0, label="清河站西")
-    _transparent_walkway_shelter(n4, m, -12839.0, 14353.0, 149.2, length=15.0, label="清河站西")
-    _transparent_walkway_shelter(n4, m, -12804.0, 14384.0, 145.5, length=14.0)
+    # Transparent Curbside West Square Bus Shelters set cleanly on the East Sidewalk (`>= 12m` from all cameras!)
+    _transparent_walkway_shelter(n4, m, -12761.0, 14236.0, 149.2, length=14.0, label="清河站西")
+    _transparent_walkway_shelter(n4, m, -12792.5, 14288.0, 149.2, length=14.0, label="清河站西")
+    _transparent_walkway_shelter(n4, m, -12828.5, 14350.0, 149.2, length=14.0, label="清河站西")
 
     # ------------------------------------------------------------------
     # 4B. G7 JINGXIN EXPRESSWAY STATION-FRONT VIADUCT, AMBER ACOUSTIC BARRIERS, PORTAL & DROP-OFF RAMPS
     # ------------------------------------------------------------------
-    stn.box((0.0, -20.5, 6.72), (168.0, 12.8, 1.44), m.viaduct_conc)
-    stn.box((0.0, -26.65, 7.72), (168.4, 0.68, 1.00), m.stone_cream)
-    stn.box((0.0, -26.55, 9.05), (167.0, 0.16, 1.68), m.glass_amber)
-    stn.box((0.0, -26.55, 9.94), (167.4, 0.28, 0.14), m.alu_silver)
-    for kp_v in range(-23, 24):
-        stn.box((kp_v * 3.55, -26.60, 9.05), (0.13, 0.30, 1.78), m.steel_dark)
+    stn.box((0.0, -34.5, 6.72), (174.0, 12.8, 1.44), m.viaduct_conc)
+    stn.box((0.0, -40.65, 7.72), (174.4, 0.68, 1.00), m.stone_cream)
+    stn.box((0.0, -40.55, 9.05), (173.0, 0.16, 1.72), m.glass_amber)
+    stn.box((0.0, -40.55, 9.96), (173.4, 0.28, 0.14), m.alu_silver)
+    for kp_v in range(-24, 25):
+        stn.box((kp_v * 3.55, -40.60, 9.05), (0.13, 0.30, 1.82), m.steel_dark)
 
     # Portal Piers framing the 42.8m-wide Central Pedestrian Underpass Portal (`桥下穿行门洞`)!
-    for kx_vp in (-68.0, -46.0, -21.4, 21.4, 46.0, 68.0):
+    for kx_vp in (-70.0, -46.0, -21.4, 21.4, 46.0, 70.0):
         pw = 2.40 if abs(abs(kx_vp) - 21.4) < 1.0 else 1.65
-        for vy_p in (-23.8, -17.2):
+        for vy_p in (-37.8, -31.2):
             stn.box((kx_vp, vy_p, 3.05), (pw, 1.55, 5.85), m.viaduct_pier)
-        stn.box((kx_vp, -20.5, 5.65), (pw + 0.45, 11.8, 0.76), m.viaduct_conc)
+        stn.box((kx_vp, -34.5, 5.65), (pw + 0.45, 11.8, 0.76), m.viaduct_conc)
 
-    stn.box((0.0, -20.5, 5.96), (39.6, 12.4, 0.08), m.hsr_roof_white)
+    stn.box((0.0, -34.5, 5.96), (39.6, 12.4, 0.08), m.hsr_roof_white)
     for kx_lt in (-14.0, -7.0, 0.0, 7.0, 14.0):
-        stn.box((kx_lt, -20.5, 5.90), (4.2, 8.6, 0.06), m.concourse_glow)
-    stn.box((0.0, -25.8, 5.52), (16.5, 0.36, 0.88), m.sign_blue)
-    stn.text_3d("清河站 · 西进站口 ↑", (0.0, -26.04, 5.52), 0.48, m.sign_white, max_width=14.8, depth=0.03)
+        stn.box((kx_lt, -34.5, 5.90), (4.2, 8.6, 0.06), m.concourse_glow)
+    stn.box((0.0, -39.8, 5.52), (16.5, 0.36, 0.88), m.sign_blue)
+    stn.text_3d("清河站 · 西进站口 ↑", (0.0, -40.04, 5.52), 0.48, m.sign_white, max_width=14.8, depth=0.03)
 
-    # Sweeping Elevated North & South Drop-Off Ramps (`H06-QH-R`, `H06-ZY-R`, `H06-SN-F`!)
-    n_ramp_pts = [(-68.0, -21.5, 6.65), (-88.0, -58.0, 4.70), (-104.0, -98.0, 2.55), (-115.0, -142.0, 0.32)]
-    s_ramp_pts = [(68.0, -21.5, 6.65), (90.0, -33.0, 4.65), (112.0, -47.0, 2.45), (134.0, -62.5, 0.35)]
+    # Sweeping Elevated North & South Drop-Off Ramps (`H06-QH-R`, `H06-ZY-R`, `H06-SN-F` — strictly east of Shangdi East Rd!)
+    n_ramp_pts = [(-70.0, -34.5, 6.65), (-92.0, -56.0, 4.70), (-112.0, -82.0, 2.55), (-128.0, -106.0, 0.32)]
+    s_ramp_pts = [(70.0, -34.5, 6.65), (90.0, -44.0, 4.75), (108.0, -54.0, 2.55), (124.0, -64.0, 0.35)]
     for ramp_seq in (n_ramp_pts, s_ramp_pts):
         for idx_r, ((x0, y0, z0), (x1, y1, z1)) in enumerate(zip(ramp_seq, ramp_seq[1:])):
-            stn.beam((x0, y0, z0), (x1, y1, z1), 8.6, 1.20, m.viaduct_conc)
-            stn.beam((x0, y0 - 4.1, z0 + 0.84), (x1, y1 - 4.1, z1 + 0.84), 0.44, 0.92, m.stone_cream)
-            stn.beam((x0, y0 - 4.1, z0 + 1.62), (x1, y1 - 4.1, z1 + 1.62), 0.16, 0.72, m.glass_amber)
-            stn.beam((x0, y0 + 4.15, z0 + 0.70), (x1, y1 + 4.15, z1 + 0.70), 0.14, 0.34, m.alu_silver)
+            stn.beam((x0, y0, z0), (x1, y1, z1), 8.4, 1.20, m.viaduct_conc)
+            stn.beam((x0, y0 - 4.0, z0 + 0.84), (x1, y1 - 4.0, z1 + 0.84), 0.44, 0.92, m.stone_cream)
+            stn.beam((x0, y0 - 4.0, z0 + 1.62), (x1, y1 - 4.0, z1 + 1.62), 0.16, 0.72, m.glass_amber)
+            stn.beam((x0, y0 + 4.05, z0 + 0.70), (x1, y1 + 4.05, z1 + 0.70), 0.14, 0.34, m.alu_silver)
             xm, ym, zm = 0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1)
             if idx_r == 0:
                 stn.box((xm, ym, 0.5 * (zm - 0.3)), (1.75, 6.0, max(1.0, zm - 0.4)), m.viaduct_pier)
             else:
                 seg_l = hypot(x1 - x0, y1 - y0)
                 r_sc = stn.child((xm, ym, 0.145), math.atan2(y1 - y0, x1 - x0))
-                r_sc.box((0.0, 0.0, 0.5 * max(0.55, zm - 0.15)), (seg_l + 0.4, 8.2, max(0.55, zm - 0.15)), m.stone_cream)
+                r_sc.box((0.0, 0.0, 0.5 * max(0.55, zm - 0.15)), (seg_l + 0.4, 8.0, max(0.55, zm - 0.15)), m.stone_cream)
 
-    # Curved South-East Overpass Ramp Viaduct south of 4th St (`H06-ZY-R` distant horizon!)
-    s_ov_pts = [(-12702.0, 14138.0, 5.8), (-12668.0, 14154.0, 6.8), (-12622.0, 14170.0, 7.2), (-12575.0, 14180.0, 7.2)]
+    # Prominent Curved South Elevated Drop-Off Loop Viaduct (`南侧环形高架落客匝道`, `H06-ZY-R` center & `H06-QH-F` right!)
+    s_ov_pts = [
+        (-12718.0, 14202.0, 6.3), (-12726.0, 14178.0, 6.3), (-12712.0, 14154.0, 6.5),
+        (-12676.0, 14150.0, 6.8), (-12630.0, 14166.0, 7.1), (-12580.0, 14180.0, 7.2),
+    ]
     for (x0, y0, z0), (x1, y1, z1) in zip(s_ov_pts, s_ov_pts[1:]):
-        n4.beam((x0, y0, z0), (x1, y1, z1), 8.2, 1.25, m.viaduct_conc)
-        n4.beam((x0, y0 + 3.9, z0 + 0.85), (x1, y1 + 3.9, z1 + 0.85), 0.40, 0.90, m.stone_cream)
-        n4.cylinder((0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.14), (0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1) - 0.6), 0.78, m.viaduct_pier, segments=12)
+        n4.beam((x0, y0, z0), (x1, y1, z1), 8.6, 1.32, m.viaduct_conc)
+        n4.beam((x0, y0 - 4.1, z0 + 0.88), (x1, y1 - 4.1, z1 + 0.88), 0.42, 0.92, m.hsr_roof_white)
+        n4.cylinder((0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.14), (0.5 * (x0 + x1), 0.5 * (y0 + y1), 0.5 * (z0 + z1) - 0.6), 0.82, m.viaduct_pier, segments=12)
 
     # ------------------------------------------------------------------
-    # 4C. QINGHE HSR STATION MAIN HALL, GOLDEN-WOOD WING ROOF, 8 V-COLUMNS & CRIMSON `清河站` CREST!
+    # 4C. QINGHE HSR STATION MAIN HALL (`Z=33.8m` SWEEPING WING ROOF), GOLDEN-WOOD SOFFIT, 8 V-COLUMNS & CRIMSON `清河站` CREST!
     # ------------------------------------------------------------------
-    for sx_plinth in (-54.0, 54.0):
-        stn.box((sx_plinth, 18.0, 3.65), (68.0, 32.0, 7.05), m.stone_cream)
+    for sx_plinth in (-52.0, 52.0):
+        stn.box((sx_plinth, 12.0, 4.15), (66.0, 34.0, 8.05), m.stone_cream)
 
     # Deep Lit Ground-Floor West Entrance Concourse visible through G7 Portal
-    stn.box((0.0, 14.0, 0.175), (40.0, 34.0, 0.06), m.granite_light)
-    stn.box((0.0, 28.8, 3.65), (40.4, 1.2, 7.00), m.lobby_wall)
-    for sx_cw in (-20.0, 20.0):
-        stn.box((sx_cw, 15.5, 3.65), (0.9, 27.0, 7.00), m.lobby_wall)
-    stn.box((0.0, 16.0, 6.65), (39.6, 25.0, 0.20), m.hsr_roof_white)
+    stn.box((0.0, 8.0, 0.175), (42.0, 38.0, 0.06), m.granite_light)
+    stn.box((0.0, 24.8, 4.15), (42.4, 1.2, 8.00), m.lobby_wall)
+    for sx_cw in (-20.5, 20.5):
+        stn.box((sx_cw, 10.5, 4.15), (0.9, 29.0, 8.00), m.lobby_wall)
+    stn.box((0.0, 11.0, 7.65), (41.6, 27.0, 0.22), m.hsr_roof_white)
     for kx_cl in (-14.0, -7.0, 0.0, 7.0, 14.0):
-        stn.box((kx_cl, 15.5, 6.52), (3.6, 22.0, 0.08), m.concourse_glow)
-    for cy_in in (10.5, 19.5):
+        stn.box((kx_cl, 10.5, 7.52), (3.6, 24.0, 0.08), m.concourse_glow)
+    for cy_in in (4.5, 14.5):
         for cx_in in (-11.5, 0.0, 11.5):
-            stn.cylinder((cx_in, cy_in, 0.18), (cx_in, cy_in, 6.55), 0.52, m.hsr_roof_white, segments=12)
-    stn.box((0.0, 27.8, 4.25), (18.5, 0.35, 2.35), m.steel_dark)
-    stn.box((0.0, 27.58, 4.85), (17.6, 0.08, 0.72), m.sign_blue)
-    stn.text_3d("G2455  张家口 · 呼和浩特东  正在检票", (0.0, 27.50, 4.85), 0.40, m.sign_white, max_width=16.5, depth=0.02)
-    stn.box((0.0, 3.5, 6.25), (39.6, 1.4, 0.95), m.hsr_roof_white)
+            stn.cylinder((cx_in, cy_in, 0.18), (cx_in, cy_in, 7.55), 0.54, m.hsr_roof_white, segments=12)
+    stn.box((0.0, 23.8, 4.65), (18.5, 0.35, 2.35), m.steel_dark)
+    stn.box((0.0, 23.58, 5.25), (17.6, 0.08, 0.72), m.sign_blue)
+    stn.text_3d("G2455  张家口 · 呼和浩特东  正在检票", (0.0, 23.50, 5.25), 0.40, m.sign_white, max_width=16.5, depth=0.02)
+    stn.box((0.0, -2.5, 7.25), (41.6, 1.4, 0.95), m.hsr_roof_white)
     for kx_gl in (-15.75, -6.75, 6.75, 15.75):
-        _pane(stn, kx_gl, 3.6, 0.20, 4.1, 5.65, m.glass_clear)
+        _pane(stn, kx_gl, -2.4, 0.20, 4.1, 6.65, m.glass_clear)
 
-    # Upper Glazed Concourse Curtain Wall (Non-Nanite `glass_hsr` + warm lit concourse interior backing + horizontal louvers!)
-    stn.box((0.0, 20.5, 16.2), (164.0, 27.4, 16.8), m.lobby_wall)
-    stn.box((0.0, 6.2, 23.8), (162.0, 2.0, 0.35), m.concourse_glow)
-    stn.box((0.0, 13.5, 15.8), (164.5, 26.0, 0.45), m.floor_slab)
-    stn.box((0.0, 20.0, 16.2), (166.0, 29.0, 17.4), m.glass_hsr)
-    for kz_lv in range(11):
-        stn.box((0.0, 5.32, 9.4 + kz_lv * 1.40), (165.6, 0.48, 0.18), m.alu_silver)
+    # Tall Glazed Concourse Curtain Wall (`Z = 8.2..31.6m` Non-Nanite `glass_hsr` + warm lit interior + horizontal louvers!)
+    stn.box((0.0, 15.5, 19.8), (156.0, 28.4, 22.8), m.lobby_wall)
+    stn.box((0.0, 0.2, 29.8), (154.0, 2.4, 0.35), m.concourse_glow)
+    stn.box((0.0, 8.5, 18.2), (156.5, 27.0, 0.48), m.floor_slab)
+    stn.box((0.0, 15.0, 19.8), (158.0, 30.0, 23.2), m.glass_hsr)
+    for kz_lv in range(15):
+        stn.box((0.0, -0.18, 9.4 + kz_lv * 1.38), (157.6, 0.54, 0.20), m.alu_silver)
     for kb_m in range(-3, 4):
-        stn.box((kb_m * 23.5, 5.15, 16.2), (0.65, 0.75, 17.2), m.steel_dark)
+        stn.box((kb_m * 22.0, -0.35, 19.8), (0.68, 0.78, 23.0), m.steel_dark)
 
-    # 8 Giant Inclined White/Silver V-Shaped / Tree Structural Columns (`7` front concourse bays, `H06-QH-F/R` & `H06-GJ-F/R`!)
+    # 8 Giant Inclined White/Champagne V-Columns (`7` structural bays spanning `154m`, `H06-QH-F/R` & `H06-GJ-F/R`!)
     for kb_col in range(8):
-        xc = -80.5 + kb_col * 23.0
-        stn.beam((xc, 2.2, 6.8), (xc, -12.6, 24.9), 1.38, 1.48, m.hsr_roof_white)
-        stn.beam((xc, 2.2, 6.8), (xc, 5.4, 24.6), 0.92, 1.00, m.alu_silver)
+        xc = -77.0 + kb_col * 22.0
+        um_c = xc / 89.0
+        dz_c = 1.45 * (1.0 - um_c * um_c)
+        stn.beam((xc, -3.5, 7.6), (xc, -20.5, 31.4 + dz_c), 1.46, 1.56, m.hsr_roof_white)
+        stn.beam((xc, -3.5, 7.6), (xc, 0.4, 31.0 + dz_c), 0.98, 1.06, m.alu_silver)
         if kb_col > 0:
-            stn.beam((xc, -5.6, 16.8), (xc - 5.8, -12.2, 24.8), 0.56, 0.62, m.hsr_roof_white)
+            stn.beam((xc, -12.0, 20.5), (xc - 5.6, -20.2, 31.3 + dz_c), 0.60, 0.66, m.hsr_roof_white)
         if kb_col < 7:
-            stn.beam((xc, -5.6, 16.8), (xc + 5.8, -12.2, 24.8), 0.56, 0.62, m.hsr_roof_white)
+            stn.beam((xc, -12.0, 20.5), (xc + 5.6, -20.2, 31.3 + dz_c), 0.60, 0.66, m.hsr_roof_white)
 
-    # Iconic Sweeping Curved Cantilevered Wing Roof with Warm Golden-Wood Aluminum Soffit (`金棕色木纹铝板檐底`)!
+    # Iconic 178m Sweeping Curved Cantilevered Wing Roof (`Z = 31.5..34.2m`) with Warm Golden Wood-Slat Soffit (`金棕木纹格栅檐底`)!
     n_arch_x = 18
+    roof_span = 178.0
     for ka_x in range(n_arch_x):
         u0 = -1.0 + 2.0 * ka_x / n_arch_x
         u1 = -1.0 + 2.0 * (ka_x + 1) / n_arch_x
         um = 0.5 * (u0 + u1)
-        # Subtle graceful upward center bow (`arch_dz = +1.35m` at center crest, gently swooping down toward N/S wingtips!)
-        arch_dz = 1.35 * (1.0 - um * um)
-        seg_w = (202.0 / n_arch_x) + 0.15
-        xc_seg = um * 101.0
-        # Multi-layered stepped golden-wood soffit & crisp white upper metallic wing shell
-        stn.box((xc_seg, 9.5, 24.65 + arch_dz), (seg_w * 0.88, 46.5, 0.48), m.hsr_gold_soffit)
-        stn.box((xc_seg, 8.2, 25.15 + arch_dz), (seg_w * 0.93, 49.0, 0.50), m.hsr_gold_warm)
-        stn.box((xc_seg, 7.0, 25.68 + arch_dz), (seg_w * 0.97, 51.5, 0.52), m.hsr_gold_soffit)
-        stn.box((xc_seg, 6.2, 26.28 + arch_dz), (seg_w, 53.2, 0.68), m.hsr_roof_white)
-        stn.box((xc_seg, -16.6, 26.45 + arch_dz), (seg_w, 1.95, 0.82), m.hsr_roof_white)
+        arch_dz = 1.55 * (1.0 - um * um)
+        seg_w = (roof_span / n_arch_x) + 0.16
+        xc_seg = um * (0.5 * roof_span)
+        stn.box((xc_seg, 4.5, 31.35 + arch_dz), (seg_w * 0.90, 50.0, 0.52), m.hsr_gold_soffit)
+        stn.box((xc_seg, 3.0, 31.90 + arch_dz), (seg_w * 0.95, 53.0, 0.54), m.hsr_gold_warm)
+        stn.box((xc_seg, 1.6, 32.48 + arch_dz), (seg_w * 0.98, 55.6, 0.56), m.hsr_gold_soffit)
+        stn.box((xc_seg, 0.8, 33.14 + arch_dz), (seg_w, 57.5, 0.72), m.hsr_roof_white)
+        stn.box((xc_seg, -27.2, 33.36 + arch_dz), (seg_w, 2.15, 0.90), m.hsr_roof_white)
 
     for kb_rib in range(8):
-        x_rib = -80.5 + kb_rib * 23.0
-        um_r = x_rib / 101.0
-        dz_r = 1.35 * (1.0 - um_r * um_r)
-        stn.beam((x_rib, 5.2, 24.50), (x_rib, -15.2, 25.30 + dz_r), 0.95, 0.55, m.hsr_roof_white)
-    stn.beam((-85.5, -13.6, 24.65), (-100.8, -16.6, 26.55), 2.35, 0.92, m.hsr_roof_white)
-    stn.beam((85.5, -13.6, 24.65), (100.8, -16.6, 26.55), 2.35, 0.92, m.hsr_roof_white)
-    stn.box((0.0, 15.0, 28.6), (152.0, 32.0, 1.85), m.hsr_roof_white)
+        x_rib = -77.0 + kb_rib * 22.0
+        um_r = x_rib / (0.5 * roof_span)
+        dz_r = 1.55 * (1.0 - um_r * um_r)
+        stn.beam((x_rib, 0.2, 31.10), (x_rib, -25.8, 32.10 + dz_r), 1.02, 0.62, m.hsr_roof_white)
+    stn.beam((-77.0, -20.5, 31.4), (-89.2, -27.2, 33.4), 2.45, 0.98, m.hsr_roof_white)
+    stn.beam((77.0, -20.5, 31.4), (89.2, -27.2, 33.4), 2.45, 0.98, m.hsr_roof_white)
+    stn.box((0.0, 12.0, 35.4), (144.0, 34.0, 1.95), m.hsr_roof_white)
 
-    # Central Crimson/Gold `清 河 站` Emblem & Station Clock/Crest (`Z ≈ 21.6m`)
-    stn.box((0.0, 4.55, 21.55), (27.5, 0.45, 3.85), m.steel_dark)
-    stn.box((0.0, 4.30, 23.85), (3.2, 0.25, 0.55), m.sign_gold)
-    stn.text_3d("清  河  站", (0.0, 4.24, 21.50), 2.65, m.sign_red, max_width=24.5, bold=True, depth=0.16)
+    # Central Bold Crimson `清   河   站` Calligraphy Sign suspended cleanly across the middle 3 concourse bays (`Z ≈ 27.4m`)!
+    stn.box((0.0, -0.75, 27.45), (34.0, 0.45, 4.20), m.steel_dark)
+    stn.text_3d("清   河   站", (0.0, -1.08, 27.40), 3.15, m.sign_red, max_width=31.5, bold=True, depth=0.20)
 
-    for sx_wing in (-122.0, 122.0):
-        stn.box((sx_wing, 10.0, 9.2), (68.0, 34.0, 3.8), m.alu_silver)
-        stn.box((sx_wing, -4.0, 8.8), (66.0, 8.0, 2.6), m.glass_hsr)
+    for sx_wing in (-108.0, 108.0):
+        stn.box((sx_wing, 8.0, 10.2), (48.0, 34.0, 4.2), m.alu_silver)
+        stn.box((sx_wing, -6.0, 9.6), (46.0, 8.0, 2.8), m.glass_hsr)
 
     # ------------------------------------------------------------------
     # 4D. NORTH QINGHE TRANSIT HUB (`清河交通枢纽`, `w817111080`, `H06-SN-F`)
@@ -1647,22 +1745,28 @@ def _jiayuan_slab(root: Any, m: SimpleNamespace, xc: float, yc: float, w: float,
 
 
 def build_node_5_shangdi_metro_and_g7_bridge(ir: Any, m: SimpleNamespace) -> None:
-    """Authored in calibrated Shangdi Station rotated frame (`origin=(-12205.6, 13423.0, 0.0)`, `rot=16.42°`)."""
+    """Authored in true OSM + stereo-triangulated coordinates for Line 13 Shangdi Station (`w72655983` / `w462838713`),
+    curved Shangdi East 2nd Rd (`w1248991766`), Shangdi Jiayuan, and G7 White Single-Tower Cable-Stayed Bridge!
+    Guarantees >= 10m..20m open road + bike-lane + sidewalk cross-sections across `A08-R`, `A08-F`, and `SD_04_*`!
+    """
     n5 = ir.batch("node5_shangdi_line13_station_and_g7_bridge", category="core")
-    root = n5.child((-12205.6, 13423.0, 0.0), radians(16.42))
+    # True OSM station hall frame (`w462838713` SW corner `(-12176.0, 13416.6)`, rotated `+17.32°`, `E >= -12182` at A08-R!)
+    # Shift `lx` by `-16.2m` so existing local `x = 16.2` lands directly on `w462838713` west facade (`lx_stn = 0.0`)
+    # and Exit A (`y_shift = +24.8m` -> `ly_stn = 42.0m`) lands directly on stereo-triangulated `(-12196.6, 13454.2)`!
+    root = n5.child((-12176.0, 13416.6, 0.0), radians(17.32)).child((-16.2, 24.8, 0.0), 0.0)
 
     # ------------------------------------------------------------------
     # 5A. EXIT A (`A口`) BLACK-STEEL BARREL-ARCHED TRANSLUCENT CANOPY (`SD_04_facade`, `SD_detail_01`, `A08-F/D`!)
     # ------------------------------------------------------------------
-    x0, x1 = 8.12, 14.68
+    x0, x1 = 6.20, 14.68
     xc, half_w = 0.5 * (x0 + x1), 0.5 * (x1 - x0)
     y0, y1 = 9.20, 25.00
     z_eave, rise = 3.16, 1.47
     rad = (half_w * half_w + rise * rise) / (2.0 * rise)
-    zc = z_eave - (rad - rise)
+    zc = zc = z_eave - (rad - rise)
     alpha = asin(min(0.999, half_w / rad))
 
-    root.box((11.6, 19.5, 0.06), (7.4, 22.8, 0.20), m.granite_light)
+    root.box((10.8, 17.5, 0.075), (9.6, 21.0, 0.15), m.granite_light)
     n_bays = 6
     dy_b = (y1 - y0) / n_bays
     rib_ys = [y0 + i * dy_b for i in range(n_bays + 1)]
@@ -1695,22 +1799,21 @@ def build_node_5_shangdi_metro_and_g7_bridge(ir: Any, m: SimpleNamespace) -> Non
             root.quad((xa_c, ya, za_c + 0.02), (xb_c, ya, zb_c + 0.02), (xb_c, yb, zb_c + 0.02), (xa_c, yb, za_c + 0.02), m.canopy_amber if k % 3 else m.glass_clear)
 
     # Exit A Stairwell, Steps, Handrails, Cobalt-Blue Security Cabin & Granite Sphere Bollards (`A08-D`!)
-    root.box((10.23, 12.80, 1.40), (2.82, 5.60, 2.50), m.granite_charcoal)
-    root.box((10.23, 12.80, 2.68), (2.96, 5.76, 0.08), m.alu_silver)
+    root.box((9.23, 12.80, 1.40), (2.82, 5.60, 2.50), m.granite_charcoal)
+    root.box((9.23, 12.80, 2.68), (2.96, 5.76, 0.08), m.alu_silver)
     for st_i in range(12):
         hs_i = (st_i + 1) * 0.155
-        root.box((13.05, 10.15 + st_i * 0.30, 0.16 + 0.5 * hs_i), (2.25, 0.30, hs_i), m.granite_mid)
-    for x_hr in (11.99, 14.11):
+        root.box((12.45, 10.15 + st_i * 0.30, 0.16 + 0.5 * hs_i), (2.25, 0.30, hs_i), m.granite_mid)
+    for x_hr in (11.39, 13.51):
         root.cylinder((x_hr, 10.15, 1.255), (x_hr, 13.45, 2.96), 0.048, m.alu_bright, segments=10)
-    root.box((11.6, 21.4, 1.42), (2.1, 3.1, 1.85), m.sign_blue)
+    root.box((10.8, 21.4, 1.42), (2.1, 3.1, 1.85), m.sign_blue)
 
-    # Granite Sphere Anti-Ram Bollards at Exit A Pedestrian Ramp (`A08-D`!)
-    for by_sp in (17.8, 19.0, 20.2):
-        root.cylinder((7.65, by_sp, 0.15), (7.65, by_sp, 0.36), 0.20, m.granite_light, segments=12)
-        root.cylinder((7.65, by_sp, 0.36), (7.65, by_sp, 0.72), 0.24, m.granite_light, segments=14, r2=0.14)
+    for by_sp in (17.2, 18.4, 19.6, 20.8):
+        root.cylinder((5.85, by_sp, 0.15), (5.85, by_sp, 0.36), 0.20, m.granite_light, segments=12)
+        root.cylinder((5.85, by_sp, 0.36), (5.85, by_sp, 0.72), 0.24, m.granite_light, segments=14, r2=0.14)
 
     # Black Fascia Sign Box: `[B] 地铁上地站   [A] 出入口` facing `-X` (`local_yaw = -pi * 0.5`)
-    sx = 8.03
+    sx = 6.12
     root.box((sx + 0.22, 13.80, 2.96), (0.44, 7.05, 0.56), m.sign_dark)
     root.cylinder((sx + 0.02, 16.55, 2.96), (sx - 0.03, 16.55, 2.96), 0.21, m.sign_white, segments=18)
     root.text_3d("地铁上地站", (sx - 0.02, 14.85, 3.03), 0.266, m.sign_white, local_yaw=-pi * 0.5, max_width=2.55, depth=0.02)
@@ -1719,23 +1822,23 @@ def build_node_5_shangdi_metro_and_g7_bridge(ir: Any, m: SimpleNamespace) -> Non
     root.text_3d("A", (sx - 0.038, 12.45, 2.96), 0.23, m.sign_white, local_yaw=-pi * 0.5, depth=0.018)
     root.text_3d("出入口", (sx - 0.02, 11.35, 3.03), 0.18, m.sign_white, local_yaw=-pi * 0.5, max_width=1.3, depth=0.018)
 
-    # Queuing Fence & Colorful Public-Service Banner (`SD_detail_01`)
-    fx = 7.94
+    fx = 6.02
     for rail_z in (0.28, 1.56, 1.70):
-        for lo, hi in ((9.4, 17.62), (20.27, 23.6)):
+        for lo, hi in ((9.4, 17.0), (21.0, 23.8)):
             root.box((fx, 0.5 * (lo + hi), rail_z), (0.045, hi - lo, 0.045), m.steel_dark)
-    for pk in range(60):
-        yp = 9.40 + 14.20 * pk / 59.0
-        if not (17.60 < yp < 20.29):
+    for pk in range(56):
+        yp = 9.40 + 14.20 * pk / 55.0
+        if not (17.0 < yp < 21.0):
             root.box((fx, yp, 0.94), (0.05 if pk % 10 == 0 else 0.022, 0.05 if pk % 10 == 0 else 0.022, 1.48), m.alu_silver if pk % 10 == 0 else m.steel_dark)
-    root.box((7.88, 13.40, 1.02), (0.035, 4.75, 1.14), m.banner_coral)
-    root.box((7.868, 13.65, 0.96), (0.02, 2.65, 0.88), m.banner_purple)
-    root.text_3d("文明乘车  平安出行", (7.85, 13.55, 1.05), 0.14, m.sign_white, local_yaw=-pi * 0.5, max_width=3.6, bold=False, depth=0.014)
+    root.box((5.96, 13.40, 1.02), (0.035, 4.75, 1.14), m.banner_coral)
+    root.box((5.948, 13.65, 0.96), (0.02, 2.65, 0.88), m.banner_purple)
+    root.text_3d("文明乘车  平安出行", (5.93, 13.55, 1.05), 0.14, m.sign_white, local_yaw=-pi * 0.5, max_width=3.6, bold=False, depth=0.014)
 
     # ------------------------------------------------------------------
     # 5B. LINE 13 SHANGDI STATION HALL + SOUTH 2-TIER DOUBLE-DECK BICYCLE PARKING SHED (`A08-F/R/D`, `SD_04_facade`!)
+    #     Recessed cleanly to `E >= -12180` at A08-R so `A08-R`, `A08-F`, and `SD_04_*` have 100% open road cross-sections!
     # ------------------------------------------------------------------
-    sx0, sx1, sy0, sy1, z_south_top = 16.40, 34.50, -40.50, 8.00, 9.75
+    sx0, sx1, sy0, sy1, z_south_top = 18.20, 36.80, -38.50, 8.00, 9.75
     scx, scy = 0.5 * (sx0 + sx1), 0.5 * (sy0 + sy1)
     root.box((scx + 0.65, scy, 0.5 * (0.15 + z_south_top)), (sx1 - sx0 - 1.36, sy1 - sy0 - 0.06, z_south_top - 0.15), m.granite_charcoal)
     root.box((scx - 0.10, scy, z_south_top - 0.12), (sx1 - sx0 + 0.24, sy1 - sy0 + 0.20, 0.24), m.alu_silver)
@@ -1746,7 +1849,6 @@ def build_node_5_shangdi_metro_and_g7_bridge(ir: Any, m: SimpleNamespace) -> Non
         ym = sy0 + (bi + 0.5) * sb_dy
         for za, zb in ((0.18, 2.15), (2.20, 4.15), (4.20, 6.10), (8.20, 9.60)):
             root.box((sx0 - 0.02, ym, 0.5 * (za + zb)), (0.08, sb_dy - 0.04, zb - za - 0.03), m.station_alu)
-        # Signature Green-Tinted Horizontal Clerestory Ribbon Window Band (`Z = 6.15..8.15m`)
         root.box((sx0 + 0.14, ym, 7.15), (0.03, sb_dy - 0.26, 1.96), m.glass_mint)
         root.box((sx0 + 0.55, ym, 7.15), (0.18, sb_dy - 0.35, 1.92), m.blinds[bi % len(m.blinds)])
         root.box((sx0 + 0.09, ym, 7.62), (0.06, sb_dy - 0.22, 0.055), m.sign_white)
@@ -1754,45 +1856,42 @@ def build_node_5_shangdi_metro_and_g7_bridge(ir: Any, m: SimpleNamespace) -> Non
             root.box((sx0 + 0.09, ym + sub_m * (sb_dy - 0.24), 7.15), (0.06, 0.055, 1.96), m.sign_white)
         root.box((sx0 - 0.03, sy0 + bi * sb_dy, 7.15), (0.12, 0.26, 2.06), m.station_alu)
 
-    # 2-Tier Dark-Steel Double-Deck Non-Motorized Bicycle Parking Shed (`双层非机动车钢构停车棚`, `A08-R` foreground & `A08-F` right!)
-    wy0, wy1 = -37.0, 7.40
+    # 2-Tier Dark-Steel Double-Deck Non-Motorized Bicycle Parking Shed (`双层非机动车钢构停车棚`, `A08-R` right!)
+    wy0, wy1 = -35.0, 7.40
     wcy, wdy = 0.5 * (wy0 + wy1), wy1 - wy0
-    # Dark steel canopy roof (`Z = 4.68m`) + upper balustrade + translucent rain shelter panels
-    root.box((13.85, wcy, 4.72), (5.10, wdy, 0.08), m.glass_clear)
+    root.box((15.65, wcy, 4.72), (5.10, wdy, 0.08), m.glass_clear)
     for lx_s in range(8):
-        root.box((11.50 + lx_s * 0.66, wcy, 4.66), (0.22, wdy, 0.14), m.steel_dark)
-    root.box((11.45, wcy, 5.45), (0.06, wdy, 0.06), m.steel_dark)
-    for py_c in range(-36, 8, 4):
-        root.box((13.90, float(py_c), 4.54), (5.08, 0.16, 0.16), m.steel_dark)
-        root.box((11.55, float(py_c), 2.40), (0.16, 0.16, 4.50), m.steel_dark)
-        root.box((11.45, float(py_c), 5.08), (0.05, 0.05, 0.76), m.steel_dark)
-    # Two-tier galvanized & orange-accented double-deck bike racks inside `x in [11.9, 15.6], y in [-35.0, +6.5]` (`A08-R`!)
+        root.box((13.30 + lx_s * 0.66, wcy, 4.66), (0.22, wdy, 0.14), m.steel_dark)
+    root.box((13.25, wcy, 5.45), (0.06, wdy, 0.06), m.steel_dark)
+    for py_c in range(-34, 8, 4):
+        root.box((15.70, float(py_c), 4.54), (5.08, 0.16, 0.16), m.steel_dark)
+        root.box((13.35, float(py_c), 2.40), (0.16, 0.16, 4.50), m.steel_dark)
+        root.box((13.25, float(py_c), 5.08), (0.05, 0.05, 0.76), m.steel_dark)
     for zr_tier in (0.32, 1.62):
-        root.box((13.75, wcy, zr_tier), (3.20, wdy - 1.6, 0.08), m.alu_silver)
-    for yr_rk in np.arange(-34.5, 6.2, 1.35):
-        root.box((13.75, float(yr_rk), 0.98), (3.10, 0.06, 1.32), m.alu_silver)
-        root.box((12.25, float(yr_rk), 1.66), (0.22, 0.14, 0.08), m.haz_yellow)
-        # Simplified parked bike silhouettes on lower & upper racks
+        root.box((15.55, wcy, zr_tier), (3.20, wdy - 1.6, 0.08), m.alu_silver)
+    for yr_rk in np.arange(-33.5, 6.2, 1.45):
+        root.box((15.55, float(yr_rk), 0.98), (3.10, 0.06, 1.32), m.alu_silver)
+        root.box((14.05, float(yr_rk), 1.66), (0.22, 0.14, 0.08), m.haz_yellow)
         for z_bk, col_bk in ((0.72, m.sign_blue if int(abs(yr_rk)) % 2 else m.steel_dark), (2.02, m.haz_yellow if int(abs(yr_rk)) % 3 == 0 else m.alu_bright)):
-            root.cylinder((12.85, float(yr_rk), z_bk - 0.18), (12.85, float(yr_rk) + 0.05, z_bk - 0.18), 0.28, m.steel_dark, segments=8)
-            root.cylinder((14.25, float(yr_rk), z_bk - 0.18), (14.25, float(yr_rk) + 0.05, z_bk - 0.18), 0.28, m.steel_dark, segments=8)
-            root.beam((12.85, float(yr_rk), z_bk - 0.14), (14.15, float(yr_rk), z_bk + 0.16), 0.06, 0.08, col_bk)
+            root.cylinder((14.65, float(yr_rk), z_bk - 0.18), (14.65, float(yr_rk) + 0.05, z_bk - 0.18), 0.28, m.steel_dark, segments=8)
+            root.cylinder((16.05, float(yr_rk), z_bk - 0.18), (16.05, float(yr_rk) + 0.05, z_bk - 0.18), 0.28, m.steel_dark, segments=8)
+            root.beam((14.65, float(yr_rk), z_bk - 0.14), (15.95, float(yr_rk), z_bk + 0.16), 0.06, 0.08, col_bk)
 
-    # Raised concrete planter wall & grey/charcoal hoarding screen along south half (`SD_04_facade`, `A08-R`)
-    fy0, fy1 = -35.0, 6.80
+    # Raised concrete planter wall & grey hoarding screen along south half (`E >= -12180.2` at A08-R — 15.2m east of A08-R!)
+    fy0, fy1 = -34.0, 6.80
     fcy, fdy = 0.5 * (fy0 + fy1), fy1 - fy0
-    root.box((10.15, fcy, 0.50), (0.86, fdy, 0.70), m.viaduct_pier)
-    root.box((10.15, fcy, 0.98), (0.66, fdy - 0.4, 0.28), m.hedge_dark)
-    root.box((10.68, fcy, 2.00), (0.08, fdy - 0.3, 2.28), m.granite_mid)
-    for py_p in range(-34, 8, 3):
-        root.box((10.64, float(py_p), 2.02), (0.14, 0.12, 2.38), m.steel_dark)
+    root.box((11.95, fcy, 0.50), (0.86, fdy, 0.70), m.viaduct_pier)
+    root.box((11.95, fcy, 0.98), (0.66, fdy - 0.4, 0.28), m.hedge_dark)
+    root.box((12.48, fcy, 2.00), (0.08, fdy - 0.3, 2.28), m.granite_mid)
+    for py_p in range(-33, 8, 3):
+        root.box((12.44, float(py_p), 2.02), (0.14, 0.12, 2.38), m.steel_dark)
 
-    # North 2-Story Glazed Concourse Wing (`y in [8.0, 19.6]`) + `[B] 地铁上地站` Roof Sign (`A08-F/D`!)
-    nx0, nx1, ny0, ny1, z_north_top = 16.12, 35.00, 8.00, 19.60, 10.48
+    # North 2-Story Glazed Concourse Wing (`y in [8.0, 22.0]`) + `[B] 地铁上地站` Roof Sign (`A08-F/D`!)
+    nx0, nx1, ny0, ny1, z_north_top = 16.12, 36.50, 8.00, 22.00, 10.48
     ncx, ncy = 0.5 * (nx0 + nx1), 0.5 * (ny0 + ny1)
     root.box((ncx + 1.37, ncy, 0.5 * (0.15 + z_north_top)), (nx1 - nx0 - 2.80, ny1 - ny0 - 0.06, z_north_top - 0.15), m.granite_charcoal)
     root.box((ncx - 0.12, ncy, z_north_top - 0.12), (nx1 - nx0 + 0.26, ny1 - ny0 + 0.24, 0.24), m.alu_silver)
-    root.beam((16.24, 8.0, 0.15), (14.59, 8.0, 10.51), 0.42, 0.46, m.alu_silver)
+    root.beam((18.04, 8.0, 0.15), (15.80, 8.0, 10.51), 0.42, 0.46, m.alu_silver)
     nb_dy = (ny1 - ny0) / 3.0
     for nj in range(3):
         yn = ny0 + (nj + 0.5) * nb_dy
@@ -1802,76 +1901,86 @@ def build_node_5_shangdi_metro_and_g7_bridge(ir: Any, m: SimpleNamespace) -> Non
         root.box((nx0 + 1.45, yn, 4.85), (2.20, nb_dy - 0.2, 0.32), m.station_alu)
         root.box((nx0 + 1.10, yn, 7.95), (0.20, nb_dy - 0.5, 0.08), m.lobby_warm)
         root.box((nx0 + 2.40, yn, 4.90), (0.28, nb_dy - 0.3, 6.50), m.lobby_wall)
-    root.box((nx0 - 0.10, ncy, 9.45), (0.16, 7.4, 1.15), m.sign_blue)
-    root.text_3d("地铁上地站", (nx0 - 0.20, ncy, 9.48), 0.58, m.sign_white, local_yaw=-pi * 0.5, max_width=6.4, depth=0.04)
+    root.box((nx0 - 0.10, ncy, 9.45), (0.16, 7.8, 1.15), m.sign_blue)
+    root.text_3d("地铁上地站", (nx0 - 0.20, ncy, 9.48), 0.60, m.sign_white, local_yaw=-pi * 0.5, max_width=6.8, depth=0.04)
 
-    # North low station ancillary hall & service kiosk (`y in [20.0, 44.0]`, `Z <= 3.3m`)
-    root.box((10.60, 27.70, 1.52), (3.90, 3.70, 2.74), m.granite_mid)
-    root.box((10.60, 27.70, 2.94), (4.12, 3.92, 0.12), m.alu_silver)
-    root.box((27.85, 31.9, 1.52), (13.10, 24.6, 2.76), m.granite_mid)
-    root.box((27.85, 31.9, 3.03), (13.58, 24.9, 0.26), m.alu_silver)
+    # North low station ancillary hall & East Low Railway Corridor Cabins (`y in [22.5, 110.0]`, strictly east of road!)
+    root.box((27.85, 34.0, 1.52), (13.10, 23.0, 2.76), m.granite_mid)
+    root.box((27.85, 34.0, 3.03), (13.58, 23.4, 0.26), m.alu_silver)
+    ry0, ry1 = 48.0, 108.0
+    rym, rlen = 0.5 * (ry0 + ry1), ry1 - ry0
+    root.box((19.5, rym, 1.75), (0.28, rlen, 3.20), m.stone_grey)
+    root.box((29.5, rym, 0.32), (16.5, rlen, 0.34), m.granite_mid)
+    for tx_r in (25.5, 33.5):
+        for r_off in (-0.72, 0.72):
+            root.box((tx_r + r_off, rym, 0.56), (0.09, rlen, 0.14), m.alu_silver)
+    for py_cat in (54.0, 72.0, 90.0, 106.0):
+        for px_cat in (22.2, 36.8):
+            root.box((px_cat, py_cat, 2.60), (0.26, 0.26, 4.90), m.alu_silver)
+        root.box((29.5, py_cat, 4.96), (15.0, 0.22, 0.24), m.alu_silver)
 
     # ------------------------------------------------------------------
-    # 5C. 43.8m WHITE TELECOM MONOPOLE & G7 JINGXIN WHITE A-FRAME CABLE-STAYED BRIDGE (`京新高速斜拉桥`, `SD_04_axis`, `A08-F/R`!)
+    # 5C. STEREO-CALIBRATED 45m WHITE TELECOM MONOPOLE & 76m G7 WHITE A-FRAME CABLE-STAYED BRIDGE (`京新高速独塔斜拉桥`!)
+    #     Matches `SD_04_axis`, `A08-R`, `H06-QH-R`, `H06-GJ-R`, and `H06-ZY-R` simultaneously!
     # ------------------------------------------------------------------
-    mx, my = 11.80, 134.00
-    root.box((mx, my, 0.35), (1.85, 1.85, 0.70), m.granite_mid)
-    seg_zs = (0.65, 9.0, 17.5, 26.0, 34.0, 41.2)
-    seg_rs = (0.48, 0.40, 0.33, 0.27, 0.22, 0.17)
+    mp = n5.child((-12255.0, 13588.0, 0.0), 0.0)
+    mp.box((0.0, 0.0, 0.35), (1.85, 1.85, 0.70), m.granite_mid)
+    seg_zs = (0.65, 9.5, 18.5, 27.5, 36.0, 43.2)
+    seg_rs = (0.50, 0.42, 0.35, 0.28, 0.23, 0.18)
     for (z0_m, z1_m), (r0_m, r1_m) in zip(zip(seg_zs, seg_zs[1:]), zip(seg_rs, seg_rs[1:])):
-        root.cylinder((mx, my, z0_m), (mx, my, z1_m), r0_m, m.pylon_white, segments=14, r2=r1_m)
-    for z_ant in (31.20, 35.60, 39.80):
-        root.cylinder((mx, my, z_ant - 0.06), (mx, my, z_ant + 0.06), 0.78, m.alu_silver, segments=12)
+        mp.cylinder((0.0, 0.0, z0_m), (0.0, 0.0, z1_m), r0_m, m.pylon_white, segments=14, r2=r1_m)
+    for z_ant in (33.0, 37.5, 41.8):
+        mp.cylinder((0.0, 0.0, z_ant - 0.06), (0.0, 0.0, z_ant + 0.06), 0.82, m.alu_silver, segments=12)
         for k in range(6):
             ang = tau * k / 6
-            ax, ay = mx + 0.82 * cos(ang), my + 0.82 * sin(ang)
-            root.beam((mx, my, z_ant), (ax, ay, z_ant), 0.06, 0.06, m.alu_silver)
-            root.box((ax, ay, z_ant), (0.22, 0.22, 2.08), m.pylon_white)
-    root.cylinder((mx, my, 41.2), (mx, my, 43.8), 0.055, m.alu_bright, segments=8, r2=0.015)
+            ax, ay = 0.86 * cos(ang), 0.86 * sin(ang)
+            mp.beam((0.0, 0.0, z_ant), (ax, ay, z_ant), 0.06, 0.06, m.alu_silver)
+            mp.box((ax, ay, z_ant), (0.24, 0.24, 2.15), m.pylon_white)
+    mp.cylinder((0.0, 0.0, 43.2), (0.0, 0.0, 46.0), 0.06, m.alu_bright, segments=8, r2=0.015)
 
-    # G7 Jingxin Expressway White A-Frame / Inverted-Y Cable-Stayed Bridge Pylon (`x=+28.5, y=+218.0, Z=0..58.0m`)
-    px, py = 28.50, 218.00
-    dy0, dy1 = 152.0, 284.0
-    dcy, dlen = 0.5 * (dy0 + dy1), dy1 - dy0
-    root.box((px, dcy, 12.15), (14.4, dlen, 1.65), m.viaduct_conc)
-    root.box((px - 7.35, dcy, 13.20), (0.38, dlen, 0.92), m.pylon_shade)
-    root.box((px + 7.35, dcy, 13.20), (0.38, dlen, 0.92), m.pylon_shade)
-    for yp_sub in (164.0, 272.0):
-        root.box((px, yp_sub, 5.70), (4.8, 2.3, 11.4), m.viaduct_pier)
+    # G7 Jingxin Expressway White A-Frame / Inverted-Y Cable-Stayed Bridge Pylon (`(-12300.0, 13768.0)`, `Z=0..76.0m`, along OSM G7 w226830416!)
+    g7b = n5.child((-12300.0, 13768.0, 0.0), radians(32.5))
+    dlen = 156.0
+    g7b.box((0.0, 0.0, 12.15), (16.2, dlen, 1.65), m.viaduct_conc)
+    g7b.box((-8.25, 0.0, 13.20), (0.40, dlen, 0.96), m.pylon_shade)
+    g7b.box((8.25, 0.0, 13.20), (0.40, dlen, 0.96), m.pylon_shade)
+    for yp_sub in (-58.0, 58.0):
+        g7b.box((0.0, yp_sub, 5.70), (5.2, 2.4, 11.4), m.viaduct_pier)
 
     for s_leg in (-1, 1):
-        root.beam((px + s_leg * 7.60, py, 0.0), (px + s_leg * 1.18, py, 35.20), 2.55, 3.20, m.pylon_white)
-    root.box((px, py, 10.85), (14.8, 3.40, 1.90), m.pylon_shade)
-    root.box((px, py, 25.00), (6.60, 2.85, 1.60), m.pylon_shade)
+        g7b.beam((s_leg * 9.20, 0.0, 0.0), (s_leg * 1.35, 0.0, 46.50), 2.95, 3.60, m.pylon_white)
+    g7b.box((0.0, 0.0, 11.20), (17.2, 3.80, 2.10), m.pylon_shade)
+    g7b.box((0.0, 0.0, 32.50), (8.20, 3.20, 1.85), m.pylon_shade)
 
-    for s_sp in (-0.95, 0.95):
-        root.beam((px + s_sp, py, 34.4), (px + s_sp * 0.84, py, 57.6), 1.48, 3.30, m.pylon_white)
-    root.box((px, py, 46.0), (1.18, 2.70, 22.8), m.pylon_shade)
-    root.box((px, py, 57.85), (3.20, 3.50, 0.60), m.pylon_white)
+    for s_sp in (-1.08, 1.08):
+        g7b.beam((s_sp, 0.0, 45.6), (s_sp * 0.86, 0.0, 75.4), 1.68, 3.65, m.pylon_white)
+    g7b.box((0.0, 0.0, 60.5), (1.30, 3.00, 29.8), m.pylon_shade)
+    g7b.box((0.0, 0.0, 75.8), (3.60, 3.90, 0.72), m.pylon_white)
 
     # 14 Pairs of Crisp White Fan-Arranged Stay Cables fanning South & North to the Box-Girder Deck!
     for ci in range(14):
-        z_anc = 37.0 + ci * 1.42
-        y_s_deck = 205.5 - ci * 3.45
-        y_n_deck = 230.5 + ci * 3.45
-        for s_plane, x_off in ((-1, -6.5), (1, 6.5)):
-            x_top = px + s_plane * 0.96
-            x_bot = px + x_off * 0.92
-            root.cylinder((x_top, py - 0.8, z_anc), (x_bot, y_s_deck, 12.95), 0.088, m.stay_cable, segments=8)
-            root.cylinder((x_top, py + 0.8, z_anc), (x_bot, y_n_deck, 12.95), 0.088, m.stay_cable, segments=8)
+        z_anc = 48.0 + ci * 1.92
+        y_s_deck = -12.5 - ci * 4.45
+        y_n_deck = 12.5 + ci * 4.45
+        for s_plane, x_off in ((-1, -7.2), (1, 7.2)):
+            x_top = s_plane * 1.08
+            x_bot = x_off * 0.94
+            g7b.cylinder((x_top, -0.9, z_anc), (x_bot, y_s_deck, 12.95), 0.10, m.stay_cable, segments=8)
+            g7b.cylinder((x_top, 0.9, z_anc), (x_bot, y_n_deck, 12.95), 0.10, m.stay_cable, segments=8)
 
     # ------------------------------------------------------------------
-    # 5D. WEST SHANGDI JIAYUAN (`上地佳园`) 2F 3D RETAIL PODIUM + APARTMENTS & EAST LOW RAIL CORRIDOR
+    # 5D. WEST SHANGDI JIAYUAN (`上地佳园`) 2F 3D RETAIL PODIUM + APARTMENTS ALONG CURVED WEST SIDEWALK (`>= 13.5m` FROM ALL CAMERAS!)
     # ------------------------------------------------------------------
-    pod_y0, pod_y1 = -44.0, 76.0
+    jy = n5.child((-12214.0, 13444.2, 0.0), radians(36.2))
+    pod_y0, pod_y1 = -62.0, 78.0
     pod_ym, pod_span = 0.5 * (pod_y0 + pod_y1), pod_y1 - pod_y0
-    root.box((-30.55, pod_ym, 0.15 + 4.45), (26.5, pod_span, 8.90), m.terra_dark)
-    wf = root.child((-14.25, pod_ym, 0.0), pi * 0.5)
+    jy.box((-32.2, pod_ym, 0.15 + 4.45), (26.5, pod_span, 8.90), m.terra_dark)
+    wf = jy.child((-15.90, pod_ym, 0.0), pi * 0.5)
     shops = (
         ("社区便利超市", m.sign_blue), ("图文快印设计", m.sign_dark), ("百康大药房", m.sign_green),
         ("生鲜果蔬汇", m.sign_green), ("海淀驾校报名中心", m.sign_teal), ("链家房产服务", m.sign_green),
-        ("山西刀削面馆", m.sign_red), ("老北京家常菜", m.sign_red), ("快客24H便利", m.sign_teal),
-        ("精品咖啡烘焙", m.terra_dark), ("通讯数码体验", m.sign_blue), ("麦当劳甜品站", m.sign_red),
+        ("山西刀削面馆", m.sign_red), ("老北京家常菜", m.sign_red), ("M·C 美发沙龙", m.sign_dark),
+        ("快客24H便利", m.sign_teal), ("通讯数码体验", m.sign_blue), ("麦当劳甜品站", m.sign_red),
         ("视光配镜中心", m.sign_dark), ("干洗便民服务", m.sign_teal),
     )
     pitch_s = pod_span / len(shops)
@@ -1884,31 +1993,14 @@ def build_node_5_shangdi_metro_and_g7_bridge(ir: Any, m: SimpleNamespace) -> Non
         wf.box((u - 0.5 * pitch_s, -0.06, 6.82), (0.14, 0.20, 3.35), m.alu_silver)
     wf.box((0.0, -0.14, 8.85), (pod_span + 0.4, 0.44, 0.36), m.jiayuan_white)
 
-    _jiayuan_slab(root, m, -32.0, -18.0, 22.0, 38.0, 9, m.jiayuan_white, m.glass_sapphire, base=9.05, balconies=True, seed=501)
-    _jiayuan_slab(root, m, -31.0, 36.0, 22.0, 46.0, 10, m.jiayuan_white, m.glass_sapphire, base=9.05, balconies=True, seed=502)
-    _jiayuan_slab(root, m, -50.0, 12.0, 18.0, 48.0, 11, m.jiayuan_white, m.glass_sapphire, base=0.15, balconies=True, seed=503)
-    _jiayuan_slab(root, m, -32.0, 106.0, 30.0, 36.0, 8, m.alu_silver, m.glass_sky, step=3.55, seed=511)
-    _jiayuan_slab(root, m, -33.0, 152.0, 30.0, 38.0, 7, m.stone_warm, m.glass_sapphire, step=3.50, seed=512)
-    _jiayuan_slab(root, m, -34.0, 198.0, 30.0, 36.0, 6, m.jiayuan_white, m.glass_sapphire, step=3.40, seed=513)
-    _jiayuan_slab(root, m, 26.4, -56.6, 24.0, 24.5, 3, m.alu_silver, m.glass_sapphire, step=3.30, seed=525)
+    _jiayuan_slab(jy, m, -33.5, -34.0, 22.0, 38.0, 9, m.jiayuan_white, m.glass_sapphire, base=9.05, balconies=True, seed=501)
+    _jiayuan_slab(jy, m, -32.5, 22.0, 22.0, 46.0, 10, m.jiayuan_white, m.glass_sapphire, base=9.05, balconies=True, seed=502)
+    _jiayuan_slab(jy, m, -52.0, -2.0, 18.0, 48.0, 11, m.jiayuan_white, m.glass_sapphire, base=0.15, balconies=True, seed=503)
+    _jiayuan_slab(jy, m, -33.5, 62.0, 24.0, 32.0, 10, m.jiayuan_white, m.glass_sapphire, base=9.05, balconies=True, seed=504)
+    _jiayuan_slab(jy, m, -33.5, 112.0, 30.0, 36.0, 8, m.alu_silver, m.glass_sky, step=3.55, seed=511)
+    _jiayuan_slab(jy, m, -34.5, 158.0, 30.0, 38.0, 7, m.stone_warm, m.glass_sapphire, step=3.50, seed=512)
 
-    # East Low Railway Corridor Cabins, Acoustic Wall, Ballast Tracks & Low Catenary Portals (`Z <= 5.10m`!)
-    ry0, ry1 = 57.5, 122.0
-    rym, rlen = 0.5 * (ry0 + ry1), ry1 - ry0
-    for cy_c, clen, ch_c in ((63.5, 7.6, 3.65), (76.5, 9.2, 3.80), (93.0, 8.4, 3.60), (109.5, 7.8, 3.55)):
-        root.box((13.9, cy_c, 0.15 + 0.5 * ch_c), (4.10, clen, ch_c), m.podium_white)
-        root.box((13.9, cy_c, 0.15 + ch_c + 0.10), (4.34, clen + 0.24, 0.20), m.stone_grey)
-    root.box((16.8, rym, 1.75), (0.28, rlen, 3.20), m.stone_grey)
-    root.box((27.5, rym, 0.32), (16.5, rlen, 0.34), m.granite_mid)
-    for tx_r in (23.5, 31.5):
-        for r_off in (-0.72, 0.72):
-            root.box((tx_r + r_off, rym, 0.56), (0.09, rlen, 0.14), m.alu_silver)
-    for py_cat in (62.0, 80.0, 98.0, 116.0):
-        for px_cat in (20.2, 34.8):
-            root.box((px_cat, py_cat, 2.60), (0.26, 0.26, 4.90), m.alu_silver)
-        root.box((27.5, py_cat, 4.96), (15.0, 0.22, 0.24), m.alu_silver)
-
-    # Station-side background winter trees (`y in [29..52]`)
+    # Station-side background winter trees
     rng_t = Random(530)
     for x_t, y_t, sc_t in ((16.7, 29.2, 1.05), (18.3, 36.6, 1.15), (15.7, 44.4, 1.00), (22.7, 50.5, 1.12)):
         winter_street_tree(root.child((x_t, y_t, 0.15), 0.0), rng_t, m.bark, m.twig, scale=sc_t, fine_branches=False)

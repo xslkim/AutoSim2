@@ -193,6 +193,10 @@ def _calibrate_panorama_materials_for_ue5(ir: DistrictIR) -> None:
         ("卢沟晓月汉白玉石碑", "#b8b2a6", 0.56, 0.0, None),
         ("3号航站楼门楣", "#1e3a5c", 0.24, 0.10, None),
         ("大运河博物馆门楣", "#2c3846", 0.24, 0.10, None),
+        ("798", "#8b4737", 0.84, 0.02, None),
+        ("包豪斯", "#8b4737", 0.84, 0.02, None),
+        ("红砖厂房", "#8b4737", 0.84, 0.02, None),
+        ("冷却塔", "#92969b", 0.78, 0.05, None),
     )
     for mat in ir.materials:
         nm = str(mat.get("name", ""))
@@ -332,13 +336,171 @@ def _bake_panorama_hero_streetscapes(ir: DistrictIR) -> None:
 
     # 4) Tongzhou BMC Green Heart ginkgo avenue flanking Water-Mirror Esplanade (`CAM_C03`)
     ang_w = math.radians(22.0)
-    for ky_ax in (-65.0, -25.0, 15.0, 55.0, 95.0, 135.0, 175.0):
-        for sx_ax in (-24.0, 24.0):
+    for ky_ax in (-145.0, -105.0, -65.0, -25.0, 15.0, 55.0, 95.0, 135.0, 175.0):
+        for sx_ax in (-24.0, 24.0, -38.0, 38.0):
             tx_w = 21625.0 + sx_ax * math.cos(ang_w) - (45.0 + ky_ax) * math.sin(ang_w)
             ty_w = -3185.0 + sx_ax * math.sin(ang_w) + (45.0 + ky_ax) * math.cos(ang_w)
-            if math.hypot(tx_w - 21518.0, ty_w - (-3382.0)) > 12.0:
+            if math.hypot(tx_w - 21518.0, ty_w - (-3382.0)) > 11.0:
                 sc_g = grv.child((tx_w, ty_w, 0.42), rng.uniform(0, math.tau))
-                foliage.summer_sophora(sc_g, rng, m_bark, m_twig, m_ginkgo, scale=1.12)
+                foliage.summer_sophora(sc_g, rng, m_bark, m_twig, m_ginkgo, scale=1.14)
+
+    # 5) Deep-Polish Foreground Roadways, Guardrails, Waters & Boulevards for All Street-Level Panorama Cameras
+    m_guard_w = ir.mat("全景街道·京式白护栏", "#e4e7eb", kind="metal", rough=0.36, metal=0.35)
+    m_hedge = ir.mat("全景街道·修剪冬青绿篱", "#2f4f2f", rough=0.84)
+    m_water_lake = ir.mat("全景水景·群明湖秀池镜面水", "#233d4d", rough=0.10, metal=0.18)
+    m_red_wall = ir.mat("全景天坛·朱红坛墙", "#8f2d26", rough=0.72)
+    m_steel_rail = ir.mat("全景高架·银灰防撞钢护栏", "#adb4bc", kind="metal", rough=0.34, metal=0.68)
+    fg = ir.batch("全景二至六环_十八机位前景道路护栏水系精修_PanoramaHeroForegrounds")
+
+    # (a) CAM_R04 Qianmen East St (`eye=(-5402, -1326, 1.68)` looking West `hdg=270.8`)
+    _paint_poly(fg, s.box(-5516.0, -1343.5, -5340.0, -1309.5), 0.14, m_asphalt)
+    for qx in np.arange(-5508.0, -5350.0, 4.0):
+        # Golden central guardrail just south of westbound camera lane (`Y = -1328.4`)
+        g4 = fg.child((float(qx), -1328.4, 0.14), 0.0)
+        g4.box((0.0, 0.0, 0.55), (0.18, 0.20, 1.06), m_gold)
+        g4.box((2.0, 0.0, 0.90), (3.82, 0.08, 0.08), m_gold)
+        g4.box((2.0, 0.0, 0.24), (3.82, 0.08, 0.08), m_gold)
+        if int(abs(qx) // 4) % 3 != 0:
+            for ly_q in (-1322.0, -1316.0, -1334.8, -1340.2):
+                fg.child((float(qx), ly_q, 0.155), 0.0).box((1.5, 0.0, 0.0), (2.6, 0.15, 0.015), m_line_w)
+    for qx_t in np.arange(-5500.0, -5385.0, 16.0):
+        for qy_t in (-1307.2, -1345.8):
+            sc_q = grv.child((float(qx_t), qy_t, 0.14), rng.uniform(0, math.tau))
+            foliage.summer_sophora(sc_q, rng, m_bark, m_twig, m_leaves, scale=rng.uniform(0.95, 1.15))
+
+    # (b) CAM_R05 Temple of Heaven Danbi Bridge (`eye=(-4254.5, -3256, 3.92)` looking North)
+    _paint_poly(fg, s.box(-4258.5, -3272.0, -4252.5, -3170.0), 3.66, m_marble)
+    for dy_b in np.arange(-3268.0, -3172.0, 3.2):
+        for dx_b in (-4269.5, -4241.5):
+            bl = fg.child((dx_b, float(dy_b), 3.55), 0.0)
+            bl.box((0.0, 0.0, 0.65), (0.32, 0.32, 1.30), m_marble)
+            bl.box((0.0, 1.6, 0.48), (0.16, 2.95, 0.72), m_marble)
+    for dx_w in (-4306.0, -4205.0):
+        fg.child((dx_w, -3208.0, 0.0), 0.0).box((0.0, 0.0, 2.2), (1.1, 135.0, 4.4), m_red_wall)
+    for ty_near in np.arange(-3260.0, -3175.0, 15.0):
+        for tx_near in (-4292.0, -4278.0, -4233.0, -4219.0):
+            sc_c = grv.child((tx_near + rng.uniform(-1.8, 1.8), float(ty_near), 0.0), rng.uniform(0, math.tau))
+            foliage.evergreen_cypress(sc_c, rng, m_bark, m_pines, height=rng.uniform(10.5, 14.0), radius=rng.uniform(2.5, 3.3))
+
+    # (c) CAM_M01 Sanlitun Rd at Taikoo Li (`eye=(-728.0, 2414.5, 1.68)` looking NE `hdg=39.6`)
+    _paint_poly(fg, s.box(-739.5, 2370.0, -714.5, 2565.0), 0.12, m_asphalt)
+    for sy_t in np.arange(2380.0, 2555.0, 4.0):
+        if math.hypot(-721.0 - (-728.0), sy_t - 2414.5) > 3.5:
+            g_sl = fg.child((-720.2, float(sy_t), 0.12), 0.5 * math.pi)
+            g_sl.box((0.0, 0.0, 0.48), (0.12, 0.12, 0.96), m_guard_w)
+            g_sl.box((2.0, 0.0, 0.80), (3.85, 0.06, 0.06), m_guard_w)
+            g_sl.box((2.0, 0.0, 0.20), (3.85, 0.06, 0.06), m_guard_w)
+        if int(abs(sy_t) // 4) % 3 != 0:
+            fg.child((-726.8, float(sy_t), 0.135), 0.5 * math.pi).box((1.5, 0.0, 0.0), (2.5, 0.14, 0.015), m_line_w)
+    for sy_tr in (2424.0, 2438.0, 2486.0, 2504.0, 2522.0):
+        sc_sl = grv.child((-712.8, sy_tr, 0.14), rng.uniform(0, math.tau))
+        foliage.summer_sophora(sc_sl, rng, m_bark, m_twig, m_leaves, scale=0.92)
+
+    # (d) CAM_R06 West 3rd Ring Middle Rd at Central TV Tower (`eye=(-12838.5, 536.0, 1.72)` looking NW `hdg=312.3`)
+    _paint_poly(fg, s.box(-12875.0, 480.0, -12824.0, 760.0), 0.14, m_asphalt)
+    for wy_r in np.arange(490.0, 750.0, 4.0):
+        fg.child((-12854.0, float(wy_r), 0.14), 0.5 * math.pi).box((2.0, 0.0, 0.45), (3.9, 0.45, 0.90), m_steel_rail)
+        fg.child((-12866.5, float(wy_r), 0.14), 0.5 * math.pi).box((2.0, 0.0, 0.52), (3.9, 1.40, 1.04), m_hedge)
+        if int(abs(wy_r) // 4) % 3 != 0:
+            for lx_r in (-12834.0, -12841.5, -12848.5, -12860.0):
+                fg.child((lx_r, float(wy_r), 0.155), 0.5 * math.pi).box((1.5, 0.0, 0.0), (2.6, 0.15, 0.015), m_line_w)
+    for wy_tr in np.arange(546.0, 720.0, 18.0):
+        sc_tv = grv.child((-12866.5, float(wy_tr), 0.14), rng.uniform(0, math.tau))
+        foliage.summer_sophora(sc_tv, rng, m_bark, m_twig, m_leaves, scale=1.08)
+
+    # (e) CAM_R07 Beichen East Rd at Bird's Nest (`eye=(-5948.0, 8868.0, 2.15)` looking ENE `hdg=67.7`)
+    _paint_poly(fg, s.box(-5964.0, 8810.0, -5914.0, 9040.0), 0.14, m_asphalt)
+    for oy_r in np.arange(8820.0, 9030.0, 4.0):
+        if math.hypot(-5938.0 - (-5948.0), oy_r - 8868.0) > 3.5:
+            go = fg.child((-5938.0, float(oy_r), 0.14), 0.5 * math.pi)
+            go.box((0.0, 0.0, 0.52), (0.14, 0.14, 1.04), m_guard_w)
+            go.box((2.0, 0.0, 0.85), (3.85, 0.07, 0.07), m_guard_w)
+            go.box((2.0, 0.0, 0.22), (3.85, 0.07, 0.07), m_guard_w)
+            fg.child((-5912.5, float(oy_r), 0.14), 0.5 * math.pi).box((2.0, 0.0, 0.45), (3.9, 1.5, 0.90), m_hedge)
+        if int(abs(oy_r) // 4) % 3 != 0:
+            for lx_o in (-5944.0, -5931.0, -5923.0):
+                fg.child((lx_o, float(oy_r), 0.155), 0.5 * math.pi).box((1.5, 0.0, 0.0), (2.6, 0.15, 0.015), m_line_w)
+    for oy_tr in (8848.0, 8864.0, 8922.0, 8944.0, 8968.0):
+        sc_ol = grv.child((-5910.0, oy_tr, 0.14), rng.uniform(0, math.tau))
+        foliage.summer_sophora(sc_ol, rng, m_bark, m_twig, m_leaves, scale=0.98)
+
+    # (f) CAM_R08 Futong East St / Wangjing St at Wangjing SOHO (`eye=(1762.0, 9248.0, 1.72)` looking NW `hdg=308.9`)
+    _paint_poly(fg, s.box(1640.0, 9210.0, 1810.0, 9345.0), 0.12, m_asphalt)
+    for wx_s in np.arange(1655.0, 1795.0, 3.2):
+        # Crosswalk zebra stripes across the intersection
+        fg.child((float(wx_s), 9276.0, 0.138), 0.0).box((0.0, 0.0, 0.0), (1.4, 4.2, 0.015), m_line_w)
+    for wy_s in np.arange(9220.0, 9270.0, 4.0):
+        gw = fg.child((1752.0, float(wy_s), 0.12), 0.5 * math.pi)
+        gw.box((0.0, 0.0, 0.50), (0.14, 0.14, 1.0), m_guard_w)
+        gw.box((2.0, 0.0, 0.82), (3.85, 0.07, 0.07), m_guard_w)
+    for h_pt in ((1705.0, 9302.0), (1685.0, 9318.0), (1725.0, 9292.0)):
+        fg.child((h_pt[0], h_pt[1], 0.14), -0.65).box((0.0, 0.0, 0.48), (18.0, 1.6, 0.96), m_hedge)
+        sc_ws = grv.child((h_pt[0], h_pt[1] + 2.5, 0.14), rng.uniform(0, math.tau))
+        foliage.summer_sophora(sc_ws, rng, m_bark, m_twig, m_leaves, scale=0.92)
+
+    # (g) CAM_F01 Shougang Qunming Lake & CAM_F02 Shougang Xiuchi Lake reflective water foregrounds
+    _paint_poly(fg, s.box(-26635.0, -18.0, -26520.0, 115.0), 0.16, m_water_lake)
+    for sy_qm in np.arange(-16.0, 110.0, 3.5):
+        fg.child((-26519.5, float(sy_qm), 0.16), 0.5 * math.pi).box((1.7, 0.0, 0.55), (3.3, 0.22, 1.10), m_marble)
+    _paint_poly(fg, s.box(-26345.0, 992.0, -26225.0, 1066.0), 0.16, m_water_lake)
+    for sx_xc in np.arange(-26340.0, -26230.0, 3.5):
+        fg.child((float(sx_xc), 1066.4, 0.16), 0.0).box((1.7, 0.0, 0.52), (3.3, 0.18, 1.04), m_steel_rail)
+
+    # (h) CAM_F04 798 Bauhaus Gallery Lane (`eye=(2795.0, 8034.0, 1.72)` looking North)
+    _paint_poly(fg, s.box(2785.5, 8018.0, 2804.5, 8076.0), 0.15, m_asphalt)
+
+    # (i) CAM_C03 Tongzhou Sub-Center Boulevard & Green Belt (`eye=(21518.0, -3382.0, 2.35)` looking NE `hdg=39.2`)
+    ang_tz = math.radians(50.8)
+    tz_road = s.LineString([(21490.0, -3416.0), (21710.0, -3146.0)]).buffer(11.5, cap_style=2)
+    _paint_poly(fg, tz_road, 0.44, m_asphalt)
+    for d_tz in range(12, 220, 10):
+        px_t = 21505.0 + d_tz * math.sin(math.radians(39.2))
+        py_t = -3398.0 + d_tz * math.cos(math.radians(39.2))
+        fg.child((px_t, py_t, 0.46), math.radians(50.8)).box((0.0, 0.0, 0.0), (4.5, 0.16, 0.015), m_line_w)
+
+    # (j) CAM_C04 Capital Airport T3 Elevated Departure Viaduct (`eye=(13342.0, 16092.0, 11.8)` looking NW `hdg=314.5`)
+    t3_pts = [(13376.0, 16058.0), (13342.0, 16092.0), (13255.0, 16178.0), (13165.0, 16268.0)]
+    t3_deck = s.LineString(t3_pts).buffer(13.5, cap_style=2)
+    fg.extrude_shapely(t3_deck, 9.20, 10.12, m_marble, top_mat=m_asphalt)
+    ang_t3 = math.atan2(16268.0 - 16058.0, 13165.0 - 13376.0)
+    nx_t3, ny_t3 = -math.sin(ang_t3), math.cos(ang_t3)
+    for s_d in range(0, 285, 6):
+        cx_t3 = 13372.0 + s_d * math.cos(ang_t3)
+        cy_t3 = 16062.0 + s_d * math.sin(ang_t3)
+        for edge_off in (-13.0, 13.0):
+            fg.child((cx_t3 + nx_t3 * edge_off, cy_t3 + ny_t3 * edge_off, 10.12), ang_t3).box(
+                (0.0, 0.0, 0.55), (5.8, 0.28, 1.10), m_steel_rail
+            )
+        if (s_d // 6) % 2 == 0:
+            for lo_t3 in (-4.3, 4.3):
+                fg.child((cx_t3 + nx_t3 * lo_t3, cy_t3 + ny_t3 * lo_t3, 10.14), ang_t3).box(
+                    (0.0, 0.0, 0.0), (3.4, 0.16, 0.015), m_line_w
+                )
+        if s_d % 30 == 12:
+            for edge_off in (-12.6, 12.6):
+                lp = fg.child((cx_t3 + nx_t3 * edge_off, cy_t3 + ny_t3 * edge_off, 10.12), ang_t3)
+                lp.cylinder((0, 0, 0), (0, 0, 8.2), 0.14, m_pole, segments=6, r2=0.09)
+                lp.box((0, -0.9 if edge_off > 0 else 0.9, 8.3), (0.4, 1.8, 0.18), m_globe)
+
+    # (k) CAM_C05 Lugou Bridge West Approach Embankment Trees & Stone Lion Balusters (`eye=(-20458.0, -7018.8, 6.45)` looking East `hdg=84.1`)
+    lg_app = s.LineString([(-20476.0, -7020.5), (-20382.0, -7010.8)]).buffer(11.0, cap_style=2)
+    _paint_poly(fg, lg_app, 4.82, m_asphalt)
+    ang_lg = math.atan2(-6980.5 - (-7018.8), -20085.0 - (-20458.0))
+    nx_lg, ny_lg = -math.sin(ang_lg), math.cos(ang_lg)
+    for d_lg in range(22, 290, 4):
+        bx_l = -20458.0 + d_lg * math.cos(ang_lg)
+        by_l = -7018.8 + d_lg * math.sin(ang_lg)
+        for side_l in (-9.6, 9.6):
+            bl_l = fg.child((bx_l + nx_lg * side_l, by_l + ny_lg * side_l, 4.85), ang_lg)
+            bl_l.box((0.0, 0.0, 0.65), (0.34, 0.34, 1.30), m_marble)
+            bl_l.cylinder((0.0, 0.0, 1.30), (0.0, 0.0, 1.62), 0.20, m_marble, segments=6)
+            bl_l.box((2.0, 0.0, 0.52), (3.65, 0.16, 0.86), m_marble)
+    for d_tr in (16.0, 30.0, 44.0):
+        bx_t = -20458.0 + d_tr * math.cos(ang_lg)
+        by_t = -7018.8 + d_tr * math.sin(ang_lg)
+        for side_t in (-13.5, 13.5):
+            sc_lg = grv.child((bx_t + nx_lg * side_t, by_t + ny_lg * side_t, 3.8), rng.uniform(0, math.tau))
+            foliage.summer_sophora(sc_lg, rng, m_bark, m_twig, m_leaves, scale=1.12)
 
 
 def _dedup_and_clean_landmark_buffers(ir: DistrictIR, exclude_bounds_list: Sequence[Sequence[float]]) -> None:
@@ -374,7 +536,7 @@ def build_panorama_layers(exclude_bounds_list: Sequence[Sequence[float]] = ()) -
     """
     pano_root = PACKS_ROOT / "panorama"
     pano_root.mkdir(parents=True, exist_ok=True)
-    sig = hashlib.sha256(json.dumps(["v2_polished", sorted(list(map(list, exclude_bounds_list)))]).encode()).hexdigest()[:10]
+    sig = hashlib.sha256(json.dumps(["v3_deep_polish", sorted(list(map(list, exclude_bounds_list)))]).encode()).hexdigest()[:10]
     summary: Dict[str, Any] = {"signature": sig, "layers": {}}
 
     # --- Layer 1: 2nd-6th Ring Beijing Iconic Landmarks + Hero Streetscapes + Yizhuang R46 ---

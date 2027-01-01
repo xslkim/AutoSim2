@@ -58,12 +58,13 @@ def make_olympic_landmark_palette(ir: Any) -> SimpleNamespace:
         glass_station=m("奥运·BRT高透风挡玻璃_clear_glass", "#8eb0be", "clear_glass", rough=0.05, metal=0.08),
         glass_shop=m("奥运·首层商业橱窗清玻_storefront_glass", "#98bac4", "storefront_glass", rough=0.04, metal=0.06),
         etfe_glass=[
-            m("水立方·ETFE冰蓝气枕外膜0_curtain_glass", "#72a6cc", "curtain_glass", rough=0.08, metal=0.22),
-            m("水立方·ETFE冰蓝气枕外膜1_curtain_glass", "#82b4d8", "curtain_glass", rough=0.09, metal=0.20),
-            m("水立方·ETFE冰蓝气枕外膜2_curtain_glass", "#6498bf", "curtain_glass", rough=0.10, metal=0.24),
-            m("水立方·ETFE冰蓝气枕外膜3_curtain_glass", "#90c0e2", "curtain_glass", rough=0.07, metal=0.18),
+            m("水立方·ETFE冰蓝珍珠气枕外膜0_curtain_glass", "#9ec4e2", "curtain_glass", rough=0.11, metal=0.16),
+            m("水立方·ETFE冰蓝珍珠气枕外膜1_curtain_glass", "#b0d0ea", "curtain_glass", rough=0.12, metal=0.15),
+            m("水立方·ETFE冰蓝珍珠气枕外膜2_curtain_glass", "#c8ddf0", "curtain_glass", rough=0.10, metal=0.18),
+            m("水立方·ETFE冰蓝珍珠气枕外膜3_curtain_glass", "#8cb7db", "curtain_glass", rough=0.13, metal=0.16),
         ],
-        etfe_inner_glow=m("水立方·ETFE气枕天蓝内透衬芯", "#5f98c2", "plain", rough=0.32, emit=0.28),
+        etfe_inner_glow=m("水立方·ETFE气枕柔和天蓝内衬", "#8bb6d8", "plain", rough=0.36, emit=0.12),
+        etfe_frame=m("水立方·ETFE气枕纤细银铝压条_alu", "#9ba6b2", "metal", rough=0.34, metal=0.52),
         # Daytime Multi-Tone Interior Office Blinds & Floor Slabs (0.45m behind glass — zero black voids!)
         blinds=[
             m("室内·日间办公百叶浅暖白_plaster", "#cfd4d8", "plaster", rough=0.72),
@@ -76,13 +77,21 @@ def make_olympic_landmark_palette(ir: Any) -> SimpleNamespace:
         lobby_wall=m("室内·商业浅米内衬墙_stone", "#dfd5c3", "stone", rough=0.52, tile_m=2.0),
         wood_counter=m("室内·实木展台_plaster", "#7a5c43", "plaster", rough=0.60),
         void_dark=m("结构·深影退凹空腔", "#1f242b", "plain", rough=0.86),
-        # Bird's Nest Steel Lattice, Crimson Bowl & Ice-Crack Granite
-        bn_steel_pri=m("鸟巢·主结构银灰箱型钢桁架_alu", "#c5ccd3", "metal", rough=0.33, metal=0.62),
-        bn_steel_sec=m("鸟巢·次级编织银钢梁_alu", "#b2bac2", "metal", rough=0.36, metal=0.58),
-        bn_steel_ter=m("鸟巢·内层斜撑钢梁_alu", "#9fa8b0", "metal", rough=0.39, metal=0.54),
-        bn_red_bowl=m("鸟巢·中国红混凝土看台内胆", "#8a2926", "concrete", rough=0.62, emit=0.06, tile_m=3.2),
-        bn_red_deep=m("鸟巢·深红看台阴影带", "#611d1e", "concrete", rough=0.68, tile_m=3.2),
-        bn_membrane=m("鸟巢·顶部半透白ETFE声学膜", "#dde3e8", "paint", rough=0.26, metal=0.10, emit=0.04),
+        # Bird's Nest Flat Silver Box-Girder Lattice, Recessed Crimson Bowl, Open Pitch & Ice-Crack Granite
+        bn_steel_pri=m("鸟巢·主结构哑光银灰宽翼箱型钢梁_alu", "#bcc2ca", "metal", rough=0.36, metal=0.28),
+        bn_steel_sec=m("鸟巢·次级编织哑光银灰钢箱梁_alu", "#b4bac2", "metal", rough=0.38, metal=0.26),
+        bn_steel_ter=m("鸟巢·内层斜撑银灰钢箱梁_alu", "#969ea8", "metal", rough=0.42, metal=0.28),
+        bn_red_bowl=m("鸟巢·深沉中国红混凝土看台内胆", "#722020", "concrete", rough=0.68, emit=0.0, tile_m=3.2),
+        bn_red_deep=m("鸟巢·内退暗红看台阴影层", "#521617", "concrete", rough=0.74, emit=0.0, tile_m=3.2),
+        bn_shadow_void=m("鸟巢·钢网与内胆间深邃建筑阴影腔", "#171b21", "plain", rough=0.90),
+        bn_membrane=m("鸟巢·屋顶半透银白PTFE膜环_curtain_glass", "#dfe6ed", "curtain_glass", rough=0.18, metal=0.14),
+        bn_turf_a=m("鸟巢·内场天然草坪足球场深翠_grass", "#2e6b34", "grass", rough=0.84, tile_m=4.0),
+        bn_turf_b=m("鸟巢·内场天然草坪刈割亮翠_grass", "#35793c", "grass", rough=0.82, tile_m=4.0),
+        bn_track_red=m("鸟巢·400米塑胶跑道砖红", "#a63d33", "paint", rough=0.72, tile_m=3.0),
+        bn_line_white=m("鸟巢·球场与跑道纯白标线", "#f1f0ea", "paint", rough=0.40),
+        bn_cobble_dark=m("广场·鸟巢前场深灰玄武岩铺装_granite", "#4f5359", "granite_02", rough=0.70, tile_m=1.6),
+        db_basalt_dark=m("石材·数字北京深炭灰电路板刻槽石_stone", "#585c62", "stone", rough=0.66, tile_m=2.4),
+        db_stone_end=m("石材·数字北京浅灰端面石_stone", "#bdb9b0", "stone", rough=0.62, tile_m=2.4),
         ice_mortar=m("广场·冰裂纹深灰砂浆缝_stone", "#3e4145", "stone", rough=0.88, tile_m=1.2),
         ice_stones=(
             m("广场·冰裂纹花岗岩块0_granite", "#969892", "granite_02", rough=0.66, tile_m=1.8),
@@ -98,11 +107,13 @@ def make_olympic_landmark_palette(ir: Any) -> SimpleNamespace:
         steel_dark=m("金属·深炭灰幕墙钢龙骨_alu", "#2e343c", "metal", rough=0.40, metal=0.56),
         qm_charcoal=m("金属·大屯QM深黑穿孔铝板_alu", "#24272c", "metal", rough=0.48, metal=0.40),
         white_steel=m("金属·纯白钢结构桁架", "#f1f1ed", "paint", rough=0.28, metal=0.20),
-        brt_blue=m("市政·安立路BRT天蓝站台钢板", "#3897d4", "paint", rough=0.28, metal=0.16),
-        brt_blue_lt=m("市政·安立路BRT亮天蓝门罩", "#52ace6", "paint", rough=0.26, metal=0.14),
-        brt_blue_dk=m("市政·安立路BRT深蓝立柱", "#2472ad", "paint", rough=0.30, metal=0.22),
+        brt_blue=m("市政·安立路BRT3深灰蓝封闭裙板", "#3c668c", "paint", rough=0.34, metal=0.22),
+        brt_blue_lt=m("市政·安立路BRT3钢蓝门框", "#517ca3", "paint", rough=0.32, metal=0.20),
+        brt_blue_dk=m("市政·安立路BRT3深石板灰蓝钢构", "#293542", "metal", rough=0.38, metal=0.46),
+        brt_silver=m("市政·安立路BRT3拉丝银灰铝檐_alu", "#9fa8b2", "metal", rough=0.30, metal=0.62),
+        brt_safety_yellow=m("市政·BRT站台边缘明黄安全警戒线", "#dfa828", "paint", rough=0.42),
         brt_line_red=m("市政·BRT专用道橘红标线", "#cc7456", "paint", rough=0.44),
-        portal_cyan=m("水立方·东门浅天蓝挑框", "#55b4e0", "paint", rough=0.26, metal=0.14, emit=0.05),
+        portal_cyan=m("水立方·东门浅天蓝渐变挑框", "#66bae2", "paint", rough=0.24, metal=0.12, emit=0.03),
         viaduct_conc=m("桥梁·5号线预应力箱梁混凝土_concrete", "#b4b1a8", "concrete", rough=0.74, tile_m=3.2),
         viaduct_web=m("桥梁·5号线箱梁腹板混凝土_concrete", "#9d9a91", "concrete", rough=0.78, tile_m=3.0),
         viaduct_soffit=m("桥梁·5号线箱梁底暗混凝土_concrete", "#78766f", "concrete", rough=0.82, tile_m=3.0),
@@ -381,127 +392,238 @@ def build_node_1_birds_nest_and_east_plaza(ir: Any, m: SimpleNamespace) -> None:
         for ux in (-7.8, -2.6, 2.6, 7.8):
             pav.box((ux, -1.25, 1.85), (0.24, 0.24, 3.70), m.alu_silver)
 
-    # Inner multi-tiered Chinese crimson-red concrete spectator bowl & concourse slabs
-    n_bowl = 48
-    pts_void = [(cx + rx * 0.79 * cos(2.0 * pi * i / n_bowl), cy + ry * 0.79 * sin(2.0 * pi * i / n_bowl)) for i in range(n_bowl)]
-    bn.prism(pts_void, z_plinth, 37.5, m.void_dark)
+    # ------------------------------------------------------------------
+    # OPEN ELLIPTICAL OCULUS: ZERO BLACK ROOF LID (`BEV_01/02/03`)!
+    # Deep dark architectural shadow annulus (`sc = 0.72..0.80`) + Recessed Dark-Crimson Bowl
+    # + Full Open Olympic 400m Running Track + Green Turf Football Pitch (`#2e6b34`) & White Markings!
+    # ------------------------------------------------------------------
+    n_bowl = 56
+    ann_outer = [(cx + rx * 0.795 * cos(2.0 * pi * i / n_bowl), cy + ry * 0.795 * sin(2.0 * pi * i / n_bowl)) for i in range(n_bowl)]
+    ann_inner = [(cx + rx * 0.715 * cos(2.0 * pi * i / n_bowl), cy + ry * 0.715 * sin(2.0 * pi * i / n_bowl)) for i in range(n_bowl)]
+    shadow_annulus = Polygon(ann_outer, [list(reversed(ann_inner))])
+    bn.extrude_shapely(shadow_annulus, z_plinth, 36.5, wall_mat=m.bn_shadow_void, top_mat=m.bn_shadow_void)
 
-    bowl_bands = (
-        (0.04, 0.25, 0.820, 0.845, m.bn_red_deep),
-        (0.28, 0.50, 0.840, 0.865, m.bn_red_bowl),
-        (0.53, 0.74, 0.856, 0.880, m.bn_red_bowl),
-        (0.77, 0.93, 0.868, 0.882, m.bn_red_deep),
+    # Interior Arena Floor (`Z = 1.66 m`): Red Athletics Track Oval + Green Turf Football Pitch (`68 x 105 m`) + White Markings!
+    arena_floor = Polygon([(cx + rx * 0.72 * cos(2.0 * pi * i / n_bowl), cy + ry * 0.72 * sin(2.0 * pi * i / n_bowl)) for i in range(n_bowl)])
+    bn.paint_shapely(arena_floor, z_plinth + 0.02, m.granite_dark)
+    track_outer = Polygon([(cx + 58.0 * cos(2.0 * pi * i / 48), cy + 91.0 * sin(2.0 * pi * i / 48)) for i in range(48)])
+    bn.paint_shapely(track_outer, z_plinth + 0.04, m.bn_track_red)
+    for ln_i in range(5):
+        rx_l, ry_l = 41.5 + ln_i * 3.6, 73.5 + ln_i * 3.6
+        tr_ring = Polygon([(cx + rx_l * cos(2.0 * pi * i / 48), cy + ry_l * sin(2.0 * pi * i / 48)) for i in range(48)])
+        tr_in = Polygon([(cx + (rx_l - 0.22) * cos(2.0 * pi * i / 48), cy + (ry_l - 0.22) * sin(2.0 * pi * i / 48)) for i in range(48)])
+        bn.paint_shapely(tr_ring.difference(tr_in), z_plinth + 0.055, m.bn_line_white)
+
+    # Green turf football pitch (`#2e6b34` / `#35793c` mowed stripes, 68m x 105m)
+    pw_f, pl_f = 68.0, 105.0
+    n_stripes = 10
+    st_dy = pl_f / n_stripes
+    for st_i in range(n_stripes):
+        sy_c = cy - 0.5 * pl_f + (st_i + 0.5) * st_dy
+        bn.box((cx, sy_c, z_plinth + 0.06), (pw_f, st_dy, 0.02), m.bn_turf_a if st_i % 2 == 0 else m.bn_turf_b)
+    # Crisp white football pitch markings (touchlines, halfway line, center circle, penalty boxes & goals)
+    zl_f = z_plinth + 0.08
+    for sx_f in (-0.5 * pw_f, 0.5 * pw_f):
+        bn.box((cx + sx_f, cy, zl_f), (0.32, pl_f, 0.015), m.bn_line_white)
+    for sy_f in (-0.5 * pl_f, 0.0, 0.5 * pl_f):
+        bn.box((cx, cy + sy_f, zl_f), (pw_f, 0.32, 0.015), m.bn_line_white)
+    cc_out = Polygon([(cx + 9.25 * cos(2.0 * pi * i / 32), cy + 9.25 * sin(2.0 * pi * i / 32)) for i in range(32)])
+    cc_in = Polygon([(cx + 8.92 * cos(2.0 * pi * i / 32), cy + 8.92 * sin(2.0 * pi * i / 32)) for i in range(32)])
+    bn.paint_shapely(cc_out.difference(cc_in), zl_f, m.bn_line_white)
+    for sgn_g in (-1.0, 1.0):
+        gy_end = cy + sgn_g * 0.5 * pl_f
+        bn.box((cx, gy_end - sgn_g * 16.5, zl_f), (40.3, 0.30, 0.015), m.bn_line_white)
+        for px_b in (-20.15, 20.15):
+            bn.box((cx + px_b, gy_end - sgn_g * 8.25, zl_f), (0.30, 16.5, 0.015), m.bn_line_white)
+        # Goalposts
+        bn.beam((cx - 3.66, gy_end, zl_f + 2.44), (cx + 3.66, gy_end, zl_f + 2.44), 0.16, 0.16, m.white_steel)
+        bn.cylinder((cx - 3.66, gy_end, zl_f), (cx - 3.66, gy_end, zl_f + 2.44), 0.09, m.white_steel, segments=6)
+        bn.cylinder((cx + 3.66, gy_end, zl_f), (cx + 3.66, gy_end, zl_f + 2.44), 0.09, m.white_steel, segments=6)
+
+    # 3-Tiered Recessed Dark-Crimson Spectator Bowl (sloping outward from field sc=0.43 to sc=0.81 — deep shadow gap behind steel!)
+    bowl_tiers = (
+        (0.03, 0.30, 0.430, 0.555, 0.560, 0.630, m.bn_red_bowl),
+        (0.34, 0.63, 0.565, 0.685, 0.640, 0.710, m.bn_red_deep),
+        (0.67, 0.94, 0.695, 0.805, 0.715, 0.785, m.bn_red_bowl),
     )
-    for t_lo, t_hi, sc_lo, sc_hi, bmat in bowl_bands:
+    for t_lo, t_hi, sx_lo, sx_hi, sy_lo, sy_hi, bmat in bowl_tiers:
         v_band, f_band = [], []
         for i in range(n_bowl):
             th = 2.0 * pi * i / n_bowl
-            zb_top = 45.0 - 8.0 * cos(2.0 * th)
-            za = z_plinth + t_lo * (zb_top - z_plinth)
-            zb = z_plinth + t_hi * (zb_top - z_plinth)
-            v_band.append((cx + rx * sc_lo * cos(th), cy + ry * sc_lo * sin(th), za))
-            v_band.append((cx + rx * sc_hi * cos(th), cy + ry * sc_hi * sin(th), zb))
+            zb_top = 44.5 - 7.5 * cos(2.0 * th)
+            za = z_plinth + 0.8 + t_lo * (zb_top - z_plinth)
+            zb = z_plinth + 0.8 + t_hi * (zb_top - z_plinth)
+            # Inner seating slope (facing pitch & sky!) AND outer crimson concrete bowl wall (facing through outer steel lattice!)
+            v_band.append((cx + rx * sx_lo * cos(th), cy + ry * sy_lo * sin(th), za))
+            v_band.append((cx + rx * sx_hi * cos(th), cy + ry * sy_hi * sin(th), zb))
         for i in range(n_bowl):
             j = (i + 1) % n_bowl
+            f_band.append((2 * i, 2 * i + 1, 2 * j + 1, 2 * j))
             f_band.append((2 * i, 2 * j, 2 * j + 1, 2 * i + 1))
         bn.mesh(v_band, f_band, bmat, smooth=True)
 
-        sc_slab = sc_hi + 0.022
+        # Outer crimson bowl vertical shell (`sc = 0.79..0.815`, 15-20m recessed behind outer steel basket!) + dark shadow soffit slabs
+        v_ext, f_ext = [], []
+        sc_ext_lo = 0.765 + 0.045 * t_lo
+        sc_ext_hi = 0.765 + 0.045 * t_hi
+        for i in range(n_bowl):
+            th = 2.0 * pi * i / n_bowl
+            zb_top = 45.0 - 7.5 * cos(2.0 * th)
+            za = z_plinth + t_lo * (zb_top - z_plinth)
+            zb = z_plinth + t_hi * (zb_top - z_plinth)
+            v_ext.append((cx + rx * sc_ext_lo * cos(th), cy + ry * sc_ext_lo * sin(th), za))
+            v_ext.append((cx + rx * sc_ext_hi * cos(th), cy + ry * sc_ext_hi * sin(th), zb))
+        for i in range(n_bowl):
+            j = (i + 1) % n_bowl
+            f_ext.append((2 * i, 2 * j, 2 * j + 1, 2 * i + 1))
+        bn.mesh(v_ext, f_ext, bmat, smooth=True)
+
+        sc_slab = sc_ext_hi + 0.018
         for i in range(n_bowl):
             th_a = 2.0 * pi * i / n_bowl
             th_b = 2.0 * pi * ((i + 1) % n_bowl) / n_bowl
-            za_s = z_plinth + (t_hi + 0.015) * ((45.0 - 8.0 * cos(2.0 * th_a)) - z_plinth)
-            zb_s = z_plinth + (t_hi + 0.015) * ((45.0 - 8.0 * cos(2.0 * th_b)) - z_plinth)
+            za_s = z_plinth + (t_hi + 0.012) * ((45.0 - 7.5 * cos(2.0 * th_a)) - z_plinth)
+            zb_s = z_plinth + (t_hi + 0.012) * ((45.0 - 7.5 * cos(2.0 * th_b)) - z_plinth)
             bn.beam(
                 (cx + rx * sc_slab * cos(th_a), cy + ry * sc_slab * sin(th_a), za_s),
                 (cx + rx * sc_slab * cos(th_b), cy + ry * sc_slab * sin(th_b), zb_s),
-                1.8, 0.58, m.granite_light,
+                2.4, 0.55, m.bn_shadow_void if t_hi < 0.7 else m.granite_light,
             )
 
-    # Translucent white ETFE inner roof acoustic membrane ring (`t in [1.04, 1.35]`)
+    # Translucent silver-white PTFE inner roof acoustic membrane ring (`t in [1.02, 1.35]`, open oculus inside t > 1.35!)
     v_mem, f_mem = [], []
     for i in range(n_bowl):
         th = 2.0 * pi * i / n_bowl
-        pm0 = wall_pt(th, 1.04, dr=-0.022)
-        pm1 = wall_pt(th, 1.35, dr=-0.022)
-        v_mem.append((pm0[0], pm0[1], pm0[2] - 1.10))
-        v_mem.append((pm1[0], pm1[1], pm1[2] - 1.10))
+        pm0 = wall_pt(th, 1.02, dr=-0.024)
+        pm1 = wall_pt(th, 1.35, dr=-0.024)
+        v_mem.append((pm0[0], pm0[1], pm0[2] - 1.35))
+        v_mem.append((pm1[0], pm1[1], pm1[2] - 1.35))
     for i in range(n_bowl):
         j = (i + 1) % n_bowl
         f_mem.append((2 * i, 2 * j, 2 * j + 1, 2 * i + 1))
         f_mem.append((2 * i + 1, 2 * j + 1, 2 * j, 2 * i))
     bn.mesh(v_mem, f_mem, m.bn_membrane, smooth=True)
 
-    # Diagonal exterior concourse grand staircases slung inside the steel diagrid
+    # Diagonal exterior concourse grand staircases slung inside the deep shadow gallery
     for k in range(12):
         th_s = 2.0 * pi * k / 12.0
         for sgn in (1.0, -1.0):
             for st in range(8):
                 ta, tb = 0.03 + 0.78 * (st / 8.0), 0.03 + 0.78 * ((st + 1) / 8.0)
-                bn.beam(wall_pt(th_s + sgn * 0.28 * ta, ta, dr=-0.046), wall_pt(th_s + sgn * 0.28 * tb, tb, dr=-0.046), 1.85, 0.80, m.granite_light)
+                bn.beam(wall_pt(th_s + sgn * 0.28 * ta, ta, dr=-0.072), wall_pt(th_s + sgn * 0.28 * tb, tb, dr=-0.072), 1.95, 0.78, m.granite_light)
 
-    # Genuine 3D Interwoven Silver-Grey Box-Girder Steel Lattice
-    def add_girder(theta_fn: Any, t0: float, t1: float, n_seg: int, gw: float, gh: float, mat: int, dr: float = 0.0) -> None:
-        prev = wall_pt(theta_fn(t0), t0, dr=dr)
-        for s_i in range(1, n_seg + 1):
-            tt = t0 + (t1 - t0) * (s_i / n_seg)
-            curr = wall_pt(theta_fn(tt), tt, dr=dr)
-            bn.beam(prev, curr, gw, gh, mat)
-            prev = curr
+    # ------------------------------------------------------------------
+    # Authentic Flat-Faced Matte Silver-Grey Trapezoidal Steel Box-Girders (`1.3 - 2.0 m` wide!)
+    # Custom surface-normal-aligned lofting so flat silver faces always lie flush with the stadium saddle!
+    # ------------------------------------------------------------------
+    def surface_outward_normal(theta: float, t: float) -> Tuple[float, float, float]:
+        if t <= 1.0:
+            nx, ny, nz = cos(theta) / rx, sin(theta) / ry, 0.14 * (t - 0.45) / 40.0
+        else:
+            nx, ny, nz = 0.22 * cos(theta) / rx, 0.22 * sin(theta) / ry, 1.0 / 30.0
+        nl = math.sqrt(nx * nx + ny * ny + nz * nz)
+        return (nx / nl, ny / nl, nz / nl)
 
-    # 28 counter-inclined helical primary portal box-girder pairs (rolling continuously over the roof shoulder!)
-    n_portals = 28
+    def add_flat_box_girder(pts_th_t: Sequence[Tuple[float, float]], w_face: float, depth: float, face_mat: int, web_mat: int, dr: float = 0.0) -> None:
+        v_face, f_face = [], []
+        v_web, f_web = [], []
+        hw_o = 0.5 * w_face
+        hw_i = 0.39 * w_face  # Subtle trapezoidal box-girder taper!
+        for idx_s in range(len(pts_th_t) - 1):
+            th0, t0 = pts_th_t[idx_s]
+            th1, t1 = pts_th_t[idx_s + 1]
+            p0 = wall_pt(th0, t0, dr=dr)
+            p1 = wall_pt(th1, t1, dr=dr)
+            dx, dy, dz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+            dl = math.sqrt(dx * dx + dy * dy + dz * dz)
+            if dl < 0.25:
+                continue
+            tx, ty, tz = dx / dl, dy / dl, dz / dl
+            sec_pts = []
+            for px_i, py_i, pz_i, th_i, t_i in ((p0[0], p0[1], p0[2], th0, t0), (p1[0], p1[1], p1[2], th1, t1)):
+                nx, ny, nz = surface_outward_normal(th_i, t_i)
+                # Side vector S = T x N lying tangent to the stadium saddle surface!
+                sx, sy, sz = ty * nz - tz * ny, tz * nx - tx * nz, tx * ny - ty * nx
+                sl = math.sqrt(sx * sx + sy * sy + sz * sz)
+                if sl < 1e-4:
+                    sx, sy, sz = - math.sin(th_i), math.cos(th_i), 0.0
+                else:
+                    sx, sy, sz = sx / sl, sy / sl, sz / sl
+                # 4 trapezoidal corners: 0=outer-left, 1=outer-right, 2=inner-right, 3=inner-left
+                c0 = (px_i - hw_o * sx + 0.12 * depth * nx, py_i - hw_o * sy + 0.12 * depth * ny, pz_i - hw_o * sz + 0.12 * depth * nz)
+                c1 = (px_i + hw_o * sx + 0.12 * depth * nx, py_i + hw_o * sy + 0.12 * depth * ny, pz_i + hw_o * sz + 0.12 * depth * nz)
+                c2 = (px_i + hw_i * sx - 0.88 * depth * nx, py_i + hw_i * sy - 0.88 * depth * ny, pz_i + hw_i * sz - 0.88 * depth * nz)
+                c3 = (px_i - hw_i * sx - 0.88 * depth * nx, py_i - hw_i * sy - 0.88 * depth * ny, pz_i - hw_i * sz - 0.88 * depth * nz)
+                sec_pts.append((c0, c1, c2, c3))
+            a0, a1, a2, a3 = sec_pts[0]
+            b0, b1, b2, b3 = sec_pts[1]
+            bf = len(v_face)
+            v_face.extend((a0, a1, b1, b0, a3, a2, b2, b3))
+            f_face.append((bf + 0, bf + 1, bf + 2, bf + 3))  # Broad flat outer silver face
+            f_face.append((bf + 7, bf + 6, bf + 5, bf + 4))  # Inner soffit face
+            bw = len(v_web)
+            v_web.extend((a1, a2, b2, b1, a3, a0, b0, b3))
+            f_web.append((bw + 0, bw + 1, bw + 2, bw + 3))   # Right web
+            f_web.append((bw + 4, bw + 5, bw + 6, bw + 7))   # Left web
+        if f_face:
+            bn.mesh(v_face, f_face, face_mat, smooth=False)
+        if f_web:
+            bn.mesh(v_web, f_web, web_mat, smooth=False)
+
+    # 24 Counter-Inclined Primary Portal Box-Girder Pairs (`1.90 m` wide flat silver faces!)
+    n_portals = 24
     for k in range(n_portals):
         th0 = 2.0 * pi * k / n_portals
         bx, by, _ = wall_pt(th0, 0.0)
-        bn.box((bx, by, z_plinth + 0.90), (2.6, 2.6, 1.80), m.bn_steel_pri)
-        add_girder(lambda tt, b=th0: b + 0.44 * tt, 0.0, 1.35, 13, 1.55, 1.35, m.bn_steel_pri, dr=0.004)
-        add_girder(lambda tt, b=th0: b - 0.44 * tt, 0.0, 1.35, 13, 1.55, 1.35, m.bn_steel_pri, dr=-0.004)
+        bn.box((bx, by, z_plinth + 0.95), (2.9, 2.9, 1.90), m.bn_steel_pri, local_yaw=th0)
+        pts_p1 = [(th0 + 0.44 * (1.35 * i / 13.0), 1.35 * i / 13.0) for i in range(14)]
+        pts_p2 = [(th0 - 0.44 * (1.35 * i / 13.0), 1.35 * i / 13.0) for i in range(14)]
+        add_flat_box_girder(pts_p1, 1.88, 1.42, m.bn_steel_pri, m.bn_steel_ter, dr=0.005)
+        add_flat_box_girder(pts_p2, 1.88, 1.42, m.bn_steel_pri, m.bn_steel_ter, dr=-0.005)
 
-    # Saddle-crest shoulder & oculus rim tangent box-girders
+    # Saddle-Crest Cornice & Inner Oculus Compression Ring Box-Girders (`2.05 m` wide!)
     n_rim = 64
-    for t_ring, gw, gh, rmat, dr_r in (
-        (0.95, 1.30, 1.15, m.bn_steel_pri, 0.008),
-        (1.04, 1.25, 1.10, m.bn_steel_sec, 0.005),
-        (1.35, 1.40, 1.25, m.bn_steel_pri, 0.0),
+    for t_ring, gw, gd, rmat, dr_r in (
+        (0.96, 1.75, 1.30, m.bn_steel_pri, 0.009),
+        (1.03, 1.65, 1.25, m.bn_steel_sec, 0.006),
+        (1.35, 2.05, 1.45, m.bn_steel_pri, 0.002),
     ):
-        for i in range(n_rim):
-            tha, thb = 2.0 * pi * i / n_rim, 2.0 * pi * (i + 1) / n_rim
-            bn.beam(wall_pt(tha, t_ring, dr=dr_r), wall_pt(thb, t_ring, dr=dr_r), gw, gh, rmat)
+        ring_pts = [(2.0 * pi * i / n_rim, t_ring) for i in range(n_rim + 1)]
+        add_flat_box_girder(ring_pts, gw, gd, rmat, m.bn_steel_ter, dr=dr_r)
 
-    # Wrapping diagonal "bird's nest twig" secondary & tertiary box-girders
+    # Curated 34-Member Diagonal Basketweave Secondary Box-Girders (`1.48 m` wide) + 28 Tertiary Braces (`1.18 m` wide)
     rng = Random(20080808)
-    for g_idx in range(42):
-        th_start = 2.0 * pi * (g_idx / 42.0) + rng.uniform(-0.10, 0.10)
-        sweep = (1.0 if g_idx % 2 == 0 else -1.0) * rng.uniform(0.95, 1.55)
-        t_a, t_b = rng.uniform(0.02, 0.42), rng.uniform(0.68, 1.14)
-        bow = rng.uniform(-0.10, 0.12)
-        dr_g = 0.011 if g_idx % 2 == 0 else -0.011
-        prev_pt = wall_pt(th_start, t_a, dr=dr_g)
-        for c_i in range(1, 14):
-            uf = c_i / 13.0
-            gt = max(0.0, min(1.32, t_a + (t_b - t_a) * uf + bow * sin(pi * uf)))
-            cur_pt = wall_pt(th_start + sweep * uf, gt, dr=dr_g)
-            bn.beam(prev_pt, cur_pt, 1.10, 0.98, m.bn_steel_sec)
-            prev_pt = cur_pt
+    for g_idx in range(34):
+        th_start = 2.0 * pi * (g_idx / 34.0) + rng.uniform(-0.08, 0.08)
+        sweep = (1.0 if g_idx % 2 == 0 else -1.0) * rng.uniform(0.92, 1.48)
+        t_a, t_b = rng.uniform(0.02, 0.38), rng.uniform(0.70, 1.16)
+        bow = rng.uniform(-0.09, 0.11)
+        dr_g = 0.012 if g_idx % 2 == 0 else -0.010
+        g_pts = []
+        for c_i in range(13):
+            uf = c_i / 12.0
+            gt = max(0.0, min(1.33, t_a + (t_b - t_a) * uf + bow * sin(pi * uf)))
+            g_pts.append((th_start + sweep * uf, gt))
+        add_flat_box_girder(g_pts, 1.48, 1.22, m.bn_steel_sec, m.bn_steel_ter, dr=dr_g)
 
-    for s_idx in range(64):
-        th_base = 2.0 * pi * (s_idx / 64.0) + rng.uniform(-0.07, 0.07)
-        d_th = rng.choice((-1.0, 1.0)) * rng.uniform(0.16, 0.34)
-        t0_s = 0.0 if rng.random() < 0.72 else rng.uniform(0.12, 0.32)
-        t1_s = 1.28 if rng.random() < 0.65 else rng.uniform(0.82, 1.04)
-        add_girder(lambda tt, b=th_base, dt=d_th, ta=t0_s: b + dt * (tt - ta), t0_s, t1_s, 10, 0.94, 0.86, m.bn_steel_ter, dr=rng.uniform(-0.014, 0.010))
+    for s_idx in range(28):
+        th_base = 2.0 * pi * (s_idx / 28.0) + rng.uniform(-0.06, 0.06)
+        d_th = rng.choice((-1.0, 1.0)) * rng.uniform(0.18, 0.34)
+        t0_s = 0.0 if rng.random() < 0.70 else rng.uniform(0.12, 0.30)
+        t1_s = 1.30 if rng.random() < 0.62 else rng.uniform(0.84, 1.05)
+        b_pts = [(th_base + d_th * ((t0_s + (t1_s - t0_s) * (i / 9.0)) - t0_s), t0_s + (t1_s - t0_s) * (i / 9.0)) for i in range(10)]
+        add_flat_box_girder(b_pts, 1.18, 1.05, m.bn_steel_sec, m.bn_steel_ter, dr=rng.uniform(-0.014, 0.008))
 
-    # SW Forecourt Cobble Plaza & Diagonal Voronoi Ice-Crack Granite Bands (`OLY_01_facade` at (-5772.45, 8683.65)!)
-    sw_clip = sbox(-5840.0, 8645.0, -5480.0, 8865.0)
-    bn.paint_shapely(sw_clip, 0.15, m.granite_dark)
+    # SW Forecourt Dark Basalt Cobble Plaza (`N >= 8706.5`, preserving foreground Beichen Rd / Stadium South Rd at N in [8662..8706.5]!)
+    sw_clip = sbox(-5835.0, 8706.5, -5480.0, 8865.0)
+    bn.paint_shapely(sw_clip, 0.155, m.bn_cobble_dark, skirt_z=0.0, skirt_mat=m.granite_dark)
     _ice_crack_voronoi_ribbon(
         bn,
-        [(-5792.0, 8658.0), (-5764.0, 8698.0), (-5715.0, 8762.0), (-5650.0, 8830.0)],
-        width=9.2,
+        [(-5760.0, 8707.0), (-5735.0, 8738.0), (-5702.0, 8778.0), (-5650.0, 8832.0)],
+        width=9.6,
         clip_region=sw_clip,
-        z_mortar=0.153,
-        z_top=0.160,
+        z_mortar=0.158,
+        z_top=0.165,
         m=m,
         seed=20260711,
         step=1.18,
@@ -511,16 +633,20 @@ def build_node_1_birds_nest_and_east_plaza(ir: Any, m: SimpleNamespace) -> None:
         [(-5745.0, 8768.0), (-5665.0, 8792.0), (-5545.0, 8810.0)],
         width=7.0,
         clip_region=sw_clip,
-        z_mortar=0.153,
-        z_top=0.160,
+        z_mortar=0.158,
+        z_top=0.165,
         m=m,
         seed=20260712,
         step=1.55,
     )
 
-    # Beijing Olympic Museum Podium (`北京奥运博物馆`, `OLY_01_facade` right midground!) & Stadium High-Mast Floodlights
-    bn.box((-5535.0, 8792.0, 4.0), (54.0, 16.0, 7.7), m.cncc_champagne)
-    bn.child((-5535.0, 8783.8, 0.0), -0.16 * pi).text_3d("北京奥运博物馆", (0.0, -0.25, 5.8), 2.3, m.sign_gold, max_width=32.0, depth=0.22)
+    # Beijing Olympic Museum Podium (`北京奥运博物馆`, true OSM `w1127819777` at `(-5653.6, 8732.0)` in `OLY_01_facade` right midground!)
+    bn.box((-5653.6, 8734.0, 2.85), (48.0, 17.5, 5.40), m.cncc_champagne, local_yaw=radians(-12.0))
+    bn.box((-5653.6, 8734.0, 5.65), (50.2, 18.8, 0.35), m.pangu_white, local_yaw=radians(-12.0))
+    bn.child((-5656.0, 8724.8, 0.0), radians(-12.0)).text_3d("北京奥运博物馆", (0.0, -0.25, 3.85), 2.15, m.sign_gold, max_width=28.0, depth=0.20)
+    for bf_x in (-5682.0, -5624.0, -5596.0):
+        bn.cylinder((bf_x, 8722.0, 0.15), (bf_x, 8722.0, 11.2), 0.08, m.white_steel, segments=8)
+        bn.box((bf_x + 0.55, 8722.0, 8.2), (1.0, 0.05, 3.6), m.pangu_white)
     for mx, my in ((-5788.0, 8845.0), (-5512.0, 8842.0), (-5792.0, 9125.0), (-5508.0, 9122.0)):
         bn.cylinder((mx, my, 0.15), (mx, my, 44.0), 0.40, m.alu_silver, segments=8, r2=0.18)
         bn.box((mx, my, 44.2), (3.8, 1.3, 1.35), m.steel_dark)
@@ -553,29 +679,35 @@ def build_node_1_birds_nest_and_east_plaza(ir: Any, m: SimpleNamespace) -> None:
     # 4 White Conical Flagpoles + Fixed Plaza High-Mast Floodlight on East Edge (`B05-NC-F` left -> `B05-NC-R` right!)
     az_axis = math.atan2(-4869.26 - (-4917.50), 8554.99 - 8649.81)  # ~153 deg SSE line between F and R
     ux_e, uy_e = math.sin(az_axis), math.cos(az_axis)
-    nx_e, ny_e = uy_e, -ux_e  # ENE outward normal (+east of camera line)
+    nx_e, ny_e = -uy_e, ux_e  # True ENE outward normal (+east of camera line)
     for fi, s_d in enumerate((12.0, 17.5, 23.0, 28.5)):
-        fx = -4917.50 + ux_e * s_d + nx_e * 6.2
-        fy = 8649.81 + uy_e * s_d + ny_e * 6.2
+        fx = -4917.50 + ux_e * s_d + nx_e * 6.8
+        fy = 8649.81 + uy_e * s_d + ny_e * 6.8
         bn.cylinder((fx, fy, 0.15), (fx, fy, 0.28), 0.96, m.pangu_white, segments=16)
         bn.cylinder((fx, fy, 0.28), (fx, fy, 1.05), 0.86, m.pangu_white, segments=16, r2=0.38)
         bn.cylinder((fx, fy, 1.05), (fx, fy, 12.6), 0.09, m.white_steel, segments=10, r2=0.05)
         bn.box((fx - 0.55, fy, 9.8), (1.05, 0.05, 3.2), m.sign_red if fi == 0 else m.pangu_white)
-    lx_ep = -4917.50 + ux_e * 48.0 + nx_e * 7.5
-    ly_ep = 8649.81 + uy_e * 48.0 + ny_e * 7.5
+    lx_ep = -4917.50 + ux_e * 48.0 + nx_e * 7.8
+    ly_ep = 8649.81 + uy_e * 48.0 + ny_e * 7.8
     bn.cylinder((lx_ep, ly_ep, 0.15), (lx_ep, ly_ep, 22.0), 0.22, m.alu_silver, segments=10, r2=0.11)
     bn.box((lx_ep, ly_ep, 22.2), (1.8, 0.9, 0.8), m.steel_dark)
-    # Stone chest-wall along East boundary (`B05-NC-R` right foreground!)
-    bn.beam((-4908.0 + nx_e * 8.2, 8656.0 + ny_e * 8.2, 0.72), (-4858.0 + nx_e * 8.2, 8548.0 + ny_e * 8.2, 0.72), 0.55, 1.12, m.travertine)
+    # Stone chest-wall along true East boundary (`B05-NC-R` right foreground, 10.3m clear of both F & R cameras!)
+    bn.beam(
+        (-4917.50 - ux_e * 8.0 + nx_e * 10.6, 8649.81 - uy_e * 8.0 + ny_e * 10.6, 0.72),
+        (-4917.50 + ux_e * 116.0 + nx_e * 10.6, 8649.81 + uy_e * 116.0 + ny_e * 10.6, 0.72),
+        0.55,
+        1.12,
+        m.travertine,
+    )
 
-    # Curved East Woven-Steel Lattice Facade & Red H / GH Gate Canopies on West Edge (`B05-NC-F` right -> `B05-NC-R` left!)
-    arc_cx, arc_cy, arc_rx, arc_ry = -5012.0, 8612.0, 92.0, 108.0
+    # Curved East Woven-Steel Lattice Facade & Red H / GH Gate Canopies on West Edge (`B05-NC-F` right -> `B05-NC-R` left, >= 6.5m clear!)
+    arc_cx, arc_cy, arc_rx, arc_ry = -5023.5, 8606.5, 92.0, 108.0
     for k in range(18):
         th_a = -0.36 * pi + (k / 18.0) * (0.72 * pi)
         th_b = -0.36 * pi + ((k + 1) / 18.0) * (0.72 * pi)
         pa0 = (arc_cx + arc_rx * cos(th_a), arc_cy + arc_ry * sin(th_a), 0.15)
-        pb1 = (arc_cx + (arc_rx + 8.0) * cos(th_b + 0.18), arc_cy + (arc_ry + 8.0) * sin(th_b + 0.18), 38.5)
-        pa1 = (arc_cx + (arc_rx + 8.0) * cos(th_a - 0.18), arc_cy + (arc_ry + 8.0) * sin(th_a - 0.18), 38.5)
+        pb1 = (arc_cx + (arc_rx + 5.5) * cos(th_b + 0.16), arc_cy + (arc_ry + 5.5) * sin(th_b + 0.16), 38.5)
+        pa1 = (arc_cx + (arc_rx + 5.5) * cos(th_a - 0.16), arc_cy + (arc_ry + 5.5) * sin(th_a - 0.16), 38.5)
         pb0 = (arc_cx + arc_rx * cos(th_b), arc_cy + arc_ry * sin(th_b), 0.15)
         bn.beam(pa0, pb1, 1.15, 1.05, m.bn_steel_pri)
         bn.beam(pb0, pa1, 1.15, 1.05, m.bn_steel_sec)
@@ -583,7 +715,7 @@ def build_node_1_birds_nest_and_east_plaza(ir: Any, m: SimpleNamespace) -> None:
         bn.beam((pa1[0], pa1[1], 38.5), (pb1[0], pb1[1], 38.5), 1.3, 1.1, m.bn_steel_pri)
         # Stainless security fence along base
         bn.beam((pa0[0] + 2.2, pa0[1], 1.15), (pb0[0] + 2.2, pb0[1], 1.15), 0.08, 1.95, m.alu_silver)
-    for gx_c, gy_c, glbl in ((-4927.5, 8642.5, "H"), (-4881.5, 8564.5, "GH")):
+    for gx_c, gy_c, glbl in ((-4933.0, 8639.5, "H"), (-4886.0, 8561.5, "GH")):
         gc = bn.child((gx_c, gy_c, 0.15), az_axis - pi * 0.5)
         gc.box((0.0, 0.0, 3.35), (11.5, 4.6, 0.42), m.pangu_white)
         gc.box((-3.5, -2.32, 3.35), (4.2, 0.12, 0.44), m.haz_yellow)
@@ -609,44 +741,38 @@ def _voronoi_etfe_facade(
     seed: int = 0,
     exclude_rects: Sequence[Tuple[float, float, float, float]] = (),
 ) -> None:
-    """Genuine 3D Voronoi / Weaire-Phelan pillowed translucent ice-blue ETFE cushion wall on a -Y-facing scope."""
+    """Authentic 13-15-tier multi-scale 3D Weaire-Phelan Voronoi pillowed sky-blue/pearlescent ETFE cushion wall."""
     rng = Random(seed)
     span_u, span_v = u1 - u0, v1 - v0
     env = sbox(u0, v0, u1, v1)
-    step_u, step_v = 10.2, 9.2
-    nu, nv = max(3, round(span_u / step_u)), max(2, round(span_v / step_v))
+    # Multi-scale rotated foam seed density (~13-15 cells vertically, mixed small/medium/large polyhedra!)
+    step_u, step_v = 3.65, 2.28
+    nu, nv = max(6, round(span_u / step_u)), max(12, round(span_v / step_v))
     du, dv = span_u / nu, span_v / nv
 
     raw_pts = []
     for r in range(nv + 1):
         for c in range(nu + 1):
+            # Modulate density smoothly so large (~4.6m) pillows alternate with tight (~1.6m) interstitial polyhedra!
+            wave = math.sin(0.37 * c + 0.53 * r) * math.cos(0.29 * c - 0.41 * r)
+            if wave > 0.46 and (r not in (0, nv)) and (c not in (0, nu)) and rng.random() < 0.58:
+                continue
             stag = 0.5 * du if (r % 2 == 1) else 0.0
-            pu = min(u1 - 0.8, max(u0 + 0.8, u0 + c * du + stag + rng.uniform(-0.34 * du, 0.34 * du)))
-            pv = min(v1 - 0.8, max(v0 + 0.8, v0 + r * dv + rng.uniform(-0.34 * dv, 0.34 * dv)))
+            pu = min(u1 - 0.35, max(u0 + 0.35, u0 + c * du + stag + rng.uniform(-0.38 * du, 0.38 * du)))
+            pv = min(v1 - 0.35, max(v0 + 0.35, v0 + r * dv + rng.uniform(-0.38 * dv, 0.38 * dv)))
             raw_pts.append((pu, pv))
-            if c < nu and r < nv and rng.random() < 0.36:
+            if wave < -0.44 and c < nu and r < nv and rng.random() < 0.52:
                 raw_pts.append((
-                    min(u1 - 1.0, max(u0 + 1.0, pu + 0.48 * du + rng.uniform(-1.1, 1.1))),
-                    min(v1 - 1.0, max(v0 + 1.0, pv + 0.48 * dv + rng.uniform(-1.0, 1.0))),
+                    min(u1 - 0.45, max(u0 + 0.45, pu + rng.uniform(-0.46 * du, 0.46 * du))),
+                    min(v1 - 0.45, max(v0 + 0.45, pv + rng.uniform(-0.46 * dv, 0.46 * dv))),
                 ))
 
-    vor1 = s.voronoi_polygons(MultiPoint(raw_pts), extend_to=env)
-    relaxed = []
-    for part in s.get_parts(vor1):
-        cp = part.intersection(env)
-        if not cp.is_empty and cp.area > 0.6:
-            relaxed.append((cp.centroid.x, cp.centroid.y))
-    relaxed.sort(key=lambda xy: (round(xy[0], 3), round(xy[1], 3)))
-    final_seeds = [
-        (min(u1 - 0.7, max(u0 + 0.7, sx + rng.uniform(-0.5, 0.5))), min(v1 - 0.7, max(v0 + 0.7, sy + rng.uniform(-0.5, 0.5))))
-        for sx, sy in relaxed
-    ]
-    vor2 = s.voronoi_polygons(MultiPoint(final_seeds), extend_to=env)
+    vor = s.voronoi_polygons(MultiPoint(raw_pts), extend_to=env)
     cells = []
-    for part in s.get_parts(vor2):
-        cp = part.intersection(env).simplify(0.15, preserve_topology=True)
+    for part in s.get_parts(vor):
+        cp = part.intersection(env).simplify(0.06, preserve_topology=True)
         for sub in s.get_parts(cp):
-            if isinstance(sub, Polygon) and sub.area > 0.9:
+            if isinstance(sub, Polygon) and sub.area > 0.32:
                 cells.append(sub)
 
     rib_v, rib_f = [], []
@@ -665,10 +791,13 @@ def _voronoi_etfe_facade(
             ring.reverse()
         k = len(ring)
         eq_r = math.sqrt(cell.area / pi)
-        puff = min(0.58, max(0.28, 0.52 * (eq_r / 4.3)))
+        # Authentic pneumatic pillow dome depth (0.18m on small cells -> 0.48m on large pillows)
+        puff = min(0.48, max(0.18, 0.34 * (eq_r / 1.65)))
+        # Subtle thin (~0.09-0.12m total width) silver aluminum clamping strip — NEVER thick black borders!
+        seam_frac = max(0.945, min(0.975, 1.0 - 0.055 / max(0.65, eq_r)))
 
-        r0_pts = [(u, 0.0, v) for u, v in ring]
-        r1_pts = [(cx_c + (u - cx_c) * 0.94, -0.04, cy_c + (v - cy_c) * 0.94) for u, v in ring]
+        r0_pts = [(u, 0.01, v) for u, v in ring]
+        r1_pts = [(cx_c + (u - cx_c) * seam_frac, -0.025, cy_c + (v - cy_c) * seam_frac) for u, v in ring]
         rb = len(rib_v)
         rib_v.extend(r0_pts + r1_pts)
         for i in range(k):
@@ -677,21 +806,18 @@ def _voronoi_etfe_facade(
 
         tint = rng.randrange(4)
         vb = len(etfe_v[tint])
-        r2_pts = [(cx_c + (u - cx_c) * 0.68, -0.54 * puff, cy_c + (v - cy_c) * 0.68) for u, v in ring]
-        r3_pts = [(cx_c + (u - cx_c) * 0.34, -0.88 * puff, cy_c + (v - cy_c) * 0.34) for u, v in ring]
-        etfe_v[tint].extend(r1_pts + r2_pts + r3_pts + [(cx_c, -puff, cy_c)])
-        apex_idx = vb + 3 * k
+        r2_pts = [(cx_c + (u - cx_c) * 0.62, -0.62 * puff, cy_c + (v - cy_c) * 0.62) for u, v in ring]
+        etfe_v[tint].extend(r1_pts + r2_pts + [(cx_c, -puff, cy_c)])
+        apex_idx = vb + 2 * k
         for i in range(k):
             j = (i + 1) % k
             etfe_f[tint].append((vb + i, vb + j, vb + k + j, vb + k + i))
             etfe_sm[tint].append(True)
-            etfe_f[tint].append((vb + k + i, vb + k + j, vb + 2 * k + j, vb + 2 * k + i))
-            etfe_sm[tint].append(True)
-            etfe_f[tint].append((vb + 2 * k + i, vb + 2 * k + j, apex_idx))
+            etfe_f[tint].append((vb + k + i, vb + k + j, apex_idx))
             etfe_sm[tint].append(True)
 
     if rib_f:
-        scope.mesh(rib_v, rib_f, m.steel_dark, smooth=False)
+        scope.mesh(rib_v, rib_f, m.etfe_frame, smooth=False)
     for tint in range(4):
         if etfe_f[tint]:
             scope.mesh(etfe_v[tint], etfe_f[tint], m.etfe_glass[tint], smooth=etfe_sm[tint])
@@ -712,15 +838,23 @@ def build_node_2_water_cube_and_indoor_stadium(ir: Any, m: SimpleNamespace, osm_
     wc.box((cx, cy, 0.5 * (4.6 + z_etfe1)), (w_x - 1.3, l_y - 1.3, z_etfe1 - 4.6), m.etfe_inner_glow)
     wc.box((cx, cy, z_etfe1 - 0.15), (w_x - 0.4, l_y - 0.4, 0.30), m.etfe_glass[0])
 
-    # 4 Full 177m x 29.75m 3D Voronoi / Weaire-Phelan Pillowed Translucent ETFE Walls!
+    # 4 Full 177m x 29.75m 3D Multi-Scale Voronoi / Weaire-Phelan Pillowed Translucent ETFE Walls!
     east_s = wc.child((x1, cy, 0.0), 0.5 * pi)
     _voronoi_etfe_facade(
         east_s, -0.5 * l_y + 0.2, 0.5 * l_y - 0.2, z_etfe0, z_etfe1, m, seed=4301,
-        exclude_rects=[(-0.5 * l_y + 110.0, 0.5 * l_y - 2.0, 1.4, 5.4)],  # East colonnade & Gate 2 / East 1 Gate
+        exclude_rects=[(-0.5 * l_y + 108.0, 0.5 * l_y - 1.0, 1.4, 5.5)],  # East colonnade & Gate 2 / East 1 Gate
     )
-    _voronoi_etfe_facade(wc.child((cx, y1, 0.0), pi), -0.5 * w_x + 0.2, 0.5 * w_x - 0.2, z_etfe0, z_etfe1, m, seed=4302)
+    _voronoi_etfe_facade(
+        wc.child((cx, y1, 0.0), pi), -0.5 * w_x + 0.2, 0.5 * w_x - 0.2, z_etfe0, z_etfe1, m, seed=4302,
+        exclude_rects=[(-18.0, 18.0, 1.4, 5.6)],  # North main entrance portal
+    )
     _voronoi_etfe_facade(wc.child((cx, y0, 0.0), 0.0), -0.5 * w_x + 0.2, 0.5 * w_x - 0.2, z_etfe0, z_etfe1, m, seed=4303)
     _voronoi_etfe_facade(wc.child((x0, cy, 0.0), -0.5 * pi), -0.5 * l_y + 0.2, 0.5 * l_y - 0.2, z_etfe0, z_etfe1, m, seed=4304)
+
+    # Recessed Dark North Main Entrance Portal (`N = y1`)
+    wc.box((cx, y1 - 2.0, 2.75), (34.0, 4.2, 5.20), m.void_dark)
+    wc.box((cx, y1 + 0.95, 5.05), (36.5, 2.4, 1.18), m.portal_cyan)
+    _pane(wc.child((cx, y1 - 0.6, 0.0), pi), 0.0, 0.0, 0.25, 31.5, 4.2, m.glass_shop)
 
     # Rooftop puffed ETFE cushion rim rows
     for k in range(17):
@@ -757,12 +891,21 @@ def build_node_2_water_cube_and_indoor_stadium(ir: Any, m: SimpleNamespace, osm_
     for i in range(20):
         a0, a1 = -0.5 * pi + pi * i / 20.0, -0.5 * pi + pi * (i + 1) / 20.0
         wc.beam((-6190.0 + 22.0 * cos(a0), 8996.0 + 22.0 * sin(a0), 0.158), (-6190.0 + 22.0 * cos(a1), 8996.0 + 22.0 * sin(a1), 0.158), 0.42, 0.012, m.pangu_white)
-    # East Plaza low white kerb wall & green lawn strip (`B04-SL-R` right foreground!)
+    # East Plaza low white kerb wall, green lawn, dark rectangular-head plaza lamp poles, granite bollards & winter trees (`B04-SL-R`!)
     wc.box((-6162.0, 9028.0, 0.48), (1.2, 64.0, 0.66), m.pangu_white)
     wc.box((-6148.0, 9028.0, 0.165), (26.0, 62.0, 0.04), m.lawn_green)
+    wc.box((-6163.2, 9001.5, 0.58), (0.58, 0.62, 0.88), m.steel_dark)  # Dark trash bin on right of `B04-SL-R`!
+    for ly_pl in (9005.5, 9024.0, 9044.0, 9066.0):
+        wc.cylinder((-6163.0, ly_pl, 0.15), (-6163.0, ly_pl, 6.25), 0.11, m.steel_dark, segments=8, r2=0.08)
+        wc.box((-6163.55, ly_pl, 6.20), (1.15, 0.36, 0.14), m.steel_dark)
+        wc.box((-6163.65, ly_pl, 6.12), (0.85, 0.28, 0.03), m.lobby_warm)
+    for by_bl in range(8886, 9062, 9):
+        wc.box((x1 + 3.4, float(by_bl), 0.52), (0.36, 0.36, 0.74), m.granite_light)
+    for bx_bl in range(-6390, -6216, 10):
+        wc.box((float(bx_bl), y1 + 3.2, 0.52), (0.36, 0.36, 0.74), m.granite_light)
 
     # 2. Digital Beijing (`数字北京大厦`, `w207890264`, E in [-6410.7..-6339.4], N in [9202.1..9340.4], H=57m)
-    # 4 monumental parallel N-S sculpted travertine monolith slabs separated by 3 full-height dark-glass light slots!
+    # 4 monumental parallel N-S dark circuit-carved basalt stone monolith slabs with light-grey narrow end-walls (`B04-SL-R` & `OLY_02_axis`!)
     db_x0, db_x1 = -6410.7, -6339.4
     db_y0, db_y1 = 9202.1, 9340.4
     db_cy, db_ly = 0.5 * (db_y0 + db_y1), db_y1 - db_y0
@@ -772,10 +915,12 @@ def build_node_2_water_cube_and_indoor_stadium(ir: Any, m: SimpleNamespace, osm_
     for idx in range(4):
         sx0 = db_x0 + idx * (slab_w + 3.6)
         scx = sx0 + 0.5 * slab_w
-        wc.box((scx, db_cy, 0.15 + 0.5 * db_h), (slab_w, db_ly, db_h), m.travertine)
-        for gy in np.linspace(db_y0 + 16.0, db_y1 - 16.0, 5):
-            wc.box((sx0 - 0.06, float(gy), 0.15 + 0.5 * db_h), (0.16, 0.55, db_h - 3.0), m.granite_dark)
-            wc.box((sx0 + slab_w + 0.06, float(gy), 0.15 + 0.5 * db_h), (0.16, 0.55, db_h - 3.0), m.granite_dark)
+        wc.box((scx, db_cy, 0.15 + 0.5 * db_h), (slab_w, db_ly, db_h), m.db_basalt_dark)
+        wc.box((scx, db_y0 + 0.35, 0.15 + 0.5 * db_h), (slab_w - 0.3, 0.75, db_h), m.db_stone_end)
+        wc.box((scx, db_y1 - 0.35, 0.15 + 0.5 * db_h), (slab_w - 0.3, 0.75, db_h), m.db_stone_end)
+        for gy in np.linspace(db_y0 + 14.0, db_y1 - 14.0, 7):
+            wc.box((sx0 - 0.06, float(gy), 0.15 + 0.5 * db_h), (0.16, 0.45, db_h - 3.0), m.void_dark)
+            wc.box((sx0 + slab_w + 0.06, float(gy), 0.15 + 0.5 * db_h), (0.16, 0.45, db_h - 3.0), m.void_dark)
 
     # 3. National Indoor Stadium (`国家体育馆`, `w55883993`, E in [-6265.5..-6125.4], N in [9266.5..9518.5], H=26.5m)
     st_x0, st_x1 = -6265.5, -6125.4
@@ -866,12 +1011,17 @@ def _pangu_tower(
         zf = z_base + fl * f_h
         scope.box((cx, cy, zf), (w_x + 0.25, l_y + 0.25, 0.72 if not is_dragon_head else 0.48), m.pangu_white)
 
-    # Dragon Head Giant LED Display Screen (`Z = 26..48 m` on East & South faces!)
+    # Dragon Head Upper Cantilevered Snout (`Z = 122..183.5 m`) & Giant Rooftop/Podium LED Display Screens (`OLY_02_facade`, `B04-F`!)
     if is_dragon_head:
-        scope.box((x1 + 0.18, cy, 38.0), (0.28, l_y * 0.58, 22.0), m.steel_dark)
-        scope.box((x1 + 0.34, cy, 38.0), (0.08, l_y * 0.55, 20.8), m.led_screen)
-        scope.box((cx, y0 - 0.18, 38.0), (w_x * 0.62, 0.28, 22.0), m.steel_dark)
-        scope.box((cx, y0 - 0.34, 38.0), (w_x * 0.58, 0.08, 20.8), m.led_screen)
+        scope.box((x1 + 1.85, cy, 152.5), (3.8, l_y - 1.2, 61.5), m.glass_sapphire)
+        scope.box((x1 + 3.78, cy, 122.0), (0.45, l_y - 0.8, 0.85), m.pangu_white)
+        scope.box((x1 + 0.22, cy, 38.0), (0.32, l_y * 0.60, 22.5), m.steel_dark)
+        scope.box((x1 + 0.40, cy, 38.0), (0.08, l_y * 0.57, 21.2), m.led_screen)
+        scope.box((cx, y0 - 0.22, 38.0), (w_x * 0.64, 0.32, 22.5), m.steel_dark)
+        scope.box((cx, y0 - 0.40, 38.0), (w_x * 0.60, 0.08, 21.2), m.led_screen)
+    else:
+        # Rooftop recessed dark LED fascia panel directly under the flying-eave attic (`OLY_02_facade` upper-right!)
+        scope.box((x1 + 0.42, cy, z_neck + 2.4), (0.34, l_y * 0.28, 3.6), m.steel_dark)
 
     # Flared Chinese Flying-Eave Crown (`中式飞檐冠顶` over open colonnaded attic gallery!)
     attic_h = 5.4 if is_dragon_head else 3.45
@@ -967,6 +1117,16 @@ def build_node_3_pangu_seven_star_plaza(ir: Any, m: SimpleNamespace) -> None:
     # 3) North "Dragon Tail" 7-Star Luxury Hotel Tower (`N in [8992.0..9092.0]`, visible in `OLY_02_axis` left & `B04-R`!)
     _pangu_tower(pg, m, -6528.0, -6474.0, 8992.0, 9092.0, z_base=17.6, z_neck=80.5, seed=305)
 
+    # Perimeter granite bollards along Pangu East Forecourt (`OLY_02_facade`, `B04-F/R`!)
+    for by_pg in range(8586, 9094, 8):
+        pg.box((-6463.4, float(by_pg), 0.50), (0.34, 0.34, 0.70), m.granite_light)
+
+    # North 4th Ring Beichen West Bridge (`北辰西桥`) Concrete Overpass closing southern vista of `B04-F`!
+    pg.box((-6445.5, 8485.0, 6.25), (68.0, 18.0, 1.35), m.viaduct_conc)
+    pg.box((-6445.5, 8494.1, 7.35), (68.0, 0.42, 0.88), m.pangu_white)
+    for px_ov in (-6466.0, -6445.5, -6425.0):
+        pg.cylinder((px_ov, 8485.0, 0.0), (px_ov, 8485.0, 5.60), 0.72, m.viaduct_web, segments=12)
+
 
 # ============================================================================
 # NODE 4: LINGLONG TOWER (`玲珑塔`), CNCC (`国家会议中心`), ARCHAEOLOGICAL MUSEUM & OLYMPIC TOWER
@@ -1061,6 +1221,21 @@ def build_node_4_linglong_cncc_and_olympic_axis(ir: Any, m: SimpleNamespace) -> 
                 ax.beam((pts_cr[i][0], pts_cr[i][1], 114.0), (pts_cr[(i + 1) % 3][0], pts_cr[(i + 1) % 3][1], 124.2), 0.25, 0.25, m.white_steel)
     ax.cylinder((cx, cy, 98.0), (cx, cy, 132.0), 0.52, m.white_steel, segments=10, r2=0.12)
 
+    # West Promenade Outdoor Giant Black-Framed LED Screen (`B05-R` right midground!) & North-East Cultural Pavilion (`OLY_01_axis` & `B05-R` left!)
+    ax.box((-5949.0, 9522.0, 5.8), (1.2, 16.5, 8.6), m.steel_dark, local_yaw=radians(-18.0))
+    ax.box((-5948.3, 9522.0, 5.8), (0.15, 15.4, 7.6), m.void_dark, local_yaw=radians(-18.0))
+    # Classical Colonnaded Cultural Annex on North Side of Stadium North Rd (`E in [-5855..-5775], N in [9592..9642]`, framing left of `OLY_01_axis` & `B05-R`!)
+    ca_x0, ca_x1, ca_y0, ca_y1 = -5854.0, -5776.0, 9594.0, 9644.0
+    ca_cx, ca_cy, ca_w, ca_l = 0.5 * (ca_x0 + ca_x1), 0.5 * (ca_y0 + ca_y1), ca_x1 - ca_x0, ca_y1 - ca_y0
+    _extrude_curtain_polygon_tower(ax, sbox(ca_x0 + 3.0, ca_y0 + 3.0, ca_x1 - 3.0, ca_y1 - 3.0), 0.15, 21.5, m.glass_slate, m.cncc_champagne, m.cncc_champagne, m, floor_h=4.6, seed=419)
+    for px_ca in np.linspace(ca_x0 + 3.5, ca_x1 - 3.5, 15):
+        ax.box((float(px_ca), ca_y0 + 1.4, 10.8), (1.45, 1.85, 21.2), m.cncc_champagne)
+    ca_roof = [
+        (ca_x0 - 1.5, ca_y0 - 1.5, 21.5), (ca_x1 + 1.5, ca_y0 - 1.5, 21.5), (ca_x1 + 1.5, ca_y1 + 1.5, 21.5), (ca_x0 - 1.5, ca_y1 + 1.5, 21.5),
+        (ca_x0 - 4.8, ca_y0 - 4.8, 25.4), (ca_x1 + 4.8, ca_y0 - 4.8, 25.4), (ca_x1 + 4.8, ca_y1 + 4.8, 25.4), (ca_x0 - 4.8, ca_y1 + 4.8, 25.4),
+    ]
+    ax.mesh(ca_roof, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], m.classical_roof)
+
     # 2. China National Convention Center (`国家会议中心`, OSM `w55884004`: E in [-6285.4..-6095.0], N in [9578.2..9984.5], H=38m)
     cn_x0, cn_x1 = -6285.4, -6095.0
     cn_y0, cn_y1 = 9578.2, 9984.5
@@ -1131,67 +1306,74 @@ def build_node_4_linglong_cncc_and_olympic_axis(ir: Any, m: SimpleNamespace) -> 
 # ============================================================================
 
 def _build_brt_island_platform(scope: Any, m: SimpleNamespace, x_c: float, y0: float, y1: float, label: str) -> None:
-    """Builds an enclosed sky-blue Beijing BRT island station (`慧忠北里公共汽车站`) along X = x_c, Y in [y0, y1]."""
+    """Authentic Beijing BRT3 low-profile dark slate-blue / silver-grey enclosed glass-and-metal central island shelter."""
     z_deck = 0.36
     ym, span = 0.5 * (y0 + y1), y1 - y0
     pw = 4.60
     hx = 0.5 * pw
 
-    # Raised granite platform deck + north/south entry ramps
+    # Raised granite platform deck + yellow platform tactile safety lines (`#dfa828`) + north/south entry ramps
     scope.box((x_c, ym, 0.5 * z_deck), (pw, span, z_deck), m.granite_light)
+    for sx_yl in (-hx + 0.34, hx - 0.34):
+        scope.box((x_c + sx_yl, ym, z_deck + 0.006), (0.24, span - 1.2, 0.012), m.brt_safety_yellow)
     for y_end, sgn in ((y0, -1.0), (y1, 1.0)):
         scope.beam((x_c, y_end, z_deck * 0.5), (x_c, y_end + sgn * 4.6, 0.04), pw - 0.2, 0.28, m.granite_light)
         for sx in (-hx + 0.15, hx - 0.15):
-            scope.beam((x_c + sx, y_end, z_deck + 0.95), (x_c + sx, y_end + sgn * 4.5, 0.95), 0.06, 0.06, m.brt_blue)
-            scope.box((x_c + sx, y_end + sgn * 4.5, 0.48), (0.08, 0.08, 0.96), m.brt_blue)
+            scope.beam((x_c + sx, y_end, z_deck + 0.95), (x_c + sx, y_end + sgn * 4.5, 0.95), 0.06, 0.06, m.brt_silver)
+            scope.box((x_c + sx, y_end + sgn * 4.5, 0.48), (0.08, 0.08, 0.96), m.brt_blue_dk)
 
-    # Ticket/attendant cabin near south-mid (`y0 + 18m .. y0 + 28m`) + north dispatch booth (`y1 - 8m .. y1 - 2m`)
-    cab_y0, cab_y1 = y0 + 15.0, y0 + 25.5
+    # Ticket/attendant cabin (`y0 + 13m .. y0 + 23.5m`) + north dispatch booth (`y1 - 8m .. y1 - 2m`)
+    cab_y0, cab_y1 = y0 + 13.0, y0 + 23.5
     cab_ym, cab_ly = 0.5 * (cab_y0 + cab_y1), cab_y1 - cab_y0
-    scope.box((x_c, cab_ym, z_deck + 1.12), (pw - 0.45, cab_ly, 2.24), m.res_cream)
-    scope.box((x_c, cab_ym, z_deck + 2.42), (pw + 0.24, cab_ly + 0.4, 0.48), m.brt_blue)
-    scope.box((x_c, cab_ym, z_deck + 2.68), (pw + 0.32, cab_ly + 0.48, 0.06), m.sign_white)
-    scope.text_3d(label, (x_c + hx + 0.14, cab_ym, z_deck + 2.42), 0.30, m.sign_white, local_yaw=0.5 * pi, max_width=cab_ly - 1.2, depth=0.03)
-    scope.text_3d(label, (x_c - hx - 0.14, cab_ym, z_deck + 2.42), 0.30, m.sign_white, local_yaw=-0.5 * pi, max_width=cab_ly - 1.2, depth=0.03)
-    for ac_y in (cab_ym - 2.0, cab_ym + 2.0):
-        scope.box((x_c + 0.9, ac_y, z_deck + 2.95), (0.42, 0.88, 0.54), m.ac_white)
+    scope.box((x_c, cab_ym, z_deck + 1.15), (pw - 0.40, cab_ly, 2.30), m.res_cream)
+    scope.box((x_c, cab_ym, z_deck + 2.48), (pw + 0.26, cab_ly + 0.4, 0.44), m.brt_blue)
+    scope.box((x_c, cab_ym, z_deck + 2.72), (pw + 0.34, cab_ly + 0.48, 0.08), m.brt_silver)
+    scope.text_3d(label, (x_c + hx + 0.15, cab_ym, z_deck + 2.48), 0.28, m.sign_white, local_yaw=0.5 * pi, max_width=cab_ly - 1.0, depth=0.03)
+    scope.text_3d(label, (x_c - hx - 0.15, cab_ym, z_deck + 2.48), 0.28, m.sign_white, local_yaw=-0.5 * pi, max_width=cab_ly - 1.0, depth=0.03)
+    for ac_y in (cab_ym - 2.1, cab_ym + 2.1):
+        scope.box((x_c + 0.85, ac_y, z_deck + 3.00), (0.44, 0.88, 0.54), m.ac_white)
 
-    nb_ym = y1 - 5.2
-    scope.box((x_c, nb_ym, z_deck + 1.05), (pw - 0.6, 6.2, 2.10), m.glass_station)
-    scope.box((x_c, nb_ym, z_deck + 2.28), (pw + 0.1, 6.6, 0.34), m.brt_blue)
+    nb_ym = y1 - 5.0
+    scope.box((x_c, nb_ym, z_deck + 1.10), (pw - 0.55, 6.0, 2.20), m.glass_station)
+    scope.box((x_c, nb_ym, z_deck + 2.34), (pw + 0.16, 6.4, 0.32), m.brt_blue_dk)
 
-    # Modular sky-blue steel screen walls, equipment cabinets & sliding glass platform doors on both edges
-    for x_ed in (x_c - hx + 0.12, x_c + hx - 0.12):
-        for seg_a, seg_b in ((y0 + 0.6, cab_y0 - 0.3), (cab_y1 + 0.3, y1 - 8.6)):
-            n_m = max(1, int(round((seg_b - seg_a) / 3.8)))
-            st = (seg_b - seg_a) / n_m
-            for i in range(n_m):
-                ya = seg_a + i * st
-                scope.box((x_ed, ya + 0.58, z_deck + 0.56), (0.24, 1.14, 1.12), m.brt_blue)
-                scope.box((x_ed, ya + 0.58, z_deck + 1.14), (0.26, 1.18, 0.05), m.brt_blue_lt)
-                for d_off in (1.52, 2.16):
-                    scope.box((x_ed, ya + d_off, z_deck + 0.24), (0.09, 0.56, 0.42), m.brt_blue_lt)
-                    scope.box((x_ed, ya + d_off, z_deck + 0.78), (0.05, 0.54, 0.58), m.glass_station)
-                    scope.box((x_ed, ya + d_off, z_deck + 1.08), (0.10, 0.60, 0.06), m.steel_dark)
-                yr_m, r_sp = ya + 2.50 + 0.5 * (st - 2.50), max(0.3, st - 2.50)
-                scope.box((x_ed, yr_m, z_deck + 1.08), (0.06, r_sp, 0.05), m.brt_blue)
-                scope.box((x_ed, yr_m, z_deck + 0.16), (0.06, r_sp, 0.05), m.brt_blue)
-                for pk in range(1, 5):
-                    scope.box((x_ed, ya + 2.50 + r_sp * (pk / 5.0), z_deck + 0.62), (0.03, 0.03, 0.90), m.brt_blue_lt)
+    # Enclosed Glass-and-Metal Screen Walls, Weathered Slate-Blue Equipment Cabinets & Sliding Screen Doors!
+    can_y0, can_y1 = cab_y1 + 0.4, y1 - 8.4
+    for x_ed in (x_c - hx + 0.13, x_c + hx - 0.13):
+        # South entry queue barriers (`y0 + 0.6 .. cab_y0 - 0.3`)
+        q_ym, q_sp = 0.5 * (y0 + 0.6 + cab_y0 - 0.3), (cab_y0 - 0.3) - (y0 + 0.6)
+        scope.box((x_ed, q_ym, z_deck + 0.56), (0.14, q_sp, 1.08), m.brt_blue)
+        scope.box((x_ed, q_ym, z_deck + 1.12), (0.18, q_sp, 0.06), m.brt_silver)
+        # Main enclosed platform shelter bay modules (`can_y0 .. can_y1`)
+        n_m = max(1, int(round((can_y1 - can_y0) / 4.2)))
+        st = (can_y1 - can_y0) / n_m
+        for i in range(n_m):
+            ya = can_y0 + i * st
+            # Slate-blue PSD control cabinet + upper tempered glass windscreen up to canopy soffit (Z = 3.06 m)!
+            scope.box((x_ed, ya + 0.62, z_deck + 0.58), (0.24, 1.18, 1.14), m.brt_blue)
+            scope.box((x_ed, ya + 0.62, z_deck + 1.92), (0.06, 1.14, 1.50), m.glass_station)
+            scope.box((x_ed, ya + 0.04, z_deck + 1.35), (0.16, 0.14, 2.68), m.brt_blue_dk)
+            # Paired automatic sliding glass platform screen doors (PSDs) with silver aluminum frames
+            for d_off in (1.62, 2.38):
+                scope.box((x_ed, ya + d_off, z_deck + 0.32), (0.09, 0.68, 0.60), m.brt_blue_lt)
+                scope.box((x_ed, ya + d_off, z_deck + 1.48), (0.05, 0.66, 1.70), m.glass_station)
+                scope.box((x_ed, ya + d_off, z_deck + 2.42), (0.14, 0.72, 0.18), m.brt_silver)
+            # Fixed glazed windscreen bay
+            yr_m, r_sp = ya + 2.82 + 0.5 * (st - 2.82), max(0.35, st - 2.82)
+            scope.box((x_ed, yr_m, z_deck + 0.52), (0.14, r_sp, 1.02), m.brt_blue)
+            scope.box((x_ed, yr_m, z_deck + 1.88), (0.05, r_sp - 0.06, 1.64), m.glass_station)
+            scope.box((x_ed, yr_m, z_deck + 1.05), (0.16, r_sp, 0.06), m.brt_silver)
 
-    # Arched-edge dark-charcoal & silver-blue platform canopies (`Z = 3.25 m`)
-    for cy0, cy1 in ((cab_y1 + 0.8, cab_y1 + 36.0), (cab_y1 + 41.0, y1 - 9.0)):
-        if cy1 <= cy0 + 4.0:
-            continue
-        cym, csp = 0.5 * (cy0 + cy1), cy1 - cy0
-        scope.box((x_c, cym, 3.24), (pw + 0.55, csp, 0.20), m.steel_dark)
-        scope.box((x_c, cym, 3.36), (pw * 0.62, csp - 0.4, 0.10), m.alu_silver)
-        scope.box((x_c + hx + 0.28, cym, 3.24), (0.05, csp, 0.08), m.brt_blue_lt)
-        scope.box((x_c - hx - 0.28, cym, 3.24), (0.05, csp, 0.08), m.brt_blue_lt)
-        for py_c in np.linspace(cy0 + 2.2, cy1 - 2.2, 4):
-            for sx_c in (-1.25, 1.25):
-                scope.box((x_c + sx_c, float(py_c), z_deck + 1.40), (0.16, 0.18, 2.75), m.brt_blue_dk)
-            scope.box((x_c, float(py_c), 3.08), (pw + 0.3, 0.18, 0.14), m.steel_dark)
+    # Continuous Low-Profile Cambered Dark Slate-Charcoal & Brushed Silver-Grey Platform Roof Canopy (`Z = 3.08..3.32 m`)
+    cym, csp = 0.5 * (can_y0 - 0.4 + can_y1 + 0.4), (can_y1 - can_y0) + 0.8
+    scope.box((x_c, cym, 3.12), (pw + 0.68, csp, 0.18), m.brt_blue_dk)
+    scope.box((x_c, cym, 3.24), (pw + 0.24, csp - 0.2, 0.12), m.brt_silver)
+    scope.box((x_c, cym, 3.01), (0.55, csp - 2.0, 0.04), m.lobby_warm)
+    for sx_f in (-hx - 0.35, hx + 0.35):
+        scope.box((x_c + sx_f, cym, 3.15), (0.06, csp, 0.20), m.brt_silver)
+        scope.box((x_c + sx_f * 1.01, cym, 3.06), (0.05, csp, 0.06), m.brt_blue)
+    for py_c in np.linspace(can_y0 + 1.6, can_y1 - 1.6, 12):
+        scope.box((x_c, float(py_c), 2.98), (pw + 0.42, 0.18, 0.12), m.brt_blue_dk)
 
 
 def _curved_balcony_stack(scope: Any, u_c: float, z_base: float, floors: int, f_h: float, width: float, proj_d: float, apron_mat: int, trim_mat: int, door_mat: int, rail_mat: int) -> None:
@@ -1216,10 +1398,15 @@ def build_node_5_anli_brt_and_huizhong_beili(ir: Any, m: SimpleNamespace) -> Non
     _build_brt_island_platform(an, m, -4699.3, 10188.2, 10298.2, "慧忠北里公共汽车站")
     _build_brt_island_platform(an, m, -4672.4, 10188.2, 10298.2, "慧忠北里公共汽车站")
 
-    # Terracotta-orange dashed BRT exclusive lane markings flanking both platforms!
+    # Terracotta-orange dashed BRT exclusive lane markings + 5-Lane Blue Directional Arrow Signs (`YYC_01_axis` & `B06-F`!)
     for x_brt in (-4693.3, -4704.2, -4678.4, -4667.6):
         for yd in np.arange(10095.0, 10405.0, 10.0):
             an.box((x_brt, float(yd) + 2.0, 0.008), (0.18, 4.0, 0.006), m.brt_line_red)
+    for sx_sg, sy_sg, syaw in ((-4669.8, 10292.0, 0.0), (-4701.8, 10138.0, pi)):
+        sg_b = an.child((sx_sg, sy_sg, 0.15), syaw)
+        sg_b.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 5.8), 0.13, m.alu_silver, segments=8)
+        sg_b.box((-2.2, -0.10, 5.15), (3.8, 0.10, 2.10), m.sign_blue)
+        sg_b.text_3d("↑ ↑ ↑ ↑ ↱", (-2.2, -0.18, 5.15), 0.68, m.sign_white, max_width=3.4, depth=0.03)
 
     # South Silver Cantilevered Lane-Direction Sign Gantry at (-4700.2, 10184.4) (`B06-R` left foreground & `B06-D` right!)
     arm = an.child((-4700.2, 10184.4, 0.16), 0.0)
@@ -1535,8 +1722,17 @@ def build_node_6_datun_beiyuan_line5_corridor(ir: Any, m: SimpleNamespace) -> No
         dt.beam((xa, ya, 8.55), (xb, yb, 8.55), 5.6, 0.60, m.viaduct_soffit)
         dt.beam((xa, ya, 9.35), (xb, yb, 9.35), 7.8, 1.15, m.viaduct_web)
         dt.beam((xa, ya, 10.15), (xb, yb, 10.15), 9.8, 0.45, m.viaduct_conc)
-        # Glazed White Acoustic Sound Barrier (`Z = 10.38..13.05 m`, skipping Datun station body [10155..10242])
-        if not (10154.0 <= ym <= 10242.0):
+        # Glazed White Acoustic Sound Barrier (`Z = 10.38..13.05 m`), switching to Open Steel Railing over Datun Rd [10076..10154]!
+        if 10076.0 <= ym < 10154.0:
+            for sgn_s in (-4.75, 4.75):
+                dt.beam((xa + sgn_s, ya, 10.52), (xb + sgn_s, yb, 10.52), 0.18, 0.30, m.viaduct_conc)
+                dt.beam((xa + sgn_s, ya, 11.45), (xb + sgn_s, yb, 11.45), 0.06, 0.06, m.steel_dark)
+                dt.beam((xa + sgn_s, ya, 10.98), (xb + sgn_s, yb, 10.98), 0.04, 0.04, m.alu_mid)
+                for pk_t in np.linspace(0.0, 1.0, 8):
+                    px_r = xa + (xb - xa) * float(pk_t) + sgn_s
+                    py_r = ya + (yb - ya) * float(pk_t)
+                    dt.box((px_r, py_r, 11.05), (0.05, 0.05, 0.85), m.steel_dark)
+        elif not (10154.0 <= ym <= 10242.0):
             for sgn_s in (-4.75, 4.75):
                 dt.beam((xa + sgn_s, ya, 10.76), (xb + sgn_s, yb, 10.76), 0.14, 0.78, m.barrier_white)
                 dt.beam((xa + sgn_s, ya, 11.70), (xb + sgn_s, yb, 11.70), 0.06, 1.05, m.glass_station)

@@ -81,7 +81,7 @@ traffic:
     parked_two_wheelers: 52
   nev_green_plate_ratio: 0.38
   dynamic_hero_radius_m: 170.0
-  pinned_actors_file: outputs/wangjing_polish/rev_03_master/pinned_traffic.json
+  pinned_actors_file: outputs/wangjing_polish/rev_04_polish/pinned_traffic.json
   preset: tech_campus
   seed: 5901
 optimization:
@@ -98,8 +98,8 @@ optimization:
   ssr_quality: 3
   texture_pool_mb: 4096
   detail_cull_m: 650.0
-  traffic_cull_m: 1400.0
+  traffic_cull_m: 1800.0
   context_cull_m: 3200.0
-  surround_cull_m: 8500.0
-  foliage_lod_radius_m: 8500.0
+  surround_cull_m: 9500.0
+  foliage_lod_radius_m: 9500.0
   generate_distance_fields_on_surround: false

@@ -4,7 +4,7 @@ across all South & West Beijing (`BeijingFengtai`) Groups (`fengke`, `fengtai-ab
 `Holdout_F01_TL_R`, Co-Loaded West Beijing `fushi-brt` & `tiancun`, and `fengtai-bev`).
 
 Usage:
-  python -B tools/fengtai_polish/generate_qa_strips.py --subdir rev_01_master
+  python -B tools/fengtai_polish/generate_qa_strips.py --subdir rev_02_polish
 """
 
 from __future__ import annotations
@@ -44,9 +44,9 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
         "MULTI",
         [
             ("xingong:Pano_S17_axis", 0.50, 0.46, 2.4, "2.4x 槐房西路11m绿网中分带、西侧白墙18F高板与东侧不锈钢公交亭"),
-            ("xingong:Pano_S17_facade", 0.52, 0.44, 2.5, "2.5x 北京槐房万达广场银灰百叶挑檐、陶红折角LED屏与槐房金街连廊"),
-            ("xingong:Pano_F05_XG_F", 0.54, 0.44, 2.5, "2.5x F05-XG-F 万达西北圆弧陶红悬挑体、银灰百叶折角与星巴克通廊"),
-            ("xingong:Pano_F05_XG_R", 0.46, 0.44, 2.5, "2.5x F05-XG-R 槐房南路回望金街锐角银灰折檐、2号门柱列与石球广场"),
+            ("xingong:Pano_S17_facade", 0.52, 0.44, 2.5, "2.5x 北京槐房万达广场3D银白暖金褐菱格立面、挑高内凹中庭与银百叶挑檐"),
+            ("xingong:Pano_F05_XG_F", 0.54, 0.44, 2.5, "2.5x F05-XG-F 万达西翼银白暖金菱格幕墙、圆弧陶金百叶与星巴克通廊"),
+            ("xingong:Pano_F05_XG_R", 0.46, 0.44, 2.5, "2.5x F05-XG-R 槐房南路回望金街锐角银百叶悬挑、梯形菱格门套与高杆环形灯"),
             ("xingong:Pano_F05_DM_F", 0.54, 0.45, 2.5, "2.5x F05-DM-F 万达北东段地下车库蓝顶P牌坡道、灰白横条墙与镂空方亭"),
             ("xingong:Pano_F05_DM_R", 0.44, 0.45, 2.5, "2.5x F05-DM-R 商场东北端万槐金街橙色竖招、镂空角塔与白护栏断面"),
             ("xingong:Pano_F05_XL_F", 0.56, 0.46, 2.5, "2.5x F05-XL-F 槐房西路东广场地铁新宫站B口蓝灰地面亭与万达陶红立面"),
@@ -56,10 +56,10 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
             ("nanyuan-brt:Pano_S16_axis", 0.48, 0.44, 2.5, "2.5x 南苑路蓝色BRT1和义农场岛站、无轨电车接触网、天桥红梯与红白六层楼"),
             ("nanyuan-brt:Pano_F01_BR_F", 0.48, 0.45, 2.5, "2.5x F01-BR-F 南端看BRT1蓝腰板屏蔽门、中分带天桥与右侧中国邮政底商"),
             ("nanyuan-brt:Pano_F01_BR_R", 0.52, 0.45, 2.5, "2.5x F01-BR-R 过天桥回看中分带天桥落脚、BRT检票亭与黄色防撞桶分流鼻"),
-            ("nanyuan-brt:Pano_F01_JM_F", 0.52, 0.46, 2.5, "2.5x F01-JM-F 东辅路浅橘粉院墙阶梯门柱、涂白方树池与道口闪光灯杆"),
-            ("nanyuan-brt:Pano_F01_JM_R", 0.46, 0.46, 2.5, "2.5x F01-JM-R 铁轨北回望橘粉院门、后院6层粉红板楼与东辅路慢行带"),
-            ("nanyuan-brt:Pano_F01_BK_F", 0.50, 0.46, 2.5, "2.5x F01-BK-F 东辅路南苑路入口蓝牌、浅米瓷砖扇纹高院墙直角折口"),
-            ("nanyuan-brt:Pano_F01_BK_R", 0.48, 0.46, 2.5, "2.5x F01-BK-R 北侧回望主辅圆球绿篱端头、双挑路灯与瓷砖高墙折角"),
+            ("nanyuan-brt:Pano_F01_JM_F", 0.52, 0.46, 2.5, "2.5x F01-JM-F 东辅路4.5m步道退距、7m涂白冬树、橘粉砖柱院门与6F红砖板楼"),
+            ("nanyuan-brt:Pano_F01_JM_R", 0.46, 0.46, 2.5, "2.5x F01-JM-R 铁轨北回望宽步道涂白树列、橘粉院门与后院6层砖红板楼"),
+            ("nanyuan-brt:Pano_F01_BK_F", 0.50, 0.46, 2.5, "2.5x F01-BK-F 东辅路入口蓝牌、4.5m步道涂白树列、扇纹瓷砖院墙与后排商贸楼"),
+            ("nanyuan-brt:Pano_F01_BK_R", 0.48, 0.46, 2.5, "2.5x F01-BK-R 北侧回望宽步道7m涂白冬树、变压器双电杆与主辅绿篱岛头"),
             ("nanyuan-brt:Pano_F01_TL_F", 0.50, 0.50, 2.5, "2.5x F01-TL-F 南苑路西辅路横向平交双钢轨、X形道口灯杆与BRT白栏断口"),
             ("nanyuan-heyi:Pano_S16_facade", 0.52, 0.45, 2.5, "2.5x 和义世纪家家福3层超市白框蓝玻、石球前场与北侧6层红白底商楼"),
             ("nanyuan-heyi:Pano_F02_HY_F", 0.52, 0.45, 2.5, "2.5x F02-HY-F 超市绿门头结构白柱、石球阻车阵与右侧南过街天桥梯道"),
@@ -77,14 +77,16 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
         [
             ("fengke:Holdout_F03_ZD_R", 0.50, 0.45, 2.3, "2.3x [独立盲测留验 F03-ZD-R] 汽车博物馆南路北口回拍丰科路黑栏中分带与双塔"),
             ("nanyuan-brt:Holdout_F01_TL_R", 0.50, 0.48, 2.3, "2.3x [独立盲测留验 F01-TL-R] 南苑路西辅路道口南回拍横向平交铁轨与BRT断口"),
-            ("fushi-brt:Pano_W21_axis", 0.50, 0.44, 2.4, "2.4x 京西共载 · 阜石路连续高架快速路双柱墩与高架BRT4站箱"),
-            ("fushi-brt:Pano_H04_PT_F", 0.50, 0.45, 2.4, "2.4x H04-PT-F 阜石路高架BRT北侧上下折返斜坡道与横跨连廊"),
-            ("fushi-brt:Pano_H04_PT_R", 0.50, 0.45, 2.4, "2.4x H04-PT-R 东端上转折平台外角与变截面牛腿刚接BRT站层"),
-            ("fushi-brt:Pano_H04_PD_F", 0.50, 0.46, 2.4, "2.4x H04-PD-F 西端180度折返平台扩口方柱与圆弧护栏"),
-            ("fushi-brt:Pano_H04_ND_F", 0.50, 0.46, 2.4, "2.4x H04-ND-F 阜石路高架南侧三跑直跑梯道与扩口支柱"),
-            ("tiancun:Pano_W21_facade", 0.50, 0.45, 2.4, "2.4x 京西共载 · 田村路京粮广场商业街面与西城外溢生活底商"),
-            ("tiancun:Pano_H05_YS_F", 0.50, 0.46, 2.4, "2.4x H05-YS-F 阜石路桥下中央红铺分隔岛双柱门式墩与地面车道"),
-            ("tiancun:Pano_H05_YS_R", 0.50, 0.46, 2.4, "2.4x H05-YS-R 玉泉路口回拍中央桥墩分隔岛与南北对称地面辅路"),
+            ("fushi-brt:Pano_W21_axis", 0.50, 0.44, 2.4, "2.4x 京西主包 · 阜石路1.8km连续多肋箱梁高架、双柱门式墩与高架BRT4站箱"),
+            ("fushi-brt:Pano_H04_PT_F", 0.50, 0.45, 2.4, "2.4x H04-PT-F 阜石路高架BRT4北侧上下折返无障碍斜坡道、横跨连廊与绿林"),
+            ("fushi-brt:Pano_H04_PT_R", 0.50, 0.45, 2.4, "2.4x H04-PT-R 东端上转折平台扩口柱与变截面牛腿刚接BRT4站层"),
+            ("fushi-brt:Pano_H04_PD_F", 0.50, 0.46, 2.4, "2.4x H04-PD-F 西端180度圆弧折返平台扩口方柱与公园松林背景"),
+            ("fushi-brt:Pano_H04_PD_R", 0.50, 0.46, 2.4, "2.4x H04-PD-R 西侧回望180度圆弧折返平台、双层斜坡道与北辅路"),
+            ("fushi-brt:Pano_H04_ND_F", 0.50, 0.46, 2.4, "2.4x H04-ND-F 阜石路高架南侧横跨连廊、三跑直跑梯道与东南高层住区"),
+            ("fushi-brt:Pano_H04_ND_R", 0.50, 0.46, 2.4, "2.4x H04-ND-R 南侧回拍三跑直跑梯道、灰石挡土景墙与42m高压输电铁塔"),
+            ("tiancun:Pano_W21_facade", 0.54, 0.44, 2.4, "2.4x 京西主包 · 田村路京粮广场银灰百叶宝蓝折带主立面、和合谷与前场单车列"),
+            ("tiancun:Pano_H05_YS_F", 0.50, 0.46, 2.4, "2.4x H05-YS-F 阜石路桥下中央红砖分隔岛双柱门式墩、龙徽红馆与东南高板"),
+            ("tiancun:Pano_H05_YS_R", 0.50, 0.46, 2.4, "2.4x H05-YS-R 玉泉路口回拍中央桥墩分隔岛、多肋箱梁底腹与南侧铁塔梯道"),
         ],
     ),
 }
@@ -102,7 +104,7 @@ def _crop_zoom(img: Image.Image, cx: float, cy: float, zoom: float, out_wh: Tupl
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate BeijingFengtai multi-panel visual QA audit sheets.")
-    ap.add_argument("--subdir", default="rev_01_master", help="Render subdirectory under outputs/fengtai_polish")
+    ap.add_argument("--subdir", default="rev_02_polish", help="Render subdirectory under outputs/fengtai_polish")
     args = ap.parse_args()
 
     cam_spec = json.loads((OUT_ROOT / "cameras.json").read_bytes())

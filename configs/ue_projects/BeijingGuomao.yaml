@@ -9,13 +9,14 @@ scene:
   - 0.0
   active_parcels:
   - guomao-cbd-master
+  - joy-pilot-master
+  - jinchan-master
   - guangqu
-  - joy-pilot
   - gaobeidian
-  - jinchan
-  - jinchan-north
   available_parcels:
   - guomao-cbd-master
+  - joy-pilot-master
+  - jinchan-master
   - guomao-cbd-core
   - guangqu
   - joy-pilot
@@ -81,7 +82,7 @@ traffic:
     parked_two_wheelers: 48
   nev_green_plate_ratio: 0.32
   dynamic_hero_radius_m: 180.0
-  pinned_actors_file: outputs/guomao_polish/rev_02_polish/pinned_traffic.json
+  pinned_actors_file: outputs/guomao_polish/rev_03_polish/pinned_traffic.json
   preset: busy
   seed: 5901
 optimization:
@@ -97,7 +98,7 @@ optimization:
   ssr_quality: 3
   texture_pool_mb: 4096
   detail_cull_m: 650.0
-  traffic_cull_m: 1500.0
+  traffic_cull_m: 1800.0
   context_cull_m: 3400.0
   surround_cull_m: 11000.0
   foliage_lod_radius_m: 9500.0

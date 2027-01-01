@@ -30,9 +30,9 @@ def make_fabric_palette(ir: Any) -> Dict[str, Any]:
 
     p: Dict[str, Any] = {
         # Continuous roads, sidewalks, curbs, parks & Beixiaohe river
-        "asphalt_main": m("asphalt_road_main", "#4b4e53", "asphalt", rough=0.83, tile_m=6.0),
-        "asphalt_wear": m("asphalt_road_wear", "#3f4247", "asphalt", rough=0.74, tile_m=4.0),
-        "bikelane_red": m("bikelane_red", "#7e3c34", "asphalt", rough=0.80, tile_m=3.0),
+        "asphalt_main": m("asphalt_road_main", "#383c42", "asphalt", rough=0.82, tile_m=6.0),
+        "asphalt_wear": m("asphalt_road_wear", "#2e3238", "asphalt", rough=0.72, tile_m=4.0),
+        "bikelane_red": m("bikelane_red", "#6b3832", "asphalt", rough=0.80, tile_m=3.0),
         "sidewalk_paver": m("sidewalk_paver", "#96938c", "plain", rough=0.80, tile_m=2.0),
         "curb_granite": m("curb_granite", "#89867f", "plain", rough=0.76, tile_m=1.5),
         "subgrade": m("subgrade", "#413f3b", "plain", rough=0.92, tile_m=8.0),
@@ -42,26 +42,32 @@ def make_fabric_palette(ir: Any) -> Dict[str, Any]:
         "river_water": m("river_water", "#2b5263", "facade_glass", rough=0.08, metal=0.35),
         "river_bank": m("river_bank", "#747672", "plain", rough=0.80),
         # Markings, medians, guardrails & gantries
-        "paint_white": m("paint_white", "#e2dfd5", "paint", rough=0.45),
+        "paint_white": m("paint_white", "#e6e4dc", "paint", rough=0.45),
         "paint_yellow": m("paint_double_yellow", "#dca434", "paint", rough=0.44),
-        "median_teal": m("median_teal", "#27414b", "paint", rough=0.58),
-        "white_rail": m("white_rail", "#eaedf0", "paint", rough=0.34, metal=0.16),
+        "median_teal": m("median_teal", "#1e3b46", "paint", rough=0.56),
+        "median_teal_dk": m("median_teal_dk", "#152c35", "paint", rough=0.60),
+        "rubber_base": m("rail_rubber_base", "#22262b", "plain", rough=0.84),
+        "white_rail": m("white_rail", "#eceff2", "paint", rough=0.32, metal=0.16),
         "galv_steel": m("galv_steel", "#b5bcc3", "metal", rough=0.34, metal=0.68),
         "dark_steel": m("dark_steel", "#2a3037", "metal", rough=0.44, metal=0.50),
-        "sign_blue": m("sign_blue", "#1b56a6", "paint", rough=0.32),
-        "sign_white": m("sign_white", "#f3f4f0", "paint", rough=0.32),
+        "sign_blue": m("sign_blue", "#1954a6", "paint", rough=0.30),
+        "sign_white": m("sign_white", "#f4f5f2", "paint", rough=0.32),
         "lamp_emit": m("lamp_emit", "#f8f0d8", "plain", rough=0.25, emit=0.80),
         "amber_emit": m("amber_emit", "#f5a623", "plain", rough=0.24, emit=1.05),
         "red_emit": m("red_emit", "#d62828", "plain", rough=0.24, emit=0.85),
-        "bus_glass": m("bus_glass", "#5b7a85", "glass", rough=0.12),
+        "green_emit": m("green_emit", "#26a64b", "plain", rough=0.24, emit=0.85),
+        "dd_bus_blue": m("dd_bus_blue", "#1f66a4", "paint", rough=0.28, metal=0.18),
+        "dd_bus_white": m("dd_bus_white", "#eceef0", "paint", rough=0.30, metal=0.10),
+        "bus_glass": m("bus_glass", "#344956", "glass", rough=0.08, metal=0.22),
         "ad_crimson": m("ad_crimson", "#9c2828", "paint", rough=0.38, emit=0.24),
         "ad_cream": m("ad_cream", "#eae2ce", "plain", rough=0.38, emit=0.28),
         # Trees & hedges (`leaf` names match `_LEAF_RE` in mesh_exporter; `foliage_lod_radius_m=4500` preserves all!)
-        "bark": m("tree_bark", "#5a5045", "plain", rough=0.88),
-        "twig_winter": m("winter_branch_wood", "#786b5c", "plain", rough=0.84),
-        "twig_ochre": m("ochre_branch_wood", "#b59363", "plain", rough=0.80),
-        "hedge0": m("hedge0_leaf", "#2d4226", "leaf", rough=0.78),
-        "hedge1": m("hedge1_leaf", "#3e5632", "leaf", rough=0.75),
+        "bark": m("tree_bark", "#564c41", "plain", rough=0.88),
+        "lime_wash": m("tree_lime_wash", "#e2dfd6", "plain", rough=0.84),
+        "twig_winter": m("winter_branch_wood", "#6e6152", "plain", rough=0.84),
+        "twig_ochre": m("ochre_branch_wood", "#a8885c", "plain", rough=0.80),
+        "hedge0": m("hedge0_leaf", "#1d301e", "leaf", rough=0.85),
+        "hedge1": m("hedge1_leaf", "#233824", "leaf", rough=0.84),
         "pine0": m("pine0_leaf", "#233924", "leaf", rough=0.77),
         "pine1": m("pine1_leaf", "#314c2f", "leaf", rough=0.74),
         "sum_leaf0": m("summer_leaf0", "#325625", "leaf", rough=0.72),
@@ -220,8 +226,10 @@ def build_continuous_ground_and_roads(
             Polygon([(45, 9320), (490, 9320), (490, 10050), (45, 10050)]),       # 望京新城西区 / 南湖东园
         ]
         bldg_keepout = s.union_all([b["poly"].buffer(4.2, join_style=2) for b in buildings])
+        cbd_plaza_keepout = Polygon([(1945, 9625), (2640, 9625), (2640, 9945), (1945, 9945)])
         courtyard_lawns = (
             s.union_all(compound_zones)
+            .difference(cbd_plaza_keepout)
             .difference(road_union.buffer(3.8))
             .difference(bldg_keepout)
             .difference(river_bank_poly)
@@ -338,23 +346,78 @@ def _paint_arterial_markings(scope: Any, p: Dict[str, Any], roads: Sequence[Dict
 # 2. Calibrated Multi-Angle Corridor Streetscapes, Gantries, Foliage & Parked Cars
 # ---------------------------------------------------------------------------
 
-def _white_guardrail_line(scope: Any, p0: Tuple[float, float], p1: Tuple[float, float], p: Dict[str, Any], h_top: float = 0.76) -> None:
+def _white_guardrail_line(scope: Any, p0: Tuple[float, float], p1: Tuple[float, float], p: Dict[str, Any], h_top: float = 0.78, central_median: bool = False) -> None:
+    """Beijing municipal white tubular steel guardrail (`京式白护栏`) with dark rubber sleeper bases & reflectors."""
     dx, dy = p1[0] - p0[0], p1[1] - p0[1]
     L = math.hypot(dx, dy)
     if L < 1.0:
         return
-    n_bays = max(1, int(round(L / 2.6)))
+    yaw = math.atan2(dy, dx)
+    n_bays = max(1, int(round(L / (2.95 if central_median else 2.6))))
+    n_pickets = 7 if central_median else 5
+    for i in range(n_bays + 1):
+        tf = i / n_bays
+        xp, yp = p0[0] + dx * tf, p0[1] + dy * tf
+        scope.box((xp, yp, 0.032), (0.20, 0.56 if central_median else 0.36, 0.056), p["rubber_base"], local_yaw=yaw)
+        scope.box((xp, yp, 0.5 * h_top + 0.04), (0.064, 0.064, h_top), p["white_rail"], local_yaw=yaw)
+        if i % 3 == 0:
+            scope.box((xp, yp, h_top - 0.09), (0.070, 0.070, 0.052), p["amber_emit" if central_median else "red_emit"], local_yaw=yaw)
     for i in range(n_bays):
         t0, t1 = i / n_bays, (i + 1) / n_bays
         xa, ya = p0[0] + dx * t0, p0[1] + dy * t0
         xb, yb = p0[0] + dx * t1, p0[1] + dy * t1
-        scope.box((xa, ya, 0.5 * h_top + 0.03), (0.06, 0.06, h_top), p["white_rail"])
-        scope.beam((xa, ya, 0.16), (xb, yb, 0.16), 0.035, 0.035, p["white_rail"])
-        scope.beam((xa, ya, h_top), (xb, yb, h_top), 0.042, 0.042, p["white_rail"])
-        for pk in range(1, 5):
-            tp = t0 + (t1 - t0) * (pk / 5.0)
+        scope.beam((xa, ya, 0.17), (xb, yb, 0.17), 0.038, 0.038, p["white_rail"])
+        scope.beam((xa, ya, h_top), (xb, yb, h_top), 0.046, 0.046, p["white_rail"])
+        if central_median:
+            scope.beam((xa, ya, h_top - 0.14), (xb, yb, h_top - 0.14), 0.030, 0.030, p["white_rail"])
+        for pk in range(1, n_pickets):
+            tp = t0 + (t1 - t0) * (pk / float(n_pickets))
             px, py = p0[0] + dx * tp, p0[1] + dy * tp
-            scope.cylinder((px, py, 0.16), (px, py, h_top - 0.01), 0.014, p["white_rail"], segments=6)
+            scope.cylinder((px, py, 0.17), (px, py, h_top - 0.01), 0.016, p["white_rail"], segments=6)
+
+
+def _paint_lane_arrow(scope: Any, x: float, y: float, yaw: float, p: Dict[str, Any], turn: int = 0) -> None:
+    """Paint crisp white Beijing carriageway directional arrow (`turn=0` straight, `+1` left, `-1` right)."""
+    asc = scope.child((x, y, 0.0045), yaw)
+    asc.quad((-1.9, -0.15, 0.0), (0.9, -0.15, 0.0), (0.9, 0.15, 0.0), (-1.9, 0.15, 0.0), p["paint_white"])
+    asc.poly3d([(0.9, -0.44, 0.0), (2.25, 0.0, 0.0), (0.9, 0.44, 0.0)], p["paint_white"])
+    if turn != 0:
+        sgn = 1.0 if turn > 0 else -1.0
+        asc.quad((-0.2, 0.0, 0.0), (0.2, 0.0, 0.0), (0.2, sgn * 0.72, 0.0), (-0.2, sgn * 0.72, 0.0), p["paint_white"])
+        asc.poly3d([(-0.42, sgn * 0.72, 0.0), (0.0, sgn * 1.32, 0.0), (0.42, sgn * 0.72, 0.0)], p["paint_white"])
+
+
+def _double_decker_bus(scope: Any, p: Dict[str, Any], pos: Tuple[float, float, float], yaw: float) -> None:
+    """Iconic Beijing blue-and-white double-decker transit bus (`双层公交车`, `WJ_03_facade` center-right foreground!)."""
+    pal = p["parked_car_pal"]
+    bsc = scope.child(pos, yaw)  # faces +X (`12.2m` long x `2.54m` wide x `4.16m` tall)
+    L, W = 12.20, 2.54
+    for ax_x in (-3.65, 2.15, 3.65):
+        for sy_w in (-1.0, 1.0):
+            y_out = sy_w * (0.5 * W - 0.02)
+            y_in = sy_w * (0.5 * W - 0.28)
+            bsc.cylinder((ax_x, y_in, 0.50), (ax_x, y_out, 0.50), 0.50, pal["rubber"], segments=18)
+            bsc.cylinder((ax_x, y_out, 0.50), (ax_x, y_out + sy_w * 0.015, 0.50), 0.30, pal["alloy"], segments=14)
+    # Lower royal-blue skirt (`Z = 0.28..1.18`), white mid-belt (`1.18..2.52`), upper white/blue deck (`2.52..4.16`)
+    bsc.box((0.0, 0.0, 0.73), (L, W, 0.90), p["dd_bus_blue"])
+    bsc.box((0.0, 0.0, 1.86), (L - 0.04, W - 0.02, 1.36), p["dd_bus_white"])
+    bsc.box((0.0, 0.0, 2.58), (L, W + 0.02, 0.22), p["dd_bus_blue"])
+    bsc.box((0.0, 0.0, 3.38), (L - 0.12, W - 0.06, 1.42), p["dd_bus_white"])
+    bsc.box((0.0, 0.0, 4.10), (L - 0.28, W - 0.14, 0.14), p["dd_bus_blue"])
+    # Lower & upper dark tinted continuous glass window bands + pillars
+    bsc.box((0.15, 0.0, 1.88), (L - 0.95, W + 0.01, 1.06), p["bus_glass"])
+    bsc.box((0.10, 0.0, 3.42), (L - 0.65, W - 0.03, 1.02), p["bus_glass"])
+    # Front & rear windshields + LED destination display + headlamps/taillamps
+    bsc.box((0.5 * L - 0.04, 0.0, 1.86), (0.12, W - 0.22, 1.12), p["bus_glass"])
+    bsc.box((0.5 * L - 0.08, 0.0, 3.42), (0.12, W - 0.24, 0.98), p["bus_glass"])
+    bsc.box((0.5 * L - 0.02, 0.0, 2.56), (0.06, 1.45, 0.24), p["dark_steel"])
+    bsc.box((0.5 * L + 0.01, 0.0, 2.56), (0.02, 1.25, 0.16), p["amber_emit"])
+    for sy_l in (-0.95, 0.95):
+        bsc.box((0.5 * L + 0.01, sy_l, 0.62), (0.04, 0.34, 0.18), p["lamp_emit"])
+        bsc.box((-0.5 * L - 0.01, sy_l, 0.72), (0.04, 0.26, 0.38), p["red_emit"])
+    for px_m in np.linspace(-4.6, 4.6, 8):
+        bsc.box((float(px_m), 0.0, 1.88), (0.14, W + 0.03, 1.08), p["dark_steel"])
+        bsc.box((float(px_m), 0.0, 3.42), (0.14, W - 0.01, 1.04), p["dark_steel"])
 
 
 def _bus_shelter(scope: Any, p: Dict[str, Any], pos: Tuple[float, float, float], yaw: float) -> None:
@@ -482,46 +545,133 @@ def build_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     sum_leaves = (p["sum_leaf0"], p["sum_leaf1"], p["sum_leaf2"], p["sum_leaf3"])
 
     # -----------------------------------------------------------------------
-    # A. GUANGSHUN NORTH ST & WANGJING NORTH RD INTERSECTION (`wj-huacai`, `WJ_03_axis`, `SV_05`)
+    # A. GUANGSHUN NORTH ST & WANGJING NORTH RD INTERSECTION (`wj-huacai`, `WJ_03_facade`, `C08-F/R`, `WJ_03_axis`)
     # -----------------------------------------------------------------------
-    # Continuous teal-blue median barrier wall + trimmed green boxwood hedge (`N = 10540 .. 11360`, pausing at intersections!)
-    gs_segments = ((10545.0, 10736.0), (10768.0, 11060.0), (11092.0, 11355.0))
+    # Ribbed teal-blue median planter + dark manicured winter evergreen hedge (`E_center = 408.15`, >= 4.8m clear of all cameras!)
+    gs_segments = ((10545.0, 10736.0), (10768.0, 11056.0), (11094.0, 11355.0))
     for idx_g, (n0, n1) in enumerate(gs_segments):
         span = n1 - n0
         mid_n = 0.5 * (n0 + n1)
-        scope.box((405.8, mid_n, 0.25), (0.62, span, 0.50), p["median_teal"])
-        scope.box((407.1, mid_n, 0.52), (1.85, span - 0.4, 0.78), p["hedge0"])
-        # Outer east roadside greenbelt hedge (`E = 423.0`)
-        scope.box((422.8, mid_n, 0.50), (1.45, span - 6.0, 0.82), p["hedge1"])
-        for k_t, tn in enumerate(np.arange(n0 + 10.0, n1 - 8.0, 13.5)):
-            fine = 10890.0 <= tn <= 11130.0
-            if not (10975.0 <= float(tn) <= 10984.5):
-                winter_street_tree(scope.child((422.8, float(tn), 0.15)), Random(71000 + idx_g * 100 + k_t), p["bark"], p["twig_winter"], scale=0.95, fine_branches=fine)
-            winter_street_tree(scope.child((386.8, float(tn), 0.15)), Random(71500 + idx_g * 100 + k_t), p["bark"], p["twig_winter"], scale=0.94, fine_branches=fine)
-        for ln in np.arange(n0 + 14.0, n1 - 10.0, 32.0):
-            _avenue_lamp(scope, p, 421.8, float(ln), 0.15, 0.0, white_pole=True)
-            _avenue_lamp(scope, p, 387.8, float(ln), 0.15, 0.0, white_pole=True)
+        # Ribbed dark teal-blue median barrier box (`Z = 0.0..0.54 m`) + dark winter evergreen hedge (`Z = 0.54..1.08 m`)
+        scope.box((408.15, mid_n, 0.27), (1.84, span, 0.54), p["median_teal"])
+        scope.box((408.15, mid_n, 0.53), (1.92, span + 0.08, 0.05), p["median_teal_dk"])
+        for rn in np.arange(n0 + 1.0, n1 - 0.5, 2.4):
+            scope.box((408.15, float(rn), 0.27), (1.90, 0.14, 0.52), p["median_teal_dk"])
+        scope.box((408.15, mid_n, 0.80), (1.68, span - 0.3, 0.52), p["hedge0"])
+        if 10840.0 <= n1 and n0 <= 11120.0:
+            hf_n0 = max(n0 + 1.0, 10855.0)
+            hf_n1 = min(n1 - 1.0, 11055.0)
+            if hf_n1 > hf_n0 + 4.0:
+                hedge_fringe(scope.child((408.15, hf_n0, 0.54), 0.5 * math.pi), Random(71900 + idx_g), p["twig_winter"], hedges, hf_n1 - hf_n0, 1.72, 0.56)
+
+        # Outer east (`E = 423.65`) & west (`E = 386.50`) granite-curbed dark winter evergreen hedge blocks (replacing neon-green strip!)
+        east_subsegs = [(n0 + 3.0, n1 - 3.0)]
+        if n0 < 10980.0 < n1:
+            # Leave clean plaza/crosswalk driveway opening in front of `Est_C08_D (417.5, 10980.7)`
+            east_subsegs = [(n0 + 3.0, 10973.5), (10987.5, n1 - 3.0)]
+        for es_i, (en0, en1) in enumerate(east_subsegs):
+            if en1 <= en0 + 3.0:
+                continue
+            espan = en1 - en0
+            emid = 0.5 * (en0 + en1)
+            scope.box((423.65, emid, 0.12), (1.72, espan, 0.24), p["curb_granite"])
+            scope.box((423.65, emid, 0.56), (1.46, espan - 0.3, 0.66), p["hedge1"])
+            if en1 >= 10860.0 and en0 <= 11060.0:
+                h0 = max(en0 + 0.5, 10865.0)
+                h1 = min(en1 - 0.5, 11054.0)
+                if h1 > h0 + 3.0:
+                    hedge_fringe(scope.child((423.65, h0, 0.24), 0.5 * math.pi), Random(71930 + idx_g * 10 + es_i), p["twig_winter"], hedges, h1 - h0, 1.50, 0.68)
+
+        wspan = span - 6.0
+        scope.box((386.50, mid_n, 0.12), (1.72, wspan, 0.24), p["curb_granite"])
+        scope.box((386.50, mid_n, 0.56), (1.46, wspan - 0.4, 0.66), p["hedge1"])
+        if n1 >= 10860.0 and n0 <= 11060.0:
+            wh0 = max(n0 + 3.5, 10865.0)
+            wh1 = min(n1 - 3.5, 11053.0)
+            if wh1 > wh0 + 3.0:
+                hedge_fringe(scope.child((386.50, wh0, 0.24), 0.5 * math.pi), Random(71960 + idx_g), p["twig_winter"], hedges, wh1 - wh0, 1.50, 0.68)
+
+        # Dense 8.5–12m bare winter street trees with whitewashed lower trunks (`C08-F`, `C08-R`, `WJ_03_facade`)
+        t_rng = Random(71050 + idx_g)
+        for k_t, tn in enumerate(np.arange(n0 + 7.5, n1 - 6.0, 8.4)):
+            fine = 10860.0 <= float(tn) <= 11145.0
+            sc_e = t_rng.uniform(1.08, 1.26)
+            sc_w = t_rng.uniform(1.08, 1.26)
+            if not (10973.0 <= float(tn) <= 10987.5):
+                winter_street_tree(
+                    scope.child((423.65, float(tn), 0.22)),
+                    Random(71000 + idx_g * 200 + k_t),
+                    p["bark"],
+                    p["twig_winter"],
+                    scale=sc_e,
+                    fine_branches=fine,
+                    trunk_sides=12 if fine else 8,
+                    lime=p["lime_wash"],
+                )
+            winter_street_tree(
+                scope.child((386.50, float(tn), 0.22)),
+                Random(71500 + idx_g * 200 + k_t),
+                p["bark"],
+                p["twig_winter"],
+                scale=sc_w,
+                fine_branches=fine,
+                trunk_sides=12 if fine else 8,
+                lime=p["lime_wash"],
+            )
+            if k_t % 2 == 0:
+                winter_street_tree(
+                    scope.child((379.20, float(tn) + 2.5, 0.15)),
+                    Random(71750 + idx_g * 200 + k_t),
+                    p["bark"],
+                    p["twig_winter"],
+                    scale=1.04,
+                    fine_branches=False,
+                    lime=p["lime_wash"],
+                )
+
+        # Crisp white main-carriageway & service-road lane markings + worn tire tracks (`C08-F`, `C08-R`)
+        for solid_e in (387.55, 406.95, 409.35, 422.55, 424.75, 429.65):
+            scope.quad((solid_e - 0.065, n0 + 2.0, 0.0038), (solid_e + 0.065, n0 + 2.0, 0.0038), (solid_e + 0.065, n1 - 2.0, 0.0038), (solid_e - 0.065, n1 - 2.0, 0.0038), p["paint_white"])
+        for wear_e in (390.0, 394.8, 399.6, 404.4, 411.5, 415.8, 420.1):
+            scope.quad((wear_e - 0.42, n0 + 3.0, 0.0018), (wear_e + 0.42, n0 + 3.0, 0.0018), (wear_e + 0.42, n1 - 3.0, 0.0018), (wear_e - 0.42, n1 - 3.0, 0.0018), p["asphalt_wear"])
+        for dn in np.arange(n0 + 4.0, n1 - 6.0, 10.0):
+            for dash_e in (392.4, 397.2, 402.0, 413.7, 418.1):
+                scope.quad((dash_e - 0.065, float(dn), 0.004), (dash_e + 0.065, float(dn), 0.004), (dash_e + 0.065, float(dn + 4.2), 0.004), (dash_e - 0.065, float(dn + 4.2), 0.004), p["paint_white"])
+        for an in np.arange(n0 + 24.0, n1 - 18.0, 46.0):
+            _paint_lane_arrow(scope, 415.9, float(an), 0.5 * math.pi, p, turn=0)
+            _paint_lane_arrow(scope, 411.5, float(an), 0.5 * math.pi, p, turn=1 if an > n1 - 45.0 else 0)
+            _paint_lane_arrow(scope, 399.6, float(an), -0.5 * math.pi, p, turn=0)
+            _paint_lane_arrow(scope, 394.8, float(an), -0.5 * math.pi, p, turn=0)
+
+        for ln in np.arange(n0 + 14.0, n1 - 10.0, 28.0):
+            _avenue_lamp(scope, p, 423.4, float(ln), 0.22, 0.0, white_pole=True)
+            _avenue_lamp(scope, p, 386.7, float(ln), 0.22, 0.0, white_pole=True)
+
+    # Iconic Beijing blue-and-white double-decker bus on northbound Guangshun North St (`WJ_03_facade` center-right foreground!)
+    _double_decker_bus(scope, p, (418.6, 10943.5, 0.0), 0.5 * math.pi)
+    # Auxiliary service-road (`辅路`, `E = 425..432`) curbside parked cars (`C08-F` & `C08-R`!)
+    _spawn_parked_car_row(scope, p, (431.0, 10870.0), (431.0, 10936.0), z0=0.0, spacing=7.0, seed=811)
+    _spawn_parked_car_row(scope, p, (431.0, 10996.0), (431.0, 11050.0), z0=0.0, spacing=7.2, seed=812)
+    _spawn_parked_car_row(scope, p, (381.8, 11048.0), (381.8, 10872.0), z0=0.0, spacing=7.8, seed=813)
 
     # Lush Evergreen Conifer Grove (`松柏林`):
     # Multi-station triangulated between `Ref_WJ_03_facade (E=399.2)` and `Est_C08_D (E=417.5, N=10980.7 -> 98 deg)`:
-    # Sits on the central median (`E=407.1, N=10953..10968`, west of Est_C08_D!) + NW corner (`E=426..435, N=10988..11005`),
-    # giving `Ref_WJ_03_facade` its lush dark-green left foreground pines while keeping `Est_C08_D` 100% unobstructed!
     huacai_pines = (
-        (407.1, 10953.5, 6.8),
-        (407.3, 10957.8, 7.6),
-        (406.9, 10962.2, 7.4),
-        (407.2, 10966.8, 6.6),
-        (425.6, 10988.5, 8.6),
-        (426.2, 10994.5, 9.2),
-        (426.8, 11000.5, 8.4),
-        (431.2, 10991.5, 8.8),
-        (432.0, 10998.0, 8.0),
+        (408.15, 10953.5, 6.8),
+        (408.30, 10957.8, 7.6),
+        (407.95, 10962.2, 7.4),
+        (408.20, 10966.8, 6.6),
+        (425.8, 10989.5, 8.6),
+        (426.4, 10995.0, 9.2),
+        (427.0, 11000.8, 8.4),
+        (431.2, 10992.0, 8.8),
+        (432.0, 10998.2, 8.0),
     )
     for kp, (pe, pn, ph) in enumerate(huacai_pines):
         evergreen_cypress(scope.child((pe, pn, 0.15)), Random(71800 + kp), p["bark"], pines, height=ph, radius=2.05)
-    scope.box((427.0, 10994.5, 0.72), (3.2, 16.0, 1.15), p["hedge0"])
-    _bus_shelter(scope, p, (423.2, 10912.0, 0.15), -0.5 * math.pi)
-    _bus_shelter(scope, p, (385.5, 10925.0, 0.15), 0.5 * math.pi)
+    scope.box((427.2, 10995.0, 0.72), (3.2, 15.0, 1.15), p["hedge0"])
+    _bus_shelter(scope, p, (423.8, 10912.0, 0.18), -0.5 * math.pi)
+    _bus_shelter(scope, p, (385.4, 10925.0, 0.18), 0.5 * math.pi)
 
     # Zebra crosswalks & overhead signal/sign gantries at 广顺北大街 × 望京北路 intersection (`Est_WJ_03_axis` & `C08-GB-R`)
     for cw_n in (11058.5, 11090.5):
@@ -559,17 +709,31 @@ def build_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     # B. WANGJING ST (`wj` Koreatown winter corridor), INTERSECTION (`SV_02`) & FUTONG WEST AVE (`Ref_WJ_04_bikelane`)
     # -----------------------------------------------------------------------
     wjst = scope.child((908.5, 9661.8, 0.0), math.radians(50.57))  # +Y = 309.43 deg NW down Wangjing St
-    _white_guardrail_line(wjst, (5.42, -95.0), (5.42, 148.0), p)
+    # Central white Beijing median guardrail (`京式白护栏`, `WJ_04_axis` & `Est_C05_F`!) pausing across Hongchang Rd T-junction
+    _white_guardrail_line(wjst, (-1.20, -92.0), (-1.20, -14.0), p, h_top=0.88, central_median=True)
+    _white_guardrail_line(wjst, (-1.20, 8.5), (-1.20, 145.0), p, h_top=0.88, central_median=True)
+    # NE (`lx = +5.42`) & SW (`lx = -10.55`) white bike-lane separation guardrails (`WJ_04_facade`, `WJ_04_axis`, `C05-F`)
+    _white_guardrail_line(wjst, (5.42, -95.0), (5.42, -13.0), p, h_top=0.78)
+    _white_guardrail_line(wjst, (5.42, 13.5), (5.42, 148.0), p, h_top=0.78)
+    _white_guardrail_line(wjst, (-10.55, -92.0), (-10.55, 146.0), p, h_top=0.76)
+
     # Clean flat red bike-lane surface strictly outside `lx = 5.42` guardrail so guardrail base has zero red bleeding
     wjst.quad((5.72, -95.0, 0.0025), (8.32, -95.0, 0.0025), (8.32, 148.0, 0.0025), (5.72, 148.0, 0.0025), p["bikelane_red"])
-    # Custom double-yellow centerline & white lane dashes along Wangjing St
+    # Custom double-yellow centerline, white lane dashes, zebra crosswalk & directional lane arrows along Wangjing St
     for x_off in (-1.36, -1.04):
         wjst.quad((x_off - 0.06, -95.0, 0.004), (x_off + 0.06, -95.0, 0.004), (x_off + 0.06, 148.0, 0.004), (x_off - 0.06, 148.0, 0.004), p["paint_yellow"])
+    for solid_x in (-10.25, 5.15):
+        wjst.quad((solid_x - 0.06, -95.0, 0.0038), (solid_x + 0.06, -95.0, 0.0038), (solid_x + 0.06, 148.0, 0.0038), (solid_x - 0.06, 148.0, 0.0038), p["paint_white"])
     for ly_d in range(-90, 144, 10):
-        for lx_d in (-4.85, 2.15):
+        for lx_d in (-5.65, 2.05):
             wjst.quad((lx_d - 0.06, float(ly_d), 0.004), (lx_d + 0.06, float(ly_d), 0.004), (lx_d + 0.06, float(ly_d + 4.2), 0.004), (lx_d - 0.06, float(ly_d + 4.2), 0.004), p["paint_white"])
+    for ay_w in (-38.0, 4.5, 44.0, 86.0):
+        _paint_lane_arrow(wjst, 0.45, ay_w, 0.5 * math.pi, p, turn=0)
+        _paint_lane_arrow(wjst, 3.65, ay_w, 0.5 * math.pi, p, turn=-1 if abs(ay_w - 4.5) < 1.0 else 0)
+        _paint_lane_arrow(wjst, -3.45, ay_w + 10.0, -0.5 * math.pi, p, turn=0)
+        _paint_lane_arrow(wjst, -7.85, ay_w + 10.0, -0.5 * math.pi, p, turn=0)
 
-    # Bus shelters & traffic camera pole calibrated to sdata positions (`Ref_WJ_04_facade` @ ly=37.4, `C05-R` @ ly=12.4, `C05-F` @ ly=70.2!)
+    # Bus shelters & traffic camera pole calibrated to sdata positions (`Ref_WJ_04_facade` @ ly=37.05, `C05-R` @ ly=12.4, `C05-F` @ ly=69.45!)
     _bus_shelter(wjst, p, (-15.6, 26.5, 0.15), 0.5 * math.pi)
     _bus_shelter(wjst, p, (-15.6, 16.2, 0.15), 0.5 * math.pi)
 
@@ -580,96 +744,167 @@ def build_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     for cx_m in (2.4, 4.2):
         cam_p.box((cx_m, 0.18, 5.68), (0.24, 0.36, 0.22), p["white_rail"])
 
-    # Exact 3-ray sdata triangulated SW 3D galvanized-truss directional signboard (`ly = 38.2` -> ENU(858.2, 9682.1)):
-    #   +Y face = Blue directional panel facing `C05-F` (looking 175 deg SSE!)
-    #   -Y face = Exposed grey steel truss back-frame facing `Ref_WJ_04_facade`, `Ref_WJ_detail_03` & `C05-R`!
-    tr = wjst.child((-14.95, 38.2, 0.15))
-    tr.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 7.3), 0.18, p["galv_steel"], segments=12)
-    tr.cylinder((5.95, 0.0, 0.0), (5.95, 0.0, 7.3), 0.16, p["galv_steel"], segments=12)
-    for za in (5.35, 6.70):
-        tr.cylinder((0.0, -0.14, za), (6.1, -0.14, za), 0.085, p["galv_steel"], segments=10)
-        tr.cylinder((0.0, 0.12, za), (6.1, 0.12, za), 0.085, p["galv_steel"], segments=10)
+    # Exact 3-ray sdata triangulated SW dual-column galvanized-truss directional signboard (`ly = 49.5`):
+    #   +Y face = Blue 3-lane directional panel (`广顺北大街 / 望京街 / 宏泰西街`) facing `Est_C05_F` (`ly=69.45` looking 175 deg SSE!)
+    #   -Y face = Exposed grey steel truss back-frame at `u_img ≈ 0.70` in `Ref_WJ_detail_03` & center-right of `Ref_WJ_04_facade`!
+    tr = wjst.child((-14.95, 49.5, 0.15))
+    tr.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 7.45), 0.18, p["galv_steel"], segments=12)
+    tr.cylinder((6.35, 0.0, 0.0), (6.35, 0.0, 7.45), 0.17, p["galv_steel"], segments=12)
+    for za in (5.30, 6.80):
+        tr.cylinder((0.0, -0.15, za), (6.5, -0.15, za), 0.088, p["galv_steel"], segments=10)
+        tr.cylinder((0.0, 0.13, za), (6.5, 0.13, za), 0.088, p["galv_steel"], segments=10)
     for k_b in range(5):
-        xa = 0.35 + k_b * 1.12
-        tr.beam((xa, -0.14, 5.35), (xa + 1.12, -0.14, 6.70), 0.055, 0.055, p["galv_steel"])
-        tr.beam((xa, -0.14, za), (xa, 0.12, za), 0.05, 0.05, p["galv_steel"])
-    tr.box((3.55, 0.16, 6.02), (4.45, 0.04, 2.32), p["galv_steel"])
-    tr.box((3.55, 0.20, 6.02), (4.35, 0.025, 2.22), p["sign_blue"])
-    for xr in (1.6, 2.55, 3.55, 4.55, 5.5):
-        tr.box((xr, 0.02, 6.02), (0.075, 0.24, 2.38), p["galv_steel"])
-    tr.text_3d("阜安西路  宏昌路", (3.55, 0.23, 6.42), 0.28, p["sign_white"], local_yaw=math.pi, max_width=4.0, bold=True, depth=0.02)
-    tr.text_3d("望京街  阜通西大街", (3.55, 0.23, 5.65), 0.25, p["sign_white"], local_yaw=math.pi, max_width=4.0, depth=0.02)
+        xa = 0.35 + k_b * 1.18
+        tr.beam((xa, -0.15, 5.30), (xa + 1.18, -0.15, 6.80), 0.055, 0.055, p["galv_steel"])
+        tr.beam((xa, -0.15, 6.80), (xa, 0.13, 6.80), 0.05, 0.05, p["galv_steel"])
+        tr.beam((xa, -0.15, 5.30), (xa, 0.13, 5.30), 0.05, 0.05, p["galv_steel"])
+    tr.box((3.75, 0.17, 6.08), (4.85, 0.04, 2.48), p["galv_steel"])
+    tr.box((3.75, 0.21, 6.08), (4.74, 0.025, 2.38), p["sign_blue"])
+    for xr in (1.55, 2.65, 3.75, 4.85, 5.95):
+        tr.box((xr, 0.02, 6.08), (0.078, 0.25, 2.54), p["galv_steel"])
+    tr.text_3d("广顺北大街   望京街   宏泰西街", (3.75, 0.24, 6.62), 0.26, p["sign_white"], local_yaw=math.pi, max_width=4.45, bold=True, depth=0.02)
+    tr.text_3d("↰        ↑        ↱", (3.75, 0.24, 5.65), 0.42, p["sign_white"], local_yaw=math.pi, max_width=4.0, bold=True, depth=0.02)
 
-    # NE '宏昌路 HONGCHANG Rd / 宏昌路口' signal & sign gantry + T-junction arrow + black vertical traffic signals (`WJ_04_axis` upper-right!)
-    hc_g = wjst.child((9.1, 12.0, 0.15))
-    hc_g.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 7.4), 0.18, p["galv_steel"], segments=10)
-    for za in (5.45, 6.80):
-        hc_g.cylinder((0.0, 0.0, za), (-7.8, 0.0, za), 0.085, p["galv_steel"], segments=8)
-    hc_g.box((-3.35, -0.14, 6.12), (3.75, 0.05, 2.22), p["sign_blue"])
-    hc_g.box((-3.35, -0.17, 6.08), (0.14, 0.02, 0.88), p["sign_white"])
-    hc_g.box((-2.92, -0.17, 6.22), (0.86, 0.02, 0.13), p["sign_white"])
-    hc_g.text_3d("宏昌路  HONGCHANG Rd", (-3.35, -0.18, 6.72), 0.25, p["sign_white"], local_yaw=0.0, max_width=3.4, depth=0.02)
-    hc_g.text_3d("宏昌路口", (-3.35, -0.18, 5.42), 0.24, p["sign_white"], local_yaw=0.0, max_width=1.8, depth=0.02)
-    for sx_h in (-6.15, -7.25):
-        hc_g.box((sx_h, -0.18, 6.10), (0.36, 0.26, 0.96), p["dark_steel"])
-        hc_g.cylinder((sx_h, -0.32, 6.36), (sx_h, -0.35, 6.36), 0.10, p["red_emit"], segments=10)
-        hc_g.cylinder((sx_h, -0.32, 6.10), (sx_h, -0.35, 6.10), 0.09, p["amber_emit"], segments=10)
+    # NE '宏昌路 HONGCHANG Rd / (广顺北大街) (宏泰西街) / 宏昌路口' signal & sign gantry (`WJ_04_axis` upper-right, >= 5.0m clear of `Est_C05_R`!)
+    hc_g = wjst.child((9.1, 16.8, 0.15))
+    hc_g.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 7.55), 0.19, p["galv_steel"], segments=10)
+    for za in (5.45, 6.85):
+        hc_g.cylinder((0.0, 0.0, za), (-8.1, 0.0, za), 0.088, p["galv_steel"], segments=8)
+    hc_g.box((-3.35, -0.14, 6.15), (4.05, 0.05, 2.36), p["sign_blue"])
+    hc_g.box((-3.35, -0.175, 6.12), (0.15, 0.02, 1.02), p["sign_white"])
+    hc_g.box((-2.85, -0.175, 6.26), (1.02, 0.02, 0.14), p["sign_white"])
+    hc_g.text_3d("宏昌路  HONGCHANG Rd", (-3.35, -0.18, 6.92), 0.24, p["sign_white"], local_yaw=0.0, max_width=3.8, bold=True, depth=0.02)
+    hc_g.text_3d("(广顺北大街)      (宏泰西街)", (-3.35, -0.18, 6.52), 0.19, p["sign_white"], local_yaw=0.0, max_width=3.85, depth=0.02)
+    hc_g.text_3d("宏昌路口", (-3.35, -0.18, 5.32), 0.24, p["sign_white"], local_yaw=0.0, max_width=1.9, bold=True, depth=0.02)
+    for sx_h in (-6.25, -7.40):
+        hc_g.box((sx_h, -0.18, 6.12), (0.38, 0.26, 1.02), p["dark_steel"])
+        hc_g.cylinder((sx_h, -0.32, 6.40), (sx_h, -0.35, 6.40), 0.10, p["red_emit"], segments=10)
+        hc_g.cylinder((sx_h, -0.32, 6.12), (sx_h, -0.35, 6.12), 0.09, p["amber_emit"], segments=10)
+        hc_g.cylinder((sx_h, -0.32, 5.84), (sx_h, -0.35, 5.84), 0.09, p["dark_steel"], segments=10)
 
     # Wangjing St x Futong West Ave South Gateway Intersection (`SV_02` & `SV_02b` @ `(1175.4, 9409.8)`)
     sv2 = scope.child((1166.0, 9428.0, 0.0), math.radians(50.57))
-    # Median hedge + white guardrail leading NW into Wangjing St canyon (`SV_02` center!)
     sv2.box((0.0, 62.0, 0.42), (1.35, 92.0, 0.72), p["hedge0"])
     _white_guardrail_line(sv2, (-0.75, 16.0), (-0.75, 108.0), p, h_top=0.78)
     _white_guardrail_line(sv2, (0.75, 16.0), (0.75, 108.0), p, h_top=0.78)
-    # 4-way zebra crosswalks at Wangjing St x Futong West Ave
     for zx in np.arange(-11.5, 12.0, 1.35):
         sv2.quad((float(zx), 8.5, 0.004), (float(zx) + 0.62, 8.5, 0.004), (float(zx) + 0.62, 12.5, 0.004), (float(zx), 12.5, 0.004), p["paint_white"])
     for zy in np.arange(-14.0, 6.0, 1.35):
         sv2.quad((-17.5, float(zy), 0.004), (-13.5, float(zy), 0.004), (-13.5, float(zy) + 0.62, 0.004), (-17.5, float(zy) + 0.62, 0.004), p["paint_white"])
         sv2.quad((13.5, float(zy), 0.004), (17.5, float(zy), 0.004), (17.5, float(zy) + 0.62, 0.004), (13.5, float(zy) + 0.62, 0.004), p["paint_white"])
-    for kt_s, ty_s in enumerate(range(16, 118, 11)):
-        winter_street_tree(sv2.child((-14.8, float(ty_s), 0.15)), Random(72600 + kt_s), p["bark"], p["twig_winter"], scale=0.98, fine_branches=(ty_s < 56))
-        winter_street_tree(sv2.child((14.8, float(ty_s), 0.15)), Random(72700 + kt_s), p["bark"], p["twig_winter"], scale=0.98, fine_branches=(ty_s < 56))
+    for kt_s, ty_s in enumerate(range(16, 118, 10)):
+        winter_street_tree(sv2.child((-14.8, float(ty_s), 0.15)), Random(72600 + kt_s), p["bark"], p["twig_winter"], scale=1.04, fine_branches=(ty_s < 56), lime=p["lime_wash"])
+        winter_street_tree(sv2.child((14.8, float(ty_s), 0.15)), Random(72700 + kt_s), p["bark"], p["twig_winter"], scale=1.04, fine_branches=(ty_s < 56), lime=p["lime_wash"])
     _spawn_parked_car_row(sv2, p, (-12.2, 18.0), (-12.2, 95.0), z0=0.0, spacing=7.2, seed=512)
     _spawn_parked_car_row(sv2, p, (12.2, 18.0), (12.2, 95.0), z0=0.0, spacing=7.5, seed=513)
 
-    for kt, ty in enumerate(range(-85, 145, 9)):
-        fine = -24 <= ty <= 68
-        winter_street_tree(wjst.child((-15.7, float(ty), 0.15)), Random(72000 + kt), p["bark"], p["twig_winter"], scale=0.96, fine_branches=fine, trunk_sides=12 if fine else 8)
-        winter_street_tree(wjst.child((9.6, float(ty), 0.15)), Random(72300 + kt), p["bark"], p["twig_winter"], scale=0.94, fine_branches=fine)
+    # Denser 9.5–12m winter street trees with whitewashed trunks along Wangjing St (`WJ_04_facade`, `WJ_04_axis`, `C05-F`)
+    wj_trng = Random(72099)
+    for kt, ty in enumerate(np.arange(-88.0, 146.0, 6.8)):
+        fine = -30.0 <= float(ty) <= 84.0
+        winter_street_tree(
+            wjst.child((-15.7, float(ty), 0.15)),
+            Random(72000 + kt),
+            p["bark"],
+            p["twig_winter"],
+            scale=wj_trng.uniform(1.06, 1.24),
+            fine_branches=fine,
+            trunk_sides=12 if fine else 8,
+            lime=p["lime_wash"],
+        )
+        if not (4.0 <= float(ty) <= 13.5):
+            winter_street_tree(
+                wjst.child((9.6, float(ty), 0.15)),
+                Random(72300 + kt),
+                p["bark"],
+                p["twig_winter"],
+                scale=wj_trng.uniform(1.05, 1.22),
+                fine_branches=fine,
+                trunk_sides=12 if fine else 8,
+                lime=p["lime_wash"],
+            )
+    for ly_wl in (-68.0, -34.0, 2.0, 36.0, 72.0, 108.0):
+        _avenue_lamp(wjst, p, -15.2, ly_wl, 0.15, 0.0, white_pole=True)
+        _avenue_lamp(wjst, p, 9.2, ly_wl + 14.0, 0.15, 0.0, white_pole=True)
 
-    # High-poly wheeled GLB curbside parked cars along Wangjing St spawn via `pinned_traffic.json`!
-    # Low community wall & winter courtyard trees NW of 2F retail sunroom (`ly = 42 .. 138`)
-    wjst.box((-20.6, 92.0, 1.15), (0.38, 92.0, 2.05), p["stone_tan"])
+    # Low community wall & winter courtyard trees NW of 2F retail strip (`ly = 46 .. 138`)
+    wjst.box((-20.6, 94.0, 1.15), (0.38, 88.0, 2.05), p["stone_tan"])
 
     # Futong West Ave Summer Bike-Lane Corridor (`Ref_WJ_04_bikelane` @ `(964.9, 9313.5)`, heading `40.55 deg` -> local `+X` = `49.45 deg` CCW)
     ft = scope.child((964.9, 9313.5, 0.0), math.radians(49.45))
-    # Raised transit island (`v in [2.2 .. 5.7]`, `u in [-40 .. 120]`) + foreground utility pole + 3 bus shelters + LUSH SUMMER TREES!
-    ft.box((38.0, 3.95, 0.08), (165.0, 3.5, 0.16), p["sidewalk_paver"])
+    ft.box((38.0, 4.45, 0.08), (165.0, 4.2, 0.16), p["sidewalk_paver"])
     _white_guardrail_line(ft, (-35.0, 15.5), (125.0, 15.5), p)
-    ft.cylinder((5.45, 2.72, 0.15), (5.45, 2.72, 7.6), 0.165, p["curb_granite"], segments=12, r2=0.135)
-    ft.box((2.15, 3.55, 1.35), (0.90, 1.45, 2.38), p["res_espresso"])
-    for sh_u in (11.2, 19.6, 27.8):
-        _bus_shelter(ft, p, (sh_u, 3.45, 0.16), 0.0)
-    for ks, su in enumerate(range(-18, 98, 11)):
-        is_hero_tree = 0 <= su <= 28
-        is_dist = su < -8 or su > 42
-        summer_sophora(ft.child((float(su), 3.15, 0.16)), Random(73000 + ks), p["bark"], p["twig_winter"], sum_leaves, scale=1.06, overhang_se=is_hero_tree, distant=is_dist)
-        summer_sophora(ft.child((float(su) + 3.0, -7.8, 0.15)), Random(73200 + ks), p["bark"], p["twig_winter"], sum_leaves, scale=1.08, distant=is_dist)
-    _spawn_parked_car_row(ft, p, (-18.0, -4.4), (110.0, -4.4), z0=0.0, spacing=6.4, seed=509)
+    ft.cylinder((6.25, 3.35, 0.15), (6.25, 3.35, 7.6), 0.165, p["curb_granite"], segments=12, r2=0.135)
+    ft.box((4.85, 4.45, 1.35), (0.90, 1.45, 2.38), p["res_espresso"])
+    for sh_u in (12.2, 31.5, 41.0):
+        _bus_shelter(ft, p, (sh_u, 4.95, 0.16), 0.0)
+    for ks, su in enumerate(range(-20, 102, 11)):
+        is_hero_tree = 7 <= su <= 32
+        is_dist = su < -14 or su > 46
+        # Keep transit-island trees >= 6.2m XY clear of `Ref_WJ_04_bikelane (0,0)`, `Pano_C05_FT_R (-9.8,-0.6)` & `Est_C05_FT_F (22.7,1.2)`
+        if not any(abs(float(su) - cam_u) < 6.4 for cam_u in (-9.8, 0.0, 22.7)):
+            summer_sophora(ft.child((float(su), 3.45, 0.16)), Random(73000 + ks), p["bark"], p["twig_winter"], sum_leaves, scale=1.04, overhang_se=is_hero_tree, distant=is_dist)
+        summer_sophora(ft.child((float(su) + 3.0, -8.2, 0.15)), Random(73200 + ks), p["bark"], p["twig_winter"], sum_leaves, scale=1.06, distant=is_dist)
+    _spawn_parked_car_row(ft, p, (-18.0, -5.8), (110.0, -5.8), z0=0.0, spacing=6.4, seed=509, skip_ranges=((3.0, 14.5),))
 
     # -----------------------------------------------------------------------
     # C. FUTONG EAST AVE (`wj-soho`), FUAN WEST RD (`SV_01`), HONGTAI EAST ST (`wj-greenland`) & WANGJING EAST RD (`SV_04`)
     # -----------------------------------------------------------------------
     soho_st = scope.child((1788.0, 9372.6, 0.0), math.radians(22.37))
-    _white_guardrail_line(soho_st, (15.35, -175.0), (15.35, 185.0), p)
-    _white_guardrail_line(soho_st, (-12.38, 32.0), (-12.38, 72.0), p, h_top=0.56)
-    # Custom 6-lane Futong East Ave markings (double-yellow centerline at `lx = 2.4` + crisp white lane dashes!)
+    # Continuous white Beijing central median guardrails (`京式白护栏`, `WJ_01_axis`!) pausing cleanly across Fuan East & Fuan West intersections
+    _white_guardrail_line(soho_st, (2.40, -182.0), (2.40, -106.0), p, h_top=0.88, central_median=True)
+    _white_guardrail_line(soho_st, (2.40, -84.0), (2.40, 48.0), p, h_top=0.88, central_median=True)
+    _white_guardrail_line(soho_st, (2.40, 92.0), (2.40, 182.0), p, h_top=0.88, central_median=True)
+    # East & west bike-lane / curbside white guardrails
+    _white_guardrail_line(soho_st, (15.35, -175.0), (15.35, -106.0), p)
+    _white_guardrail_line(soho_st, (15.35, -84.0), (15.35, 48.0), p)
+    _white_guardrail_line(soho_st, (15.35, 92.0), (15.35, 185.0), p)
+    _white_guardrail_line(soho_st, (-12.38, -82.0), (-12.38, -32.0), p, h_top=0.68)
+    _white_guardrail_line(soho_st, (-12.38, 28.0), (-12.38, 50.0), p, h_top=0.58)
+
+    # Custom 6-lane Futong East Ave markings, worn tire tracks, 4-way intersection crosswalks & lane arrows (`WJ_01_axis` & `C06-R`!)
     for x_yel in (2.24, 2.56):
         soho_st.quad((x_yel - 0.06, -185.0, 0.004), (x_yel + 0.06, -185.0, 0.004), (x_yel + 0.06, 185.0, 0.004), (x_yel - 0.06, 185.0, 0.004), p["paint_yellow"])
+    for solid_sx in (-11.6, 15.05):
+        soho_st.quad((solid_sx - 0.065, -185.0, 0.0038), (solid_sx + 0.065, -185.0, 0.0038), (solid_sx + 0.065, 185.0, 0.0038), (solid_sx - 0.065, 185.0, 0.0038), p["paint_white"])
+    for wear_sx in (-9.8, -6.3, -2.8, 0.6, 4.1, 7.6, 11.1):
+        soho_st.quad((wear_sx - 0.42, -180.0, 0.0018), (wear_sx + 0.42, -180.0, 0.0018), (wear_sx + 0.42, 180.0, 0.0018), (wear_sx - 0.42, 180.0, 0.0018), p["asphalt_wear"])
     for ly_s in range(-180, 180, 11):
+        if (-106 <= ly_s <= -84) or (48 <= ly_s <= 92):
+            continue
         for lx_s in (-8.1, -4.6, -1.1, 5.9, 9.4, 12.9):
             soho_st.quad((lx_s - 0.06, float(ly_s), 0.004), (lx_s + 0.06, float(ly_s), 0.004), (lx_s + 0.06, float(ly_s + 4.5), 0.004), (lx_s - 0.06, float(ly_s + 4.5), 0.004), p["paint_white"])
+    for ay_s in (-135.0, -68.0, -24.0, 32.0, 118.0):
+        _paint_lane_arrow(soho_st, 0.65, ay_s, -0.5 * math.pi, p, turn=1 if abs(ay_s + 68.0) < 1.0 else 0)
+        _paint_lane_arrow(soho_st, -2.85, ay_s, -0.5 * math.pi, p, turn=0)
+        _paint_lane_arrow(soho_st, -6.35, ay_s, -0.5 * math.pi, p, turn=-1 if abs(ay_s + 68.0) < 1.0 else 0)
+        _paint_lane_arrow(soho_st, 4.15, ay_s + 8.0, 0.5 * math.pi, p, turn=1 if abs(ay_s - 32.0) < 1.0 else 0)
+        _paint_lane_arrow(soho_st, 7.65, ay_s + 8.0, 0.5 * math.pi, p, turn=0)
+
+    # Full 4-way zebra crosswalks, stop lines & overhead galvanized traffic-signal gantries at `ly=-95` (`WJ_01_axis`) and `ly=+70` (`C06-R`!)
+    for int_y0, int_y1 in ((-105.0, -85.0), (50.0, 90.0)):
+        soho_st.quad((-11.6, int_y1 + 0.8, 0.0042), (2.2, int_y1 + 0.8, 0.0042), (2.2, int_y1 + 1.25, 0.0042), (-11.6, int_y1 + 1.25, 0.0042), p["paint_white"])
+        soho_st.quad((2.6, int_y0 - 1.25, 0.0042), (15.1, int_y0 - 1.25, 0.0042), (15.1, int_y0 - 0.8, 0.0042), (2.6, int_y0 - 0.8, 0.0042), p["paint_white"])
+        for cw_y in (int_y0 - 4.8, int_y1 + 1.8):
+            for cx_z in np.arange(-12.2, 16.5, 1.38):
+                soho_st.quad((float(cx_z), cw_y, 0.004), (float(cx_z) + 0.64, cw_y, 0.004), (float(cx_z) + 0.64, cw_y + 3.6, 0.004), (float(cx_z), cw_y + 3.6, 0.004), p["paint_white"])
+        for cw_x in (-16.8, 17.5):
+            for cy_z in np.arange(int_y0 + 1.5, int_y1 - 1.5, 1.38):
+                soho_st.quad((cw_x, float(cy_z), 0.004), (cw_x + 3.6, float(cy_z), 0.004), (cw_x + 3.6, float(cy_z) + 0.64, 0.004), (cw_x, float(cy_z) + 0.64, 0.004), p["paint_white"])
+
+    # Traffic signal gantries across Futong East St (`ly = -84.5` seen ahead in `WJ_01_axis`; `ly = +49.5` in `C06-R`)
+    for gy_pos, g_dir in ((-84.5, 1.0), (49.5, 1.0), (-105.5, -1.0), (90.5, -1.0)):
+        gx_pole = -13.6 if g_dir > 0 else 18.2
+        arm_span = 14.2 if g_dir > 0 else -14.2
+        gsg = soho_st.child((gx_pole, gy_pos, 0.15))
+        gsg.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 7.15), 0.17, p["galv_steel"], segments=10)
+        for za in (5.95, 6.65):
+            gsg.cylinder((0.0, 0.0, za), (arm_span, 0.0, za), 0.082, p["galv_steel"], segments=8)
+        for frac_s in (0.36, 0.68, 0.92):
+            sx_p = arm_span * frac_s
+            gsg.box((sx_p, 0.0, 6.28), (1.02, 0.24, 0.34), p["dark_steel"])
+            for l_off, em_k in ((-0.30, "red_emit"), (0.0, "amber_emit"), (0.30, "green_emit")):
+                gsg.cylinder((sx_p + l_off, 0.13 * g_dir, 6.28), (sx_p + l_off, 0.16 * g_dir, 6.28), 0.09, p[em_k if l_off != 0.0 else "dark_steel"], segments=10)
 
     # Right-foreground cantilever signboard (`WJ_01_facade` sees `-Y` face!) & 38.5m lattice-platform cellular monopole (`WJ_01_axis` right!)
     cs = soho_st.child((-12.95, 18.2, 0.15))
@@ -690,24 +925,46 @@ def build_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
             ax_a, ay_a = 1.42 * math.cos(ang_a), 1.42 * math.sin(ang_a)
             mp.box((ax_a, ay_a, zr + 0.15), (0.24, 0.16, 2.15), p["white_rail"], local_yaw=ang_a)
 
-    for kt, ty in enumerate((-96, -74, -54, -36, -16, -5, 3, 8, 13, 18, 29, 41, 52, 68, 88, 112)):
-        fine = -20 <= ty <= 45
-        sc_t = 1.22 if ty == 13 else 1.02
-        winter_street_tree(soho_st.child((-14.1, float(ty), 0.15)), Random(74000 + kt), p["bark"], p["twig_winter"], scale=sc_t, fine_branches=fine, trunk_sides=12 if fine else 8)
-    for kt, ty in enumerate(range(-140, 175, 13)):
-        winter_street_tree(soho_st.child((19.8, float(ty), 0.15)), Random(74300 + kt), p["bark"], p["twig_winter"], scale=1.02, fine_branches=(-65 <= ty <= 35))
-    for yl in (-120.0, -72.0, -26.0, 26.0, 74.0, 126.0):
-        _avenue_lamp(soho_st, p, -13.8, yl, 0.15, 0.0)
-        _avenue_lamp(soho_st, p, 19.5, yl, 0.15, 0.0)
-    # High-poly wheeled GLB luxury sedans along Futong East Ave spawn via `pinned_traffic.json`!
+    # Dense mature 9.5–12.5m bare winter deciduous street trees lining BOTH sides of Futong East St (`WJ_01_axis`, `WJ_01_facade`, `C06-F/R`)
+    so_trng = Random(74088)
+    for kt, ty in enumerate(np.arange(-168.0, 174.0, 7.2)):
+        ty_f = float(ty)
+        if (-104.0 <= ty_f <= -85.0) or (50.0 <= ty_f <= 89.0):
+            continue
+        fine_w = -85.0 <= ty_f <= 52.0
+        sc_w = 1.28 if abs(ty_f - 13.0) < 4.0 else so_trng.uniform(1.12, 1.30)
+        winter_street_tree(
+            soho_st.child((-14.1, ty_f, 0.15)),
+            Random(74000 + kt),
+            p["bark"],
+            p["twig_winter"],
+            scale=sc_w,
+            fine_branches=fine_w,
+            trunk_sides=12 if fine_w else 8,
+            lime=p["lime_wash"],
+        )
+        fine_e = -95.0 <= ty_f <= 55.0
+        winter_street_tree(
+            soho_st.child((19.4, ty_f + 2.0, 0.15)),
+            Random(74300 + kt),
+            p["bark"],
+            p["twig_winter"],
+            scale=so_trng.uniform(1.12, 1.30),
+            fine_branches=fine_e,
+            trunk_sides=12 if fine_e else 8,
+            lime=p["lime_wash"],
+        )
+    for yl in np.arange(-156.0, 168.0, 32.0):
+        _avenue_lamp(soho_st, p, -13.8, float(yl), 0.15, 0.0)
+        _avenue_lamp(soho_st, p, 19.2, float(yl) + 12.0, 0.15, 0.0)
+    # High-poly wheeled GLB luxury sedans & maroon transit bus along Futong East Ave spawn via `pinned_traffic.json`!
 
     # Fuan West Rd Back-of-SOHO Streetscape (`SV_01_FuanWest_Back` @ `(1368.4, 9441.9)` looking East `97.91 deg`)
     _white_guardrail_line(scope, (1388.5, 9375.0), (1388.5, 9510.0), p, h_top=0.76)
     for zx_f in np.arange(1364.0, 1392.0, 1.4):
         scope.quad((float(zx_f), 9416.0, 0.004), (float(zx_f) + 0.65, 9416.0, 0.004), (float(zx_f) + 0.65, 9419.8, 0.004), (float(zx_f), 9419.8, 0.004), p["paint_white"])
     for kt_f, fn_y in enumerate(range(9380, 9512, 11)):
-        winter_street_tree(scope.child((1395.2, float(fn_y), 0.15)), Random(74600 + kt_f), p["bark"], p["twig_winter"], scale=0.98, fine_branches=(9405 <= fn_y <= 9475))
-    # Colorful Beijing shared-bicycle row (Meituan yellow / Qingju cyan / Hello blue) along Fuan West Rd sidewalk (`SV_01` foreground!)
+        winter_street_tree(scope.child((1395.2, float(fn_y), 0.15)), Random(74600 + kt_f), p["bark"], p["twig_winter"], scale=1.04, fine_branches=(9405 <= fn_y <= 9475), lime=p["lime_wash"])
     bike_colors = (pk_pal["sun"], pk_pal["bike_cyan"], pk_pal["blue"])
     for kb_f in range(14):
         shared_cycle(
@@ -723,22 +980,29 @@ def build_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     # Continuous 4-stripe orange-white centerline (`ly = 3.55`) + white dashed lane dividers & yellow-white bullnose island (`ly = 12.4`)
     for ly_o, mk in ((3.16, "paint_white"), (3.42, "paint_yellow"), (3.68, "paint_yellow"), (3.94, "paint_white")):
         gl_st.quad((-45.0, ly_o - 0.06, 0.004), (205.0, ly_o - 0.06, 0.004), (205.0, ly_o + 0.06, 0.004), (-45.0, ly_o + 0.06, 0.004), p[mk])
+    for wear_gy in (-2.2, 1.4, 5.4, 9.0, 14.2):
+        gl_st.quad((-40.0, wear_gy - 0.40, 0.0018), (200.0, wear_gy - 0.40, 0.0018), (200.0, wear_gy + 0.40, 0.0018), (-40.0, wear_gy + 0.40, 0.0018), p["asphalt_wear"])
     for lx_d in range(-40, 200, 11):
         for ly_d in (-0.2, 7.2, 10.6):
             gl_st.quad((float(lx_d), ly_d - 0.06, 0.004), (float(lx_d + 4.4), ly_d - 0.06, 0.004), (float(lx_d + 4.4), ly_d + 0.06, 0.004), (float(lx_d), ly_d + 0.06, 0.004), p["paint_white"])
+    for ax_g in (20.0, 62.0, 104.0):
+        _paint_lane_arrow(gl_st, ax_g, 1.5, 0.0, p, turn=0)
+        _paint_lane_arrow(gl_st, ax_g, -2.0, 0.0, p, turn=-1 if ax_g > 90.0 else 0)
+        _paint_lane_arrow(gl_st, ax_g + 8.0, 5.5, math.pi, p, turn=0)
     for kb in range(88):
         xb = 9.6 + kb * 2.0
         gl_st.box((xb + 1.0, 12.4, 0.09), (1.96, 1.15, 0.18), p["paint_yellow" if kb % 2 == 0 else "paint_white"])
     _white_guardrail_line(gl_st, (-7.2, 19.5), (-7.2, 185.0), p)
 
-    # Blue 3-lane overhead directional sign gantry in middle distance of `Ref_WJ_02_axis` (`lx = 112.0`)
-    ht_g = gl_st.child((112.0, 13.0, 0.15))
-    ht_g.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 7.1), 0.17, p["galv_steel"], segments=10)
-    for za in (5.35, 6.65):
-        ht_g.cylinder((0.0, 0.0, za), (0.0, -9.2, za), 0.085, p["galv_steel"], segments=8)
-    ht_g.box((-0.10, -4.8, 6.00), (0.06, 4.4, 2.05), p["sign_blue"])
-    ht_g.text_3d("望京东路  广泽路", (-0.16, -4.8, 6.38), 0.28, p["sign_white"], local_yaw=-0.5 * math.pi, max_width=3.8, depth=0.02)
-    ht_g.text_3d("↑   ↑   ↱", (-0.16, -4.8, 5.55), 0.36, p["sign_white"], local_yaw=-0.5 * math.pi, max_width=3.4, bold=True, depth=0.02)
+    # Blue 3-lane overhead directional sign gantry in middle distance of `Ref_WJ_02_axis` (`lx = 100.0`)
+    ht_g = gl_st.child((100.0, 13.0, 0.15))
+    ht_g.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 7.3), 0.18, p["galv_steel"], segments=10)
+    for za in (5.35, 6.75):
+        ht_g.cylinder((0.0, 0.0, za), (0.0, -9.8, za), 0.088, p["galv_steel"], segments=8)
+    ht_g.box((-0.10, -5.0, 6.05), (0.07, 4.85, 2.25), p["sign_blue"])
+    ht_g.box((-0.14, -5.0, 6.05), (0.02, 4.72, 2.12), p["sign_blue"])
+    ht_g.text_3d("望京东路   广泽路", (-0.17, -5.0, 6.50), 0.31, p["sign_white"], local_yaw=-0.5 * math.pi, max_width=4.2, bold=True, depth=0.02)
+    ht_g.text_3d("↑    ↑    ↱", (-0.17, -5.0, 5.58), 0.42, p["sign_white"], local_yaw=-0.5 * math.pi, max_width=3.8, bold=True, depth=0.02)
 
     # Futong East x Hongtai East CBD Gateway Crosswalks (`SV_03` @ `(1917.6, 9806.5)`)
     sv3 = scope.child((1938.0, 9816.0, 0.0), math.radians(-43.09))
@@ -754,13 +1018,34 @@ def build_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     sw_s.text_3d("宏泰东街", (-0.10, 2.85, 5.85), 0.30, p["sign_white"], local_yaw=-0.5 * math.pi, max_width=2.5, depth=0.02)
     sw_s.text_3d("远安路", (-0.10, 2.85, 5.15), 0.26, p["sign_white"], local_yaw=-0.5 * math.pi, max_width=2.1, depth=0.02)
 
-    for lx_l in (-12.0, 26.2, 66.0, 106.0, 148.0):
+    # White streetlamp poles & dense bare winter sophora street trees in front of Greenland hoarding & SW sidewalk (`WJ_02_facade`, `WJ_02_axis`, `C07-F`, `WJ_detail_02`!)
+    for lx_l in (-14.0, 12.0, 36.0, 62.0, 88.0, 116.0, 146.0):
         _avenue_lamp(gl_st, p, lx_l, 12.4 if lx_l > 0 else -6.8, 0.18, 0.5 * math.pi, white_pole=True)
-    for kt, tx in enumerate(range(22, 184, 8)):
-        fine = tx < 82
-        winter_street_tree(gl_st.child((float(tx), 19.1, 0.15)), Random(75000 + kt), p["bark"], p["twig_ochre"], scale=1.08 if fine else 0.98, fine_branches=fine, trunk_sides=12 if fine else 8)
-    for kt, tx in enumerate(range(-24, 184, 9)):
-        winter_street_tree(gl_st.child((float(tx), -7.6, 0.15)), Random(75300 + kt), p["bark"], p["twig_winter"], scale=1.0, fine_branches=(-8 <= tx <= 65))
+    gl_trng = Random(75077)
+    for kt, tx in enumerate(np.arange(11.5, 185.0, 6.4)):
+        fine = float(tx) < 96.0
+        winter_street_tree(
+            gl_st.child((float(tx), 18.85, 0.16)),
+            Random(75000 + kt),
+            p["bark"],
+            p["twig_ochre"],
+            scale=gl_trng.uniform(1.12, 1.28) if fine else 1.04,
+            fine_branches=fine,
+            trunk_sides=12 if fine else 8,
+            lime=p["lime_wash"],
+        )
+    for kt, tx in enumerate(np.arange(-26.0, 185.0, 6.8)):
+        fine_sw = -10.0 <= float(tx) <= 95.0
+        winter_street_tree(
+            gl_st.child((float(tx), -7.45, 0.15)),
+            Random(75300 + kt),
+            p["bark"],
+            p["twig_winter"],
+            scale=gl_trng.uniform(1.10, 1.26) if fine_sw else 1.02,
+            fine_branches=fine_sw,
+            trunk_sides=12 if fine_sw else 8,
+            lime=p["lime_wash"],
+        )
     # High-poly wheeled GLB parked SUVs/sedans & delivery courier along Hongtai East St spawn via `pinned_traffic.json`!
 
     # Wangjing East Rd Foreground Streetscape in front of Poly International Plaza (`SV_04` @ `(2626.0, 9379.0)` looking West `258.5 deg`!)
@@ -769,8 +1054,10 @@ def build_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     for zx_p in np.arange(-12.0, 16.0, 1.4):
         wje.quad((float(zx_p), -18.0, 0.004), (float(zx_p) + 0.65, -18.0, 0.004), (float(zx_p) + 0.65, -14.2, 0.004), (float(zx_p), -14.2, 0.004), p["paint_white"])
     for kt_p, py_t in enumerate(range(-65, 80, 10)):
-        _tree_with_wooden_tripod(wje, p, (-11.2, float(py_t), 0.15), seed=76000 + kt_p, scale=1.02, fine=(-35 <= py_t <= 45))
-        _tree_with_wooden_tripod(wje, p, (18.5, float(py_t), 0.15), seed=76200 + kt_p, scale=0.98, fine=False)
+        _tree_with_wooden_tripod(wje, p, (-11.2, float(py_t), 0.15), seed=76000 + kt_p, scale=1.04, fine=(-35 <= py_t <= 45))
+        # Keep east-curb trees clear of `SV_04_WangjingEast_Poly` camera at `wje (22.3, 8.3)`
+        if not (-4 <= py_t <= 18):
+            _tree_with_wooden_tripod(wje, p, (18.5, float(py_t), 0.15), seed=76200 + kt_p, scale=0.98, fine=False)
     for ly_p in (-48.0, -12.0, 24.0, 60.0):
         _avenue_lamp(wje, p, -10.6, ly_p, 0.15, 0.0, white_pole=True)
     _spawn_parked_car_row(wje, p, (-8.6, 72.0), (-8.6, -62.0), z0=0.0, spacing=7.6, seed=718, skip_ranges=((82.0, 96.0),))
@@ -856,25 +1143,28 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
             core_p = simp.buffer(-0.42, join_style=2)
             if not core_p.is_empty:
                 scope.extrude_shapely(core_p, 0.14, h - 0.25, wall_mat=p["interior_dark"], top_mat=p["roof_dark"])
-            scope.extrude_shapely(simp, 0.0, 0.75, wall_mat=p["plinth_stone"], top_mat=None)
+            scope.extrude_shapely(simp, 0.0, 0.95, wall_mat=p["plinth_stone"], top_mat=None)
             gmat = gls_bank[rng.randrange(len(gls_bank))]
-            scope.extrude_shapely(simp, 0.75, h - 0.45, wall_mat=gmat, top_mat=p["roof_dark"])
+            scope.extrude_shapely(simp, 0.95, h - 0.45, wall_mat=gmat, top_mat=p["roof_dark"])
 
             fl_h = 4.0 if h > 40.0 else 3.8
             band_step = 1 if detailed else 2
-            spandrel_ring = simp.buffer(0.06, join_style=2)
+            spandrel_ring = simp.buffer(0.08 if detailed else 0.06, join_style=2)
             zf = 4.5
             fl_i = 0
             while zf < h - 1.2:
                 if fl_i % band_step == 0:
-                    scope.extrude_shapely(spandrel_ring, zf - 0.22, zf + 0.22, wall_mat=wall_m, top_mat=trim_m if detailed else None)
+                    sp_h = 0.34 if (detailed and style == "office_stone_glass") else 0.22
+                    scope.extrude_shapely(spandrel_ring, zf - sp_h, zf + sp_h, wall_mat=wall_m, top_mat=trim_m if detailed else None)
                 zf += fl_h
                 fl_i += 1
-            scope.extrude_shapely(spandrel_ring, h - 0.55, h + 0.15, wall_mat=trim_m, top_mat=trim_m)
+            scope.extrude_shapely(spandrel_ring, h - 0.75, h + 0.22, wall_mat=wall_m if style == "office_stone_glass" else trim_m, top_mat=trim_m)
 
-            # Vertical mullions along exterior edges >= 6 m
+            # Vertical mullions / stone piers along exterior edges >= 5.5 m
             coords = list(simp.exterior.coords)
-            mull_pitch = 3.2 if detailed else 5.5
+            mull_pitch = (3.6 if style == "office_stone_glass" else 3.0) if detailed else 5.5
+            pier_w = 0.42 if (detailed and style == "office_stone_glass") else 0.16
+            pier_d = 0.30 if (detailed and style == "office_stone_glass") else 0.18
             for i in range(len(coords) - 1):
                 x0, y0 = coords[i]
                 x1, y1 = coords[i + 1]
@@ -886,33 +1176,67 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
                 n_m = max(2, int(round(el / mull_pitch)))
                 for km in range(n_m + 1):
                     t = km / n_m
-                    mx = x0 + (x1 - x0) * t + 0.08 * nx
-                    my = y0 + (y1 - y0) * t + 0.08 * ny
-                    scope.box((mx, my, 0.5 * h), (0.16, 0.18, h), trim_m, local_yaw=eyaw)
+                    mx = x0 + (x1 - x0) * t + 0.10 * nx
+                    my = y0 + (y1 - y0) * t + 0.10 * ny
+                    scope.box((mx, my, 0.5 * h), (pier_w, pier_d, h), wall_m if style == "office_stone_glass" else trim_m, local_yaw=eyaw)
         else:
             # Masonry / stone residential, school, or commercial block with vertical & horizontal window bays + cornice + crown
             plinth_h = min(3.8, h * 0.22) if not is_mall else min(4.8, h * 0.25)
             scope.extrude_shapely(simp, 0.0, plinth_h, wall_mat=p["plinth_stone"] if not is_mall else trim_m, top_mat=None)
 
-            # Special white upper crown floors on tall `res_donghuwan_brown` towers (seen on SW side of Hongtai East St in `C07-R`!)
-            has_white_top = style == "res_donghuwan_brown" and h >= 58.0
-            body_top = h - 6.2 if has_white_top else h
+            # Special white upper crown floors on tall `res_donghuwan_brown` towers (`WJ_02_axis` right `融科橄榄城` & `C07-R` & `C08-F`!)
+            has_white_top = style == "res_donghuwan_brown" and h >= 54.0
+            body_top = h - 7.8 if has_white_top else h
             scope.extrude_shapely(simp, plinth_h, body_top, wall_mat=wall_m, top_mat=None if has_white_top else p["roof_dark"])
             if has_white_top:
                 scope.extrude_shapely(simp, body_top, h, wall_mat=p["res_white"], top_mat=p["roof_dark"])
 
             # Horizontal stringcourses / per-floor balcony ledges & roof parapet coping
-            trim_ring = simp.buffer(0.10 if style == "res_poly_striped" else 0.08, join_style=2)
+            trim_ring = simp.buffer(0.10 if style in ("res_poly_striped", "res_donghuwan_brown") else 0.08, join_style=2)
             fl_h = 4.5 if is_mall else 3.05
-            band_every = 1 if style in ("res_baoxing_espresso", "res_poly_striped") else (3 if detailed else 5)
+            band_every = 1 if style in ("res_baoxing_espresso", "res_poly_striped") else (2 if (detailed and style == "res_donghuwan_brown") else (3 if detailed else 5))
             zf = plinth_h + fl_h * band_every
             while zf < h - 1.5:
                 scope.extrude_shapely(trim_ring, zf - 0.11, zf + 0.11, wall_mat=trim_m, top_mat=None)
                 zf += fl_h * band_every
-            scope.extrude_shapely(trim_ring, h - 0.42, h + 0.22, wall_mat=trim_m, top_mat=trim_m)
+            scope.extrude_shapely(trim_ring, h - 0.42, h + 0.24, wall_mat=trim_m, top_mat=trim_m)
 
-            # Articulated Poly Central Park (`保利中央公园` in `WJ_02_axis` center skyline!):
-            # Grouped asymmetric off-white structural frame piers (`poly_frame`) + recessed taupe window wells + stepped portal crown (NO uniform barcode stripes!)
+            # Articulated reddish-brown residential towers (`融科橄榄城 / 东湖湾`, `WJ_02_axis` right & `C07-R` & `C08-F`!):
+            # 3D projecting bay-window & recessed dark balcony stacks + tan stone pilasters + stepped crown frame!
+            if detailed and style == "res_donghuwan_brown" and h >= 36.0:
+                bcoords = list(simp.exterior.coords)
+                for bi_e in range(len(bcoords) - 1):
+                    bx0, by0 = bcoords[bi_e]
+                    bx1, by1 = bcoords[bi_e + 1]
+                    bel = math.hypot(bx1 - bx0, by1 - by0)
+                    if bel < 7.5:
+                        continue
+                    bnx, bny = (by1 - by0) / bel, -(bx1 - bx0) / bel
+                    beyaw = math.atan2(by1 - by0, bx1 - bx0)
+                    n_stacks = max(2, int(round((bel - 2.0) / 6.2)))
+                    bay_z_h = body_top - plinth_h - 0.4
+                    bay_z_c = plinth_h + 0.5 * bay_z_h
+                    for ks in range(n_stacks):
+                        tf_s = (ks + 0.5) / n_stacks
+                        sx_c = bx0 + (bx1 - bx0) * tf_s
+                        sy_c = by0 + (by1 - by0) * tf_s
+                        if ks % 2 == 0:
+                            # Projecting reddish-brown & tan bay-window column with dark apartment glazing
+                            scope.box((sx_c + 0.24 * bnx, sy_c + 0.24 * bny, bay_z_c), (2.25, 0.54, bay_z_h), wall_m, local_yaw=beyaw)
+                            scope.box((sx_c + 0.52 * bnx, sy_c + 0.52 * bny, bay_z_c), (1.72, 0.06, bay_z_h - 0.5), gls_bank[ks % len(gls_bank)], local_yaw=beyaw)
+                            for side_p in (-1.05, 1.05):
+                                px_t = sx_c + side_p * math.cos(beyaw) + 0.28 * bnx
+                                py_t = sy_c + side_p * math.sin(beyaw) + 0.28 * bny
+                                scope.box((px_t, py_t, 0.5 * (h + plinth_h)), (0.34, 0.58, h - plinth_h + 0.4), trim_m, local_yaw=beyaw)
+                        else:
+                            # Recessed dark glazed balcony loggia with horizontal tan balustrade slabs every 2 floors
+                            scope.box((sx_c + 0.06 * bnx, sy_c + 0.06 * bny, bay_z_c), (2.40, 0.14, bay_z_h), p["cbd_charcoal"], local_yaw=beyaw)
+                            z_bal = plinth_h + 1.05
+                            while z_bal < body_top - 1.2:
+                                scope.box((sx_c + 0.22 * bnx, sy_c + 0.22 * bny, z_bal), (2.38, 0.36, 0.92), trim_m, local_yaw=beyaw)
+                                z_bal += fl_h
+
+            # Articulated Poly Central Park fallback (`res_poly_striped`):
             if style == "res_poly_striped":
                 pcoords = list(simp.exterior.coords)
                 for pi_e in range(len(pcoords) - 1):
@@ -923,7 +1247,6 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
                         continue
                     pnx, pny = (py1 - py0) / pel, -(px1 - px0) / pel
                     peyaw = math.atan2(py1 - py0, px1 - px0)
-                    # Structural frame columns at corners + asymmetric double/triple-bay portal dividers (0.0, 0.26, 0.64, 1.0)
                     portal_fracs = (0.0, 0.26, 0.64, 1.0) if pel >= 22.0 else (0.0, 0.48, 1.0)
                     for kp_idx, tp_i in enumerate(portal_fracs):
                         is_edge = kp_idx in (0, len(portal_fracs) - 1)
@@ -936,7 +1259,6 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
                             p["poly_frame"],
                             local_yaw=peyaw,
                         )
-                    # Stepped white architectural portal frame crown on roof (`WJ_02_axis` notched residential skyline!)
                     for pa_f, pb_f, cr_h in ((0.0, 0.26, 3.6), (0.64, 1.0, 4.4)) if pel >= 22.0 else ((0.0, 0.48, 3.4),):
                         f_mid = 0.5 * (pa_f + pb_f)
                         span_p = (pb_f - pa_f) * pel + 1.2
@@ -954,7 +1276,7 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
                             local_yaw=peyaw,
                         )
 
-            # Glazed window bays on every exterior edge >= 4.8 m (clean vertical window ribbons broken by horizontal spandrels -> super lean & crisp!)
+            # Glazed window bays on every exterior edge >= 4.8 m
             coords = list(simp.exterior.coords)
             bay_pitch = 4.0 if not is_mall else 6.2
             for i in range(len(coords) - 1):
@@ -968,13 +1290,11 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
                 n_bays = max(1, int(round((el - 1.4) / bay_pitch)))
                 win_w = min(2.2 if not is_mall else 4.2, (el - 1.2) / n_bays * 0.58)
                 if is_mall and h >= 10.0:
-                    # 1F clear shopfront band + upper ribbon windows
                     p_a = (x0 + 0.8 * ux + 0.05 * nx, y0 + 0.8 * uy + 0.05 * ny)
                     p_b = (x1 - 0.8 * ux + 0.05 * nx, y1 - 0.8 * uy + 0.05 * ny)
                     scope.quad((p_a[0], p_a[1], 0.35), (p_b[0], p_b[1], 0.35), (p_b[0], p_b[1], min(4.1, h - 0.8)), (p_a[0], p_a[1], min(4.1, h - 0.8)), gls_bank[0])
 
                 if detailed and h <= 95.0:
-                    # Per-floor window quads for corridor-tier residential/mall facades
                     n_fl = max(1, int((h - plinth_h - 0.8) // fl_h))
                     for kb in range(n_bays):
                         tc = (kb + 0.5) / n_bays
@@ -989,7 +1309,6 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
                             if wz1 > wz0 + 0.3:
                                 scope.quad((ax, ay, wz0), (bx, by, wz0), (bx, by, wz1), (ax, ay, wz1), gm)
                 else:
-                    # Fast vertical recessed window-stack strips broken every `band_every` floors by the projecting trim_ring!
                     for kb in range(n_bays):
                         tc = (kb + 0.5) / n_bays
                         cx_w = x0 + (x1 - x0) * tc + 0.04 * nx
@@ -1015,7 +1334,6 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
 
         if h >= 28.0 and min(lw, ld) >= 12.0:
             if style == "res_xiyuan_white" and h >= 64.0:
-                # Signature Xiyuan-4 / Xiyuan-3 Twin-Arch Rooftop Crown across the whole residential estate!
                 rsc = scope.child((c.x, c.y, h), yaw)
                 rsc.box((0.0, 0.0, 2.4), (min(9.0, lw * 0.26), min(9.0, ld * 0.42), 4.8), wall_m)
                 for side in (-1.0, 1.0):
@@ -1024,25 +1342,46 @@ def _extrude_architectural_building(scope: Any, p: Dict[str, Any], b: Dict[str, 
                     rsc.box((xo, 0.0, 1.6), (0.85, 1.5, 3.2), wall_m)
                     rsc.beam((xo, 0.0, 3.1), (xi, 0.0, 4.5), 1.3, 0.6, wall_m)
             elif style == "res_baoxing_espresso":
-                # Stepped twin elevator/stair penthouse cores characteristic of Baoxing apartments (`WJ_01_axis` left skyline!)
                 rsc = scope.child((c.x, c.y, h), yaw)
                 for sx_b in (-0.24 * lw, 0.24 * lw):
                     rsc.box((sx_b, 0.0, 2.0), (min(8.5, lw * 0.22), min(8.0, ld * 0.46), 4.0), wall_m)
                     rsc.box((sx_b, 0.0, 4.15), (min(9.0, lw * 0.24), min(8.5, ld * 0.49), 0.30), trim_m)
+            elif style == "res_donghuwan_brown" and h >= 54.0:
+                rsc = scope.child((c.x, c.y, h), yaw)
+                rsc.box((0.0, 0.0, 1.9), (min(13.0, lw * 0.42), min(9.5, ld * 0.44), 3.8), p["res_white"])
+                rsc.box((0.0, 0.0, 3.95), (min(14.0, lw * 0.45), min(10.2, ld * 0.48), 0.32), trim_m)
             else:
-                scope.box((c.x, c.y, h + 1.3), (min(14.0, lw * 0.38), min(10.0, ld * 0.38), 2.6), trim_m if not is_curtain else p["cbd_charcoal"], local_yaw=yaw)
+                scope.box((c.x, c.y, h + 1.4), (min(14.0, lw * 0.38), min(10.0, ld * 0.38), 2.8), trim_m if not is_curtain else p["cbd_charcoal"], local_yaw=yaw)
 
-        # Crisp 3D CJK rooftop brand sign on major named Wangjing towers & malls
-        if detailed and nm and len(nm) <= 10 and any(k in nm for k in ("大厦", "中心", "MALL", "新天地", "新荟城", "广场", "国际", "酒店", "百货")):
+        # Crisp 3D CJK rooftop brand sign on major named Wangjing towers & malls (`方恒国际`, `戴姆勒大厦`, `宝星国际`, `望京银峰`, `嫣然天使`, etc.)
+        sign_keywords = ("大厦", "中心", "MALL", "新天地", "新荟城", "广场", "国际", "酒店", "百货", "银峰", "方恒", "宝星", "戴姆勒", "嫣然", "融科")
+        if detailed and nm and any(k in nm for k in sign_keywords):
             clean_nm = nm.split("(")[0].strip()
-            nyaw = yaw  # faces -Y of child scope = outward normal of major edge
-            scope.child((c.x, c.y, h - 2.2), nyaw).text_3d(
-                clean_nm,
-                (0.0, -0.5 * ld - 0.18, 0.0),
-                min(2.1, max(1.1, h * 0.025)),
-                p["sign_gold"],
-                local_yaw=0.0,
-                max_width=lw * 0.72,
-                bold=True,
-                depth=0.10,
-            )
+            if len(clean_nm) > 7 and "医院" in clean_nm:
+                clean_nm = clean_nm.replace("儿童", "")
+            if len(clean_nm) <= 9:
+                txt_h = min(2.45, max(1.25, h * 0.028))
+                sign_mat = p["sign_white"] if is_curtain else p["sign_gold"]
+                for face_yaw, span_w, half_d in ((yaw, lw, 0.5 * ld), (yaw + math.pi, lw, 0.5 * ld)):
+                    scope.child((c.x, c.y, h - 2.1), face_yaw).text_3d(
+                        clean_nm,
+                        (0.0, -half_d - 0.22, 0.0),
+                        txt_h,
+                        sign_mat,
+                        local_yaw=0.0,
+                        max_width=span_w * 0.74,
+                        bold=True,
+                        depth=0.12,
+                    )
+                if h >= 50.0 and ld >= 22.0:
+                    for side_yaw in (yaw + 0.5 * math.pi, yaw - 0.5 * math.pi):
+                        scope.child((c.x, c.y, h - 2.1), side_yaw).text_3d(
+                            clean_nm,
+                            (0.0, -0.5 * lw - 0.22, 0.0),
+                            txt_h * 0.92,
+                            sign_mat,
+                            local_yaw=0.0,
+                            max_width=ld * 0.74,
+                            bold=True,
+                            depth=0.12,
+                        )

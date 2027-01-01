@@ -1,4 +1,4 @@
-"""Master Assembler for Greater Shangdi — Qinghe HSR Tech Hub (`BeijingShangdi`, `rev_01_master`).
+"""Master Assembler for Greater Shangdi — Qinghe HSR Tech Hub (`BeijingShangdi`, `rev_02_polish`).
 
 Compiles the unified `2.3 x 3.2 km` Shangdi Tech Park & Qinghe Rail Hub DistrictIR Package
 (`shangdi-master`, `E in [-14200..-11900], N in [12900..16100]`, Guomao ENU meters), plus
@@ -101,7 +101,7 @@ def build_shangdi_master() -> Dict[str, Any]:
         json.dumps(
             {
                 "id": REV_SUBDIR,
-                "label": f"大上地—清河高铁枢纽五层全局精修 {REV_SUBDIR}",
+                "label": f"深度街景对齐精修 {REV_SUBDIR}",
                 "bounds_xy_m": MASTER_BOUNDS,
                 "packages": [pkg_name],
             },
@@ -121,7 +121,7 @@ def build_shangdi_master() -> Dict[str, Any]:
         "fabric_stats": bldg_stats,
         "section_stats": sec_stats,
         "pinned_vehicles": vehicles_cnt,
-        "bev_master_plan_png": str(OUT_ROOT / "bev_master_plan.png"),
+        "bev_master_plan_png": str(REV_DIR / "bev_master_plan.png"),
         "pinned_traffic_file": str(pinned_path),
     }
     print("[SHANGDI MASTER BUILT]", json.dumps(summary, ensure_ascii=False))

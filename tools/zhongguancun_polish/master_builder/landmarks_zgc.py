@@ -38,8 +38,9 @@ import shapely as s
 from shapely.geometry import Polygon, box as sbox
 from shapely.geometry.polygon import orient
 
-from beijing_assets.foliage import hedge_fringe
+from beijing_assets.foliage import evergreen_cypress, hedge_fringe, winter_street_tree
 from beijing_assets.storefront import display as storefront_display
+from beijing_assets.traffic import cycle as shared_cycle, palette as traffic_palette, pedestrian as street_pedestrian
 from ir_model import triangulate_shapely_polygon
 
 from .bev_plan import OSM_SQLITE
@@ -69,15 +70,21 @@ def make_zgc_landmark_palette(ir: Any) -> SimpleNamespace:
         lobby_warm=m("室内·首层商业暖白发光顶", "#ffefd2", "plain", rough=0.22, emit=3.2),
         lobby_wall=m("室内·商业浅米内衬墙_stone", "#dfd5c3", "stone", rough=0.52, tile_m=2.0),
         wood_counter=m("室内·实木展台_plaster", "#7a5c43", "plaster", rough=0.60),
-        # Metals, Steel Box Girders & Mullions
-        alu_bright=m("金属·阳极氧化亮银铝翼_alu", "#d6dce2", "metal", rough=0.24, metal=0.80),
-        alu_silver=m("金属·现代银灰铝板_alu", "#b8c0c8", "metal", rough=0.30, metal=0.66),
-        alu_mid=m("金属·中灰钢箱梁面板_alu", "#939ea8", "metal", rough=0.36, metal=0.56),
-        steel_dark=m("金属·深炭灰幕墙钢龙骨_alu", "#30363e", "metal", rough=0.40, metal=0.58),
-        charcoal_louver=m("金属·鼎好深炭灰水平百叶_alu", "#2c3036", "metal", rough=0.42, metal=0.50),
-        uc_bronze=m("金属·优盛深古铜结构框_alu", "#47433e", "metal", rough=0.38, metal=0.54),
-        white_tree_steel=m("金属·清华科技园纯白树状钢构", "#f0f1ed", "paint", rough=0.28, metal=0.22),
-        terracotta_mull=m("金属·赤陶棕竖向幕墙肋", "#7e4c38", "paint", rough=0.44, metal=0.20),
+        # Metals, Steel Box Girders & Mullions (physically balanced diffuse+metallic so shadow sides never turn jet-black!)
+        alu_bright=m("金属·阳极氧化亮银铝翼_alu", "#cfd6de", "metal", rough=0.26, metal=0.58),
+        alu_silver=m("金属·现代银灰铝板_alu", "#b4bec8", "metal", rough=0.30, metal=0.48),
+        alu_mid=m("金属·中灰钢箱梁面板_alu", "#939ea8", "metal", rough=0.36, metal=0.42),
+        steel_dark=m("金属·深蓝灰幕墙钢龙骨_alu", "#4e5864", "metal", rough=0.38, metal=0.30),
+        charcoal_louver=m("金属·鼎好银灰蓝水平百叶_alu", "#6c7682", "metal", rough=0.36, metal=0.26),
+        ideal_ribbon=m("金属·理想国际深蓝灰横条梁_alu", "#566372", "metal", rough=0.32, metal=0.32),
+        ideal_mull=m("金属·理想国际极细暗银竖梃_alu", "#6a7785", "metal", rough=0.30, metal=0.36),
+        uc_bronze=m("金属·优盛深古铜结构框_alu", "#58524b", "metal", rough=0.38, metal=0.34),
+        white_tree_steel=m("金属·清华科技园纯白树状钢构", "#f0f1ed", "paint", rough=0.28, metal=0.18),
+        terracotta_mull=m("金属·赤陶棕竖向幕墙肋", "#86523d", "paint", rough=0.44, metal=0.16),
+        bark=m("树木·园区深褐树皮_bark", "#594e43", "plain", rough=0.88),
+        bark_white=m("树木·园区涂白树干_bark", "#e6e4dc", "paint", rough=0.78),
+        pine0=m("树木·常绿松柏深绿_pine0", "#243b25", "leaf", rough=0.78),
+        pine1=m("树木·常绿松柏青绿_pine1", "#335232", "leaf", rough=0.75),
         # Line 13 Yellow Girder, Blue Rail Girder & Hazard Stripes
         girder_yellow=m("桥梁·13号线明黄钢箱梁_paint", "#e2a422", "paint", rough=0.31, metal=0.20),
         girder_yellow_hi=m("桥梁·13号线亮黄上翼缘_paint", "#ebb02c", "paint", rough=0.28, metal=0.18),
@@ -378,52 +385,67 @@ def build_node_a_zhongguancun_and_danleng(ir: Any, m: SimpleNamespace, osm_polys
 
     if "w121778761" in osm_polys:
         km_poly = osm_polys["w121778761"]
-        # 5F warm-stone & dark-glass commercial podium (`Z = 0.15..22.5 m`) + 22F (`86 m`) narrow white-silver grid tower (`A01-F` right!)
-        na.extrude_shapely(km_poly, 0.15, 22.5, wall_mat=m.stone_warm, top_mat=m.roof_dark)
+        # 5F glazed & warm-stone commercial podium (`Z = 0.15..22.5 m`) + 22F (`86.5 m`) recessed-grid tower (`A01-F` right!)
+        _extrude_curtain_polygon_tower(na, km_poly, 0.15, 22.5, m.glass_cyan, m.stone_warm, m.steel_dark, m, floor_h=4.4, mull_pitch=3.4, seed=114)
         km_tower = km_poly.intersection(sbox(-12435.0, 7912.0, -12382.0, 8012.0))
         if km_tower.is_empty:
             km_tower = km_poly.buffer(-4.0)
-        _extrude_curtain_polygon_tower(na, km_tower, 22.5, 86.5, m.glass_ice, m.stone_white, m.alu_silver, m, floor_h=3.75, mull_pitch=2.3, seed=115)
+        _extrude_curtain_polygon_tower(na, km_tower, 22.5, 86.5, m.glass_ice, m.stone_warm, m.alu_silver, m, floor_h=3.75, mull_pitch=2.4, fin_depth=0.34, horizontal_brows=True, seed=115)
         # Kemao West Frontage facing Zhongguancun Ave (`E ≈ -12433`, facing `-X` West -> `yaw = -pi/2`)
         km_w = na.child((-12433.2, 7958.0, 0.0), -pi * 0.5)
+        # Large dark-framed rectangular LED commercial screen on Kemao lower-mid west facade (`A01-F` & `A01-R`!)
+        km_w.box((-18.0, -0.38, 19.5), (16.5, 0.34, 10.2), m.steel_dark)
+        km_w.box((-18.0, -0.58, 19.5), (15.4, 0.08, 9.2), m.poster_cool)
+        km_w.text_3d("科贸电子城 KEMAO", (-18.0, -0.66, 20.8), 1.05, m.sign_white, max_width=14.0, depth=0.06)
         km_w.box((0.0, -0.35, 8.6), (68.0, 0.55, 1.55), m.kemao_green)
         km_w.text_3d("中关村广场 · 科贸电子城 KEMAO", (0.0, -0.66, 8.6), 0.92, m.sign_gold, max_width=52.0, depth=0.06)
         _storefront_strip(
             km_w, 68.0, 0.15, 4.6,
             [("科贸电子城", m.kemao_green, m.sign_gold), ("ROG玩家国度", m.steel_dark, m.sign_red), ("大疆创新 DJI", m.steel_dark, m.sign_white),
-             ("苹果授权店", m.alu_mid, m.sign_white), ("佳能影像馆", m.sign_red, m.sign_white), ("科贸美食城", m.kemao_green, m.sign_white)],
+             ("武商超级生活馆", m.traffic_blue, m.sign_white), ("佳能影像馆", m.sign_red, m.sign_white), ("科贸美食城", m.kemao_green, m.sign_white)],
             m,
         )
 
     # ------------------------------------------------------------------
-    # A3. DINGHAO ELECTRONIC PLAZA DH3 & NORTH SKYSCRAPER (`鼎好 DH3` w160352114, `ZGC_02_facade` 1:1!)
+    # A3. DINGHAO ELECTRONICS PLAZA (`鼎好电子大厦 DH3 + 20F 银蓝幕墙主塔` w160352114, `ZGC_02_facade` & `A01_*` 1:1!)
+    #     Sweeping curved 6-story silver-aluminum & blue-grey glass commercial podium (vertical LED/banner bays,
+    #     1F glazed entrances, curved wave canopy, `鼎好` signage) topped by the tall 20F (~88.5m) silver-blue
+    #     glass & vertical-mullion Dinghao Office Tower!
     # ------------------------------------------------------------------
-    # 1) DH3 South Flagship (`E in [-12686..-12618], N in [7881.5..7962]` — exact target of `ZGC_02_facade`!)
-    na.box((-12652.0, 7922.0, 14.5), (62.0, 76.0, 28.6), m.charcoal_louver)
-    # Left 24.8m Green-Tinted Clear-Glass Atrium (`E in [-12685..-12648], N in [7882.5..7904]`) with interior slabs & round columns!
+    dh_podium_poly = Polygon([
+        (-12686.5, 7882.0), (-12642.0, 7881.8), (-12628.0, 7884.5), (-12621.2, 7889.8),
+        (-12619.2, 7898.5), (-12618.5, 7964.0), (-12686.5, 7964.0),
+    ])
+    # 1) Sweeping 6-Story (`Z = 0.15..25.6m`) Translucent Silver-Blue Glass & Brushed Silver-Aluminum Commercial Podium
+    _extrude_curtain_polygon_tower(
+        na, dh_podium_poly, 0.15, 25.6,
+        m.glass_sapphire, m.alu_silver, m.charcoal_louver, m,
+        floor_h=4.20, mull_pitch=2.8, fin_depth=0.22, horizontal_brows=True, seed=116,
+    )
+    # Left 24.8m Emerald-Tinted Clear-Glass Atrium (`E in [-12685..-12648], N in [7882.2..7904]`) with bright interior slabs & round columns
     for fl in range(1, 6):
-        na.box((-12666.5, 7893.0, 0.15 + fl * 4.08), (34.0, 18.0, 0.30), m.floor_slab)
+        na.box((-12666.5, 7893.0, 0.15 + fl * 4.10), (34.0, 18.0, 0.30), m.stone_white)
     for cx_a in (-12653.0, -12661.0, -12669.0, -12677.0):
-        na.cylinder((cx_a, 7886.5, 0.15), (cx_a, 7886.5, 24.6), 0.38, m.granite_light, segments=14)
-    at_s = na.child((-12666.5, 7882.2, 0.0), 0.0)
+        na.cylinder((cx_a, 7886.5, 0.15), (cx_a, 7886.5, 24.6), 0.38, m.alu_bright, segments=14)
+    at_s = na.child((-12666.5, 7881.6, 0.0), 0.0)
     for c in range(12):
         uc = -16.5 + c * 3.0
         _pane(at_s, uc, 0.0, 0.25, 2.86, 24.2, m.glass_atrium)
-        at_s.box((uc - 1.48, -0.06, 12.3), (0.09, 0.22, 24.4), m.charcoal_louver)
+        at_s.box((uc - 1.48, -0.06, 12.3), (0.10, 0.22, 24.4), m.alu_silver)
     for rz in range(1, 6):
-        at_s.box((0.0, -0.05, 0.20 + rz * 4.05), (36.0, 0.18, 0.12), m.charcoal_louver)
+        at_s.box((0.0, -0.05, 0.20 + rz * 4.08), (36.0, 0.18, 0.14), m.alu_silver)
 
-    # Dramatic Cantilevered SW Triangular Roof Hood overhanging to `(-12693.5, 7875.2, 25.3)` (`ZGC_02_facade` upper-left!)
-    hood_pts = [(-12647.5, 7881.5), (-12693.5, 7875.2), (-12688.5, 7905.0), (-12647.5, 7902.0)]
-    na.prism(hood_pts, 24.75, 25.45, m.charcoal_louver, cap_bottom=True, cap_top=True)
+    # Cantilevered SW Silver-Aluminum Triangular Roof Canopy Hood (`(-12693.5, 7875.2, 25.4)` — bright silver soffit, never jet-black!)
+    hood_pts = [(-12647.5, 7881.5), (-12693.5, 7875.2), (-12688.5, 7905.5), (-12647.5, 7902.5)]
+    na.prism(hood_pts, 24.85, 25.55, m.alu_silver, cap_bottom=True, cap_top=True)
+    na.prism(hood_pts, 24.72, 24.86, m.alu_bright, cap_bottom=True, cap_top=False)
     for (xa, ya), (xb, yb) in zip(hood_pts[:3], hood_pts[1:3]):
-        na.beam((xa, ya, 25.12), (xb, yb, 25.12), 0.32, 0.68, m.alu_bright)
-        na.beam((xa, ya, 24.72), (xb, yb, 24.72), 0.45, 0.15, m.alu_silver)
+        na.beam((xa, ya, 25.18), (xb, yb, 25.18), 0.36, 0.72, m.alu_bright)
 
-    # Bowed Dark-Charcoal Horizontal-Louvered SE Corner & East Wing (`(-12647, 7882)` curving around `(-12621, 7888)` north to `7956`!)
-    dh_curve = [(-12647.5, 7881.8), (-12636.0, 7882.4), (-12626.5, 7885.2), (-12621.2, 7890.5), (-12619.8, 7898.0)]
+    # Sweeping Curved SE & East Silver-Aluminum Louvered Ribbon & Wave Entrance Canopy (`(-12647.5, 7881.6)` -> `(-12618.8, 7956.0)`)
+    dh_curve = [(-12647.5, 7881.6), (-12636.0, 7882.2), (-12626.5, 7885.0), (-12621.0, 7890.2), (-12619.2, 7898.0)]
     for k in range(10):
-        dh_curve.append((-12619.8 - 0.3 * (k / 9.0), 7898.0 + (k + 1) * 5.8))
+        dh_curve.append((-12619.2 - 0.2 * (k / 9.0), 7898.0 + (k + 1) * 5.8))
     tot_dh = sum(hypot(dh_curve[i + 1][0] - dh_curve[i][0], dh_curve[i + 1][1] - dh_curve[i][1]) for i in range(len(dh_curve) - 1))
     acc_dh = 0.0
     for i in range(len(dh_curve) - 1):
@@ -432,46 +454,104 @@ def build_node_a_zhongguancun_and_danleng(ir: Any, m: SimpleNamespace, osm_polys
         nx, ny = (y1 - y0) / seg, -(x1 - x0) / seg
         sa, sb = acc_dh / tot_dh, (acc_dh + seg) / tot_dh
         acc_dh += seg
-        za = 6.3 + 1.85 * sin(max(0.0, sa - 0.22) * 2.3 * pi)
-        zb = 6.3 + 1.85 * sin(max(0.0, sb - 0.22) * 2.3 * pi)
-        ca = 29.5 - 5.8 * max(0.0, (sa - 0.18) / 0.82)
-        cb = 29.5 - 5.8 * max(0.0, (sb - 0.18) / 0.82)
-        na.quad((x0 - nx * 0.16, y0 - ny * 0.16, za), (x1 - nx * 0.16, y1 - ny * 0.16, zb),
-                (x1 - nx * 0.16, y1 - ny * 0.16, cb), (x0 - nx * 0.16, y0 - ny * 0.16, ca), m.steel_dark)
-        na.beam((x0 + nx * 0.08, y0 + ny * 0.08, za + 0.15), (x1 + nx * 0.08, y1 + ny * 0.08, zb + 0.15), 0.20, 0.32, m.alu_bright)
-        na.quad((x0 - nx * 2.2, y0 - ny * 2.2, 0.15), (x1 - nx * 2.2, y1 - ny * 2.2, 0.15),
-                (x1 - nx * 2.2, y1 - ny * 2.2, min(za, zb) - 0.3), (x0 - nx * 2.2, y0 - ny * 2.2, min(za, zb) - 0.3), m.glass_shop)
-        zc = max(za, zb) + 0.65
+        za = 6.2 + 2.10 * sin(max(0.0, sa - 0.20) * 2.2 * pi)
+        zb = 6.2 + 2.10 * sin(max(0.0, sb - 0.20) * 2.2 * pi)
+        ca = 27.6 - 2.6 * max(0.0, (sa - 0.16) / 0.84)
+        cb = 27.6 - 2.6 * max(0.0, (sb - 0.16) / 0.84)
+        # Sweeping silver-aluminum wave entrance canopy & glazed 1F commercial lobby below
+        na.beam((x0 + nx * 0.45, y0 + ny * 0.45, za + 0.18), (x1 + nx * 0.45, y1 + ny * 0.45, zb + 0.18), 1.15, 0.36, m.alu_bright)
+        na.quad((x0 - nx * 0.8, y0 - ny * 0.8, 0.15), (x1 - nx * 0.8, y1 - ny * 0.8, 0.15),
+                (x1 - nx * 0.8, y1 - ny * 0.8, min(za, zb) - 0.2), (x0 - nx * 0.8, y0 - ny * 0.8, min(za, zb) - 0.2), m.glass_shop)
+        zc = max(za, zb) + 0.72
+        row_l = 0
         while zc < min(ca, cb) - 0.25:
-            na.beam((x0 + nx * 0.04, y0 + ny * 0.04, zc), (x1 + nx * 0.04, y1 + ny * 0.04, zc), 0.14, 0.09, m.charcoal_louver)
-            zc += 0.42
+            l_mat = m.alu_silver if (row_l % 3 == 0) else m.charcoal_louver
+            na.beam((x0 + nx * 0.10, y0 + ny * 0.10, zc), (x1 + nx * 0.10, y1 + ny * 0.10, zc), 0.18, 0.11, l_mat)
+            zc += 0.56
+            row_l += 1
 
-    # Beveled Silver-Framed Multi-Panel Grid & Mural Wall on DH3 East Wing (`E = -12619.6, N in [7898..7942]`, facing +X East!)
-    dh_fw = na.child((-12619.5, 7920.0, 0.0), pi * 0.5)
-    for zb_f in (10.6, 22.6):
-        dh_fw.box((0.0, -0.32, zb_f), (38.0, 0.60, 0.75), m.alu_bright)
-    for sg_f in (-18.7, -1.5, 18.7):
-        dh_fw.box((sg_f, -0.32, 16.6), (0.65, 0.60, 12.7), m.alu_bright)
+    # 1F High-Transmittance Glazed Entrances & Commercial Flagships along DH3 South & East Podium
+    _storefront_strip(
+        na.child((-12636.0, 7882.4, 0.0), radians(8.0)),
+        22.0, 0.15, 5.2,
+        [("鼎好 DH3 · 科创中心", m.sign_navy, m.sign_white), ("联想旗舰体验中心", m.steel_dark, m.sign_gold), ("华为智能生活馆", m.sign_red, m.sign_white)],
+        m,
+    )
+    _storefront_strip(
+        na.child((-12618.8, 7924.0, 0.0), pi * 0.5),
+        44.0, 0.15, 5.2,
+        [("鼎好大厦南大堂", m.alu_silver, m.steel_dark), ("星巴克臻选咖啡", m.uc_bronze, m.sign_gold),
+         ("智能硬件创新港", m.traffic_blue, m.sign_white), ("瑞幸咖啡 luckin", m.sign_navy, m.sign_white)],
+        m,
+    )
+
+    # Beveled Brushed-Silver Feature Frame, Translucent Blue-Grey Mullioned Bay & Vertical Commercial LED/Banner Bays (`ZGC_02_facade`!)
+    dh_fw = na.child((-12618.8, 7920.0, 0.0), pi * 0.5)
+    for zb_f in (10.2, 23.2):
+        dh_fw.box((0.0, -0.34, zb_f), (40.0, 0.56, 0.72), m.alu_silver)
+    for sg_f in (-19.7, -1.2, 10.5, 19.7):
+        dh_fw.box((sg_f, -0.34, 16.7), (0.62, 0.56, 13.6), m.alu_silver)
     for c in range(6):
-        uc = -16.8 + c * 2.7
-        _pane(dh_fw, uc, -0.10, 11.1, 2.48, 11.0, m.glass_slate)
-        dh_fw.box((uc, -0.16, 16.6), (0.08, 0.18, 11.0), m.alu_silver)
-    dh_fw.box((8.6, -0.10, 16.6), (19.0, 0.18, 11.1), m.stone_white)
-    dh_fw.box((14.0, -0.18, 16.6), (7.2, 0.06, 10.2), m.poster_rose)
-    dh_fw.text_3d("Z  鼎好 DH3", (3.8, -0.22, 18.2), 1.85, m.steel_dark, max_width=10.0, depth=0.08)
-    dh_fw.text_3d("中关村科创中心", (3.8, -0.22, 15.0), 0.96, m.charcoal_louver, max_width=9.5, depth=0.06)
+        uc = -17.6 + c * 2.85
+        _pane(dh_fw, uc, -0.14, 10.7, 2.62, 12.0, m.glass_cyan)
+        dh_fw.box((uc, -0.22, 16.7), (0.10, 0.22, 12.0), m.alu_bright)
+    dh_fw.box((4.6, -0.14, 16.7), (10.8, 0.20, 12.0), m.stone_white)
+    dh_fw.text_3d("鼎好 DH3", (4.6, -0.30, 18.8), 1.85, m.sign_red, max_width=9.6, depth=0.10)
+    dh_fw.text_3d("DINGHAO PLAZA", (4.6, -0.30, 16.2), 0.85, m.sign_navy, max_width=9.4, depth=0.06)
+    dh_fw.text_3d("中关村科创中心", (4.6, -0.30, 14.0), 0.96, m.steel_dark, max_width=9.4, depth=0.06)
+    # Vertical commercial LED / poster bay on north-east podium panel
+    dh_fw.box((15.1, -0.16, 16.7), (8.2, 0.20, 11.8), m.poster_cool)
+    dh_fw.box((15.1, -0.28, 20.4), (7.4, 0.06, 3.6), m.poster_rose)
+    dh_fw.text_3d("鼎好电子大厦", (15.1, -0.32, 14.2), 1.05, m.sign_white, max_width=7.2, depth=0.06)
+    # Iconic Red `鼎好` Crown Emblem on DH3 Podium SE Brow
+    na.child((-12633.5, 7882.2, 26.2), radians(12.0)).text_3d("鼎好 DINGHAO", (0.0, -0.35, 0.0), 1.75, m.sign_red, max_width=15.0, depth=0.14)
 
-    # Green Construction Hoarding along Haidian Ave corner (`ZGC_02_facade` foreground)
-    for hx0, hy0, hx1, hy1 in ((-12688.0, 7876.5, -12642.0, 7877.2), (-12642.0, 7877.2, -12618.5, 7882.0)):
-        na.beam((hx0, hy0, 1.35), (hx1, hy1, 1.35), 0.16, 2.40, m.hoard_green)
-        na.beam((hx0, hy0, 2.58), (hx1, hy1, 2.58), 0.20, 0.08, m.alu_bright)
-
-    # 2) Dinghao Phase 1/2 North Skyscraper (`N in [7965..8120]`, `84m`, visible in `B01-K1` right & `B01-K2`!)
+    # 2) Tall 20F (`88.5m`) Modern Silver-Blue Glass & Vertical-Mullion Dinghao Office Skyscraper (`鼎好大厦主塔`)
+    #    Set back cleanly to `N = 7926..8118` so `ZGC_02_facade` shows BOTH the 6F curved DH3 roof brow AND the full 20F tower crown!
+    dh_main_tower = sbox(-12676.0, 7926.0, -12622.5, 7998.0)
     if "w160352114" in osm_polys:
-        dh_north = osm_polys["w160352114"].intersection(sbox(-12690.0, 7964.0, -12610.0, 8122.0))
-        if not dh_north.is_empty:
-            _extrude_curtain_polygon_tower(na, dh_north, 0.15, 84.0, m.glass_sapphire, m.alu_bright, m.steel_dark, m, floor_h=3.95, mull_pitch=2.2, seed=118)
-            na.child((-12650.0, 8120.4, 80.5), pi).text_3d("鼎好电子大厦", (0.0, -0.25, 0.0), 2.4, m.sign_red, max_width=24.0, depth=0.18)
+        dh_north_part = osm_polys["w160352114"].intersection(sbox(-12690.0, 7964.0, -12610.0, 8122.0))
+        if not dh_north_part.is_empty:
+            _extrude_curtain_polygon_tower(na, dh_north_part, 0.15, 25.6, m.glass_sapphire, m.alu_silver, m.charcoal_louver, m, floor_h=4.2, mull_pitch=2.8, seed=117)
+            dh_main_tower = dh_main_tower.union(dh_north_part.buffer(-2.0, join_style=2)).simplify(0.25)
+    _extrude_curtain_polygon_tower(
+        na, dh_main_tower, 25.6, 88.5,
+        m.glass_ice, m.alu_bright, m.alu_silver, m,
+        floor_h=3.95, mull_pitch=2.15, fin_depth=0.34, horizontal_brows=False, seed=118,
+    )
+    # Recessed mechanical floor louver band at Z = 57.2..60.4m + silver architectural crown frame at Z = 88.5..91.4m
+    na.extrude_shapely(dh_main_tower.buffer(-0.25, join_style=2), 57.2, 60.4, wall_mat=m.charcoal_louver, top_mat=None)
+    na.extrude_shapely(dh_main_tower.buffer(0.32, join_style=2), 88.5, 91.4, wall_mat=m.alu_bright, top_mat=m.alu_silver)
+    na.child((-12649.0, 7925.6, 86.2), 0.0).text_3d("鼎好大厦 DINGHAO", (0.0, -0.35, 0.0), 2.35, m.sign_red, max_width=26.0, depth=0.18)
+    na.child((-12622.2, 7948.0, 86.2), pi * 0.5).text_3d("鼎好电子大厦", (0.0, -0.35, 0.0), 2.35, m.sign_red, max_width=24.0, depth=0.18)
+    na.child((-12650.0, 8119.5, 86.2), pi).text_3d("鼎好电子大厦", (0.0, -0.35, 0.0), 2.45, m.sign_red, max_width=25.0, depth=0.18)
+
+    # Green Sidewalk Hoarding, Granite Bollards & Corner Traffic Signal Pole (`ZGC_02_facade` foreground 1:1!)
+    for hx0, hy0, hx1, hy1 in ((-12688.0, 7876.5, -12652.0, 7877.2),):
+        na.beam((hx0, hy0, 1.25), (hx1, hy1, 1.25), 0.16, 2.20, m.hoard_green)
+        na.beam((hx0, hy0, 2.38), (hx1, hy1, 2.38), 0.20, 0.08, m.alu_bright)
+    for bi_g in range(9):
+        bx_g = -12648.0 + bi_g * 3.1
+        na.cylinder((bx_g, 7877.5 + bi_g * 0.35, 0.15), (bx_g, 7877.5 + bi_g * 0.35, 0.62), 0.24, m.granite_light, segments=12)
+    # Right-foreground traffic light pole + grey distribution cabinet in front of `w270313336` (`ZGC_02_facade.png` right!)
+    tl_dh = na.child((-12595.6, 7869.8, 0.15), radians(-38.0))
+    tl_dh.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 4.6), 0.11, m.alu_silver, segments=10)
+    tl_dh.box((0.0, -0.16, 3.55), (0.42, 0.24, 1.22), m.haz_black)
+    tl_dh.cylinder((0.0, -0.27, 3.92), (0.0, -0.31, 3.92), 0.13, m.sig_red, segments=10)
+    tl_dh.cylinder((0.0, -0.27, 3.55), (0.0, -0.31, 3.55), 0.12, m.sig_red, segments=10)
+    na.box((-12606.8, 7871.6, 0.95), (0.95, 0.65, 1.65), m.stone_white)
+
+    # West Haidian Ave 5F Silver-Framed Commercial Podium (`5°LAB东翼`) + Blue LED Traffic Board (`ZGC_02_facade.png` left!)
+    w5_poly = sbox(-12736.0, 7879.0, -12698.0, 7932.0)
+    _extrude_curtain_polygon_tower(na, w5_poly, 0.15, 21.5, m.glass_slate, m.alu_bright, m.alu_silver, m, floor_h=4.2, mull_pitch=3.2, horizontal_brows=True, seed=120)
+    vms = na.child((-12695.0, 7873.0, 0.15), radians(-15.0))
+    vms.cylinder((0.0, 0.0, 0.0), (0.0, 0.0, 6.2), 0.16, m.alu_silver, segments=10)
+    vms.beam((0.0, 0.0, 5.8), (8.5, 0.0, 5.8), 0.16, 0.20, m.alu_silver)
+    vms.box((-3.2, -0.15, 4.4), (5.2, 0.22, 3.1), m.traffic_blue)
+    vms.text_3d("海淀大街 · 中关村大街", (-3.2, -0.30, 5.1), 0.36, m.sign_white, max_width=4.6, depth=0.03)
+    vms.text_3d("北四环畅通  丹棱街畅通", (-3.2, -0.30, 4.1), 0.32, m.sig_green, max_width=4.6, depth=0.03)
+    vms.cylinder((4.5, -0.18, 5.8), (4.5, -0.24, 5.8), 0.14, m.sig_green, segments=10)
+    vms.cylinder((7.2, -0.18, 5.8), (7.2, -0.24, 5.8), 0.14, m.sig_green, segments=10)
 
     # 3) Haidian Ave NE Corner Terracotta-Mullioned Blue-Glass Office (`w270313336`, `ZGC_02_facade` right foreground!)
     if "w270313336" in osm_polys:
@@ -600,10 +680,10 @@ def build_node_b_north4ring_and_ideal_plaza(ir: Any, m: SimpleNamespace, osm_pol
 
     # ------------------------------------------------------------------
     # B1. NORTH 4TH RING DEPRESSED UNDERPASS WALLS, BRIDGE NO. 1 OVERPASS & YELLOW DOUBLE-RAIL GUARDRAILS
-    #     Trench spans `E in [-12725..-12315], N in [8155.5..8184.5]`, `Z = -5.4m` under Bridge No. 1 (`E in [-12530..-12466]`)!
+    #     Trench spans `E in [-12725..-12315], N in [8158.6..8186.8]`, `Z = -5.4m` under Bridge No. 1 (`E in [-12530..-12466]`)!
     # ------------------------------------------------------------------
     t_x0, t_x1 = -12725.0, -12315.0
-    t_y0, t_y1 = 8155.8, 8184.2
+    t_y0, t_y1 = 8158.6, 8186.8
     br_x0, br_x1 = -12530.0, -12466.0
 
     # Sunken main expressway carriageway deck + west/east ramps + concrete retaining walls + yellow double-rail guardrails!
@@ -729,9 +809,60 @@ def build_node_b_north4ring_and_ideal_plaza(ir: Any, m: SimpleNamespace, osm_pol
     nb.box((ix1 + 0.08, 8100.5, 4.35), (0.08, 0.95, 0.95), m.sign_white)
     nb.box((-12990.5, 8115.2, 1.15), (2.65, 1.35, 1.95), m.alu_silver)
 
-    # Upper 18F Stepped Curtain-Wall Tower (`Z = 5.85..76.0 m`) + Bright Silver Pilasters + Red `理想国际大厦` Roof Letters!
-    _extrude_curtain_polygon_tower(nb, ideal_plan, 5.85, 76.0, m.glass_sapphire, m.alu_bright, m.steel_dark, m, floor_h=3.90, mull_pitch=2.1, fin_depth=0.30, seed=201)
-    nb.child((icx, iy1 + 0.35, 74.2), pi).text_3d("理想国际大厦", (0.0, 0.0, 0.0), 2.25, m.sign_red, max_width=22.0, depth=0.20)
+    # Upper 18F Sleek Dark Blue-Grey Horizontal-Ribbon Curtain-Wall Tower (`Z = 5.85..76.0 m`)
+    #   Replaces bright-white vertical barcode stripes with real sleek dark blue-grey glass,
+    #   continuous horizontal dark-silver spandrel ribbons, ultra-fine dark silver mullions,
+    #   and clean `理想国际大厦` crown signage (`ZGC_01_facade` 1:1!)
+    id_h = 76.0 - 5.85
+    id_fl = 3.88
+    n_id_fl = int(round(id_h / id_fl))
+    dz_id = (id_h - 0.30) / n_id_fl
+    id_core = ideal_plan.buffer(-0.48, join_style=2)
+    id_slab = ideal_plan.buffer(-0.14, join_style=2)
+    for bi in range(n_id_fl):
+        zb0 = 5.85 + bi * dz_id
+        zb1 = zb0 + dz_id
+        b_mat = m.blinds[(bi + 1) % len(m.blinds)]
+        nb.extrude_shapely(id_core, zb0 + 0.08, zb1 - 0.22, wall_mat=b_mat, top_mat=m.roof_dark if bi == n_id_fl - 1 else None)
+        nb.extrude_shapely(id_slab, zb1 - 0.22, zb1, wall_mat=m.floor_slab, top_mat=None)
+    # Continuous smooth dark blue-grey reflective curtain glass
+    nb.extrude_shapely(ideal_plan, 5.85, 75.65, wall_mat=m.glass_sapphire, top_mat=m.roof_dark)
+    # Horizontal dark-silver spandrel ribbons at every floor (`0.38m` tall, flush `+0.05m` projection)
+    id_rib_ring = ideal_plan.buffer(0.055, join_style=2)
+    for bi in range(1, n_id_fl):
+        z_rib = 5.85 + bi * dz_id
+        nb.extrude_shapely(id_rib_ring, z_rib - 0.20, z_rib + 0.18, wall_mat=m.ideal_ribbon, top_mat=None)
+    # Clean dark-silver roof cornice coping
+    nb.extrude_shapely(ideal_plan.buffer(0.20, join_style=2), 75.45, 76.25, wall_mat=m.ideal_ribbon, top_mat=m.alu_mid)
+    # Ultra-fine dark-silver flush mullions (`0.055m` wide, zero bright-white stripes!) + subtle corner edge trims
+    id_coords = list(ideal_plan.exterior.coords)
+    for i in range(len(id_coords) - 1):
+        x0_i, y0_i = id_coords[i]
+        x1_i, y1_i = id_coords[i + 1]
+        el = hypot(x1_i - x0_i, y1_i - y0_i)
+        if el < 1.2:
+            continue
+        nx_i, ny_i = (y1_i - y0_i) / el, -(x1_i - x0_i) / el
+        eyaw = math.atan2(y1_i - y0_i, x1_i - x0_i)
+        nm_cnt = max(2, int(round(el / 1.85)))
+        for km in range(nm_cnt + 1):
+            t = km / nm_cnt
+            is_corner = km in (0, nm_cnt)
+            fw = 0.11 if is_corner else 0.052
+            fd = 0.10 if is_corner else 0.055
+            px_m = x0_i + (x1_i - x0_i) * t + nx_i * (fd * 0.45)
+            py_m = y0_i + (y1_i - y0_i) * t + ny_i * (fd * 0.45)
+            nb.box((px_m, py_m, 5.85 + 0.5 * id_h), (fw, fd, id_h), m.alu_mid if is_corner else m.ideal_mull, local_yaw=eyaw)
+    nb.child((icx, iy1 + 0.32, 74.3), pi).text_3d("理想国际大厦", (0.0, 0.0, 0.0), 2.15, m.sign_red, max_width=21.0, depth=0.18)
+    nb.child((ix1 + 0.32, icy, 74.3), pi * 0.5).text_3d("理想国际大厦", (0.0, 0.0, 0.0), 2.05, m.sign_red, max_width=19.0, depth=0.18)
+
+    # West Neighbor 11F Light-Stone Punch-Window Office Building (`E in [-13105..-13075], N in [8048..8092]`, visible right of Ideal Plaza in `ZGC_01_facade`!)
+    wn_poly = sbox(-13105.0, 8048.0, -13075.0, 8092.0)
+    nb.extrude_shapely(wn_poly, 0.15, 41.5, wall_mat=m.stone_white, top_mat=m.roof_dark)
+    wn_ef = nb.child((-13074.9, 8070.0, 0.0), pi * 0.5)
+    for fl in range(1, 11):
+        for col_w in range(6):
+            _pane(wn_ef, -15.0 + col_w * 6.0, 0.0, 1.2 + fl * 3.6, 3.2, 2.0, m.glass_slate)
 
     # 2) Cylindrical Curved Glass Drum Tower with Circular Rooftop Steel Pergola Ring (`ZGC_01_facade` left at `(-12988, 8018)`!)
     dcx, dcy, drad = -12985.0, 8018.0, 16.0
@@ -1023,92 +1154,159 @@ def _white_branching_tree_column(scope: Any, cx: float, cy: float, z_base: float
 
 
 def build_node_d_tuspark_four_towers(ir: Any, m: SimpleNamespace, osm_polys: Dict[str, Polygon]) -> None:
-    """Builds TusPark Qidi Science & Technology Towers A/B/C/D on exact full-span OSM footprints + A04-D Grand Steps & Tree Canopy."""
+    """Builds TusPark Qidi Science & Technology Towers A/B/C/D (108-115m) + Roadside Dark-Granite Plinth,
+    Evergreen Hedge, Winter Trees, Corporate Directory Monuments, Recessed Grand Steps & VIA/Sohu Towers."""
     nd = ir.batch("node_d_tuspark_four_towers", category="core")
 
-    # 1. FOUR SOARING GLASS CURTAIN-WALL SKYSCRAPERS (`A/B/C/D`, `108-112m`, on exact OSM polygons!)
+    # 1. FOUR SOARING 108-115m SILVER-AND-SAPPHIRE GLASS TWIN TOWERS (`科技大厦 A/B/C/D座`, `WDK_01_facade`, `A04-F/R`)
     tower_specs = [
-        ("w84729855", 108.0, m.glass_ice, m.alu_bright, m.alu_silver, True, "TusPark 启迪科技大厦", 301),   # West Front Tower C
-        ("w207890265", 108.0, m.glass_sapphire, m.steel_dark, m.steel_dark, True, "阳光保险", 302),        # East Front Tower D
-        ("w207890263", 112.0, m.glass_cyan, m.alu_bright, m.steel_dark, False, "", 303),                  # NW Rear Tower A
-        ("w207890269", 112.0, m.glass_sapphire, m.alu_silver, m.steel_dark, False, "", 304),              # NE Rear Tower B
+        ("w84729855", 110.0, m.glass_ice, m.alu_bright, m.alu_silver, True, "TusPark 启迪科技大厦", 301),    # West Front Tower C
+        ("w207890265", 110.0, m.glass_sapphire, m.steel_dark, m.ideal_ribbon, True, "阳光保险", 302),        # East Front Tower D
+        ("w207890263", 115.0, m.glass_cyan, m.alu_bright, m.steel_dark, False, "启迪控股 TUS", 303),         # NW Rear Tower A
+        ("w207890269", 115.0, m.glass_sapphire, m.alu_silver, m.steel_dark, False, "网易 · 搜狐科创", 304),   # NE Rear Tower B
     ]
     for oid, h_tw, g_mat, mul_mat, sp_mat, h_brows, roof_lbl, sd in tower_specs:
         if oid not in osm_polys:
             continue
         poly = osm_polys[oid]
-        # Extend front 3-story clear-glass podium south to `N = 9006` to meet Chengfu Rd north plaza & grand steps (`A04-F/R/D`!)
         bx0, by0, bx1, by1 = poly.bounds
         is_front = oid in ("w84729855", "w207890265")
-        pod_poly = sbox(bx0 - 0.5, 9004.5 if is_front else by0, bx1 + 0.5, by1)
-        # 3-Story (`Z = 0.15..12.8 m`) Bold Structural-Frame Clear-Glass Podium (`A04-D` left & right!)
-        nd.extrude_shapely(pod_poly.buffer(-1.2), 0.15, 12.8, wall_mat=m.lobby_wall, top_mat=None)
-        nd.extrude_shapely(pod_poly, 0.25, 12.6, wall_mat=m.glass_shop, top_mat=m.alu_silver)
-        for px in np.linspace(bx0, bx1, 7):
-            nd.box((float(px), 9004.4 if is_front else by0, 6.5), (0.55, 0.65, 12.7), mul_mat)
-        # Upper Skyscraper Body (`Z = 12.8..h_tw`) — for front towers extend south face to `N = 9006.5` so angular height matches `pit=14-20°`!
-        tw_poly = sbox(bx0, 9006.5, bx1, by1) if is_front else poly
-        _extrude_curtain_polygon_tower(nd, tw_poly, 12.8, h_tw, g_mat, mul_mat, sp_mat, m, floor_h=3.95, mull_pitch=2.4, fin_depth=0.32, horizontal_brows=h_brows, seed=sd)
-        # Architectural Rooftop Crown Frame & Corporate Signage (`A04-F` `TusPark` & `A04-R` / `WDK_01_facade` `阳光保险`!)
-        cx_t, cy_t = 0.5 * (bx0 + bx1), 9006.5 if is_front else by0
-        nd.extrude_shapely(tw_poly.buffer(0.25), h_tw, h_tw + 3.6, wall_mat=mul_mat, top_mat=mul_mat)
+        pod_poly = sbox(bx0 - 0.6, 9005.2 if is_front else by0, bx1 + 0.6, by1)
+        # 3-Story (`Z = 0.15..12.8 m`) Dark-Granite & Clear-Glass Colonnade Podium (`A04-D` & `WDK_01_facade`!)
+        nd.extrude_shapely(pod_poly.buffer(-1.1), 0.15, 12.8, wall_mat=m.blinds[2], top_mat=None)
+        for z_pf in (4.35, 8.55):
+            nd.extrude_shapely(pod_poly.buffer(0.08), z_pf - 0.18, z_pf + 0.18, wall_mat=mul_mat, top_mat=None)
+        nd.extrude_shapely(pod_poly, 0.15, 1.05, wall_mat=m.granite_dark, top_mat=None)
+        nd.extrude_shapely(pod_poly, 1.05, 12.6, wall_mat=m.glass_shop, top_mat=m.alu_silver)
+        for px in np.linspace(bx0 + 0.4, bx1 - 0.4, 7):
+            nd.box((float(px), 9005.1 if is_front else by0, 6.5), (0.62, 0.72, 12.7), mul_mat)
+
+        # Upper Skyscraper Body (`Z = 12.8..h_tw`) with Recessed Mechanical Refuge Floor Bands (`Z = 48.4..52.2m` & `84.0..87.8m`)!
+        tw_poly = sbox(bx0, 9006.2, bx1, by1) if is_front else poly
+        _extrude_curtain_polygon_tower(nd, tw_poly, 12.8, h_tw, g_mat, mul_mat, sp_mat, m, floor_h=3.95, mull_pitch=2.4, fin_depth=0.34, horizontal_brows=h_brows, seed=sd)
+        for z_ref in (48.4, 84.0):
+            nd.extrude_shapely(tw_poly.buffer(-0.32, join_style=2), z_ref, z_ref + 3.6, wall_mat=m.charcoal_louver, top_mat=None)
+            nd.extrude_shapely(tw_poly.buffer(0.46, join_style=2), z_ref - 0.25, z_ref + 0.15, wall_mat=mul_mat, top_mat=mul_mat)
+            nd.extrude_shapely(tw_poly.buffer(0.46, join_style=2), z_ref + 3.55, z_ref + 3.95, wall_mat=mul_mat, top_mat=mul_mat)
+        # Projecting major 4-story silver cornice shelves on West Tower C (`WDK_01_facade` & `A04-R` left tower!)
+        if oid == "w84729855":
+            for z_sh in range(28, int(h_tw) - 6, 16):
+                nd.extrude_shapely(tw_poly.buffer(0.55, join_style=2), float(z_sh), float(z_sh) + 0.42, wall_mat=m.alu_bright, top_mat=m.alu_silver)
+
+        # Architectural Rooftop Crown Frame & Corporate Logos (`启迪科技大厦`, `阳光保险`, `启迪控股`)
+        cx_t, cy_t = 0.5 * (bx0 + bx1), 9006.2 if is_front else by0
+        nd.extrude_shapely(tw_poly.buffer(0.32, join_style=2), h_tw, h_tw + 3.8, wall_mat=mul_mat, top_mat=mul_mat)
         if roof_lbl == "阳光保险":
-            nd.cylinder((bx0 + 5.5, cy_t - 0.35, h_tw + 1.8), (bx0 + 5.5, cy_t - 0.55, h_tw + 1.8), 1.35, m.sign_gold, segments=18)
-            nd.text_3d("阳光保险", (cx_t + 2.2, cy_t - 0.45, h_tw + 1.8), 2.25, m.sign_white, max_width=18.0, depth=0.18)
+            nd.cylinder((bx0 + 5.5, cy_t - 0.40, h_tw + 1.9), (bx0 + 5.5, cy_t - 0.62, h_tw + 1.9), 1.38, m.sign_gold, segments=18)
+            nd.text_3d("阳光保险", (cx_t + 2.2, cy_t - 0.48, h_tw + 1.9), 2.25, m.sign_white, max_width=18.0, depth=0.18)
+        elif "启迪科技大厦" in roof_lbl:
+            nd.box((bx0 + 4.2, cy_t - 0.48, h_tw + 1.9), (2.4, 0.16, 2.4), m.sign_red)
+            nd.text_3d("TusPark", (cx_t + 1.5, cy_t - 0.48, h_tw + 2.4), 2.10, m.sign_white, max_width=19.0, depth=0.18)
+            nd.text_3d("启迪科技大厦", (cx_t + 1.5, cy_t - 0.48, h_tw + 0.7), 1.38, m.sign_gold, max_width=19.0, depth=0.14)
         elif roof_lbl:
-            nd.text_3d("TusPark", (cx_t, cy_t - 0.45, h_tw + 2.2), 2.15, m.sign_white, max_width=20.0, depth=0.18)
-            nd.text_3d("启迪科技大厦", (cx_t, cy_t - 0.45, h_tw + 0.6), 1.35, m.sign_gold, max_width=20.0, depth=0.14)
+            nd.text_3d(roof_lbl, (cx_t, cy_t - 0.45, h_tw + 1.8), 1.85, m.sign_white, max_width=20.0, depth=0.16)
 
     # High-Level Skybridge linking Rear Towers A & B (`Z = 74..82 m`)
     nd.beam((-11273.5, 9118.0, 76.0), (-11232.0, 9118.0, 76.0), 8.5, 7.6, m.glass_cyan)
     nd.beam((-11273.5, 9118.0, 80.0), (-11232.0, 9118.0, 80.0), 9.0, 0.55, m.alu_bright)
 
-    # 2. GRAND DARK-GRANITE CEREMONIAL STAIRCASE, STEPPED WATER CASCADE & WHITE TREE-BRANCH GLASS CANOPY (`A04-D` 1:1!)
-    #    Spans exact gap `E in [-11270.8..-11232.9]` (`center = -11251.85`) from `N = 8995.5` up to `N = 9034.0` (`Z = 0.15 -> 4.85m`)!
-    sx0, sx1 = -11270.5, -11233.2
-    scx, sw = 0.5 * (sx0 + sx1), sx1 - sx0
-    sy0, sy1 = 8995.5, 9016.5
-    z_plaza = 4.85
-    # Elevated central courtyard terrace (`N in [9016.5..9105], Z = 4.85m`)
-    nd.box((scx, 9058.0, 0.5 * z_plaza), (sw + 1.0, 84.0, z_plaza), m.granite_step)
+    # 1B. ADJACENT TUSPARK WEST SKYLINE TOWERS (`创新大厦 / 威盛大厦` 54m & `搜狐网络大厦` 76m, `A04-F.png` left!)
+    via_poly = sbox(-11378.0, 9006.0, -11330.0, 9048.0)
+    nd.extrude_shapely(via_poly, 0.15, 54.0, wall_mat=m.stone_warm, top_mat=m.roof_dark)
+    via_sf = nd.child((-11354.0, 9005.9, 0.0), 0.0)
+    for fl in range(1, 13):
+        for col_v in range(8):
+            _pane(via_sf, -19.2 + col_v * 5.5, 0.0, 1.5 + fl * 3.9, 3.6, 2.35, m.glass_slate)
+    via_sf.text_3d("VIA 威盛 · 创新大厦", (-8.0, -0.25, 50.5), 1.55, m.traffic_blue, max_width=22.0, depth=0.14)
 
-    n_st = 18
+    sohu_poly = sbox(-11436.0, 9005.0, -11390.0, 9048.0)
+    _extrude_curtain_polygon_tower(nd, sohu_poly, 0.15, 76.0, m.glass_slate, m.terracotta_mull, m.res_brick_red, m, floor_h=4.0, mull_pitch=2.8, fin_depth=0.36, seed=308)
+    nd.child((-11413.0, 9004.6, 72.8), 0.0).text_3d("搜狐网络大厦 SOHU", (0.0, -0.3, 0.0), 1.95, m.sign_gold, max_width=26.0, depth=0.16)
+
+    # 2. DARK GREY GRANITE ROADSIDE PLINTH, MANICURED EVERGREEN HEDGE, WINTER TREES & CORPORATE DIRECTORY MONUMENTS
+    #    Eliminates the protruding bare white triangular ramp wall by recessing the grand steps (`sy0 = 9006.4 .. 9024.5`)
+    #    strictly BETWEEN Front Towers C & D (`N >= 9006.2`), and lining the sidewalk setback (`N = 8994..9004`) with
+    #    TusPark's real dark-granite plinth, evergreen hedge, deciduous winter trees & metallic corporate directory totems!
+    sx0, sx1 = -11270.6, -11233.1
+    scx, sw = 0.5 * (sx0 + sx1), sx1 - sx0
+    sy0, sy1 = 9006.4, 9024.5
+    z_plaza = 4.65
+    # Level forecourt granite apron (`N in [8994.5..9006.6], Z = 0.22m`)
+    nd.box((scx, 9000.5, 0.11), (sw + 78.0, 12.2, 0.22), m.granite_light)
+    # Dark-grey granite roadside planter plinths + manicured dark-green evergreen boxwood hedge (`WDK_01_facade`, `A04-F/R`!)
+    for px_a, px_b in ((-11432.0, -11272.5), (-11231.2, -11188.0)):
+        ym_a = 8994.2 + (px_a - (-11252.0)) * 0.042
+        ym_b = 8994.2 + (px_b - (-11252.0)) * 0.042
+        nd.beam((px_a, ym_a, 0.36), (px_b, ym_b, 0.36), 1.45, 0.52, m.granite_dark)
+        nd.beam((px_a, ym_a, 0.88), (px_b, ym_b, 0.88), 1.22, 0.66, m.hedge_green)
+    # Low granite planter wings flanking the entrance plaza opening (`E in [-11272.5..-11262]` & `[-11241.5..-11231.2]`)
+    for wx_a, wx_b in ((-11272.5, -11261.5), (-11242.0, -11231.2)):
+        nd.box((0.5 * (wx_a + wx_b), 8996.5, 0.38), (wx_b - wx_a, 1.45, 0.52), m.granite_dark)
+        nd.box((0.5 * (wx_a + wx_b), 8996.5, 0.88), (wx_b - wx_a - 0.2, 1.20, 0.62), m.hedge_green)
+
+    # Metallic & Cobalt-Blue Corporate Directory Totem Monuments (`启迪控股 / 搜狐 / 网易 / 谷歌`, `A04-F` & `A04-R`!)
+    monuments = [
+        (-11338.0, 8994.0, "清华科技园", "VIA · 搜狐 · 网易", m.alu_silver),
+        (-11306.5, 8995.5, "TusPark", "启迪科技大厦 C座", m.traffic_blue),
+        (-11272.8, 8997.2, "清华科技园", "启迪控股 · 智谱AI", m.traffic_blue),
+        (-11230.8, 8998.5, "TusPark", "阳光保险 · 谷歌", m.alu_silver),
+    ]
+    for mx_m, my_m, mt1, mt2, m_body in monuments:
+        mn = nd.child((mx_m, my_m, 0.18), 0.0)
+        mn.box((0.0, 0.0, 0.25), (1.85, 0.72, 0.50), m.granite_dark)
+        mn.box((0.0, 0.0, 2.35), (1.52, 0.46, 3.80), m_body)
+        mn.box((0.0, 0.0, 4.30), (1.62, 0.52, 0.16), m.alu_bright)
+        for fy in (0.0, pi):
+            mf = mn.child((0.0, 0.0, 0.0), fy)
+            mf.text_3d(mt1, (0.0, -0.26, 3.35), 0.30, m.sign_white, max_width=1.35, depth=0.025)
+            mf.text_3d(mt2, (0.0, -0.26, 2.35), 0.22, m.sign_gold if m_body == m.traffic_blue else m.steel_dark, max_width=1.35, depth=0.02)
+
+    # Mature winter deciduous & evergreen trees in the TusPark setback lawn (`N ≈ 8999..9003`, leaving central steps open!)
+    rng_tp = Random(3405)
+    for idx_tt, tx_p in enumerate((-11362.0, -11344.0, -11314.0, -11298.0, -11284.0, -11273.5, -11230.5, -11216.0, -11202.0)):
+        ty_p = 8999.5 + (tx_p - (-11252.0)) * 0.036
+        winter_street_tree(nd.child((tx_p, ty_p, 0.20)), rng_tp, m.bark, m.twig, scale=1.08, fine_branches=True, lime=m.bark_white)
+        if idx_tt in (2, 5, 6):
+            evergreen_cypress(nd.child((tx_p + 3.2, ty_p + 2.5, 0.20)), rng_tp, m.bark, (m.pine0, m.pine1), height=6.8, radius=1.35)
+
+    # Recessed Elevated Central Courtyard Terrace (`N in [9024.5..9105], Z = 4.65m`) & Dark-Granite Ceremonial Steps
+    nd.box((scx, 9064.0, 0.5 * z_plaza), (sw + 1.0, 79.0, z_plaza), m.granite_dark)
+    n_st = 16
     for i in range(n_st):
         ya = sy0 + i * ((sy1 - sy0) / n_st)
-        zt = 0.15 + (i + 1) * ((z_plaza - 0.15) / n_st)
-        nd.box((scx, 0.5 * (ya + sy1), 0.5 * zt), (sw, sy1 - ya, zt), m.granite_step)
-    # Central 6-tier dark-granite stepped water cascade (`中央叠水台体`, `E in [-11256.8..-11246.9]`, `A04-D` center!)
+        zt = 0.22 + (i + 1) * ((z_plaza - 0.22) / n_st)
+        nd.box((scx, 0.5 * (ya + sy1), 0.5 * zt), (sw, sy1 - ya, zt), m.granite_dark)
+    # Central 6-tier dark-granite stepped water cascade (`中央叠水台体`, `A04-D` center!)
     for wi in range(6):
-        yw = sy0 + 1.5 + wi * 3.1
-        zw = 0.65 + wi * 0.72
-        nd.box((scx, yw + 1.4, zw), (9.6, 3.0, 0.68), m.granite_dark)
-        nd.box((scx, yw + 1.3, zw + 0.36), (8.8, 2.6, 0.06), m.water_cascade)
+        yw = sy0 + 1.2 + wi * 2.8
+        zw = 0.65 + wi * 0.68
+        nd.box((scx, yw + 1.3, zw), (9.6, 2.8, 0.64), m.granite_dark)
+        nd.box((scx, yw + 1.2, zw + 0.34), (8.8, 2.4, 0.06), m.water_cascade)
     # Crisp white balustrade handrails dividing Left / Center / Right flights (`A04-D`!)
     for rx in (-11269.6, -11263.5, -11257.2, -11246.5, -11240.2, -11234.1):
         nd.beam((rx, sy0 + 0.3, 1.05), (rx, sy1, z_plaza + 0.95), 0.09, 0.12, m.white_tree_steel)
-        for pk in range(6):
-            yp = sy0 + 0.8 + pk * 3.6
-            zp = 0.15 + ((yp - sy0) / (sy1 - sy0)) * (z_plaza - 0.15)
+        for pk in range(5):
+            yp = sy0 + 0.8 + pk * 3.8
+            zp = 0.22 + ((yp - sy0) / (sy1 - sy0)) * (z_plaza - 0.22)
             nd.box((rx, yp, zp + 0.48), (0.07, 0.07, 0.96), m.white_tree_steel)
 
     # Cobalt-blue & white `TusPark` 3D monument sign above water cascade (`A04-D` & `WDK_01_facade`!)
     nd.box((scx, sy1 - 0.4, z_plaza + 0.55), (9.4, 0.45, 1.10), m.traffic_blue)
     nd.text_3d("TusPark  清华科技园", (scx, sy1 - 0.68, z_plaza + 0.58), 0.64, m.sign_white, max_width=8.6, depth=0.06)
 
-    # Multi-Span White Branching Tree-Column Steel & Folded-Glass Canopy (`Z = 4.85..14.6 m`, `A04-D` centerpiece!)
+    # Multi-Span White Branching Tree-Column Steel & Folded-Glass Canopy (`Z = 4.65..14.4 m`, `A04-D` centerpiece!)
     z_can = 14.4
     for tx_c in (-11260.5, -11251.85, -11243.2):
-        for ty_c in (9019.0, 9028.0, 9037.0):
+        for ty_c in (9025.0, 9033.5, 9042.0):
             _white_branching_tree_column(nd, tx_c, ty_c, z_plaza, z_can, 4.4, m)
-    # Folded zig-zag glass & white-steel roof canopy spanning across the tree columns (`E in [-11266..-11238], N in [9014..9042]`)
     ridge_xs = [-11266.0, -11260.5, -11256.2, -11251.85, -11247.5, -11243.2, -11237.7]
     for k in range(len(ridge_xs) - 1):
         xa, xb = ridge_xs[k], ridge_xs[k + 1]
         za = z_can + (0.85 if k % 2 == 1 else 0.0)
         zb = z_can + (0.85 if (k + 1) % 2 == 1 else 0.0)
-        nd.quad((xa, 9013.5, za), (xb, 9013.5, zb), (xb, 9042.0, zb), (xa, 9042.0, za), m.glass_station)
-        nd.beam((xa, 9013.5, za), (xb, 9013.5, zb), 0.22, 0.26, m.white_tree_steel)
-        nd.beam((xa, 9013.5, za), (xa, 9042.0, za), 0.18, 0.22, m.white_tree_steel)
+        nd.quad((xa, 9020.0, za), (xb, 9020.0, zb), (xb, 9047.5, zb), (xa, 9047.5, za), m.glass_station)
+        nd.beam((xa, 9020.0, za), (xb, 9020.0, zb), 0.22, 0.26, m.white_tree_steel)
+        nd.beam((xa, 9020.0, za), (xa, 9047.5, za), 0.18, 0.22, m.white_tree_steel)
 
 
 # ============================================================================
@@ -1167,18 +1365,27 @@ def build_node_e_wudaokou_station_and_malls(ir: Any, m: SimpleNamespace, osm_pol
                 for hz_i in range(6):
                     ne.box((xp, yp, 0.22 + hz_i * 0.26), (1.92, 1.38, 0.25), m.haz_yellow if hz_i % 2 == 0 else m.haz_black)
 
-    # West (`E = -10671.6`) & East (`E = -10650.4`) Girder Fascia Plaques: `[B] 地铁五道口站 13`, Blue Road Guide & `4.5m` Limit Badge!
+    # West (`E = -10671.6`) & East (`E = -10650.4`) Girder Fascia Plaques:
+    #   Symmetric Twin Beijing Subway Circular `[B] 地铁五道口站 13` Emblem Signs flanking the collision portal (`A05-D` & `A05-F` 1:1!)
+    ne.box((wcx, 0.5 * (wy0 + wy1), 5.02), (wx1 - wx0 + 0.14, wy1 - wy0, 0.18), m.girder_yellow)
     for xf, fyaw, sgn_n in ((wx0 - 0.08, -pi * 0.5, 1.0), (wx1 + 0.08, pi * 0.5, -1.0)):
-        ne.box((xf, 9001.0, 5.86), (0.08, 3.6, 0.72), m.sign_navy)
-        ne.text_3d("地铁五道口站  13", (xf - sgn_n * 0.06, 9001.0, 5.92), 0.26, m.sign_white, local_yaw=fyaw, max_width=3.2, depth=0.02)
-        ne.box((xf, 9001.0 - sgn_n * 5.8, 5.86), (0.08, 3.2, 0.78), m.traffic_blue)
-        ne.text_3d("中关村东路 学院路", (xf - sgn_n * 0.06, 9001.0 - sgn_n * 5.8, 5.88), 0.24, m.sign_white, local_yaw=fyaw, max_width=2.9, depth=0.02)
-        ne.cylinder((xf, 9001.0 + sgn_n * 5.2, 5.86), (xf - sgn_n * 0.06, 9001.0 + sgn_n * 5.2, 5.86), 0.38, m.sign_red, segments=16)
-        ne.cylinder((xf - sgn_n * 0.04, 9001.0 + sgn_n * 5.2, 5.86), (xf - sgn_n * 0.08, 9001.0 + sgn_n * 5.2, 5.86), 0.29, m.sign_white, segments=16)
+        for y_em in (9009.4, 8992.6):
+            ne.box((xf, y_em, 5.82), (0.08, 3.50, 0.76), m.sign_navy)
+            # Crisp white circular Beijing Subway `[B]` ring emblem + yellow `13` line stripe!
+            y_logo = y_em + sgn_n * 1.18
+            ne.cylinder((xf, y_logo, 5.82), (xf - sgn_n * 0.06, y_logo, 5.82), 0.36, m.sign_white, segments=16)
+            ne.cylinder((xf - sgn_n * 0.04, y_logo, 5.82), (xf - sgn_n * 0.08, y_logo, 5.82), 0.24, m.sign_navy, segments=16)
+            ne.box((xf - sgn_n * 0.05, y_logo, 5.82), (0.05, 0.22, 0.32), m.sign_white)
+            ne.text_3d("五道口站", (xf - sgn_n * 0.06, y_em - sgn_n * 0.12, 5.86), 0.28, m.sign_white, local_yaw=fyaw, max_width=1.75, depth=0.025)
+            ne.box((xf - sgn_n * 0.03, y_em - sgn_n * 1.42, 5.82), (0.07, 0.42, 0.72), m.girder_yellow_hi)
+            ne.text_3d("13", (xf - sgn_n * 0.07, y_em - sgn_n * 1.42, 5.82), 0.22, m.sign_navy, local_yaw=fyaw, max_width=0.34, depth=0.02)
 
-    # 2) Full-Height Clear-Glass Station Gallery (`Z = 6.55 .. wave(y)`), 6 Main Roadway Spans (`A05-D`!), PSDs & Interior Line 13 Train!
+    # 2) Full-Height Clear-Glass Station Gallery (`Z = 6.55 .. wave(y)`), Interior Cylindrical Columns, PSDs & Line 13 Train!
     for x_psd in (wx0 + 4.2, wx1 - 4.2):
         ne.box((x_psd, 0.5 * (wy0 + wy1), 7.45), (0.14, wy1 - wy0 - 4.0, 1.50), m.stone_white)
+    for y_ic in np.linspace(wy0 + 5.0, wy1 - 5.0, 15):
+        for x_ic in (wx0 + 1.4, wx1 - 1.4):
+            ne.cylinder((x_ic, float(y_ic), 6.55), (x_ic, float(y_ic), _wdk_wave_z(float(y_ic))), 0.22, m.alu_bright, segments=10)
     # Stopped silver-and-yellow Line 13 metro train visible through the arched roadway windows!
     ne.box((wcx - 1.8, 8996.0, 8.25), (2.75, 58.0, 2.50), m.alu_silver)
     ne.box((wcx - 1.8, 8996.0, 7.75), (2.82, 57.8, 0.28), m.girder_yellow_hi)
@@ -1232,6 +1439,11 @@ def build_node_e_wudaokou_station_and_malls(ir: Any, m: SimpleNamespace, osm_pol
         faces_r.append((_ridx(0, nx_r, iy), _ridx(0, nx_r, iy + 1), _ridx(1, nx_r, iy + 1), _ridx(1, nx_r, iy)))
         mats_r.append(m.alu_bright)
     ne.mesh(verts_r, faces_r, mats_r, smooth=True)
+    # Rhythmic dark vertical panel-joint seams along both curved wave arch fascias (`A05-D.png` & `A05-F.png`!)
+    for y_j in np.arange(wy0, wy1 + 0.1, 1.85):
+        zj = _wdk_wave_z(float(y_j))
+        for x_f in (rx_w0 - 0.02, rx_w1 + 0.02):
+            ne.box((x_f, float(y_j), zj + 0.26), (0.06, 0.05, thick_r + 0.06), m.steel_dark)
 
     # 4) Ground-Level Pale-Grey Stone & Glass South Concourse (`Exit B`, `N in [8940..8981.5]`) & North Concourse (`Exit A`, `N in [9020.5..9061]`)
     for cy_c, clen, exit_lbl in ((8960.8, 41.0, "五道口站  B口"), (9040.8, 40.0, "五道口站  A口")):
@@ -1317,11 +1529,44 @@ def build_node_e_wudaokou_station_and_malls(ir: Any, m: SimpleNamespace, osm_pol
         uc_w.box((bc, -0.10, 39.25), (13.2, 0.38, 0.34), m.uc_bronze)
         for ps in (-6.3, 0.0, 6.3):
             uc_w.box((bc + ps, -0.10, 38.1), (0.48, 0.38, 2.5), m.uc_bronze)
-    # Tall white-framed vertical billboard on U-CENTER North facade (`y = 8977.6`, facing +Y North!)
-    uc_n = ne.child((-10695.0, 8977.6, 0.0), pi)
-    uc_n.box((0.0, -0.25, 22.5), (8.8, 0.20, 14.5), m.stone_white)
-    uc_n.box((0.0, -0.38, 22.5), (8.1, 0.06, 13.6), m.poster_cool)
-    uc_n.text_3d("U-CENTER", (0.0, -0.42, 27.6), 0.92, m.steel_dark, max_width=7.2, depth=0.05)
+    # Tall white-framed vertical fashion billboards on U-CENTER West-NW & North corners (`WDK_01_axis` & `A05-F` upper-right!)
+    uc_wb = ne.child((-10701.7, 8971.2, 0.0), -pi * 0.5)
+    uc_wb.box((0.0, -0.25, 23.2), (9.4, 0.22, 15.8), m.stone_white)
+    uc_wb.box((0.0, -0.40, 23.2), (8.5, 0.06, 14.6), m.poster_warm)
+    uc_wb.text_3d("U-CENTER", (0.0, -0.46, 28.4), 0.96, m.steel_dark, max_width=7.6, depth=0.05)
+    uc_wb.text_3d("华联五道口时尚中心", (0.0, -0.46, 17.8), 0.68, m.sign_red, max_width=7.6, depth=0.04)
+    uc_n = ne.child((-10694.5, 8977.6, 0.0), pi)
+    uc_n.box((0.0, -0.25, 23.2), (9.2, 0.20, 15.5), m.stone_white)
+    uc_n.box((0.0, -0.38, 23.2), (8.3, 0.06, 14.4), m.poster_cool)
+    uc_n.text_3d("U-CENTER 优盛", (0.0, -0.42, 28.2), 0.88, m.steel_dark, max_width=7.4, depth=0.05)
+
+    # BHG Wudaokou NW Glazed Atrium & Art Hoarding (`A05-WD-F.png` left!) + 14F Residential Backdrop (`A05-WD-F` upper-left!)
+    bhg_nw_atrium = sbox(-10638.0, 8966.0, -10592.0, 8983.5)
+    _extrude_curtain_polygon_tower(ne, bhg_nw_atrium, 0.15, 16.5, m.glass_station, m.alu_bright, m.alu_silver, m, floor_h=5.2, mull_pitch=3.2, seed=407)
+    ne.beam((-10636.0, 8985.5, 1.55), (-10606.0, 8986.5, 1.55), 0.24, 2.80, m.stone_white)
+    ne.child((-10621.0, 8986.2, 1.65), pi).text_3d("WUDAOKOU  华联五道口", (0.0, -0.20, 0.0), 0.78, m.bhg_orange, max_width=24.0, depth=0.05)
+    wdk_sw_back = sbox(-10706.0, 8884.0, -10672.0, 8916.0)
+    ne.extrude_shapely(wdk_sw_back, 0.15, 48.0, wall_mat=m.res_pink, top_mat=m.roof_dark)
+
+    # Wudaokou Sidewalk Pedestrians, Cyclists & Shared-Bike Racks (strictly >8m from all camera eyes!)
+    t_pal = traffic_palette(ir, prefix="WDK_LIFE_")
+    t_pal["yellow_bike"] = ir.mat("五道口·美团单车黄", "#efb822", "paint", rough=0.28, metal=0.15)
+    t_pal["cyan_bike"] = ir.mat("五道口·青桔单车青", "#1fa69a", "paint", rough=0.28, metal=0.15)
+    t_pal["blue_bike"] = ir.mat("五道口·哈啰单车蓝", "#1d78d8", "paint", rough=0.28, metal=0.15)
+    for bi_w, bx_w in enumerate(np.arange(-10712.0, -10694.0, 1.15)):
+        shared_cycle(ne.child((float(bx_w), 8984.8, 0.15), 0.2), t_pal, t_pal["yellow_bike" if bi_w % 2 == 0 else "cyan_bike"])
+    for bi_w2, bx_w2 in enumerate(np.arange(-10634.0, -10618.0, 1.15)):
+        shared_cycle(ne.child((float(bx_w2), 9019.2, 0.15), -0.3), t_pal, t_pal["blue_bike" if bi_w2 % 2 == 0 else "yellow_bike"])
+    ped_spots = [
+        (-10742.0, 9007.8, 0.15, 1.4, "ink", "denim", 0),
+        (-10739.8, 9008.4, 0.15, 1.2, "clay", "ink", 1),
+        (-10736.5, 9009.2, 0.15, -1.5, "sage", "denim", 2),
+        (-10712.0, 8982.5, 0.15, 0.4, "cotton", "ink", 3),
+        (-10682.0, 8985.2, 0.15, 0.0, "olive", "denim", 4),
+        (-10622.0, 9018.5, 0.15, 3.0, "clay", "ink", 1),
+    ]
+    for px_p, py_p, pz_p, pyaw, coat_k, tr_k, pidx in ped_spots:
+        street_pedestrian(ne.child((px_p, py_p, pz_p), pyaw), t_pal, t_pal[coat_k], t_pal[tr_k], index=pidx, winter=True)
 
     # ------------------------------------------------------------------
     # E3. WUDAOKOU SHOPPING CENTER / BHG MALL (`w33457828`), NW CHENGFU RETAIL (`w1149696623`, `A05-R` left!)

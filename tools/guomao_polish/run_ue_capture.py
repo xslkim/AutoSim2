@@ -22,7 +22,7 @@ CAMERAS_JSON = REPO_ROOT / "outputs" / "guomao_polish" / "cameras.json"
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--subdir", default="baseline_ue", help="Output folder under outputs/guomao_polish")
+    ap.add_argument("--subdir", default="rev_03_polish", help="Output folder under outputs/guomao_polish")
     ap.add_argument("--parcels", default="", help="Optional comma-separated parcel IDs")
     ap.add_argument("--views", default="", help="Optional comma-separated view IDs")
     args = ap.parse_args()

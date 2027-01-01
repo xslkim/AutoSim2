@@ -88,7 +88,8 @@ traffic:
     parked_cars: 30
     parked_two_wheelers: 0
   nev_green_plate_ratio: 0.32
-  dynamic_hero_radius_m: 0.0
+  dynamic_hero_radius_m: 160.0
+  pinned_actors_file: outputs/panorama_polish/rev_02_polish/pinned_traffic.json
   preset: panorama_highway
   seed: 5901
 optimization:
@@ -104,9 +105,9 @@ optimization:
   lumen_temporal_frames: 12
   ssr_quality: 3
   texture_pool_mb: 4096
-  detail_cull_m: 500.0
-  traffic_cull_m: 650.0
-  context_cull_m: 2800.0
-  surround_cull_m: 7000.0
-  foliage_lod_radius_m: 380.0
+  detail_cull_m: 4500.0
+  traffic_cull_m: 3500.0
+  context_cull_m: 12000.0
+  surround_cull_m: 25000.0
+  foliage_lod_radius_m: 25000.0
   generate_distance_fields_on_surround: false

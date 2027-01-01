@@ -3,7 +3,7 @@ across all Greater Guomao Groups (`guomao-cbd-core` P0/P1 Stereo + Four-Directio
 `GM-HO1-S` / `GM-HO2-S` + 5 East Chaoyang Sub-Districts + 8 3D BEV Views).
 
 Usage:
-  python -B tools/guomao_polish/generate_qa_strips.py --subdir rev_01_master
+  python -B tools/guomao_polish/generate_qa_strips.py --subdir rev_03_polish
 """
 
 from __future__ import annotations
@@ -50,25 +50,27 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
             ("Holdout_GM_HO2_S", 0.50, 0.40, 2.3, "2.3x [独立盲测留验 HO2] 双花园北望东三环与国贸群塔"),
             ("Ref_SV05_Subway_E1", 0.52, 0.42, 2.3, "2.3x 国贸地铁E1口图腾柱、金色方尖碑与中国尊央视"),
             ("Ref_SV08_SOHO_Arcade", 0.46, 0.46, 2.3, "2.3x 建外SOHO东区Villa 6白方格内街与东区2号楼"),
-            ("Ref_SV09_ThePlace_SkyScreen", 0.50, 0.38, 2.4, "2.4x 世贸天阶220m极光LED天幕与欧式拱窗"),
-            ("Ref_SV11_Wanda_Jianguo", 0.52, 0.42, 2.4, "2.4x 建国路万达广场莱姆石竖肋与金地双塔"),
+            ("Ref_SV09_ThePlace_SkyScreen", 0.50, 0.38, 2.4, "2.4x 世贸天阶深钢桁架220m多色LED天幕与欧式砂岩拱窗"),
+            ("Ref_SV11_Wanda_Jianguo", 0.52, 0.42, 2.4, "2.4x 建国路万达香槟石竖肋、商业灯箱与球形绿篱"),
             ("Ref_SV13_Jingguang_Hujialou", 0.46, 0.38, 2.4, "2.4x 209m京广中心弧面深蓝塔与呼家楼居民楼"),
             ("Ref_SV14_WFC_Crystal", 0.50, 0.44, 2.4, "2.4x WFC水晶双塔与白色斜交三角玻璃雨棚"),
-            ("Ref_SV15_Tonghui_River", 0.50, 0.48, 2.4, "2.4x 通惠河翡翠水面、汉白玉石栏与庆丰公园垂柳"),
+            ("Ref_SV15_Tonghui_River", 0.50, 0.48, 2.4, "2.4x 通惠河汉白玉雕花石栏、三孔石拱桥与垂柳水面"),
             ("Ref_SV19_Parkview_Green", 0.34, 0.42, 2.4, "2.4x 侨福芳草地白色斜交钢网金字塔与东大桥走廊"),
-            ("Ref_SV21_Beijing_SKP", 0.52, 0.42, 2.4, "2.4x 北京SKP玫瑰古铜格栅与华贸中心三塔"),
+            ("Ref_SV21_Beijing_SKP", 0.52, 0.42, 2.4, "2.4x 北京SKP玫瑰古铜竖肋、1F奢品橱窗、华贸三塔与金色护栏"),
         ],
     ),
     "east_chaoyang_5districts": (
         "MULTI",
         [
-            ("joy-pilot:Pano_E11_facade", 0.50, 0.42, 2.4, "2.4x 朝阳大悦城主立面"),
-            ("joy-pilot:Pano_C10_DY_F", 0.50, 0.44, 2.3, "2.3x C10-DY-F 大悦城远景正看"),
+            ("joy-pilot:Pano_E11_facade", 0.50, 0.42, 2.4, "2.4x 朝阳大悦城香槟银横百叶主立面与大悦公寓104m"),
+            ("joy-pilot:Pano_C10_DY_F", 0.50, 0.44, 2.3, "2.3x C10-DY-F 国益大厦暖石立面与大悦城走廊"),
+            ("joy-pilot:Pano_E11_axis", 0.50, 0.44, 2.3, "2.3x E11_axis 朝阳北路东延E>5300商住天际线与烤鱼底商"),
             ("guangqu:Ref_E13_axis", 0.50, 0.45, 2.4, "2.4x 广渠快速高架箱梁走廊"),
             ("guangqu:Ref_E13_facade", 0.50, 0.44, 2.4, "2.4x 百子湾今日美术馆与苹果社区"),
             ("gaobeidian:Ref_E12_facade", 0.50, 0.45, 2.4, "2.4x 高碑店古典家具街中式彩绘牌楼"),
-            ("jinchan:Pano_E14_axis", 0.50, 0.46, 2.3, "2.3x 金蝉西路欢乐谷林荫走廊"),
-            ("jinchan-north:Pano_C14_JB_F", 0.50, 0.46, 2.3, "2.3x 金蝉北段富力又一城高层街景"),
+            ("jinchan:Pano_E14_axis", 0.50, 0.46, 2.3, "2.3x 金蝉西路华侨城大剧院与维吉妮亚三拱跨街连廊"),
+            ("jinchan-north:Pano_C14_JB_F", 0.50, 0.46, 2.3, "2.3x 金蝉北段富力又一城25-30F高层住宅群天际线"),
+            ("jinchan-north:Pano_C14_DT_F", 0.50, 0.46, 2.3, "2.3x 厚俸桥竖肋混凝土挡土墙与富力又一城远景"),
         ],
     ),
 }
@@ -86,7 +88,7 @@ def _crop_zoom(img: Image.Image, cx: float, cy: float, zoom: float, out_wh: Tupl
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--subdir", default="rev_01_master")
+    ap.add_argument("--subdir", default="rev_03_polish")
     args = ap.parse_args()
 
     cam_spec = json.loads((OUT_ROOT / "cameras.json").read_bytes())

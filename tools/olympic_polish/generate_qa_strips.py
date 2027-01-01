@@ -4,7 +4,7 @@ across all Beijing Olympic Green & North Central Axis Groups (`oly-axis`, `oly`,
 & `g6-east` + 6 3D BEV Views).
 
 Usage:
-  python -B tools/olympic_polish/generate_qa_strips.py --subdir rev_01_master
+  python -B tools/olympic_polish/generate_qa_strips.py --subdir rev_02_polish
 """
 
 from __future__ import annotations
@@ -91,7 +91,7 @@ def _crop_zoom(img: Image.Image, cx: float, cy: float, zoom: float, out_wh: Tupl
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate Beijing Olympic Green & North Axis multi-panel visual QA audit sheets.")
-    ap.add_argument("--subdir", default="rev_01_master", help="Render subdirectory under outputs/olympic_polish")
+    ap.add_argument("--subdir", default="rev_02_polish", help="Render subdirectory under outputs/olympic_polish")
     args = ap.parse_args()
 
     cam_spec = json.loads((OUT_ROOT / "cameras.json").read_bytes())

@@ -7,8 +7,10 @@ Beijing Arch Guardrails, Danleng Floral Planters, Bus Shelters, Streetlights, Si
 
 from __future__ import annotations
 
+import json
 import math
 from math import hypot, pi, radians
+from pathlib import Path
 from random import Random
 from typing import Any, Dict, List, Sequence, Tuple
 
@@ -20,7 +22,48 @@ from shapely.geometry.polygon import orient
 from beijing_assets.foliage import evergreen_cypress, summer_sophora, winter_street_tree
 from beijing_assets.traffic import cycle as shared_cycle, palette as traffic_palette
 
-from .bev_plan import MASTER_BOUNDS
+from .bev_plan import MASTER_BOUNDS, OUT_ROOT
+
+
+def _load_street_camera_xy() -> List[Tuple[float, float]]:
+    cam_path = OUT_ROOT / "cameras.json"
+    pts: List[Tuple[float, float]] = []
+    if cam_path.is_file():
+        spec = json.loads(cam_path.read_text(encoding="utf-8"))
+        for p in spec.get("parcels", []):
+            if p.get("id") == "zgc-bev":
+                continue
+            for v in p.get("views", []):
+                e = v.get("eye", [0.0, 0.0, 0.0])
+                if float(e[2]) < 25.0:
+                    pts.append((float(e[0]), float(e[1])))
+    return pts
+
+
+def _cam_clear(x: float, y: float, cams: Sequence[Tuple[float, float]], min_r: float = 4.95) -> bool:
+    return all(hypot(x - cx, y - cy) >= min_r for cx, cy in cams)
+
+
+def _clip_segment_from_cameras(
+    p0: Tuple[float, float],
+    p1: Tuple[float, float],
+    cams: Sequence[Tuple[float, float]],
+    clear_r: float = 4.95,
+) -> List[Tuple[Tuple[float, float], Tuple[float, float]]]:
+    """Splits a 2D segment cleanly outside `clear_r` disks around all street cameras so zero fence/wall blocks an eye."""
+    ln = LineString([p0, p1])
+    if ln.length < 1.2:
+        return []
+    disks = [Point(cx, cy).buffer(clear_r, quad_segs=16) for cx, cy in cams if ln.distance(Point(cx, cy)) < clear_r]
+    if not disks:
+        return [(p0, p1)]
+    diff = ln.difference(s.union_all(disks))
+    out: List[Tuple[Tuple[float, float], Tuple[float, float]]] = []
+    for part in s.get_parts(diff):
+        if part.geom_type == "LineString" and part.length >= 1.5:
+            cs = list(part.coords)
+            out.append(((float(cs[0][0]), float(cs[0][1])), (float(cs[-1][0]), float(cs[-1][1]))))
+    return out
 
 
 def make_street_and_fabric_palette(ir: Any) -> Dict[str, Any]:
@@ -164,15 +207,16 @@ def build_continuous_ground_roads_and_viaducts(
     road_union = s.union_all(surface_bufs).intersection(world_box).simplify(0.22, preserve_topology=True)
 
     # Excavate the 2 real sunken main-road underpasses out of the surface Z=0.0 plane!
-    n4_trench_w = s.box(-12725.0, 8155.8, -12530.0, 8184.2)
-    n4_trench_e = s.box(-12466.0, 8155.8, -12315.0, 8184.2)
-    zc_trench = s.box(-10608.0, 7166.5, -10368.0, 7184.2)
+    n4_trench_w = s.box(-12725.0, 8158.6, -12530.0, 8186.8)
+    n4_trench_e = s.box(-12466.0, 8158.6, -12315.0, 8186.8)
+    zc_trench = s.box(-10608.0, 7169.8, -10368.0, 7185.6)
     trench_cutouts = s.union_all([n4_trench_w, n4_trench_e, zc_trench])
 
     road_surface = road_union.difference(trench_cutouts)
     sc.paint_shapely(road_surface, z=0.0, mat=p["asphalt_main"])
 
-    # Build Zhichun Rd Sunken Main-Road Underpass (`E in [-10608..-10368], N in [7166.5..7184.2]`, `Z = -1.68m` under Line 13!)
+    # Build Zhichun Rd Sunken Main-Road Underpass (`E in [-10608..-10368], N in [7169.8..7185.6]`, `Z = -1.68m` under Line 13!)
+    #   Leaves >= 5.1m wide clear 2-lane South Service Rd (`eye_y ≈ 7163.0..7164.7`) matching `ZGC_04_axis` & `A02-R` 1:1!
     n_zseg = 24
     xs_zc = np.linspace(-10608.0, -10368.0, n_zseg + 1)
     def _zc_under_z(xv: float) -> float:
@@ -188,11 +232,11 @@ def build_continuous_ground_roads_and_viaducts(
         xa, xb = float(xs_zc[i]), float(xs_zc[i + 1])
         za, zb = _zc_under_z(xa), _zc_under_z(xb)
         zm, xm, sl = 0.5 * (za + zb), 0.5 * (xa + xb), xb - xa
-        sc.beam((xa, 7175.35, za), (xb, 7175.35, zb), 17.6, 0.16, p["asphalt_main"])
+        sc.beam((xa, 7177.7, za), (xb, 7177.7, zb), 15.8, 0.16, p["asphalt_main"])
         # Center white guardrail inside Zhichun sunken main road (`A02-F` & `A02-R`!)
-        sc.beam((xa, 7175.35, za + 0.45), (xb, 7175.35, zb + 0.45), 0.10, 0.75, p["guard_white"])
+        sc.beam((xa, 7177.7, za + 0.45), (xb, 7177.7, zb + 0.45), 0.10, 0.75, p["guard_white"])
         wh = max(0.24, 0.18 - zm)
-        for yw in (7166.2, 7184.5):
+        for yw in (7169.8, 7185.6):
             sc.box((xm, yw, 0.18 - 0.5 * wh), (sl + 0.05, 0.55, wh), p["curb_granite"])
             # Dark-grey wrought-iron safety fence separating Zhichun service roads from sunken underpass (`ZGC_04_axis`, `A02-F/R`!)
             sc.box((xm, yw, 0.98), (sl + 0.04, 0.06, 0.06), p["rail_iron"])
@@ -244,21 +288,35 @@ def build_continuous_ground_roads_and_viaducts(
 # 2. CORRIDOR STREETSCAPES: MARKINGS, GUARDRAILS, PLANTERS, SHELTERS, LAMPS & TREES
 # ============================================================================
 
-def _beijing_arch_guardrail(scope: Any, p0: Tuple[float, float], p1: Tuple[float, float], p: Dict[str, Any], z0: float = 0.0) -> None:
+def _beijing_arch_guardrail(
+    scope: Any,
+    p0: Tuple[float, float],
+    p1: Tuple[float, float],
+    p: Dict[str, Any],
+    z0: float = 0.0,
+    cams: Sequence[Tuple[float, float]] = (),
+    mat_override: int | None = None,
+) -> None:
+    if cams:
+        segs = _clip_segment_from_cameras(p0, p1, cams, clear_r=4.95)
+        for sa, sb in segs:
+            _beijing_arch_guardrail(scope, sa, sb, p, z0=z0, cams=(), mat_override=mat_override)
+        return
     dx, dy = p1[0] - p0[0], p1[1] - p0[1]
     L = hypot(dx, dy)
     if L < 1.5:
         return
+    gmat = p["guard_white"] if mat_override is None else mat_override
     yaw = math.atan2(dy, dx)
     cx, cy = 0.5 * (p0[0] + p1[0]), 0.5 * (p0[1] + p1[1])
-    scope.box((cx, cy, z0 + 0.92), (L, 0.05, 0.05), p["guard_white"], local_yaw=yaw)
-    scope.box((cx, cy, z0 + 0.20), (L, 0.045, 0.045), p["guard_white"], local_yaw=yaw)
-    n_posts = max(2, int(round(L / 1.35)))
+    scope.box((cx, cy, z0 + 0.92), (L, 0.05, 0.05), gmat, local_yaw=yaw)
+    scope.box((cx, cy, z0 + 0.20), (L, 0.045, 0.045), gmat, local_yaw=yaw)
+    n_posts = max(3, int(round(L / 0.55)))
     for i in range(n_posts + 1):
         t = i / n_posts
         px, py = p0[0] + dx * t, p0[1] + dy * t
-        maj = i % 3 == 0
-        scope.box((px, py, z0 + 0.52), (0.07 if maj else 0.032, 0.07 if maj else 0.032, 0.98 if maj else 0.74), p["guard_white"], local_yaw=yaw)
+        maj = i % 5 == 0
+        scope.box((px, py, z0 + 0.52), (0.075 if maj else 0.032, 0.075 if maj else 0.032, 0.98 if maj else 0.76), gmat, local_yaw=yaw)
         if maj:
             scope.box((px, py, z0 + 0.04), (0.24, 0.36, 0.08), p["curb_granite"], local_yaw=yaw)
 
@@ -340,25 +398,36 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     mk = ir.batch("zgc_road_markings", category="core")
     cyc_pal = p["cycle_pal"]
     sophora_leaves = (p["sophora_l0"], p["sophora_l1"], p["sophora_l2"], p["sophora_l3"])
+    cams = _load_street_camera_xy()
+
+    def _safe_beam_run(p0: Tuple[float, float], p1: Tuple[float, float], zc: float, w: float, h: float, mat: int) -> None:
+        for sa, sb in _clip_segment_from_cameras(p0, p1, cams, clear_r=5.05):
+            L = hypot(sb[0] - sa[0], sb[1] - sa[1])
+            n_sub = max(1, int(math.ceil(L / 14.0)))
+            for k in range(n_sub):
+                t0, t1 = k / n_sub, (k + 1) / n_sub
+                qa = (sa[0] + (sb[0] - sa[0]) * t0, sa[1] + (sb[1] - sa[1]) * t0, zc)
+                qb = (sa[0] + (sb[0] - sa[0]) * t1, sa[1] + (sb[1] - sa[1]) * t1, zc)
+                st.beam(qa, qb, w, h, mat)
 
     # ------------------------------------------------------------------
     # A. ZHONGGUANCUN AVE (`中关村大街`, `N in [7350..8140]`):
-    #    - Center & Motor/Bike White Arch Guardrails (stopping cleanly before intersections `A01-K1` & `Haidian Ave`!)
-    #    - Red Non-Motorized Bike Lanes (`A01-K1` left foreground!)
-    #    - West & East Bus Shelters (`A01-F` left foreground at `(-12487.5, 7901)` occluding lower West pier!)
-    #    - Summer Sophora Street Trees (`summer_sophora(scope, rng, bark, twig, leaves, scale=...)`!)
+    #    - True 8-lane carriageway centerline (`e_mid = -12469.2` at Hailong/Kemao, `-12491.5` north of Haidian N. 1st St)
+    #      so both center & bike-lane white arch guardrails sit >= 6.0m from all driving cameras!
+    #    - Red Non-Motorized Bike Lanes (`A01-K1` left foreground & `ZGC_02_facade` intersection!)
+    #    - West & East Bus Shelters (`A01-F` left foreground occluding lower West pier!)
+    #    - Winter Deciduous Street Trees north of Haidian Ave (`A01-F/R`, `A01-K1`, `ZGC_02_facade`) & Summer Sophoras south!
     # ------------------------------------------------------------------
-    for n0, n1, e_mid in ((7462.0, 7832.0, -12462.0), (7872.0, 8042.0, -12473.0), (8052.0, 8128.0, -12495.0)):
-        _beijing_arch_guardrail(st, (e_mid, n0), (e_mid, n1), p, z0=0.0)
-        _beijing_arch_guardrail(st, (e_mid - 12.2, n0), (e_mid - 12.2, n1), p, z0=0.0)
-        _beijing_arch_guardrail(st, (e_mid + 12.2, n0), (e_mid + 12.2, n1), p, z0=0.0)
-        # Red bike-lane ribbon on West & East non-motorized lanes (`A01-K1` left!)
-        st.box((e_mid - 15.6, 0.5 * (n0 + n1), 0.004), (4.8, n1 - n0, 0.005), p["bikelane_red"])
-        st.box((e_mid + 15.6, 0.5 * (n0 + n1), 0.004), (4.8, n1 - n0, 0.005), p["bikelane_red"])
+    for n0, n1, e_mid in ((7462.0, 7832.0, -12462.0), (7876.0, 8036.0, -12469.2), (8052.0, 8128.0, -12491.5)):
+        _beijing_arch_guardrail(st, (e_mid, n0), (e_mid, n1), p, z0=0.0, cams=cams)
+        _beijing_arch_guardrail(st, (e_mid - 14.0, n0), (e_mid - 14.0, n1), p, z0=0.0, cams=cams)
+        _beijing_arch_guardrail(st, (e_mid + 14.0, n0), (e_mid + 14.0, n1), p, z0=0.0, cams=cams)
+        st.box((e_mid - 17.2, 0.5 * (n0 + n1), 0.004), (4.8, n1 - n0, 0.005), p["bikelane_red"])
+        st.box((e_mid + 17.2, 0.5 * (n0 + n1), 0.004), (4.8, n1 - n0, 0.005), p["bikelane_red"])
 
     # Exact West Bus Shelter south of A01 Overpass (`A01-F` left foreground!) & East Bus Shelter (`ZGC_02_axis` left!)
     _bus_shelter(st, -12487.2, 7902.5, pi * 0.5, "中关村南", p, length=18.0)
-    _bus_shelter(st, -12458.5, 7904.0, -pi * 0.5, "中关村南", p, length=18.0)
+    _bus_shelter(st, -12454.5, 7904.0, -pi * 0.5, "中关村南", p, length=18.0)
 
     # `中关村大街` Green Street Name Plaque on West Curb (`A01-K1` left foreground!)
     sn_a01 = st.child((-12510.8, 8078.5, 0.15), -pi * 0.5)
@@ -366,80 +435,84 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
     sn_a01.box((0.0, 0.0, 2.25), (1.35, 0.08, 0.44), p["sign_green"])
     sn_a01.text_3d("中关村大街", (0.0, -0.06, 2.25), 0.20, p["sign_white"], max_width=1.2, depth=0.02)
 
-    for idx_t, ny_t in enumerate(range(7475, 8115, 18)):
+    for idx_t, ny_t in enumerate(range(7475, 8115, 22)):
         if 7912 <= ny_t <= 7944 or 7835 <= ny_t <= 7868:
             continue
-        ex_c = -12473.0 - (ny_t - 7928.0) * 0.036
-        if ny_t <= 8010:
-            # Summer Sophora (exact 5 positional args: scope, rng, bark, twig, leaves!)
-            summer_sophora(st.child((ex_c - 20.5, float(ny_t), 0.15)), Random(1100 + idx_t), p["bark"], p["twig"], sophora_leaves, scale=0.96, distant=(abs(ny_t - 7928) > 120))
-            summer_sophora(st.child((ex_c + 20.5, float(ny_t), 0.15)), Random(1200 + idx_t), p["bark"], p["twig"], sophora_leaves, scale=0.96, distant=(abs(ny_t - 7928) > 120))
-        elif not (8035 <= ny_t <= 8070):
-            winter_street_tree(st.child((ex_c - 20.5, float(ny_t), 0.15)), Random(1300 + idx_t), p["bark"], p["twig"], scale=1.02, fine_branches=True, lime=p["bark_white"])
-            winter_street_tree(st.child((ex_c + 20.5, float(ny_t), 0.15)), Random(1350 + idx_t), p["bark"], p["twig"], scale=1.00, fine_branches=False, lime=p["bark_white"])
+        ex_c = -12469.5 - (ny_t - 7928.0) * 0.036
+        for sgn_s in (-1.0, 1.0):
+            tx_z = ex_c + sgn_s * 21.2
+            if not _cam_clear(tx_z, float(ny_t), cams, 5.4):
+                continue
+            if ny_t <= 7845:
+                summer_sophora(st.child((tx_z, float(ny_t), 0.15)), Random(1100 + idx_t * 2 + int(sgn_s > 0)), p["bark"], p["twig"], sophora_leaves, scale=0.94, distant=True)
+            elif not (8035 <= ny_t <= 8068):
+                winter_street_tree(st.child((tx_z, float(ny_t), 0.15)), Random(1300 + idx_t * 2 + int(sgn_s > 0)), p["bark"], p["twig"], scale=1.02, fine_branches=(abs(ny_t - 7950) < 75), lime=p["bark_white"])
         if idx_t % 2 == 0:
-            _street_lamp(st, ex_c - 12.3, float(ny_t), pi * 0.5, p, double_arm=True)
-            _street_lamp(st, ex_c + 12.3, float(ny_t), -pi * 0.5, p, double_arm=True)
+            if _cam_clear(ex_c - 14.1, float(ny_t), cams, 5.0):
+                _street_lamp(st, ex_c - 14.1, float(ny_t), pi * 0.5, p, double_arm=True)
+            if _cam_clear(ex_c + 14.1, float(ny_t), cams, 5.0):
+                _street_lamp(st, ex_c + 14.1, float(ny_t), -pi * 0.5, p, double_arm=True)
 
     # Zhongguancun North Ave (`中关村北大街`, PKU East Gate — Tsinghua West, `N in [8230..9210]`)
-    _beijing_arch_guardrail(st, (-12500.0, 8235.0), (-12507.5, 8890.0), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-12508.2, 8940.0), (-12510.0, 9210.0), p, z0=0.0)
+    _beijing_arch_guardrail(st, (-12500.0, 8235.0), (-12507.5, 8890.0), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-12508.2, 8940.0), (-12510.0, 9210.0), p, z0=0.0, cams=cams)
     _bus_shelter(st, -12525.5, 8580.0, pi * 0.5, "中关园北站", p, length=15.0)
     _bus_shelter(st, -12482.5, 8585.0, -pi * 0.5, "中关园北站", p, length=15.0)
-    for idx_zn, ny_zn in enumerate(range(8250, 9205, 38)):
+    for idx_zn, ny_zn in enumerate(range(8250, 9205, 42)):
         if 8892 <= ny_zn <= 8942:
             continue
         ex_zn = -12499.0 - (ny_zn - 8220.0) * 0.010
-        summer_sophora(st.child((ex_zn - 21.0, float(ny_zn), 0.15)), Random(1500 + idx_zn), p["bark"], p["twig"], sophora_leaves, scale=0.98, distant=True)
-        summer_sophora(st.child((ex_zn + 21.0, float(ny_zn), 0.15)), Random(1600 + idx_zn), p["bark"], p["twig"], sophora_leaves, scale=0.98, distant=True)
+        summer_sophora(st.child((ex_zn - 21.0, float(ny_zn), 0.15)), Random(1500 + idx_zn), p["bark"], p["twig"], sophora_leaves, scale=0.96, distant=True)
+        summer_sophora(st.child((ex_zn + 21.0, float(ny_zn), 0.15)), Random(1600 + idx_zn), p["bark"], p["twig"], sophora_leaves, scale=0.96, distant=True)
         _street_lamp(st, ex_zn - 13.0, float(ny_zn), pi * 0.5, p, double_arm=True)
         _street_lamp(st, ex_zn + 13.0, float(ny_zn), -pi * 0.5, p, double_arm=True)
 
-    # Haidian Ave (`海淀大街`, `E in [-13180..-12505], N ≈ 7848..7854`, preserving clean NW sightline to Dinghao DH3!)
-    _beijing_arch_guardrail(st, (-13180.0, 7845.5), (-12620.0, 7851.5), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-13180.0, 7855.0), (-12635.0, 7860.8), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-13180.0, 7836.0), (-12510.0, 7843.2), p, z0=0.0)
+    # Haidian Ave (`海淀大街`, `E in [-13180..-12505], N ≈ 7848..7854`, with red bike-lane intersection strips & winter trees!)
+    _beijing_arch_guardrail(st, (-13180.0, 7845.5), (-12625.0, 7851.5), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-13180.0, 7855.0), (-12635.0, 7860.8), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-13180.0, 7836.0), (-12510.0, 7843.2), p, z0=0.0, cams=cams)
+    st.box((-12595.0, 7866.8, 0.004), (58.0, 3.8, 0.005), p["bikelane_red"])
     _bus_shelter(st, -12785.0, 7864.5, pi, "海淀中街", p, length=15.0)
     _bus_shelter(st, -12780.0, 7831.5, 0.0, "海淀中街", p, length=15.0)
-    for idx_hd, hx_t in enumerate(range(-13160, -12515, 30)):
+    for idx_hd, hx_t in enumerate(range(-13160, -12515, 28)):
         hy_c = 7845.0 + (hx_t - (-13200.0)) * 0.0115
-        # Keep north curb [-12655..-12505] clear so ZGC_02_facade -> Dinghao DH3 is 100% unobstructed
-        if hx_t < -12655:
-            summer_sophora(st.child((float(hx_t), hy_c + 16.5, 0.15)), Random(1700 + idx_hd), p["bark"], p["twig"], sophora_leaves, scale=0.95, distant=True)
-        if not (-12970 <= hx_t <= -12935 or -12722 <= hx_t <= -12695):
-            summer_sophora(st.child((float(hx_t), hy_c - 16.5, 0.15)), Random(1800 + idx_hd), p["bark"], p["twig"], sophora_leaves, scale=0.95, distant=True)
-        _street_lamp(st, float(hx_t), hy_c - 10.5, pi, p, double_arm=False, h=10.2)
+        if hx_t < -12660 and _cam_clear(float(hx_t), hy_c + 16.5, cams, 5.4):
+            winter_street_tree(st.child((float(hx_t), hy_c + 16.5, 0.15)), Random(1700 + idx_hd), p["bark"], p["twig"], scale=0.96, fine_branches=(hx_t > -12750), lime=p["bark_white"])
+        if not (-12970 <= hx_t <= -12935 or -12722 <= hx_t <= -12695) and _cam_clear(float(hx_t), hy_c - 16.5, cams, 5.4):
+            winter_street_tree(st.child((float(hx_t), hy_c - 16.5, 0.15)), Random(1800 + idx_hd), p["bark"], p["twig"], scale=0.96, fine_branches=False, lime=p["bark_white"])
+        if _cam_clear(float(hx_t), hy_c - 10.5, cams, 5.0):
+            _street_lamp(st, float(hx_t), hy_c - 10.5, pi, p, double_arm=False, h=10.2)
 
     # ------------------------------------------------------------------
-    # B. DANLENG ST (`丹棱街`, `E in [-12720..-12465], N ≈ 7438`):
-    #    - Double-yellow centerline + White diamond pavement symbols
-    #    - Signature Dark-Green Winter Hedge Wraps & Red Floral Planters (`ZGC_03_axis/facade`, `A01-DL-F/R`!)
-    #    - Curved Galvanized Streetlights + `中关村大街` East Blue Directional Sign + Parked Shared Bikes!
+    # B. DANLENG ST (`丹棱街`, `E in [-12720..-12465], N ≈ 7438`)
     # ------------------------------------------------------------------
     dl_yaw = radians(3.98)
-    _danleng_floral_planters(st, (-12675.0, 7439.5), (-12594.8, 7445.1), p)  # North divider stops cleanly at Link Plaza East plaza (`A01-DL-F/R`!)
+    _danleng_floral_planters(st, (-12675.0, 7439.5), (-12594.8, 7445.1), p)
     _danleng_floral_planters(st, (-12582.0, 7446.0), (-12485.0, 7452.7), p)
-    _danleng_floral_planters(st, (-12675.0, 7424.5), (-12485.0, 7437.7), p)  # South divider
+    _danleng_floral_planters(st, (-12675.0, 7424.5), (-12485.0, 7437.7), p)
     for lx_d in (-12628.0, -12594.4, -12562.0, -12528.0):
         ly_n = 7438.0 + (lx_d - (-12605.6)) * math.tan(dl_yaw) + 7.5
-        _street_lamp(st, lx_d, ly_n, 0.0, p, double_arm=False, h=9.8)
+        if _cam_clear(lx_d, ly_n, cams, 5.0):
+            _street_lamp(st, lx_d, ly_n, 0.0, p, double_arm=False, h=9.8)
     _blue_gantry_sign(st, -12515.0, 7432.5, -pi * 0.5, "中关村大街", "北四环   海淀黄庄", p)
-    for idx_d, dx_t in enumerate(range(-12668, -12490, 11)):
+    for idx_d, dx_t in enumerate(range(-12668, -12490, 12)):
         if -12595 <= dx_t <= -12582:
             continue
         dy_c = 7437.5 + (dx_t - (-12605.6)) * math.tan(dl_yaw)
-        winter_street_tree(st.child((float(dx_t), dy_c + 12.2, 0.15)), Random(2100 + idx_d), p["bark"], p["twig"], scale=0.92, fine_branches=(-12630 <= dx_t <= -12550), lime=p["bark_white"])
-        winter_street_tree(st.child((float(dx_t), dy_c - 12.2, 0.15)), Random(2200 + idx_d), p["bark"], p["twig"], scale=0.92, fine_branches=(-12630 <= dx_t <= -12550), lime=p["bark_white"])
-    for bi_d, bx_d in enumerate(np.arange(-12618.0, -12596.0, 1.05)):
+        if _cam_clear(float(dx_t), dy_c + 12.2, cams, 5.4):
+            winter_street_tree(st.child((float(dx_t), dy_c + 12.2, 0.15)), Random(2100 + idx_d), p["bark"], p["twig"], scale=0.92, fine_branches=(-12626 <= dx_t <= -12555), lime=p["bark_white"])
+        if _cam_clear(float(dx_t), dy_c - 12.2, cams, 5.4):
+            winter_street_tree(st.child((float(dx_t), dy_c - 12.2, 0.15)), Random(2200 + idx_d), p["bark"], p["twig"], scale=0.92, fine_branches=(-12626 <= dx_t <= -12555), lime=p["bark_white"])
+    for bi_d, bx_d in enumerate(np.arange(-12618.0, -12596.0, 1.15)):
         by_d = 7437.5 + (float(bx_d) - (-12605.6)) * math.tan(dl_yaw) + 11.4
-        shared_cycle(st.child((float(bx_d), by_d, 0.15), pi * 0.5), cyc_pal, cyc_pal["blue_bike" if bi_d % 2 == 0 else "yellow_bike"])
+        if _cam_clear(float(bx_d), by_d, cams, 5.2):
+            shared_cycle(st.child((float(bx_d), by_d, 0.15), pi * 0.5), cyc_pal, cyc_pal["blue_bike" if bi_d % 2 == 0 else "yellow_bike"])
 
     # ------------------------------------------------------------------
     # C. NORTH 4TH RING WEST RD (`北四环西路`, `E in [-13050..-12450]`):
-    #    - White V-Chevron Gore Markings + Yellow-Red Crash Barrel + Double-Arm Lamp + `出口 中关村大街` Sign (`ZGC_01_axis`, `B01-F/R`!)
-    #    - Main/Service Dark-Brown & White Guardrails + Winter Street Trees
+    #    - `ZGC_01_facade` South Service Rd Dark-Brown Motor/Bike Guardrail + Red Bike Lane + Winter Street Trees!
+    #    - White V-Chevron Gore Markings + Yellow-Red Crash Barrel + `出口 中关村大街` Sign (`ZGC_01_axis`, `B01-F/R`!)
     # ------------------------------------------------------------------
-    # V-Chevron exit gore at `(-12894.0, 8149.2)` (`ZGC_01_axis` left foreground, `B01-F` center-right, `B01-R` left foreground!)
     for vi in range(7):
         vx = -12918.0 + vi * 3.8
         vw = 0.7 + vi * 0.42
@@ -455,76 +528,97 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
 
     _blue_gantry_sign(st, -12832.0, 8134.5, -pi * 0.5, "中关村一号桥", "中关村大街  海淀大街", p)
     _blue_gantry_sign(st, -12652.0, 8142.5, -pi * 0.5, "中关村二桥", "学院路   北四环中路", p)
-    _beijing_arch_guardrail(st, (-12884.0, 8149.2), (-12726.0, 8154.8), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-12688.0, 8143.5), (-12562.0, 8148.2), p, z0=0.0)
+    _beijing_arch_guardrail(st, (-12884.0, 8151.2), (-12726.0, 8157.8), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-12688.0, 8143.5), (-12562.0, 8148.2), p, z0=0.0, cams=cams)
+    # Dark-brown ornamental service/bike guardrail & red bike lane in front of Ideal International Plaza (`ZGC_01_facade` foreground!)
+    _beijing_arch_guardrail(st, (-13048.0, 8130.8), (-12958.0, 8130.8), p, z0=0.0, cams=cams, mat_override=p["rail_brown"])
+    st.box((-13003.0, 8128.0, 0.004), (92.0, 4.2, 0.005), p["bikelane_red"])
 
-    for idx_b, bx_n in enumerate(range(-13040, -12550, 14)):
-        if not (-12965 <= bx_n <= -12932):
-            winter_street_tree(st.child((float(bx_n), 8128.5, 0.15)), Random(3100 + idx_b), p["bark"], p["twig"], scale=1.05, fine_branches=(-12980 <= bx_n <= -12650), lime=p["bark_white"])
-        winter_street_tree(st.child((float(bx_n), 8194.5, 0.15)), Random(3200 + idx_b), p["bark"], p["twig"], scale=1.10, fine_branches=False)
-        if idx_b % 2 == 0:
-            _street_lamp(st, float(bx_n), 8150.2, 0.0, p, double_arm=True, h=11.2)
+    for idx_b, bx_n in enumerate(range(-13042, -12550, 16)):
+        # Keep winter street trees right in front of Ideal International Plaza (`E in [-13042..-12966], N = 8118.5` & along service curb `8125.0`)
+        if not (-12960 <= bx_n <= -12936) and _cam_clear(float(bx_n), 8124.2, cams, 5.5):
+            winter_street_tree(st.child((float(bx_n), 8124.2, 0.15)), Random(3100 + idx_b), p["bark"], p["twig"], scale=1.06, fine_branches=(-13005 <= bx_n <= -12880), lime=p["bark_white"])
+        if _cam_clear(float(bx_n), 8194.5, cams, 5.5):
+            winter_street_tree(st.child((float(bx_n), 8194.5, 0.15)), Random(3200 + idx_b), p["bark"], p["twig"], scale=1.08, fine_branches=False)
+        if idx_b % 2 == 0 and _cam_clear(float(bx_n), 8158.8, cams, 5.2):
+            _street_lamp(st, float(bx_n), 8158.8, 0.0, p, double_arm=True, h=11.2)
+    # Winter trees along Haidian Middle St flanking Ideal International Plaza's East facade (`ZGC_01_facade` center-right!)
+    for idx_hm, hy_m in enumerate((8076.0, 8090.0, 8104.0, 8115.5)):
+        if _cam_clear(-12978.0, hy_m, cams, 5.5):
+            winter_street_tree(st.child((-12978.0, hy_m, 0.15)), Random(3280 + idx_hm), p["bark"], p["twig"], scale=1.04, fine_branches=True, lime=p["bark_white"])
 
     # ------------------------------------------------------------------
     # D. ZHICHUN RD (`知春路`, `E in [-10900..-10320]`):
     #    - Center Double-Arm Streetlights (`ZGC_04_axis`, `A02-F`, `A02-R`!)
-    #    - West Aging-Block Sector (`E in [-10860..-10720]`): Spring/Summer Sophora Trees (`A02-QZ-F/R`!) & Parked Delivery E-Bikes!
+    #    - South Raised Terrace Winter Trees (`ZGC_04_axis` & `A02-R` right!)
+    #    - West Aging-Block Sector (`E in [-10860..-10720]`): Sophora Trees (`>= 5.4m` from cameras!) & Parked Delivery E-Bikes!
     # ------------------------------------------------------------------
-    for lx_z in (-10585.0, -10548.0, -10510.5, -10452.0, -10412.0, -10372.0):
-        _street_lamp(st, lx_z, 7166.2, 0.0, p, double_arm=True, h=11.0)
-    for idx_z, zx_t in enumerate((-10832.0, -10818.0, -10804.5, -10790.2, -10774.5, -10758.0, -10742.0)):
-        summer_sophora(st.child((zx_t, 7157.8, 0.15)), Random(4100 + idx_z), p["bark"], p["twig"], sophora_leaves, scale=0.90)
-        summer_sophora(st.child((zx_t, 7169.5, 0.15)), Random(4200 + idx_z), p["bark"], p["twig"], sophora_leaves, scale=0.95)
+    for lx_z in (-10585.0, -10548.0, -10509.5, -10452.0, -10412.0, -10372.0):
+        if _cam_clear(lx_z, 7169.8, cams, 5.0):
+            _street_lamp(st, lx_z, 7169.8, 0.0, p, double_arm=True, h=11.0)
+    for idx_zt, zx_rt in enumerate((-10578.0, -10558.0, -10538.0, -10514.0, -10498.0)):
+        winter_street_tree(st.child((zx_rt, 7149.5, 4.10)), Random(4050 + idx_zt), p["bark"], p["twig"], scale=1.02, fine_branches=True)
+    for idx_z, zx_t in enumerate((-10834.0, -10820.5, -10804.5, -10776.5, -10760.0, -10744.0)):
+        if _cam_clear(zx_t, 7156.5, cams, 5.5):
+            summer_sophora(st.child((zx_t, 7156.5, 0.15)), Random(4100 + idx_z), p["bark"], p["twig"], sophora_leaves, scale=0.88)
+        if _cam_clear(zx_t, 7174.2, cams, 5.5):
+            summer_sophora(st.child((zx_t, 7174.2, 0.15)), Random(4200 + idx_z), p["bark"], p["twig"], sophora_leaves, scale=0.92)
     for bi_z, bx_z in enumerate(np.arange(-10808.0, -10776.0, 1.55)):
-        shared_cycle(st.child((float(bx_z), 7153.5, 0.15), -pi * 0.5), cyc_pal, cyc_pal["blue_bike" if bi_z % 2 else "yellow_bike"], electric=True)
+        if _cam_clear(float(bx_z), 7153.5, cams, 5.2):
+            shared_cycle(st.child((float(bx_z), 7153.5, 0.15), -pi * 0.5), cyc_pal, cyc_pal["blue_bike" if bi_z % 2 else "yellow_bike"], electric=True)
 
     # ------------------------------------------------------------------
     # E. CHENGFU RD (`成府路`, TusPark `E in [-11420..-11140]` & Wudaokou `E in [-10880..-10520]`):
-    #    - TusPark: Clipped Dark-Green Boxwood Center Median Hedge + North/South White Arch Guardrails (`A04-F/R`, `WDK_01_facade`!)
-    #    - Wudaokou West & East: Continuous Center White Arch Guardrail + East Green-Panel Bike Barriers on Orange Curbs (`A05-WD-F`!)
+    #    - TusPark: Clipped Dark-Green Boxwood Median Hedge separating South Service Lane from Main Lanes (`N ≈ 8976.8 -> 8987.8`)
+    #      + North Main/Bike White Arch Guardrail (`N ≈ 8984.5 -> 8995.5`), matching `WDK_01_facade`, `A04-F/R` 1:1 with >= 6.0m camera clearance!
+    #    - Wudaokou West & East: North Bike-Lane White Arch Guardrail (`WDK_01_axis`, `A05-R` left!) + East Center White Guardrail
+    #      (stopping cleanly before Wangzhuang Rd intersection `[-10576..-10538]`!) + East Green-Panel Bike Dividers on Orange Curbs (`A05-WD-F`!)
     # ------------------------------------------------------------------
-    # TusPark segment (`E in [-11420..-11140], N ≈ 8973 -> 8982`)
-    st.beam((-11410.0, 8971.0, 0.45), (-11140.0, 8982.5, 0.45), 1.65, 0.85, p["hedge_dark"])
-    st.beam((-11410.0, 8971.0, 0.14), (-11140.0, 8982.5, 0.14), 1.85, 0.28, p["curb_granite"])
-    _beijing_arch_guardrail(st, (-11405.0, 8977.2), (-11145.0, 8988.6), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-11405.0, 8964.8), (-11145.0, 8976.2), p, z0=0.0)
-    for idx_cf, cx_t in enumerate(range(-11390, -11155, 13)):
-        ny_cf = 8978.0 + (cx_t - (-11252.0)) * 0.042
-        winter_street_tree(st.child((float(cx_t), ny_cf + 15.2, 0.15)), Random(5100 + idx_cf), p["bark"], p["twig"], scale=0.95, fine_branches=(-11320 <= cx_t <= -11200))
-        winter_street_tree(st.child((float(cx_t), ny_cf - 14.8, 0.15)), Random(5200 + idx_cf), p["bark"], p["twig"], scale=0.95, fine_branches=(-11320 <= cx_t <= -11200))
-        if idx_cf % 2 == 0:
-            _street_lamp(st, float(cx_t), ny_cf, 0.0, p, double_arm=False, h=10.4)
+    _safe_beam_run((-11410.0, 8973.2), (-11140.0, 8984.5), 0.45, 1.65, 0.85, p["hedge_dark"])
+    _safe_beam_run((-11410.0, 8973.2), (-11140.0, 8984.5), 0.14, 1.85, 0.28, p["curb_granite"])
+    _beijing_arch_guardrail(st, (-11405.0, 8981.8), (-11145.0, 8993.2), p, z0=0.0, cams=cams)
+    for idx_cf, cx_t in enumerate(range(-11390, -11155, 15)):
+        ny_cf = 8979.0 + (cx_t - (-11252.0)) * 0.042
+        if _cam_clear(float(cx_t), ny_cf + 15.2, cams, 5.4):
+            winter_street_tree(st.child((float(cx_t), ny_cf + 15.2, 0.15)), Random(5100 + idx_cf), p["bark"], p["twig"], scale=0.95, fine_branches=(-11315 <= cx_t <= -11205))
+        if _cam_clear(float(cx_t), ny_cf - 16.5, cams, 5.4):
+            winter_street_tree(st.child((float(cx_t), ny_cf - 16.5, 0.15)), Random(5200 + idx_cf), p["bark"], p["twig"], scale=0.95, fine_branches=(-11315 <= cx_t <= -11205))
+        if idx_cf % 2 == 0 and _cam_clear(float(cx_t), ny_cf - 1.4, cams, 5.0):
+            _street_lamp(st, float(cx_t), ny_cf - 1.4, 0.0, p, double_arm=False, h=10.4)
 
-    # Wudaokou West (`E in [-10885..-10742]`) & East (`E in [-10672..-10510]`, `A05-F/R` & `A05-WD-F`!)
-    _beijing_arch_guardrail(st, (-10885.0, 8994.8), (-10742.0, 8998.5), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-10885.0, 9002.2), (-10748.0, 9005.8), p, z0=0.0)
-    # Continuous center white guardrail through Wudaokou underpass & East to Wangzhuang Rd (`A05-WD-F`!)
-    _beijing_arch_guardrail(st, (-10708.0, 9000.2), (-10515.0, 9006.8), p, z0=0.0)
-    # Signature Wudaokou East Green-Panel Bike-Lane Dividers on Orange-Red Curbs (`E in [-10642..-10520]`, `A05-WD-F` foreground!)
+    # Wudaokou West (`E in [-10885..-10742]`): North & South bike-lane white arch guardrails (`WDK_01_axis` & `A05-R` left!)
+    _beijing_arch_guardrail(st, (-10885.0, 9000.2), (-10748.0, 9004.2), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-10885.0, 8987.2), (-10748.0, 8990.5), p, z0=0.0, cams=cams)
+    # Wudaokou Underpass & East (`E in [-10708..-10578]` and `[-10536..-10512]`, stopping cleanly at Wangzhuang Rd intersection!)
+    _beijing_arch_guardrail(st, (-10708.0, 9000.2), (-10578.0, 9004.6), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-10536.0, 9006.0), (-10512.0, 9006.8), p, z0=0.0, cams=cams)
+    # Signature Wudaokou East Green-Panel Bike-Lane Dividers on Orange-Red Curbs (`E in [-10640..-10578]`, `A05-WD-F` foreground!)
     for sgn_w in (-1.0, 1.0):
-        y_a = 9002.5 + sgn_w * 9.6
-        y_b = 9006.6 + sgn_w * 9.6
-        st.beam((-10640.0, y_a, 0.14), (-10520.0, y_b, 0.14), 0.72, 0.28, p["curb_orange"])
-        st.beam((-10640.0, y_a, 0.62), (-10520.0, y_b, 0.62), 0.52, 0.72, p["screen_mint"])
-        st.beam((-10640.0, y_a, 0.98), (-10520.0, y_b, 0.98), 0.42, 0.24, p["hedge_dark"])
-    for idx_wk, wx_t in enumerate(range(-10870, -10525, 14)):
-        if -10745 <= wx_t <= -10642 or -10572 <= wx_t <= -10540:
+        y_a = 9003.2 + sgn_w * 11.2
+        y_b = 9005.6 + sgn_w * 11.2
+        _safe_beam_run((-10640.0, y_a), (-10578.0, y_b), 0.14, 0.72, 0.28, p["curb_orange"])
+        _safe_beam_run((-10640.0, y_a), (-10578.0, y_b), 0.62, 0.52, 0.72, p["screen_mint"])
+        _safe_beam_run((-10640.0, y_a), (-10578.0, y_b), 0.98, 0.42, 0.24, p["hedge_dark"])
+    for idx_wk, wx_t in enumerate(range(-10870, -10525, 16)):
+        if -10745 <= wx_t <= -10642 or -10576 <= wx_t <= -10538:
             continue
         wy_c = 9001.0 + (wx_t - (-10661.0)) * 0.032
-        winter_street_tree(st.child((float(wx_t), wy_c + 14.5, 0.15)), Random(5500 + idx_wk), p["bark"], p["twig"], scale=1.06, fine_branches=True)
-        winter_street_tree(st.child((float(wx_t), wy_c - 14.5, 0.15)), Random(5600 + idx_wk), p["bark"], p["twig"], scale=1.04, fine_branches=True)
-        if idx_wk % 2 == 0:
-            _street_lamp(st, float(wx_t), wy_c + 10.5, 0.0, p, double_arm=False, h=10.2)
+        if _cam_clear(float(wx_t), wy_c + 15.2, cams, 5.4):
+            winter_street_tree(st.child((float(wx_t), wy_c + 15.2, 0.15)), Random(5500 + idx_wk), p["bark"], p["twig"], scale=1.05, fine_branches=(-10820 <= wx_t <= -10585))
+        if _cam_clear(float(wx_t), wy_c - 15.2, cams, 5.4):
+            winter_street_tree(st.child((float(wx_t), wy_c - 15.2, 0.15)), Random(5600 + idx_wk), p["bark"], p["twig"], scale=1.04, fine_branches=(-10820 <= wx_t <= -10585))
+        if idx_wk % 2 == 0 and _cam_clear(float(wx_t), wy_c + 11.4, cams, 5.0):
+            _street_lamp(st, float(wx_t), wy_c + 11.4, 0.0, p, double_arm=False, h=10.2)
 
     # Full-Corridor Extensions: Zhichun Rd West/East, Zhongguancun East Rd (`中关村东路`), Chengfu Mid & Campus Green Parks
     # 1) Zhichun Rd West & East (`E in [-12400..-10875]` and `[-10340..-9900]`)
-    _beijing_arch_guardrail(st, (-12395.0, 7195.2), (-10875.0, 7176.8), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-10345.0, 7172.0), (-9905.0, 7168.8), p, z0=0.0)
-    st.beam((-12395.0, 7206.5, 0.42), (-10885.0, 7188.2, 0.42), 1.5, 0.72, p["hedge_dark"])
-    st.beam((-12395.0, 7184.0, 0.42), (-10885.0, 7165.8, 0.42), 1.5, 0.72, p["hedge_dark"])
+    _beijing_arch_guardrail(st, (-12395.0, 7195.2), (-10875.0, 7176.8), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-10345.0, 7172.0), (-9905.0, 7168.8), p, z0=0.0, cams=cams)
+    _safe_beam_run((-12395.0, 7206.5), (-10885.0, 7188.2), 0.42, 1.5, 0.72, p["hedge_dark"])
+    _safe_beam_run((-12395.0, 7184.0), (-10885.0, 7165.8), 0.42, 1.5, 0.72, p["hedge_dark"])
     _bus_shelter(st, -11620.0, 7206.0, pi, "知春里站", p, length=16.0)
     _bus_shelter(st, -11615.0, 7165.0, 0.0, "知春里站", p, length=16.0)
-    for idx_zw, zx_w in enumerate(list(range(-12385, -10875, 42)) + list(range(-10335, -9905, 40))):
+    for idx_zw, zx_w in enumerate(list(range(-12385, -10875, 58)) + list(range(-10335, -9905, 56))):
         if -10700 <= zx_w <= -10640:
             continue
         zy_c = 7176.0 - (zx_w - (-10800.0)) * 0.012
@@ -533,13 +627,13 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
         _street_lamp(st, float(zx_w), zy_c + 11.2, 0.0, p, double_arm=True, h=10.8)
 
     # 2) Zhongguancun East Rd (`中关村东路`, `N in [7215..8965], E ≈ -10668 -> -10730`)
-    _beijing_arch_guardrail(st, (-10668.0, 7220.0), (-10689.0, 8210.0), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-10691.0, 8290.0), (-10729.0, 8968.0), p, z0=0.0)
-    st.beam((-10678.0, 7220.0, 0.40), (-10699.0, 8210.0, 0.40), 1.35, 0.68, p["hedge_dark"])
-    st.beam((-10658.0, 7220.0, 0.40), (-10679.0, 8210.0, 0.40), 1.35, 0.68, p["hedge_dark"])
+    _beijing_arch_guardrail(st, (-10668.0, 7220.0), (-10689.0, 8210.0), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-10691.0, 8290.0), (-10729.0, 8968.0), p, z0=0.0, cams=cams)
+    _safe_beam_run((-10678.0, 7220.0), (-10699.0, 8210.0), 0.40, 1.35, 0.68, p["hedge_dark"])
+    _safe_beam_run((-10658.0, 7220.0), (-10679.0, 8210.0), 0.40, 1.35, 0.68, p["hedge_dark"])
     _bus_shelter(st, -10704.0, 7820.0, pi * 0.5, "中关村东路", p, length=15.0)
     _bus_shelter(st, -10662.0, 7825.0, -pi * 0.5, "中关村东路", p, length=15.0)
-    for idx_ze, ny_ze in enumerate(range(7235, 8965, 42)):
+    for idx_ze, ny_ze in enumerate(range(7235, 8965, 58)):
         if 8210 <= ny_ze <= 8295:
             continue
         t_ze = (ny_ze - 7200.0) / 1800.0
@@ -550,9 +644,9 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
         _street_lamp(st, ex_ze + 10.2, float(ny_ze), -pi * 0.5, p, double_arm=False, h=10.2)
 
     # 3) Chengfu Rd West & Mid (`E in [-12465..-11415]` and `[-11135..-10890]`)
-    _beijing_arch_guardrail(st, (-12465.0, 8918.0), (-11415.0, 8970.5), p, z0=0.0)
-    _beijing_arch_guardrail(st, (-11135.0, 8983.0), (-10890.0, 8994.2), p, z0=0.0)
-    for idx_cm, cx_m in enumerate(list(range(-12450, -11420, 44)) + list(range(-11125, -10895, 36))):
+    _beijing_arch_guardrail(st, (-12465.0, 8918.0), (-11415.0, 8970.5), p, z0=0.0, cams=cams)
+    _beijing_arch_guardrail(st, (-11135.0, 8983.0), (-10890.0, 8994.2), p, z0=0.0, cams=cams)
+    for idx_cm, cx_m in enumerate(list(range(-12450, -11420, 62)) + list(range(-11125, -10895, 48))):
         cy_m = 8916.0 + (cx_m - (-12505.0)) * (62.0 / 1230.0)
         summer_sophora(st.child((float(cx_m), cy_m + 15.8, 0.15)), Random(6800 + idx_cm), p["bark"], p["twig"], sophora_leaves, scale=0.94, distant=True)
         summer_sophora(st.child((float(cx_m), cy_m - 15.8, 0.15)), Random(6900 + idx_cm), p["bark"], p["twig"], sophora_leaves, scale=0.94, distant=True)
@@ -622,12 +716,15 @@ def build_hero_corridor_streetscapes(ir: Any, p: Dict[str, Any]) -> None:
         for sgn in (-0.18, 0.18):
             mk.box((cx + nx * sgn, cy + ny * sgn, 0.008), (L, 0.13, 0.006), p["paint_yellow"], local_yaw=yaw)
 
-    # Key Zebra Crosswalks (`ZGC_01_facade`, `ZGC_02_facade`, `A01-K1`, `A05-F`!)
+    # Key Zebra Crosswalks (`ZGC_01_facade`, `ZGC_02_facade`, `A01-K1`, `A05-F/R`!)
     zebras = [
-        (-12948.0, 8136.0, 18.0, 0.0),         # North 4th Ring x Haidian Middle St (`ZGC_01_facade` foreground!)
-        (-12598.0, 7853.0, 22.0, pi * 0.5),    # Haidian Ave x Bingjiao Hutong (`ZGC_02_facade`!)
-        (-12498.0, 8134.5, 26.0, 0.0),         # Zhongguancun Bridge No. 1 South Stop Line (`A01-K1`!)
-        (-10718.5, 8999.0, 22.0, pi * 0.5),    # Wudaokou West Heqing Rd Crosswalk (`A05-F` foreground!)
+        (-12949.5, 8136.5, 16.0, 0.0),          # North 4th Ring South Service Rd (`ZGC_01_facade` foreground!)
+        (-12951.5, 8124.5, 15.0, pi * 0.5),     # Haidian Middle St N-S Crosswalk (`ZGC_01_facade` foreground!)
+        (-12598.0, 7853.0, 22.0, pi * 0.5),     # Haidian Ave x Bingjiao Hutong (`ZGC_02_facade`!)
+        (-12628.0, 7872.0, 16.0, 0.0),          # Bingjiao Hutong North Crosswalk (`ZGC_02_facade`!)
+        (-12495.0, 8134.5, 26.0, 0.0),          # Zhongguancun Bridge No. 1 South Stop Line (`A01-K1`!)
+        (-10718.5, 8999.0, 22.0, pi * 0.5),     # Wudaokou West Heqing Rd Crosswalk (`A05-F` foreground!)
+        (-10661.0, 8983.5, 16.0, 0.0),          # Wudaokou Under-Bridge South Crosswalk (`WDK_01_axis` / `A05-F`!)
     ]
     for zx, zy, zw, zyaw in zebras:
         zsc = mk.child((zx, zy, 0.009), zyaw)

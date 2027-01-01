@@ -3,7 +3,7 @@ across all Greater Zhongguancun Groups (`zgc`, `zgc-n`, `zhichun`, `chengfu`, `w
 Blind Holdouts `Holdout_A01_K2` / `Holdout_A05_WD_R` + 3 Outer Co-Loaded Sub-Districts + 6 3D BEV Views).
 
 Usage:
-  python -B tools/zhongguancun_polish/generate_qa_strips.py --subdir rev_01_master
+  python -B tools/zhongguancun_polish/generate_qa_strips.py --subdir rev_02_polish
 """
 
 from __future__ import annotations
@@ -25,13 +25,13 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
             ("zgc:Pano_ZGC_02_axis", 0.50, 0.42, 2.4, "2.4x 中关村大街钢箱梁拱顶天桥与海龙科贸天际线"),
             ("zgc:Pano_A01_F", 0.48, 0.45, 2.5, "2.5x A01-F 天桥钢箱梁、圆柱墩与西侧公交站亭遮挡"),
             ("zgc:Pano_A01_R", 0.52, 0.44, 2.5, "2.5x A01-R 过桥回望拱顶天桥、梯道与e世界弧形幕墙"),
-            ("zgc:Pano_ZGC_02_facade", 0.50, 0.40, 2.4, "2.4x 鼎好DH3悬挑门廊、深炭灰横百叶与翠青中庭玻璃"),
+            ("zgc:Pano_ZGC_02_facade", 0.50, 0.40, 2.4, "2.4x 鼎好电子大厦20F银蓝竖梃主塔、6F流线弧形银铝裙房与商业门头"),
             ("zgc:Pano_ZGC_03_facade", 0.50, 0.46, 2.5, "2.5x 领展购物广场暖米陶板、橙红折板与丹棱街花箱"),
             ("zgc:Pano_ZGC_03_axis", 0.50, 0.46, 2.4, "2.4x 丹棱街商务峡谷、空中连廊与双黄线红绿花箱"),
             ("zgc:Pano_A01_DL_F", 0.56, 0.46, 2.5, "2.5x A01-DL-F 领展东端锐角四层凹窗与花箱收头"),
             ("zgc:Pano_A01_DL_R", 0.42, 0.48, 2.5, "2.5x A01-DL-R 领展东端粉框底商与新中关首层台阶"),
             ("zgc:Pano_A01_K1", 0.50, 0.45, 2.4, "2.4x A01-K1 中关村一号桥四向天桥与暗红非机动车道"),
-            ("zgc-n:Pano_ZGC_01_facade", 0.50, 0.42, 2.5, "2.5x 理想国际大厦深蓝横向条窗与西侧圆柱玻璃鼓楼"),
+            ("zgc-n:Pano_ZGC_01_facade", 0.50, 0.42, 2.5, "2.5x 理想国际大厦深蓝灰横向条带幕墙、极细暗银竖梃与辅路冬树护栏"),
             ("zgc-n:Pano_ZGC_01_axis", 0.48, 0.44, 2.4, "2.4x 北四环导流V线、防撞桶与中成重檐传统阁楼冠顶"),
             ("zgc-n:Pano_B01_F", 0.48, 0.44, 2.4, "2.4x B01-F 北四环西路理想国际、辉煌时代与方正大厦"),
             ("zgc-n:Pano_B01_K1", 0.50, 0.45, 2.5, "2.5x B01-K1 中关村一号桥四向廊桥与北岸红坡顶六层楼"),
@@ -47,11 +47,11 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
             ("zhichun:Pano_ZGC_04_facade", 0.50, 0.46, 2.5, "2.5x 知春路剥落白瓷老楼、中国茶叶门头与12F空调板楼"),
             ("zhichun:Pano_A02_QZ_F", 0.52, 0.46, 2.5, "2.5x A02-QZ-F 老楼深灰砂浆剥落斑块与外挂白空调阵"),
             ("zhichun:Pano_A02_QZ_R", 0.46, 0.46, 2.5, "2.5x A02-QZ-R 知春路南侧烟火餐饮底商与国槐步道"),
-            ("chengfu:Pano_WDK_01_facade", 0.50, 0.36, 2.4, "2.4x 清华科技园启迪科技大厦A/B/C/D四塔天际线"),
+            ("chengfu:Pano_WDK_01_facade", 0.50, 0.36, 2.4, "2.4x 清华科技园深灰石材基座绿篱、企业导视碑与启迪四塔避难层天际线"),
             ("chengfu:Pano_A04_F", 0.48, 0.38, 2.4, "2.4x A04-F 成府路启迪四塔通透蓝玻竖肋与中央绿篱"),
             ("chengfu:Pano_A04_R", 0.52, 0.38, 2.4, "2.4x A04-R 西向回望启迪四塔顶部冠架与创新大厦"),
             ("chengfu:Ref_A04_D", 0.50, 0.48, 2.5, "2.5x A04-D 南门大台阶中央叠水与纯白树状折面玻璃棚"),
-            ("wudaokou:Pano_WDK_01_axis", 0.50, 0.42, 2.5, "2.5x 五道口13号线三拱波浪高架站、黄黑限高架与通信塔"),
+            ("wudaokou:Pano_WDK_01_axis", 0.50, 0.42, 2.5, "2.5x 五道口13号线三拱波浪高架站、双侧地铁站徽与优盛竖幅广告"),
             ("wudaokou:Pano_A05_F", 0.50, 0.42, 2.5, "2.5x A05-F 西侧看五道口波浪站房、防撞限高架与优盛大厦"),
             ("wudaokou:Pano_A05_R", 0.50, 0.44, 2.5, "2.5x A05-R 桥下回望高架箱梁、站厅出入口与斑马线"),
             ("wudaokou:Pano_A05_WD_F", 0.48, 0.44, 2.5, "2.5x A05-WD-F 东侧回看波浪站棚、橙路缘绿隔板与华联BHG"),
@@ -66,11 +66,11 @@ AUDIT_SHEETS: Dict[str, Tuple[str, List[Tuple[str, float, float, float, str]]]] 
             ("wanliu:Pano_WL_01_facade", 0.50, 0.44, 2.4, "2.4x 万柳华联购物中心与巴沟枢纽主立面"),
             ("wanliu:Pano_A03_F", 0.50, 0.45, 2.4, "2.4x A03-F 巴沟路万柳街景正看"),
             ("wanliu:Pano_WL_02_facade", 0.50, 0.45, 2.4, "2.4x 万柳中路居住与商业界面"),
-            ("xueyuan:Pano_WDK_02_facade", 0.50, 0.44, 2.4, "2.4x 学院路中国矿业大学与林业大学沿街立面"),
-            ("xueyuan:Pano_A06_F", 0.50, 0.45, 2.4, "2.4x A06-F 学院路高校走廊街景"),
-            ("xueyuan:Pano_A06_QH_F", 0.50, 0.45, 2.4, "2.4x A06-QH-F 清华东路街景"),
-            ("xueqing:Pano_QH_01_facade", 0.50, 0.44, 2.4, "2.4x 学清路圣熙8号购物中心立面"),
-            ("xueqing:Pano_A07_F", 0.50, 0.45, 2.4, "2.4x A07-F 学清路街景正看"),
+            ("xueyuan:Pano_WDK_02_facade", 0.50, 0.44, 2.4, "2.4x 学院路中国矿业大学弧形彩虹校门、大红灯笼与民族楼重檐顶"),
+            ("xueyuan:Pano_A06_F", 0.50, 0.45, 2.4, "2.4x A06-F 学院路高校走廊、公交亭、绿隔板冬树与校园退界"),
+            ("xueyuan:Pano_A06_QH_F", 0.50, 0.45, 2.4, "2.4x A06-QH-F 清华东路北京林业大学学研大厦阶梯斗拱高塔与砖铁围墙"),
+            ("xueqing:Pano_QH_01_facade", 0.50, 0.44, 2.4, "2.4x 学清路圣熙8号购物中心洞石立面、屋顶钢网架招牌与白护栏停车"),
+            ("xueqing:Pano_A07_F", 0.50, 0.45, 2.4, "2.4x A07-F 石板房南路圣熙8号商业门头、中央白护栏与路侧泊车"),
         ],
     ),
 }
@@ -88,7 +88,7 @@ def _crop_zoom(img: Image.Image, cx: float, cy: float, zoom: float, out_wh: Tupl
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate Zhongguancun multi-panel visual QA audit sheets.")
-    ap.add_argument("--subdir", default="rev_01_master", help="Render subdirectory under outputs/zhongguancun_polish")
+    ap.add_argument("--subdir", default="rev_02_polish", help="Render subdirectory under outputs/zhongguancun_polish")
     args = ap.parse_args()
 
     cam_spec = json.loads((OUT_ROOT / "cameras.json").read_bytes())

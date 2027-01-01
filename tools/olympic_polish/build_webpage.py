@@ -45,7 +45,9 @@ def discover_revisions() -> List[Dict[str, str]]:
             meta_file = child / "meta.json"
             label = child.name
             if child.name == "rev_01_master":
-                label = "五层全局精修 rev_01_master"
+                label = "一轮全局建图 rev_01_master"
+            elif child.name == "rev_02_polish":
+                label = "二轮深度精修 rev_02_polish"
             elif child.name.startswith("rev_02"):
                 label = f"二轮微调精修 {child.name}"
             if meta_file.is_file():
@@ -122,12 +124,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
 
     notes_map = {
         "Pano_OLY_01_facade": (
-            "国家体育场『鸟巢』马鞍形双曲编织银灰钢桁架巨碗 + 中国红混凝土看台内胆 + 西南前场不规则冰裂纹花岗岩广场",
-            "基于北辰路西南广场实测 panoid (-5772.5m, 8683.6m, 航向 31.63°, 俯仰 +5.12°) 标定，直视 OSM r563404 鸟巢真值坐标 (-5653.8, 8984.3)。",
-            "按 332×296m 椭圆平面与 42.5m→68.5m 马鞍双曲冠顶精确构建 24 榀主门式钢桁架与多螺旋编织次级钢箱梁，彻底告别贴图壳体。",
-            "外层银灰氟碳金属漆箱型钢梁、顶部半透白 ETFE 声学膜与内部通透露出的中国红三层看台碗体在光追 GI 下层次深邃。",
-            "基座环绕抬升式芝麻灰花岗岩大台阶与出入口门洞，前场铺设 Voronoi 冰裂纹花岗岩拼缝广场与观景护栏。",
-            "远景右侧自然衔接亚运村北辰东高层写字楼天际线与环场常绿景观绿化。",
+            "国家体育场『鸟巢』1.9m宽翼哑光银灰梯形钢箱梁编织巨碗 + 深邃阴影腔与内退中国红三层看台 + 北辰路/国家体育场南路多车道沥青、冬树与奥运华灯前景",
+            "基于北辰路实测 panoid (-5772.5m, 8683.6m, 航向 31.63°, 俯仰 +5.12°) 标定，直视 OSM r563404 鸟巢真值坐标 (-5653.8, 8984.3) 与北京奥运博物馆 (-5653.6, 8732.0)。",
+            "rev_02_polish 彻底移除鸟巢顶部黑盖，敞开椭圆屋盖洞口完整呈现三层深红看台碗体、400m塑胶跑道、天然翠绿草坪足球场白标线与屋顶半透银白PTFE声学膜环。",
+            "外层采用沿马鞍曲面法向贴合的 1.48–2.05m 宽翼哑光银灰 (#b4bac2) 梯形钢箱梁，与内退 16–20m 的暗红混凝土看台间留出真实深邃建筑阴影纵深。",
+            "前景精准补齐北辰路/国家体育场南路深色多车道沥青路面、热熔白虚线、京式圆弧顶白护栏、成排冬季落叶行道树、中国红六灯笼华灯及过往车流，衔接冰裂纹花岗岩前广场。",
+            "远景右侧自然衔接北京奥运博物馆金字门楣与亚运村北辰东高层写字楼天际线。",
         ),
         "Pano_B05_NC": (
             "鸟巢东侧环场礼仪广场近景序列 (B05-NC-F / B05-NC-R)：不规则冰裂纹花岗岩铺地 + 金属排水地格栅 + 四座白圆锥旗座与 H/GH 口弧形编织钢网",
@@ -178,12 +180,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "左侧中分带与右侧人行道布置涂白树干冬季落叶行道树、镀锌路灯与穿桥机动车道 GLB 车流。",
         ),
         "Pano_B04_SL_R": (
-            "国家游泳中心『水立方』西北近景平拍：177×177×31.2m 方盒子三维 Voronoi / Weaire-Phelan 冰蓝半透明 ETFE 气枕泡泡幕墙与东一门挑框",
-            "基于景观大道广场实测 panoid (-6174.2m, 8990.4m, 航向 322.0°, 俯仰 +10.61°) 标定，水立方主体精确落于 E∈[-6395..-6218], N∈[8881..9058] 开敞广场西侧。",
-            "四面外墙与屋顶全面采用程序化 Voronoi 多边形细胞算法生成数千个独立鼓起的三维立体枕状 ETFE 气泡单元（绝非平面贴图！），北接数字北京四片洞石巨碑与国家体育馆。",
-            "每个气枕外覆多色半透明冰蓝 curtain_glass 气膜 + 银蓝细胞钢铝框，内退 0.42m 设天蓝微自发光气枕内胆，在阳光与光追 GI 下呈现标志性晶莹水泡质感。",
-            "东立面精准构建内凹深色玻璃门厅与外挑浅天蓝色『东1门』现代门框，周边环绕灰色花岗岩护城基座栏板与低矮球形路灯。",
-            "门前展开宽阔浅暖白花岗岩奥林匹克景观大道广场与石材分格铺装带，视野开阔无任何误入体块。",
+            "国家游泳中心『水立方』西北近景平拍：14层细粒度多尺度三维枕状 Weaire-Phelan 冰蓝/珍珠银白 ETFE 气枕幕墙、纤细银铝压条与东门柱廊",
+            "基于景观大道广场实测 panoid (-6174.2m, 8990.4m, 航向 322.0°, 俯仰 +10.61°) 标定，北接北辰洲际酒店与深炭灰刻槽石数字北京四巨碑。",
+            "rev_02_polish 将粗大扁平六边形全面升级为 14 层多尺度（1.6–4.8m 大小细胞交替）三维鼓泡 Voronoi 气枕幕墙，共逾 3,600 个独立立体气枕。",
+            "采用半透明天蓝/珍珠银白 (#9ec4e2/#c8ddf0) 气膜与 0.10m 纤细银灰铝压条 (#9ba6b2)，彻底消除生硬粗黑边框，内退柔和天蓝衬芯呈现温润水泡通透感。",
+            "补齐北门与东1门/2号门深色内凹入口门廊、外围花岗岩防撞石球柱、深灰单臂现代广场灯杆、冬季落叶树及白色草坪矮墙。",
+            "门前展开双色花岗岩弧形嵌条铺装广场，远景数字北京与北辰洲际酒店天际线闭合自然。",
         ),
         "Pano_OLY_03_WaterCube": (
             "奥林匹克公园景观大道东南向宽幅礼仪广场：远眺国家体育场鸟巢完整编织钢构马鞍轮廓、成列叶片簇状高杆景观灯与中轴花岗岩广场",
@@ -226,12 +228,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "机动车道分道白虚线、中国红六灯笼奥运华灯与北辰西路双向轿车/公交车流连续衔接。",
         ),
         "Pano_YYC_01_axis": (
-            "安立路北向快速公交 BRT 走廊：对称天蓝色封闭弧顶 BRT 岛式站台 + 橘红专用道虚线 + 无轨电车架空接触网 + 右侧名人国际大酒店与亚运村高层峡谷",
+            "安立路北向快速公交 BRT3 走廊：低矮深石板蓝/拉丝银灰全封闭玻璃屏蔽门岛式站台 + 主辅路双排浓密林荫树带 + 18-28F 亚运村阳光广场连续高层峡谷",
             "基于安立路慧忠北里站实测 panoid (-4689.7m, 10221.0m, 航向 359.8°) 标定，与 B06-F/R 及东半幅 B06-AL-F 多站锁死。",
-            "路中对称构建东西两座 110m 长天蓝色弧顶封闭式 BRT 岛式站台（E=-4699.3 与 E=-4672.4），北端 N=10366m 架设天蓝顶棚跨街人行天桥，两侧耸立慧忠北里、凯富酒店与名人国际大酒店超高层峡谷。",
-            "BRT 站台采用鲜明天蓝色氟碳钢板弧形挑檐、深蓝立柱与高透防风玻璃屏蔽门；东侧名人国际大酒店还原 4F 洞石裙房（金鼎轩）、17F 深褐蛋格石材翼楼与 24F 白石竖脊深灰玻璃主塔。",
-            "站台内设置发光灯箱站牌与候车设施，空中架设双线无轨电车架空接触网线与横拉悬索（Z=6.32m）。",
-            "路中连续京式圆弧顶白护栏、BRT 专用道橘红色虚线标线、蓝银配色 BRT 公交车队与两侧涂白冬季行道树高度还原安立路实景。",
+            "rev_02_polish 将高饱和亮蓝敞廊全面升级为北京 BRT3 真实低矮深灰蓝 (#3c668c/#293542) 与拉丝银灰 (#9fa8b2) 全封闭玻璃岛式站台，补齐阳光广场、飘亮购物中心与洛克时代中心 18-28F 连续高层峡谷。",
+            "站台配置通长微拱深灰银铝顶棚、自动滑动玻璃屏蔽门、站台边缘明黄安全警戒线 (#dfa828) 与 5 车道蓝底白箭头指示牌。",
+            "完整构建东西主辅路花岗岩分隔绿岛，加密主辅路分隔带与外侧步道『双排浓密高大行道树』及空中双线无轨电车接触网。",
+            "路中连续京式圆弧顶白护栏、橘红专用道虚线及红银/蓝银 BRT3 公交车队高度还原安立路实景。",
         ),
         "Pano_YYC_01_facade": (
             "安立路西侧慧忠北里商住界面：首层三层火烧灰花岗岩商业裙房（全聚德金红圆徽与三面屋顶旗 / 银行门头 / 蓝调国际黄框巨幅牌）+ 后方 24F 弧形阳台高塔与凯富全套房酒店",
@@ -362,12 +364,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
             "前景浓密国槐夏叶与镀锌路灯杆在阳光下投射自然树影。",
         ),
         "Holdout_B02_BR_R": (
-            "【独立盲测留验站 HO2 · B02-BR-R · 严禁看图调参】京藏高速 G6 北沙滩桥下向东南独立盲测回望高速主辅路走廊与远景奥运西翼天际线",
-            "独立盲测留验机位：全程严守红线未读取 B02-BR-R 原图，在统一 BeijingOlympic 关卡中由共载地块 g6-beishatan 与零重叠 olympic-master 自然联立渲染。",
-            "olympic-master 严格控制西界 E>=-6980m > -7000m，与 g6-beishatan [-8000..-7000, 9000..10000] 及 g6-east 保持 20m 干净缓冲区、零几何重叠冲突。",
-            "远景东南天际线自然透出奥运中心区盘古大观与北四环高层群，全区统一接入硬件光追 Hit-Lighting Lumen GI。",
-            "北沙滩跨线立交桥腹、辅路护栏与桥东科研办公界面保持原生精度无任何破坏。",
-            "与核心五区共享同一太阳方位、大气散射与城市光影生态。",
+            "【独立盲测留验站 HO2 · B02-BR-R · 严禁看图调参】京藏高速 G6 北沙滩桥上向东南独立盲测回望 1.77×1.9km g6-beishatan-master 全幅高速走廊与奥运天际线",
+            "独立盲测留验机位：全程严守红线未读取 B02-BR-R 原图，由全新连片地块 g6-beishatan-master [-8750..-6980, 8950..10850] 与零重叠 olympic-master 自然联立渲染。",
+            "彻底根除旧单瓦片在 E=-8000 与 N=10000 截断导致的『空旷蓝天断崖』，贯通全长 1.9km 京藏高速主辅路、北沙滩跨清华东路箱梁立交桥、亚奥国际酒店、五建小区及桥西高层群。",
+            "中分带双波护栏+1.6m 墨绿防眩板、跨高速门式钢架与绿底指路龙门架、远景东南奥运中心区天际线在硬件光追 Lumen GI 下自然闭合。",
+            "北沙滩跨线立交桥墩、挡土墙球形冬青绿篱与红星美凯龙 MACALLINE 菱形折板立面保持全域几何一致。",
+            "与奥运核心五区共享同一太阳方位、大气散射与带轮高模 GLB 高速车流生态。",
         ),
     }
 
@@ -394,12 +396,12 @@ def synthesize_view_diag(pid: str, v: Dict[str, Any]) -> Dict[str, Any]:
         c4 = "首层 15m 商业橱窗、3D 立体发光店招、封闭换乘天桥、BRT 玻璃屏蔽门与礼仪高杆华灯细节扎实。"
         c5 = "带轮高模 GLB 机动车/京B出租车/安立路蓝银 BRT 公交车、国槐与涂白冬树、悬臂指路龙门架及京式圆弧顶白护栏完整配套。"
     else:
-        hl = f"外围共载京藏高速 G6 两片区（北沙滩南段 / 北沙滩桥北段）零重叠联动核验：{v['title']}"
-        c1 = "在统一 BeijingOlympic 关卡中与 olympic-master（严格限制 E>=-6980m）零重叠无缝共载渲染，支持同组正反街景一键联动。"
-        c2 = "京藏高速 G6 北沙滩跨线立交桥、隔音屏、东辅路农机院/科研写字楼群与东侧奥运中心区天际线自然衔接。"
-        c3 = "统一接入 PBR V2 材质池与硬件光追 Hit-Lighting Lumen GI 光照管线。"
-        c4 = "完整保留并验证外围 G6 子区跨线桥箱梁、指路蓝牌门架、隔音屏与首层办公商业门头细节。"
-        c5 = "与奥运核心五区共享同一太阳高度角、大气散射、路面标线质感与城市交通生态。"
+        hl = f"全新 1.77×1.90km 连片包 g6-beishatan-master（京藏高速 G6 北沙滩桥 / 红星美凯龙 MACALLINE / 农大东校区 / 中科院）实景核验：{v['title']}"
+        c1 = "在统一 BeijingOlympic 关卡中由全新 g6-beishatan-master [-8750..-6980, 8950..10850] 与 olympic-master [-6980..-2850] 零重叠无缝共载渲染，彻底消除 E=-8000 与 N=10000 断头空白！"
+        c2 = "全长 1.9km 贯通京藏高速 G6 双向六车道主路、东西辅路、跨清华东路/大屯路北沙滩多跨混凝土箱梁立交桥、桥西高层写字楼群、中国农大东校区与中科院科研园区。"
+        c3 = "红星美凯龙 MACALLINE 西南双面三维珍珠白菱形四棱锥折板幕墙、屋顶立体金字、17F 微弧形亚奥国际酒店与五建小区 6F 深灰砖红坡顶住宅全部 1:1 精细还原。"
+        c4 = "精准配置 G6 中分带双波钢护栏+1.6m 墨绿防眩板、正反视差门式监控架、高速绿底/辅路蓝底指路龙门架、T形桥墩落水管、分格挡土墙球形绿篱与 OPPEIN/IMOLA 首层展厅。"
+        c5 = "密集配套京藏高速主辅路双向带轮 GLB 车流、桥下及前场停放车辆、冬季涂白杨树/国槐林带与硬件光追 Hit-Lighting Lumen GI。"
 
     focuses = []
     for fp in v.get("focus_presets", []):
@@ -452,20 +454,25 @@ def build_payload() -> Dict[str, Any]:
     if gi_meta["on_rel"]:
         verify_rel(gi_meta["on_rel"], "gi_proof_on")
 
-    bev_map_rel = "bev_master_plan.png" if (OUT_ROOT / "bev_master_plan.png").is_file() else None
+    bev_map_rel = None
+    for cand_bev in (f"{latest_rev_id}/bev_master_plan.png", "rev_02_polish/bev_master_plan.png", "bev_master_plan.png"):
+        if (OUT_ROOT / cand_bev).is_file():
+            bev_map_rel = cand_bev
+            break
     if bev_map_rel:
         verify_rel(bev_map_rel, "bev_master_plan")
 
-    # Read exact pixel-to-ENU viewport bounds from master_plan_meta.json if present
-    bev_bounds_enu = [-8570.93, 7671.56, -2229.07, 12708.44]
-    mp_meta_file = OUT_ROOT / "rev_01_master" / "master_plan_meta.json"
-    if mp_meta_file.is_file():
-        try:
-            mp_meta = json.loads(mp_meta_file.read_bytes())
-            if mp_meta.get("bev_image_bounds_enu"):
-                bev_bounds_enu = mp_meta["bev_image_bounds_enu"]
-        except Exception:
-            pass
+    # Read exact pixel-to-ENU viewport bounds from latest master_plan_meta.json if present
+    bev_bounds_enu = [-8888.0, 7671.56, -2712.0, 12708.44]
+    for cand_mp in (OUT_ROOT / latest_rev_id / "master_plan_meta.json", OUT_ROOT / "rev_02_polish" / "master_plan_meta.json", OUT_ROOT / "rev_01_master" / "master_plan_meta.json"):
+        if cand_mp.is_file():
+            try:
+                mp_meta = json.loads(cand_mp.read_bytes())
+                if mp_meta.get("bev_image_bounds_enu"):
+                    bev_bounds_enu = mp_meta["bev_image_bounds_enu"]
+                    break
+            except Exception:
+                pass
 
     parcels_payload = []
     for p in catalog["parcels"]:
@@ -506,21 +513,23 @@ def build_payload() -> Dict[str, Any]:
                 }
             }
             has_any_ue = base_rel is not None
+            prev_ue_rel = base_rel
             for rev in revisions:
                 rev_p = Path(rev["dir"]) / pid / f"{vid}.png"
                 if rev_p.is_file():
                     has_any_ue = True
+                    prev_ue_rel = verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue")
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": verify_rel(rel_from_out(rev_p), f"{full_key} {rev['id']} ue"),
+                        "ue": prev_ue_rel,
                         "cycles": None,
                     }
-                elif base_rel:
+                elif prev_ue_rel:
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": base_rel,
+                        "ue": prev_ue_rel,
                         "cycles": None,
                     }
 

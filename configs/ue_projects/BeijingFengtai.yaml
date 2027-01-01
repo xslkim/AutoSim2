@@ -10,11 +10,11 @@ scene:
   active_parcels:
   - fengtai-abp-master
   - nanyuan-xingong-master
-  - fushi-brt
-  - tiancun
+  - fushi-tiancun-master
   available_parcels:
   - fengtai-abp-master
   - nanyuan-xingong-master
+  - fushi-tiancun-master
   - fengke
   - fengtai-abp
   - xingong
@@ -83,7 +83,7 @@ traffic:
     parked_two_wheelers: 48
   nev_green_plate_ratio: 0.32
   dynamic_hero_radius_m: 180.0
-  pinned_actors_file: outputs/fengtai_polish/rev_01_master/pinned_traffic.json
+  pinned_actors_file: outputs/fengtai_polish/rev_02_polish/pinned_traffic.json
   preset: busy
   seed: 5901
 optimization:

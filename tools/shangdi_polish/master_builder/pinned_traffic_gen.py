@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OUT_ROOT = REPO_ROOT / "outputs" / "shangdi_polish"
-OUT_DIR = OUT_ROOT / "rev_01_master"
+OUT_DIR = OUT_ROOT / "rev_02_polish"
 
 PAINTS = ["28282f", "e4e4e0", "bcbfc2", "2c3540", "556879", "888e95", "edeae5", "273e5d", "5e7b74"]
 CAR_MODELS = ["family-sedan", "suv", "hatchback", "estate-car"]
@@ -115,9 +115,13 @@ def generate_pinned_traffic(out_dir: Path | None = None) -> Path:
     add_polyline_flow(info_sb, lat_right_m=-1.6, spacing=20.5, with_bus=True)
     add_polyline_flow(info_sb, lat_right_m=1.8, spacing=23.0)
 
-    # Information Rd South V-Splay (`N in [13050..13805]`)
-    add_polyline_flow([(-12770.0, 13060.0), (-12895.0, 13520.0), (-12942.3, 13768.0), (-12958.0, 13805.0)], spacing=26.0, with_bus=True)
-    add_polyline_flow([(-12974.0, 13805.0), (-12973.5, 13758.0), (-12952.0, 13520.0), (-12835.0, 13060.0)], spacing=26.0)
+    # Information Rd South V-Splay (`N in [13050..13815]`, matching true OSM w26139159 & w161444976!)
+    add_polyline_flow([(-12757.4, 13061.2), (-12880.3, 13531.8), (-12900.8, 13610.4), (-12942.3, 13768.0), (-12958.0, 13812.0)], spacing=26.0, with_bus=True)
+    add_polyline_flow([(-12973.5, 13812.0), (-12958.4, 13763.9), (-12918.3, 13607.5), (-12879.2, 13457.5), (-12774.8, 13062.1)], spacing=26.0)
+    # Shichuang Mansion forecourt parked shuttle bus & executive cars (`SD_01_facade` & `N01-SC-F`)
+    add("city-bus", -12989.5, 13978.5, 0.16, 114.0, "d4cfc4", cat="buses")
+    add("suv", -12973.5, 14001.0, 0.16, 24.0, "28282f", cat="parked_cars", role="park_car")
+    add("family-sedan", -12965.0, 14005.0, 0.16, 24.0, "bcbfc2", cat="parked_cars", role="park_car")
 
     # 2. Shangdi East Rd (`上地东路` — Qinghe West Square & North Transit Hub, `N in [13995..14700]`)
     sde_sb = [(-13025.0, 14695.0), (-12911.1, 14464.0), (-12860.1, 14374.4), (-12814.8, 14289.7), (-12765.3, 14205.8), (-12640.0, 13995.0)]
@@ -137,6 +141,8 @@ def generate_pinned_traffic(out_dir: Path | None = None) -> Path:
     add_polyline_flow(sd10_eb, lat_right_m=5.1, spacing=22.0)
     add_polyline_flow(sd10_wb, lat_right_m=2.1, spacing=19.5, with_bus=True)
     add_polyline_flow(sd10_wb, lat_right_m=5.1, spacing=23.0)
+    # Huihuang International U-shaped forecourt parked cars (`SD_02_facade`, `SD_detail_03`, `H03-SJ-F/R`)
+    add_polyline_flow([(-13800.0, 15640.0), (-13732.0, 15661.0)], z=0.16, lat_right_m=0.0, spacing=9.5, prob=0.85, parked=True)
 
     # 4. Shangdi 9th St (`上地九街`) & Chuangye North Rd (`创业北路`, one-way southbound to 9th St T-junction!)
     sd9_eb = [(-13925.0, 15225.0), (-13605.0, 15322.5), (-13495.0, 15356.0), (-13365.0, 15396.5), (-13120.0, 15518.0)]
@@ -177,21 +183,19 @@ def generate_pinned_traffic(out_dir: Path | None = None) -> Path:
     add_polyline_flow(sdw_nb, lat_right_m=3.2, spacing=30.0, with_bus=True)
     add_polyline_flow(list(reversed(sdw_nb)), lat_right_m=3.2, spacing=30.0, with_bus=True)
 
-    # 7. Shangdi East 2nd Rd (`上地东二路` — Line 13 Shangdi Station) & Xiaoying West Rd (`小营西路`)
-    rad_sd = math.radians(16.42)
-    ca_sd, sa_sd = math.cos(rad_sd), math.sin(rad_sd)
-    def _sd_w(lx: float, ly: float) -> Tuple[float, float]:
-        return (-12205.6 + lx * ca_sd - ly * sa_sd, 13423.0 + lx * sa_sd + ly * ca_sd)
-    add_polyline_flow([_sd_w(2.1, -80.0), _sd_w(2.1, 265.0)], spacing=21.0)
-    add_polyline_flow([_sd_w(-2.1, 265.0), _sd_w(-2.1, -80.0)], spacing=21.0)
+    # 7. Shangdi East 2nd Rd (`上地东二路` — Line 13 Shangdi Station, true curved OSM w1248991766 / w1248991770!) & Xiaoying West Rd (`小营西路`)
+    sde2_nb = [(-12150.4, 13331.6), (-12175.2, 13389.8), (-12191.0, 13415.5), (-12212.0, 13447.6), (-12230.4, 13471.3), (-12293.5, 13544.3), (-12415.0, 13680.0)]
+    sde2_sb = [(-12420.0, 13672.0), (-12298.7, 13539.8), (-12253.4, 13485.8), (-12230.1, 13458.6), (-12202.2, 13421.8), (-12180.8, 13385.0), (-12162.0, 13342.4)]
+    add_polyline_flow(sde2_nb, spacing=22.0)
+    add_polyline_flow(sde2_sb, spacing=22.0)
     add_polyline_flow([(-12585.0, 13880.0), (-12088.0, 13965.0), (-11910.0, 13830.0)], lat_right_m=2.4, spacing=26.0, with_bus=True)
 
-    # 8. Elevated G7 Jingxin Expressway Viaduct Traffic (`Z = 6.75..12.85m` across Qinghe Station & Cable-Stayed Bridge!)
-    g7_nb = [(-12065.0, 13180.0), (-12206.0, 13566.0), (-12266.0, 13714.0), (-12606.0, 14290.0), (-12702.0, 14456.0), (-13365.0, 15660.0)]
-    add_polyline_flow(g7_nb[:3], z=12.90, lat_right_m=3.2, spacing=34.0)
-    add_polyline_flow(list(reversed(g7_nb[:3])), z=12.90, lat_right_m=3.2, spacing=34.0)
-    add_polyline_flow(g7_nb[3:], z=7.46, lat_right_m=3.2, spacing=32.0)
-    add_polyline_flow(list(reversed(g7_nb[3:])), z=7.46, lat_right_m=3.2, spacing=32.0)
+    # 8. Elevated G7 Jingxin Expressway Viaduct Traffic (`Z = 7.45..13.0m` across Qinghe Station & Cable-Stayed Bridge!)
+    g7_nb = [(-12061.0, 13426.0), (-12156.0, 13590.0), (-12300.0, 13768.0), (-12409.0, 13878.0), (-12668.0, 14235.0), (-12765.0, 14456.0), (-13365.0, 15660.0)]
+    add_polyline_flow(g7_nb[:4], z=12.90, lat_right_m=3.2, spacing=34.0)
+    add_polyline_flow(list(reversed(g7_nb[:4])), z=12.90, lat_right_m=3.2, spacing=34.0)
+    add_polyline_flow(g7_nb[4:], z=7.46, lat_right_m=3.2, spacing=32.0)
+    add_polyline_flow(list(reversed(g7_nb[4:])), z=7.46, lat_right_m=3.2, spacing=32.0)
 
     # Trim or top-up deterministically so count is strictly inside `[320, 420]` (target ~365)
     if len(actors) > 410:

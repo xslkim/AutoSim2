@@ -1,18 +1,6 @@
-"""Layer 1 of Greater Hepingli (`BeijingHepingli`) 5-Layer Reconstruction:
-Unified `2.1 x 2.55 km` Greater Hepingli Master BEV Plan (`E in [-4800..-2700], N in [4050..6600]`).
-
-1. Loads all real OSM road centerlines, waterways, parks (including Ditan Park), and ~1,450 building
-   footprints from `outputs/beijing_city/source.sqlite` in Guomao ENU.
-2. Filters out `layer < 0` underground Subway Line 5 station boxes (`w121375744`, `w121375741`, etc.)
-   that previously blocked Hepingli West Street, and converts `transportation` subway exit polygons into
-   authentic 3.6m Beijing Subway entrance pavilions.
-3. Assigns exact physical heights, floor counts, and architectural styles (`EXACT_OSM_SPECS`) to all
-   `HPL_001` stereo-verified landmarks, 1950s-1980s Soviet red-brick pitched-roof ministry courtyards,
-   and North 3rd Ring skyline towers.
-4. Synthesizes missing real-world footprints verified by `HPL-04-F/R` & `HPL-07-F/R` stereo triangulation
-   (e.g., Hepingli Zone 7 South Gate west 4F Soviet red-brick pitched-roof slab building and Tango's
-   recessed 3F south grey box), clipped cleanly against OSM carriageways.
-5. Renders high-resolution 2D GIS + Panoid Master Plan `outputs/hepingli_polish/bev_master_plan.png` (`1920x1080`).
+"""Layer 1 of Greater Hepingli & Taiyanggong (`BeijingHepingli`, `rev_03_polish`) 5-Layer Reconstruction:
+Unified Greater Hepingli (`[-4800..-2700, 4050..6600]`) + Unified Greater Taiyanggong (`[-2150..-350, 5950..7950]`)
+BEV GIS Plan & `outputs/hepingli_polish/rev_03_polish/bev_master_plan.png` (`1920x1080`).
 """
 
 from __future__ import annotations
@@ -24,16 +12,19 @@ from random import Random
 import sqlite3
 from typing import Any, Dict, List, Tuple
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 import shapely as s
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OSM_SQLITE = REPO_ROOT / "outputs" / "beijing_city" / "source.sqlite"
 OUT_ROOT = REPO_ROOT / "outputs" / "hepingli_polish"
-REV_SUBDIR = "rev_02_polish"
+REV_SUBDIR = "rev_03_polish"
 REV_DIR = OUT_ROOT / REV_SUBDIR
 
 MASTER_BOUNDS = [-4800.0, 4050.0, -2700.0, 6600.0]
+TAIYANGGONG_BOUNDS = [-2150.0, 5950.0, -350.0, 7950.0]
+# Full unified BEV map bounds covering BOTH Hepingli and Taiyanggong with linear pixel-to-ENU mapping
+UNIFIED_BEV_MAP_BOUNDS = [-4900.0, 3980.0, -260.0, 8040.0]
 
 ROAD_HALF_WIDTH = {
     "motorway": 13.5,
@@ -61,7 +52,7 @@ HERO_SKIP_OSM_IDS = {
     "w917239109", "w917239108",
     # HPL-05 Beijing Hepingli Hospital Outpatient & West Tower
     "w917228143", "w917228971",
-    # HPL-07 Jindingxuan, Tango (糖果大楼), 10F Purple-Cream Tower
+    # HPL-07 Jindingxuan, Tango (糖果大楼), 12F Pinkish-Tan Residential Block
     "w384269755", "w917251004", "w239151202", "w239151201",
     # HPL-08 COFCO Landmark Plaza (中粮置地广场)
     "w917250975",
@@ -78,7 +69,7 @@ EXACT_OSM_SPECS: Dict[str, Dict[str, Any]] = {
     "w916929357": {"name": "地坛北里1号红檐底商楼", "height_m": 14.2, "levels": 4, "style": "warm_plaster_retail", "pitched": False},
     "w917295983": {"name": "和平里北街东北角板楼", "height_m": 16.5, "levels": 5, "style": "soviet_red_pitched", "pitched": True},
     "w917295979": {"name": "和平里北街东南角商住楼", "height_m": 15.0, "levels": 5, "style": "warm_plaster_retail", "pitched": False},
-    # HPL-02 & Holdout HO1 Context (from OSM standard heights only — never fitted to HO1!)
+    # HPL-02 & Corridor Context (from OSM standard heights only — never fitted to holdouts!)
     "w916929360": {"name": "和平里西街67号", "height_m": 15.5, "levels": 5, "style": "soviet_brick_flat", "pitched": False},
     "w916929367": {"name": "和平汇商业楼", "height_m": 16.8, "levels": 4, "style": "stone_office", "pitched": False},
     # HPL-04 Zone 7 East Neighbor 4F Grey-White Building
@@ -176,13 +167,11 @@ def _infer_height_and_style(osm_id: str, tags: Dict[str, Any], area: float, cx: 
             lv = 2
             h = 6.8
         else:
-            # Classic Hepingli 4-6F Soviet/ministry residential slabs!
             lv = rng.choice([4, 5, 5, 6, 6])
             h = lv * 3.15
     if lv <= 0:
         lv = max(1, int(round(h / 3.2)))
 
-    # Style assignment matching authentic Hepingli urban fabric
     if h >= 36.0:
         style = "stone_office" if ("大厦" in name or "中心" in name or btype in ("office", "commercial")) else "modern_highrise"
         pitched = False
@@ -204,80 +193,122 @@ def render_bev_master_plan_png(
     parks: List[s.Polygon],
     buildings: List[Dict[str, Any]],
     hero_boxes: List[Tuple[str, List[Tuple[float, float]]]],
+    tyg_data: Dict[str, Any] | None = None,
 ) -> None:
+    """Render linear full-bleed `1920x1080` BEV GIS Master Plan matching `UNIFIED_BEV_MAP_BOUNDS`."""
     W, H = 1920, 1080
-    img = Image.new("RGB", (W, H), (18, 24, 31))
+    img = Image.new("RGB", (W, H), (16, 22, 29))
     dr = ImageDraw.Draw(img)
-    x0, y0, x1, y1 = MASTER_BOUNDS
-    sx = (W - 120.0) / (x1 - x0)
-    sy = (H - 100.0) / (y1 - y0)
-    sc = min(sx, sy)
-    ox = 0.5 * (W - (x1 - x0) * sc)
-    oy = 0.5 * (H - (y1 - y0) * sc)
+    try:
+        f_title = ImageFont.truetype(r"C:\Windows\Fonts\msyhbd.ttc", 15)
+        f_sm = ImageFont.truetype(r"C:\Windows\Fonts\msyh.ttc", 12)
+    except Exception:
+        f_title = f_sm = ImageFont.load_default()
+    x0, y0, x1, y1 = UNIFIED_BEV_MAP_BOUNDS
 
     def w2p(wx: float, wy: float) -> Tuple[float, float]:
-        return ox + (wx - x0) * sc, H - (oy + (wy - y0) * sc)
+        u = (wx - x0) / (x1 - x0) * W
+        v = (1.0 - (wy - y0) / (y1 - y0)) * H
+        return u, v
 
-    for pk in parks:
+    # Subtle 500m ENU coordinate grid
+    for gx in range(-4500, 0, 500):
+        p_a, p_b = w2p(float(gx), y0), w2p(float(gx), y1)
+        dr.line([p_a, p_b], fill=(24, 32, 42), width=1)
+    for gy in range(4000, 8001, 500):
+        p_a, p_b = w2p(x0, float(gy)), w2p(x1, float(gy))
+        dr.line([p_a, p_b], fill=(24, 32, 42), width=1)
+
+    # District parcel boundary outlines (`hepingli-master` & `taiyanggong-master`)
+    for bnds, col_b, lbl_b in (
+        (MASTER_BOUNDS, (68, 134, 188), "hepingli-master [-4800..-2700, 4050..6600]"),
+        (TAIYANGGONG_BOUNDS, (74, 178, 152), "taiyanggong-master [-2150..-350, 5950..7950]"),
+    ):
+        pa = w2p(bnds[0], bnds[3])
+        pb = w2p(bnds[2], bnds[1])
+        dr.rectangle([pa, pb], outline=col_b, width=2)
+        dr.text((pa[0] + 8, pa[1] + 6), lbl_b, fill=col_b, font=f_sm)
+
+    # Include Ditan Park & North Moat Canal explicitly on the 2D GIS map
+    ditan_poly = s.box(-4350.0, 4410.0, -3767.5, 4995.0)
+    moat_poly = s.box(-4780.0, 4196.0, -2720.0, 4222.0)
+    all_parks = [ditan_poly] + list(parks) + (tyg_data.get("parks", []) if tyg_data else [])
+    all_roads = list(roads) + (tyg_data.get("roads", []) if tyg_data else [])
+    all_bldgs = list(buildings) + (tyg_data.get("buildings", []) if tyg_data else [])
+    all_heroes = list(hero_boxes) + (tyg_data.get("hero_boxes", []) if tyg_data else [])
+
+    for pk in all_parks:
         for part in s.get_parts(pk):
             if part.geom_type == "Polygon":
                 pts = [w2p(px, py) for px, py in part.exterior.coords]
                 if len(pts) >= 3:
-                    dr.polygon(pts, fill=(28, 56, 38), outline=(44, 86, 58))
+                    dr.polygon(pts, fill=(26, 58, 38), outline=(44, 88, 58))
+    dr.polygon([w2p(px, py) for px, py in moat_poly.exterior.coords], fill=(28, 72, 82), outline=(46, 102, 116))
 
-    for r in roads:
+    sc_approx = min(W / (x1 - x0), H / (y1 - y0))
+    for r in all_roads:
         g = r["geom"]
         for part in s.get_parts(g):
             if part.geom_type == "LineString":
                 pts = [w2p(px, py) for px, py in part.coords]
                 if len(pts) >= 2:
-                    w_px = max(1, int(round(r["half_w"] * 2.0 * sc)))
-                    col = (86, 96, 110) if r["bridge"] else (58, 66, 78)
+                    w_px = max(1, int(round(r["half_w"] * 2.0 * sc_approx)))
+                    col = (88, 100, 116) if r.get("bridge") else (56, 66, 78)
                     dr.line(pts, fill=col, width=w_px)
 
-    for b in buildings:
+    for b in all_bldgs:
         pts = [w2p(px, py) for px, py in b["poly"].exterior.coords]
         if len(pts) < 3:
             continue
         if b.get("pitched"):
-            fc, oc = (146, 78, 66), (192, 112, 96)
-        elif b["height_m"] >= 36.0:
-            fc, oc = (74, 122, 168), (124, 178, 226)
+            fc, oc = (148, 78, 66), (196, 114, 96)
+        elif b["height_m"] >= 50.0:
+            fc, oc = (86, 146, 198), (144, 202, 246)
+        elif b["height_m"] >= 32.0:
+            fc, oc = (68, 116, 162), (114, 168, 214)
         else:
             fc, oc = (72, 86, 102), (104, 122, 142)
         dr.polygon(pts, fill=fc, outline=oc)
 
-    for hname, box_pts in hero_boxes:
+    for hname, box_pts in all_heroes:
         pts = [w2p(px, py) for px, py in box_pts]
-        dr.polygon(pts, fill=(228, 152, 56), outline=(255, 232, 166))
+        dr.polygon(pts, fill=(230, 154, 54), outline=(255, 234, 168))
         cx_h = sum(p[0] for p in pts) / len(pts)
         cy_h = sum(p[1] for p in pts) / len(pts)
-        dr.text((cx_h - 26, cy_h - 6), hname, fill=(255, 248, 220))
+        dr.text((cx_h - 24, cy_h - 7), hname, fill=(255, 248, 220), font=f_sm)
 
     pt_file = OUT_ROOT / "panoid_truth.json"
     if pt_file.is_file():
         recs = json.loads(pt_file.read_text(encoding="utf-8"))["records"]
         for sid, r in recs.items():
-            if not sid.startswith("HPL-"):
-                continue
             ex, ey = r["enu_m"][0], r["enu_m"][1]
             px, py = w2p(ex, ey)
             hdg = math.radians(r["heading_deg"])
-            qx, qy = w2p(ex + 55.0 * math.sin(hdg), ey + 55.0 * math.cos(hdg))
+            qx, qy = w2p(ex + 65.0 * math.sin(hdg), ey + 65.0 * math.cos(hdg))
             c_dot = (255, 92, 92) if r.get("is_holdout") else (64, 236, 178)
             dr.line([(px, py), (qx, qy)], fill=c_dot, width=2)
             dr.ellipse((px - 4, py - 4, px + 4, py + 4), fill=c_dot, outline=(12, 16, 22))
-            if sid.endswith("-F") or r.get("is_holdout"):
-                dr.text((px + 6, py - 8), sid.replace("-F", ""), fill=c_dot)
+            if sid.endswith("-F") or r.get("is_holdout") or sid.startswith("TYG"):
+                dr.text((px + 6, py - 8), sid.replace("-F", ""), fill=c_dot, font=f_sm)
 
-    dr.rectangle([(16, 16), (760, 74)], fill=(15, 20, 28), outline=(72, 104, 138))
-    dr.text((28, 26), "HEPINGLI UNIFIED BEV MASTER PLAN (OSM GIS + 22 HPL_001 STEREO & HOLDOUT PANOIDS)", fill=(235, 242, 250))
-    dr.text((28, 48), "Gold = Bespoke Landmarks | Red-Brown = Soviet Pitched Courtyards | Green = HPL-01..10 | Red = Blind Holdouts", fill=(168, 192, 216))
+    dr.rectangle([(16, 16), (960, 76)], fill=(14, 19, 27), outline=(72, 108, 144))
+    dr.text(
+        (28, 23),
+        "大和平里 + 大太阳宫全域统一 BEV 总图 (rev_03_polish | OSM GIS + 32 实测立体与盲测 Panoid 站位)",
+        fill=(235, 242, 250),
+        font=f_title,
+    )
+    dr.text(
+        (28, 47),
+        "金色 = 精修地标建筑群 | 红棕 = 苏式坡顶大院 | 蓝色 = 20-32F 现代高层 | 青绿 = 实景标定站 | 红色 = 独立盲测留验站",
+        fill=(168, 194, 218),
+        font=f_sm,
+    )
     out_png.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_png)
 
 
-def compile_hepingli_master_plan(out_rev_dir: Path | None = None) -> Dict[str, Any]:
+def compile_hepingli_master_plan(out_rev_dir: Path | None = None, tyg_data: Dict[str, Any] | None = None) -> Dict[str, Any]:
     rev_dir = out_rev_dir if out_rev_dir is not None else REV_DIR
     rev_dir.mkdir(parents=True, exist_ok=True)
     x0, y0, x1, y1 = MASTER_BOUNDS
@@ -289,17 +320,13 @@ def compile_hepingli_master_plan(out_rev_dir: Path | None = None) -> Dict[str, A
             """
             SELECT f.kind, f.subtype, f.osm, f.tags, f.geom
             FROM spatial sp JOIN features f USING(id)
-            WHERE (sp.x1 >= ? AND sp.x0 <= ? AND sp.y1 >= ? AND sp.y0 <= ?)
-               OR (sp.x1 >= -1060 AND sp.x0 <= -840 AND sp.y1 >= 7120 AND sp.y0 <= 7360)
+            WHERE sp.x1 >= ? AND sp.x0 <= ? AND sp.y1 >= ? AND sp.y0 <= ?
             ORDER BY f.id
             """,
             (x0 - margin, x1 + margin, y0 - margin, y1 + margin),
         ).fetchall()
 
-    clip_box = s.union_all([
-        s.box(x0 - margin, y0 - margin, x1 + margin, y1 + margin),
-        s.box(-1060.0, 7120.0, -840.0, 7360.0),
-    ])
+    clip_box = s.box(x0 - margin, y0 - margin, x1 + margin, y1 + margin)
     roads: List[Dict[str, Any]] = []
     parks: List[s.Polygon] = []
     waterways: List[s.Polygon] = []
@@ -356,7 +383,6 @@ def compile_hepingli_master_plan(out_rev_dir: Path | None = None) -> Dict[str, A
                     waterways.append(pt)
 
         elif kind == "building":
-            # Filter out underground Subway Line 5 station boxes (`layer=-3`, `location=underground`)!
             if tags.get("location") == "underground" or str(tags.get("layer", "")).startswith("-"):
                 continue
             if sub in ("train_station", "roof") and osm_id in ("w121375744", "w121375741", "w995463633"):
@@ -370,13 +396,11 @@ def compile_hepingli_master_plan(out_rev_dir: Path | None = None) -> Dict[str, A
                 if pt.geom_type != "Polygon" or pt.area < 24.0:
                     continue
                 c = pt.centroid
-                in_tygn_ne = -1060.0 <= c.x <= -840.0 and 7120.0 <= c.y <= 7360.0
-                if not in_tygn_ne and not (x0 - 40.0 <= c.x <= x1 + 40.0 and y0 - 40.0 <= c.y <= y1 + 40.0):
+                if not (x0 - 40.0 <= c.x <= x1 + 40.0 and y0 - 40.0 <= c.y <= y1 + 40.0):
                     continue
                 h_m, lv, style, pitched = _infer_height_and_style(osm_id, tags, pt.area, c.x, c.y, rng)
                 in_corridor = (
-                    in_tygn_ne
-                    or abs(c.x - (-3785.0)) < 220.0
+                    abs(c.x - (-3785.0)) < 220.0
                     or abs(c.y - 5260.0) < 180.0
                     or abs(c.y - 5570.0) < 150.0
                     or abs(c.y - 5045.0) < 140.0
@@ -405,7 +429,6 @@ def compile_hepingli_master_plan(out_rev_dir: Path | None = None) -> Dict[str, A
     synth_kept: List[Dict[str, Any]] = []
     for sb in synthesize_missing_hepingli_buildings():
         if sb["tier"] == "hero_bespoke":
-            # Built directly by `landmarks_hepingli.py`
             existing_keepout = existing_keepout.union(sb["poly"].buffer(0.8))
             continue
         cleaned = sb["poly"].difference(road_keepout).difference(existing_keepout)
@@ -423,21 +446,23 @@ def compile_hepingli_master_plan(out_rev_dir: Path | None = None) -> Dict[str, A
     all_buildings = osm_buildings + synth_kept
 
     hero_boxes = [
-        ("Line5 Exit A2", [(-3847, 5276), (-3829, 5276), (-3829, 5285), (-3847, 5285)]),
+        ("Line5 Exit A2", [(-3847, 5274), (-3798, 5274), (-3798, 5285), (-3847, 5285)]),
         ("Dongdan Market", [(-3836, 5057), (-3812, 5057), (-3812, 5126), (-3836, 5126)]),
         ("Tianfengli Mall", [(-3908, 5581), (-3828, 5581), (-3828, 5676), (-3908, 5676)]),
-        ("Zone7 Soviet Gate", [(-3392, 5297), (-3305, 5297), (-3305, 5318), (-3392, 5318)]),
-        ("HPL Hospital", [(-4299, 5180), (-4170, 5180), (-4170, 5230), (-4299, 5230)]),
+        ("Zone7 Soviet Gate", [(-3392, 5291), (-3305, 5291), (-3305, 5318), (-3392, 5318)]),
+        ("HPL Hospital", [(-4299, 5180), (-4170, 5180), (-4170, 5231), (-4299, 5231)]),
         ("Ditan East Gate", [(-3845, 4655), (-3768, 4655), (-3768, 4715), (-3845, 4715)]),
-        ("Tango/Jindingxuan", [(-4088, 4248), (-3998, 4248), (-3998, 4357), (-4088, 4357)]),
+        ("Jindingxuan/TANGO", [(-4042, 4248), (-3984, 4248), (-3984, 4357), (-4042, 4357)]),
         ("COFCO Landmark", [(-4628, 4410), (-4554, 4410), (-4554, 4549), (-4628, 4549)]),
-        ("HepingXiQiao/Bluestar", [(-3920, 6340), (-3760, 6340), (-3760, 6498), (-3920, 6498)]),
+        ("HepingXiQiao", [(-3920, 6340), (-3760, 6340), (-3760, 6498), (-3920, 6498)]),
         ("HepingDongQiao", [(-3349, 6289), (-3155, 6289), (-3155, 6392), (-3349, 6392)]),
     ]
-    render_bev_master_plan_png(OUT_ROOT / "bev_master_plan.png", roads, parks, all_buildings, hero_boxes)
+    render_bev_master_plan_png(rev_dir / "bev_master_plan.png", roads, parks, all_buildings, hero_boxes, tyg_data=tyg_data)
 
     meta = {
         "bounds_xy_m": MASTER_BOUNDS,
+        "taiyanggong_bounds_xy_m": TAIYANGGONG_BOUNDS,
+        "unified_bev_map_bounds": UNIFIED_BEV_MAP_BOUNDS,
         "counts": {
             "roads": len(roads),
             "parks": len(parks),
@@ -449,4 +474,11 @@ def compile_hepingli_master_plan(out_rev_dir: Path | None = None) -> Dict[str, A
         },
     }
     (rev_dir / "master_plan_meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
-    return {"meta": meta, "roads": roads, "parks": parks, "waterways": waterways, "buildings": all_buildings}
+    return {
+        "meta": meta,
+        "roads": roads,
+        "parks": parks,
+        "waterways": waterways,
+        "buildings": all_buildings,
+        "hero_boxes": hero_boxes,
+    }

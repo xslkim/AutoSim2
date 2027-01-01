@@ -40,20 +40,32 @@ def rel_from_out(path: Path) -> str:
     return os.path.relpath(str(path.resolve()), str(OUT_ROOT.resolve())).replace("\\", "/")
 
 
+KNOWN_REVISION_LABELS: Dict[str, str] = {
+    "rev_01_bev": "REV_01_BEV (全局BEV初版)",
+    "rev_02_polish": "REV_02_POLISH (街景对位版)",
+    "rev_03_master": "REV_03_MASTER (全域统一版)",
+    "rev_04_polish": "REV_04_POLISH (全街景深度精修版)",
+}
+DEFAULT_LATEST_REV = "rev_04_polish"
+
+
 def discover_revisions() -> List[Dict[str, str]]:
-    """Auto-discover Phase 2 revision folders `outputs/wangjing_polish/rev_XX/`."""
-    revs = []
+    """Auto-discover Phase 2 revision folders `outputs/wangjing_polish/rev_XX/`, ensuring `rev_04_polish` is supported & ordered."""
+    found: Dict[str, Dict[str, str]] = {}
     for child in sorted(OUT_ROOT.iterdir()):
         if child.is_dir() and re.match(r"^rev_\d+", child.name, re.I):
             meta_file = child / "meta.json"
-            label = child.name.upper()
+            label = KNOWN_REVISION_LABELS.get(child.name, child.name.upper())
             if meta_file.is_file():
                 try:
                     label = json.loads(meta_file.read_bytes()).get("label", label)
                 except Exception:
                     pass
-            revs.append({"id": child.name, "label": label, "dir": str(child)})
-    return revs
+            found[child.name] = {"id": child.name, "label": label, "dir": str(child)}
+    for req_id, req_lbl in KNOWN_REVISION_LABELS.items():
+        if req_id not in found and (OUT_ROOT / req_id).exists():
+            found[req_id] = {"id": req_id, "label": req_lbl, "dir": str(OUT_ROOT / req_id)}
+    return [found[k] for k in sorted(found.keys())]
 
 
 def load_gi_proof_meta() -> Dict[str, Any]:
@@ -124,16 +136,24 @@ def build_payload() -> Dict[str, Any]:
             raw_ue_rel = v.get("ue_rel")
             ue_rel = verify_rel(raw_ue_rel, f"{full_key} ue_baseline") if (raw_ue_rel and (OUT_ROOT / raw_ue_rel).is_file()) else None
 
-            # Version map (baseline + rev_01_bev, rev_02, ...)
+            # Version map (baseline / baseline_ue + rev_01_bev, rev_02_polish, rev_03_master, rev_04_polish)
             versions: Dict[str, Dict[str, Any]] = {
-                "baseline": {
-                    "id": "baseline",
-                    "label": "精修前 Baseline",
+                "baseline_ue": {
+                    "id": "baseline_ue",
+                    "label": "精修前 Baseline (baseline_ue)",
                     "ue": ue_rel,
                     "cycles": cycles_rel,
-                }
+                },
+                "baseline": {
+                    "id": "baseline",
+                    "label": "精修前 Baseline (baseline_ue)",
+                    "ue": ue_rel,
+                    "cycles": cycles_rel,
+                },
             }
             has_any_ue = ue_rel is not None
+            latest_available_ue = ue_rel
+            latest_available_cyc = cycles_rel
             for rev in revisions:
                 rev_dir = Path(rev["dir"])
                 r_ue = rev_dir / "ue" / pid / f"{vid}.png"
@@ -143,19 +163,25 @@ def build_payload() -> Dict[str, Any]:
                 cyc_p = r_cyc if r_cyc.is_file() else None
                 if ue_p or cyc_p:
                     has_any_ue = has_any_ue or (ue_p is not None)
+                    cur_ue = verify_rel(rel_from_out(ue_p), f"{full_key} {rev['id']} ue") if ue_p else latest_available_ue
+                    cur_cyc = verify_rel(rel_from_out(cyc_p), f"{full_key} {rev['id']} cycles") if cyc_p else latest_available_cyc
+                    if cur_ue:
+                        latest_available_ue = cur_ue
+                    if cur_cyc:
+                        latest_available_cyc = cur_cyc
                     versions[rev["id"]] = {
                         "id": rev["id"],
                         "label": rev["label"],
-                        "ue": verify_rel(rel_from_out(ue_p), f"{full_key} {rev['id']} ue") if ue_p else ue_rel,
-                        "cycles": verify_rel(rel_from_out(cyc_p), f"{full_key} {rev['id']} cycles") if cyc_p else cycles_rel,
+                        "ue": cur_ue,
+                        "cycles": cur_cyc,
                     }
-                elif ue_rel or cycles_rel:
-                    # Unmodified outer extension parcels inherit baseline render cleanly in rev view
+                elif latest_available_ue or latest_available_cyc:
+                    # Fallback cleanly to latest prior UE render when a revision is awaiting UE capture or unmodified
                     versions[rev["id"]] = {
                         "id": rev["id"],
-                        "label": rev["label"] + " (未改动扩展区)",
-                        "ue": ue_rel,
-                        "cycles": cycles_rel,
+                        "label": rev["label"],
+                        "ue": latest_available_ue,
+                        "cycles": latest_available_cyc,
                     }
             if not has_any_ue:
                 missing_files.append(f"{full_key} -> neither baseline_ue nor rev_* UE render exists")
@@ -215,6 +241,9 @@ def build_payload() -> Dict[str, Any]:
     if bev_map_rel:
         verify_rel(bev_map_rel, "bev_master_plan")
 
+    rev_ids = [r["id"] for r in revisions]
+    default_rev = DEFAULT_LATEST_REV if DEFAULT_LATEST_REV in rev_ids else (rev_ids[-1] if rev_ids else "baseline_ue")
+
     payload = {
         "project": catalog["project"],
         "ue_map": catalog["ue_map"],
@@ -222,7 +251,8 @@ def build_payload() -> Dict[str, Any]:
         "origin_wgs84": catalog["origin_wgs84"],
         "bev_map_rel": bev_map_rel,
         "bev_bounds_enu": [-500.0, 6900.0, 3800.0, 11400.0],
-        "revisions": [{"id": "baseline", "label": "精修前 Baseline"}] + [{"id": r["id"], "label": r["label"]} for r in revisions],
+        "default_rev": default_rev,
+        "revisions": [{"id": "baseline_ue", "label": "精修前 Baseline"}] + [{"id": r["id"], "label": r["label"]} for r in revisions],
         "gi_meta": gi_meta,
         "verified_images": checked_count,
         "parcels": parcels_payload,
@@ -557,7 +587,7 @@ for (const p of APP_DATA.parcels) {
 const state = {
   idx: flatViews.length > 1 ? 1 : 0,
   mode: 'pair',       // 'pair' | 'triple' | 'curtain' | 'onion'
-  rev: APP_DATA.revisions[APP_DATA.revisions.length - 1].id,
+  rev: APP_DATA.default_rev || APP_DATA.revisions[APP_DATA.revisions.length - 1].id,
   refIdx: 0,
   overlayEngine: 'ue', // 'ue' | 'cycles'
   curtainPct: 50,
@@ -681,7 +711,7 @@ function stopBlink() {
 }
 
 function getVersionAssets(v, revId) {
-  return v.versions[revId] || v.versions.baseline;
+  return v.versions[revId] || v.versions.baseline_ue || v.versions.baseline;
 }
 
 function go(newIdx) {
@@ -961,9 +991,9 @@ function renderStage() {
   const wrap = $('stageWrap');
   const v = curView();
   const activeRef = (v.refs && v.refs[state.refIdx]) || null;
-  const baseVer = v.versions.baseline;
+  const baseVer = v.versions.baseline_ue || v.versions.baseline;
   const selVer = getVersionAssets(v, state.rev);
-  const hasRevs = APP_DATA.revisions.length > 1 && state.rev !== 'baseline';
+  const hasRevs = APP_DATA.revisions.length > 1 && state.rev !== 'baseline' && state.rev !== 'baseline_ue';
 
   wrap.innerHTML = '';
 
@@ -985,9 +1015,11 @@ function renderStage() {
 
     if (state.mode === 'triple') {
       if (hasRevs) {
-        const midVer = (baseVer && baseVer.ue) ? baseVer : (v.versions.rev_01_bev || baseVer);
-        const midTitle = (baseVer && baseVer.ue) ? '精修前基线 (旧分块 Baseline)' : '精修前基座 (BEV 初版 rev_01_bev)';
-        const midTag = (baseVer && baseVer.ue) ? 'Baseline' : 'rev_01_bev';
+        const rev03Ver = v.versions.rev_03_master;
+        const useRev03 = (state.rev === 'rev_04_polish' && rev03Ver && rev03Ver.ue && !(baseVer && baseVer.ue));
+        const midVer = (baseVer && baseVer.ue) ? baseVer : (useRev03 ? rev03Ver : (v.versions.rev_01_bev || baseVer));
+        const midTitle = (baseVer && baseVer.ue) ? '精修前基线 (旧分块 Baseline)' : (useRev03 ? '上一版全域基座 (rev_03_master)' : '精修前基座 (BEV 初版 rev_01_bev)');
+        const midTag = (baseVer && baseVer.ue) ? 'baseline_ue' : (useRev03 ? 'rev_03_master' : 'rev_01_bev');
         cards.push(makePaneCard(
           midTitle,
           midTag,
@@ -1354,8 +1386,9 @@ function renderGallery() {
       const flatIdx = flatViews.findIndex(x => x.view.key === v.key);
       const rIdx = state.galRefs[v.key] || 0;
       const refObj = (v.refs && v.refs[rIdx]) || (v.refs && v.refs[0]) || null;
-      const baseVer = v.versions.baseline || {};
+      const baseVer = v.versions.baseline_ue || v.versions.baseline || {};
       const rev01Ver = v.versions.rev_01_bev || baseVer;
+      const rev03Ver = v.versions.rev_03_master || rev01Ver;
       const selVer = getVersionAssets(v, state.rev);
       const ueImg = selVer.ue || baseVer.ue;
 
@@ -1430,8 +1463,8 @@ function renderGallery() {
       }
 
       if (state.galCols === 3) {
-        const prevVer = (state.rev === 'rev_02_polish' && rev01Ver && rev01Ver.ue && !baseVer.ue) ? rev01Ver : (baseVer.ue ? baseVer : rev01Ver);
-        const prevLbl = (prevVer === baseVer && baseVer.ue) ? '精修前基线 (Baseline)' : 'BEV统一初版 (rev_01_bev)';
+        const prevVer = (state.rev === 'rev_04_polish' && rev03Ver && rev03Ver.ue) ? rev03Ver : ((state.rev === 'rev_02_polish' && rev01Ver && rev01Ver.ue && !baseVer.ue) ? rev01Ver : (baseVer.ue ? baseVer : rev01Ver));
+        const prevLbl = (prevVer === rev03Ver && state.rev === 'rev_04_polish') ? '上一版 (rev_03_master)' : ((prevVer === baseVer && baseVer.ue) ? '精修前基线 (baseline_ue)' : 'BEV统一初版 (rev_01_bev)');
         if (prevVer && prevVer.ue) {
           const cPrev = document.createElement('div');
           cPrev.className = 'gal-cell';
